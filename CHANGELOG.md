@@ -1,3 +1,10 @@
+# [0.307.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.306.1...v0.307.0) (2026-11-29)
+
+
+### Features
+
+* **events:** show which club on club event badges ([#2732](https://github.com/ProteinDeficientsAnonymous/pda/issues/2732)) ([06d993e](https://github.com/ProteinDeficientsAnonymous/pda/commit/06d993e65385886aedf1a511c91102ec2162ab7e))
+
 ## [0.306.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.306.0...v0.306.1) (2026-11-28)
 
 
