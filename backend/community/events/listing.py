@@ -5,6 +5,7 @@ from django.utils import timezone
 from pydantic import BaseModel, Field
 from users.permissions import PermissionKey
 
+from community.clubs.api import club_out
 from community.events._hosts import draft_host_q, hosted_by_q
 from community.events.helpers import (
     my_rsvp_fields,
@@ -83,7 +84,8 @@ def build_events_queryset(status: str, auth_user, is_authed):
     if is_authed:
         related.append("co_hosts")
     return (
-        Event.objects.prefetch_related(*related)
+        Event.objects.select_related("club")
+        .prefetch_related(*related)
         .annotate(**list_count_annotations())
         .filter(_status_q(status, auth_user, is_authed))
     )
@@ -171,4 +173,5 @@ def event_list_out(e, auth_user, is_authed: bool) -> EventListOut:
         is_partiful_import=e.is_partiful_import,
         is_legacy=e.is_legacy,
         tags=tags_out(e),
+        club=club_out(e.club) if e.club_id else None,
     )

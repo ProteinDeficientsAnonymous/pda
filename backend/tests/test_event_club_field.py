@@ -158,3 +158,13 @@ class TestUpdate:
 
         event.refresh_from_db()
         assert event.club is None
+
+
+@pytest.mark.django_db
+def test_list_names_the_club(api_client, host_headers, book_club):
+    created = _create(api_client, host_headers, club_id=str(book_club.id)).json()
+
+    rows = api_client.get(EVENTS_URL, **host_headers).json()
+
+    row = next(r for r in rows if r["id"] == created["id"])
+    assert row["club"]["name"] == "book club"
