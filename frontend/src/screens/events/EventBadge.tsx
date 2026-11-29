@@ -18,7 +18,8 @@ const TONE_CLASS: Record<Tone, string> = {
 function badgeFor(event: Event): { tone: Tone; label: string } | null {
   if (event.status === EventStatus.Cancelled) return { tone: 'neutral', label: 'cancelled' };
   if (event.eventType === EventType.Official) return { tone: 'blue', label: 'official' };
-  if (event.eventType === EventType.Club) return { tone: 'rose', label: event.club?.name.toLowerCase() ?? 'pda club' };
+  if (event.eventType === EventType.Club)
+    return { tone: 'rose', label: event.club?.name.toLowerCase() ?? 'pda club' };
   if (event.visibility === EventVisibility.InviteOnly)
     return { tone: 'lavender', label: 'invite only' };
   if (event.visibility === EventVisibility.MembersOnly)
