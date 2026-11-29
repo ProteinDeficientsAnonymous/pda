@@ -101,6 +101,7 @@ class EventListOut(BaseModel):
     is_partiful_import: bool = False
     is_legacy: bool = False
     tags: list[TagOut] = []
+    club: ClubOut | None = None
 
 
 class EventOut(BaseModel):

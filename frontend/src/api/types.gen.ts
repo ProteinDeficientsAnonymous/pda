@@ -4361,6 +4361,7 @@ export interface components {
              * @default 0
              */
             attending_count: number;
+            club?: components["schemas"]["ClubOut"] | null;
             /**
              * Co Host Ids
              * @default []

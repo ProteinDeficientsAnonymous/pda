@@ -2985,6 +2985,16 @@
             "title": "Attending Count",
             "type": "integer"
           },
+          "club": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClubOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "co_host_ids": {
             "default": [],
             "items": {
