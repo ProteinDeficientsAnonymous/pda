@@ -1,3 +1,10 @@
+## [0.309.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.309.0...v0.309.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **events:** let pending cohosts and rsvp'd guests see invite-only events ([#2738](https://github.com/ProteinDeficientsAnonymous/pda/issues/2738)) ([aad7139](https://github.com/ProteinDeficientsAnonymous/pda/commit/aad713972ddd3cdc1c2d7db3b3ed7119e6007f17))
+
 # [0.309.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.308.0...v0.309.0) (2026-11-30)
 
 
