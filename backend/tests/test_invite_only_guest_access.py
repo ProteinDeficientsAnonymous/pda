@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 import pytest
 from community.models import (
     CoHostInviteStatus,
@@ -7,6 +9,7 @@ from community.models import (
     PageVisibility,
     RSVPStatus,
 )
+from django.utils import timezone
 
 from tests._auth import auth_headers_for
 from tests._time import future_iso
@@ -57,6 +60,11 @@ class TestInviteOnlyGuestAccess:
     def test_pending_cohost_invitee_sees_event(self, api_client, party):
         viewer = _cohost_invite(party, CoHostInviteStatus.PENDING)
         assert _sees(api_client, viewer, party) == (True, True, True)
+
+    def test_pending_cohost_invitee_loses_past_event(self, api_client, party):
+        viewer = _cohost_invite(party, CoHostInviteStatus.PENDING)
+        Event.objects.filter(pk=party.pk).update(start_datetime=timezone.now() - timedelta(days=2))
+        assert _sees(api_client, viewer, party) == (False, False, False)
 
     def test_declined_cohost_invitee_does_not(self, api_client, party):
         viewer = _cohost_invite(party, CoHostInviteStatus.DECLINED)

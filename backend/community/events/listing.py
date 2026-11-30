@@ -120,7 +120,7 @@ def filter_invite_only(events, auth_user, status: str):
         ~Q(visibility=PageVisibility.INVITE_ONLY)
         | hosted_by_q(auth_user)
         | _viewer_is_invited(auth_user)
-        | _viewer_is_cohost_invitee(auth_user)
+        | (_viewer_is_cohost_invitee(auth_user) & ~is_past_q(timezone.now()))
         | _viewer_has_rsvp(auth_user)
     )
 
