@@ -43,3 +43,13 @@ class AdminQuestionOut(BaseModel):
     is_open: bool
     created_at: datetime
     suggestion_count: int
+
+
+class BoxQuestionOut(BaseModel):
+    id: UUID
+    text: str
+    closes_at: datetime | None
+
+
+class BoxOut(BaseModel):
+    questions: list[BoxQuestionOut]

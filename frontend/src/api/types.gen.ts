@@ -2561,6 +2561,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/community/suggestions/box/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Box */
+        get: operations["community_suggestions_box_get_box"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/community/surveys/": {
         parameters: {
             query?: never;
@@ -3518,6 +3535,23 @@ export interface components {
         BlastTestOut: {
             /** Sent */
             sent: boolean;
+        };
+        /** BoxOut */
+        BoxOut: {
+            /** Questions */
+            questions: components["schemas"]["BoxQuestionOut"][];
+        };
+        /** BoxQuestionOut */
+        BoxQuestionOut: {
+            /** Closes At */
+            closes_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Text */
+            text: string;
         };
         /** BulkPaymentVerifyIn */
         BulkPaymentVerifyIn: {
@@ -15108,6 +15142,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_suggestions_box_get_box: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoxOut"];
                 };
             };
         };

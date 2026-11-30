@@ -1059,6 +1059,54 @@
         "title": "BlastTestOut",
         "type": "object"
       },
+      "BoxOut": {
+        "properties": {
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/BoxQuestionOut"
+            },
+            "title": "Questions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "questions"
+        ],
+        "title": "BoxOut",
+        "type": "object"
+      },
+      "BoxQuestionOut": {
+        "properties": {
+          "closes_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closes At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "closes_at"
+        ],
+        "title": "BoxQuestionOut",
+        "type": "object"
+      },
       "BulkPaymentVerifyIn": {
         "properties": {
           "user_ids": {
@@ -21425,6 +21473,33 @@
           }
         ],
         "summary": "Close Question",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/suggestions/box/": {
+      "get": {
+        "operationId": "community_suggestions_box_get_box",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoxOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Get Box",
         "tags": [
           "community"
         ]
