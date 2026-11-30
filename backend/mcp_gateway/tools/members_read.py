@@ -4,9 +4,16 @@ from typing import Annotated, Any
 from asgiref.sync import sync_to_async
 from community.attendance.analytics import QUALIFYING_WINDOW_DAYS
 from django.utils import timezone
+from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
 from users.api import search_users
-from users.member_search import MemberFilters, MemberSort, members_matching, with_qualifying_count
+from users.member_search import (
+    MemberFilters,
+    MemberSort,
+    members_matching,
+    unknown_roles,
+    with_qualifying_count,
+)
 from users.member_status import count_members_by_status
 from users.models import User
 from users.permissions import PermissionKey
@@ -73,7 +80,7 @@ def members_page(
     PermissionKey.MANAGE_USERS,
     description=(
         "find pda members matching every filter given (filters combine with and), e.g. joined in "
-        "the last 60 days and never signed in, or joined in the last 60 days and never attended. "
+        "the last 60 days and never signed in, or event planners who never attended. "
         "statuses mean the same as in member_totals; by default only members who can sign in "
         "(active and still_onboarding) are listed. joined_within_days uses the same membership "
         "start as new_in_period. attendance uses the members analytics screen's definition: a "
@@ -108,9 +115,11 @@ async def find_members(
         int, Field(ge=0, le=100_000, description="next_offset from the previous page")
     ] = 0,
 ) -> dict[str, Any]:
-    return await sync_to_async(members_page)(
-        filters or MemberFilters(), limit, offset, include_contact, sort
-    )
+    filters = filters or MemberFilters()
+    unknown = await sync_to_async(unknown_roles)(filters.roles or ())
+    if unknown:
+        raise ToolError(f"unknown roles: {', '.join(unknown)}; use list_roles")
+    return await sync_to_async(members_page)(filters, limit, offset, include_contact, sort)
 
 
 @pda_tool(
