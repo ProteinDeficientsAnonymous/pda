@@ -1,3 +1,10 @@
+# [0.308.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.307.0...v0.308.0) (2026-11-30)
+
+
+### Features
+
+* **mcp:** filter find_members by role ([#2734](https://github.com/ProteinDeficientsAnonymous/pda/issues/2734)) ([57e1cc0](https://github.com/ProteinDeficientsAnonymous/pda/commit/57e1cc07bccf93a4206939a0fb3f1ffa3d2a374c))
+
 # [0.307.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.306.1...v0.307.0) (2026-11-29)
 
 
