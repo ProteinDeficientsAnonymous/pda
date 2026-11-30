@@ -7,6 +7,7 @@ from community.attendance.analytics import AttendedEventOut
 from community.events.limited_access import is_limited
 from community.models import AttendanceStatus, EventRSVP
 from community.rsvps.counts import attendance_q, reportable_events_q
+from community.shared import require_permission
 from community.validation import Code, InvalidStateTransition, TransitionFailure, raise_validation
 from config.audit import AuditTarget, AuditTargetType, audit_log
 from config.auth import gated_jwt
@@ -40,23 +41,14 @@ from users.schemas import (
 router = Router()
 
 
-def _require_permission(
-    request, key: PermissionKey, endpoint: str, user_id: str | None = None
-) -> None:
-    if request.auth.has_permission(key):
-        return
-    details = {"endpoint": endpoint, "required_permission": key}
-    target = (
-        AuditTarget(details=details)
-        if user_id is None
-        else AuditTarget(type=AuditTargetType.USER, id=user_id, details=details)
-    )
-    audit_log(logging.WARNING, "permission_denied", request, persist=False, target=target)
-    raise_validation(Code.Perm.DENIED, status_code=403, action=endpoint)
-
-
 def require_manage_users(request, endpoint: str, user_id: str | None = None) -> None:
-    _require_permission(request, PermissionKey.MANAGE_USERS, endpoint, user_id)
+    require_permission(
+        request,
+        PermissionKey.MANAGE_USERS,
+        endpoint=endpoint,
+        target_type=AuditTargetType.USER if user_id is not None else "",
+        target_id=user_id or "",
+    )
 
 
 def _matches_for_non_admin(u: User, q: str, digits: str) -> bool:

@@ -4,6 +4,7 @@ from collections.abc import Callable
 from datetime import date, datetime, time
 from urllib.parse import urlparse
 
+from config.audit import AuditTarget, AuditTargetType, audit_log
 from config.auth import HARD_ACCOUNT_BLOCKS, account_block_code
 from django.conf import settings
 from django.contrib.auth.models import AnonymousUser
@@ -14,6 +15,7 @@ from ninja_jwt.authentication import JWTBaseAuthentication
 from ninja_jwt.exceptions import AuthenticationFailed, TokenError
 from pydantic import BaseModel
 from users.models import User as UserModel
+from users.permissions import PermissionKey
 
 from community.validation import Code, ValidationException, raise_validation
 
@@ -85,6 +87,45 @@ _DISPLAY_NAME_REJECT_RE = re.compile(r'[\d@#$%^&*()+=\[\]{}<>|\\/:;!?~`"]')
 
 
 _DISPLAY_NAME_MAX_LENGTH = 64
+
+
+def require_permission(  # noqa: PLR0913
+    request,
+    *keys: PermissionKey,
+    endpoint: str,
+    action: str | None = None,
+    target_type: AuditTargetType | str = "",
+    target_id: str = "",
+    details: dict | None = None,
+) -> None:
+    """Raise 403 and write a permission_denied audit unless the caller holds any of keys.
+
+    request(HttpRequest): the authenticated request.
+    keys(PermissionKey): permissions that each grant access.
+    endpoint(str): operation name recorded in the audit entry.
+    action(str | None): action param on the error; defaults to endpoint.
+    target_type(AuditTargetType | str): audit target type.
+    target_id(str): audit target id.
+    details(dict | None): extra audit details.
+    """
+    if any(request.auth.has_permission(key) for key in keys):
+        return
+    audit_log(
+        logging.WARNING,
+        "permission_denied",
+        request,
+        persist=False,
+        target=AuditTarget(
+            type=target_type,
+            id=target_id,
+            details={
+                "endpoint": endpoint,
+                "required_permission": keys[0] if len(keys) == 1 else list(keys),
+                **(details or {}),
+            },
+        ),
+    )
+    raise_validation(Code.Perm.DENIED, status_code=403, action=action or endpoint)
 
 
 def validate_display_name(name: str, field: str = "display_name") -> None:

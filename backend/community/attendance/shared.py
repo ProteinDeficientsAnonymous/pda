@@ -1,25 +1,16 @@
-import logging
 from uuid import UUID
 
-from config.audit import AuditTarget, AuditTargetType, audit_log
+from config.audit import AuditTargetType
 from django.db import transaction
 from django.utils import timezone
+from users.permissions import PermissionKey
 
 from community.models import Event, EventRSVP
-from community.validation import Code, raise_validation
+from community.shared import require_permission as check_permission
 
 
-def require_permission(request, action: str, *keys: str) -> None:
-    if any(request.auth.has_permission(key) for key in keys):
-        return
-    audit_log(
-        logging.WARNING,
-        "permission_denied",
-        request,
-        persist=False,
-        target=AuditTarget(type=AuditTargetType.EVENT, id="", details={"action": action}),
-    )
-    raise_validation(Code.Perm.DENIED, status_code=403, action=action)
+def require_permission(request, action: str, *keys: PermissionKey) -> None:
+    check_permission(request, *keys, endpoint=action, target_type=AuditTargetType.EVENT)
 
 
 def upsert_attendance_rsvps(event: Event, marks: dict[UUID, tuple[str, str]]) -> set[UUID]:

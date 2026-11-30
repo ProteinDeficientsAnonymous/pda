@@ -1,8 +1,7 @@
 import logging
 from datetime import datetime, timedelta
 
-from community.shared import ErrorOut
-from community.validation import Code, raise_validation
+from community.shared import ErrorOut, require_permission
 from config.audit import AuditTarget, AuditTargetType, audit_log
 from config.auth import gated_jwt
 from config.ratelimit import rate_limit
@@ -81,16 +80,12 @@ def _blast_out(blast: MemberEmailBlast) -> BlastOut:
 
 
 def _require_permission(request, endpoint: str) -> None:
-    if request.auth.has_permission(PermissionKey.SEND_EMAIL_BLAST):
-        return
-    audit_log(
-        logging.WARNING,
-        "permission_denied",
+    require_permission(
         request,
-        persist=False,
-        target=AuditTarget(type=AuditTargetType.MEMBER_EMAIL_BLAST, details={"endpoint": endpoint}),
+        PermissionKey.SEND_EMAIL_BLAST,
+        endpoint=endpoint,
+        target_type=AuditTargetType.MEMBER_EMAIL_BLAST,
     )
-    raise_validation(Code.Perm.DENIED, status_code=403, action=endpoint)
 
 
 @router.post("preview/", response={200: BlastPreviewOut, **_ERRORS}, auth=gated_jwt)
