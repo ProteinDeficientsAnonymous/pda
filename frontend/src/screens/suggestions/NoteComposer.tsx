@@ -51,8 +51,7 @@ export function NoteComposer({ questionId, placeholder, onSent }: Props) {
         )}
       >
         <div className="overflow-hidden">
-          <div className="bg-paper border-paper-line relative rounded-md border p-3 shadow-(--shadow-sm)">
-            <span className="bg-tape absolute -top-2 left-6 h-4 w-16 -rotate-2 rounded-sm" />
+          <div>
             <Textarea
               label="your note"
               placeholder={placeholder}
@@ -69,9 +68,7 @@ export function NoteComposer({ questionId, placeholder, onSent }: Props) {
               onChange={setAnonymous}
             />
             {anonymous ? (
-              <p className="text-muted-foreground text-xs">
-                include your name if you'd like us to follow up
-              </p>
+              <p className="text-muted text-xs">include your name if you'd like us to follow up</p>
             ) : null}
             {error ? (
               <p role="alert" className="text-destructive mt-1 text-sm">
