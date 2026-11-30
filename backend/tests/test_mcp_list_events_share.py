@@ -16,9 +16,10 @@ pytestmark = pytest.mark.django_db
 def _text(user, **arguments) -> str:
     token = signed_in(user)
     try:
-        result = async_to_sync(pda_mcp.call_tool)("upcoming_events", arguments)
+        arguments = {"share_text": True, **arguments}
+        result = async_to_sync(pda_mcp.call_tool)("list_events", arguments)
         assert result.structured_content is not None
-        return result.structured_content["result"]
+        return result.structured_content["text"]
     finally:
         auth_context_var.reset(token)
 
@@ -34,7 +35,7 @@ def _md(event) -> str:
     return f"{local.month}/{local.day}"
 
 
-def test_upcoming_events_groups_by_club_in_date_order(test_user):
+def test_share_text_groups_by_club_in_date_order(test_user):
     outdoor = Club.objects.create(name="Outdoor Adventures")
     club = {"event_type": EventType.CLUB, "club": outdoor}
     skate = _event(test_user, "Ice skating", 2, location="Prospect Park", **club)
@@ -49,7 +50,7 @@ def test_upcoming_events_groups_by_club_in_date_order(test_user):
     )
 
 
-def test_upcoming_events_skips_community_past_underway_tbd_far_and_drafts(test_user):
+def test_share_text_skips_community_past_underway_tbd_far_and_drafts(test_user):
     _event(test_user, "community", 1, event_type=EventType.COMMUNITY)
     _event(test_user, "past", -3)
     _event(test_user, "underway", -1, end_datetime=timezone.now() + timedelta(days=1))
@@ -59,5 +60,11 @@ def test_upcoming_events_skips_community_past_underway_tbd_far_and_drafts(test_u
         title="tbd", created_by=test_user, datetime_tbd=True, event_type=EventType.OFFICIAL
     )
     _event(test_user, "tbd dated", 2, datetime_tbd=True)
-    assert _text(test_user) == "no upcoming events in the next 14 days"
-    assert "far" in _text(test_user, days=31)
+    assert _text(test_user).startswith("no upcoming events through ")
+    far_end = (timezone.localdate() + timedelta(days=31)).isoformat()
+    assert "far" in _text(test_user, filters={"end": far_end})
+
+
+def test_share_text_leaves_out_your_drafts(test_user):
+    _event(test_user, "draft walk", 1, status=EventStatus.DRAFT)
+    assert "draft walk" not in _text(test_user, filters={"mine": True})
