@@ -1,30 +1,21 @@
 """Admin survey response listing and deletion endpoints."""
 
 import logging
-from datetime import datetime
 from uuid import UUID
 
 from config.audit import AuditTarget, AuditTargetType, audit_log
 from config.auth import gated_jwt
-from django.conf import settings
-from django.utils import timezone
 from ninja import Router
 from ninja.responses import Status
 from users.helpers import visible_display_name
 from users.permissions import PermissionKey
 
 from community.models import Survey, SurveyResponse
-from community.shared import ErrorOut
+from community.shared import ErrorOut, day_only, sort_by_day_then_id
 from community.surveys.schemas import SurveyResponseOut
 from community.validation import Code, raise_validation
 
 router = Router()
-
-
-def day_only(dt: datetime) -> datetime:
-    return timezone.localtime(dt, settings.COMMUNITY_TZ).replace(
-        hour=0, minute=0, second=0, microsecond=0
-    )
 
 
 def ordered_responses(survey: Survey, event_id: UUID | None = None) -> list[SurveyResponse]:
@@ -33,9 +24,7 @@ def ordered_responses(survey: Survey, event_id: UUID | None = None) -> list[Surv
         qs = qs.filter(event_id=event_id)
     responses = list(qs)
     if survey.anonymous:
-        # Exact submit order would let someone who saw a member submit pick out their row.
-        responses.sort(key=lambda r: str(r.id))
-        responses.sort(key=lambda r: day_only(r.submitted_at), reverse=True)
+        sort_by_day_then_id(responses, lambda r: r.submitted_at)
     return responses
 
 

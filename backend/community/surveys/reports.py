@@ -12,9 +12,8 @@ from users.helpers import visible_display_name
 
 from community._question_answers import checkbox_values, is_answer_empty
 from community.models import Survey, SurveyQuestion, SurveyQuestionType, SurveyResponse
-from community.shared import ErrorOut, csv_response, csv_safe
+from community.shared import ErrorOut, csv_response, csv_safe, day_only
 from community.surveys.responses import (
-    day_only,
     load_survey_for_responses,
     ordered_responses,
 )

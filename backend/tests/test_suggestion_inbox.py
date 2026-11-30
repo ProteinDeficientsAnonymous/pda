@@ -97,17 +97,20 @@ def test_anonymous_row_has_day_only_time_and_no_name(api_client, admin_headers):
 def test_order_within_a_day_is_by_id_not_time(api_client, admin_headers):
     author = make_user()
     day = datetime(2026, 3, 3, tzinfo=NY)
-    ids = sorted(uuid.uuid4() for _ in range(2))
-    # lower id gets the later time, so time order would be the reverse of id order
-    Suggestion.objects.create(id=ids[0], body="a", author=author)
-    Suggestion.objects.create(id=ids[1], body="b")
-    Suggestion.objects.filter(pk=ids[0]).update(created_at=day.replace(hour=20))
-    Suggestion.objects.filter(pk=ids[1]).update(created_at=day.replace(hour=9))
+    ids = sorted(uuid.uuid4() for _ in range(3))
+    # same NY day; exact time would give the reverse of id order, and 23:30 NY is already the next UTC day
+    for sid, hour, minute, who in [
+        (ids[0], 9, 0, author),
+        (ids[1], 20, 0, None),
+        (ids[2], 23, 30, author),
+    ]:
+        Suggestion.objects.create(id=sid, body="x", author=who)
+        Suggestion.objects.filter(pk=sid).update(created_at=day.replace(hour=hour, minute=minute))
     older = make_suggestion("old", created_at=day.replace(day=2, hour=23))
 
     got = [r["id"] for r in api_client.get(URL, **admin_headers).json()]
 
-    assert got == [str(ids[0]), str(ids[1]), str(older.id)]
+    assert got == [str(i) for i in ids] + [str(older.id)]
 
 
 @pytest.mark.django_db

@@ -1,5 +1,6 @@
 import logging
 import re
+from collections.abc import Callable
 from datetime import date, datetime, time
 from urllib.parse import urlparse
 
@@ -7,6 +8,7 @@ from config.auth import HARD_ACCOUNT_BLOCKS, account_block_code
 from django.conf import settings
 from django.contrib.auth.models import AnonymousUser
 from django.http import HttpRequest, HttpResponse
+from django.utils import timezone
 from ninja.security import HttpBearer
 from ninja_jwt.authentication import JWTBaseAuthentication
 from ninja_jwt.exceptions import AuthenticationFailed, TokenError
@@ -195,3 +197,16 @@ def authenticated_user(requesting_user) -> "UserModel | None":
 def gated(value, default, visible: bool):
     """Return value if visible, default otherwise."""
     return value if visible else default
+
+
+def day_only(dt: datetime) -> datetime:
+    return timezone.localtime(dt, settings.COMMUNITY_TZ).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+
+
+def sort_by_day_then_id[T](rows: list[T], key: Callable[[T], datetime]) -> list[T]:
+    """Sort newest community day first, ties by id, so exact time never orders anonymous rows."""
+    rows.sort(key=lambda r: str(r.id))  # ty: ignore[unresolved-attribute]
+    rows.sort(key=lambda r: day_only(key(r)), reverse=True)
+    return rows

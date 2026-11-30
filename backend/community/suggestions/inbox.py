@@ -6,10 +6,9 @@ from ninja.responses import Status
 from users.helpers import visible_display_name
 
 from community.models import Suggestion
-from community.shared import ErrorOut
+from community.shared import ErrorOut, day_only, sort_by_day_then_id
 from community.suggestions.helpers import load_question, require_manage_suggestions
 from community.suggestions.schemas import InboxItemOut
-from community.surveys.responses import day_only
 from community.validation import Code, raise_validation
 
 router = Router()
@@ -44,8 +43,6 @@ def list_inbox(request, question_id: str | None = None):
         except ValueError:
             raise_validation(Code.Suggestion.QUESTION_NOT_FOUND, status_code=404)
         rows = rows.filter(question=load_question(parsed))
-    ordered = list(rows)
-    # Exact time would let named rows bracket an anonymous one and unmask it.
-    ordered.sort(key=lambda r: str(r.id))
-    ordered.sort(key=lambda r: day_only(r.created_at), reverse=True)
+    # Whole inbox, named rows included: exact time would let them bracket an anonymous one.
+    ordered = sort_by_day_then_id(list(rows), lambda r: r.created_at)
     return Status(200, [_inbox_out(s, request.auth) for s in ordered])
