@@ -7,6 +7,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from community.field_limits import FieldLimit
+from community.models.choices import RecapItemStatus
 
 if TYPE_CHECKING:
     from django.db.models import Manager
@@ -75,3 +76,46 @@ class Suggestion(models.Model):
     class Meta:
         app_label = "community"
         ordering = ["-created_at"]
+
+
+class Recap(models.Model):
+    if TYPE_CHECKING:
+        question_id: uuid.UUID | None
+        posted_by_id: uuid.UUID | None
+        items: "Manager[RecapItem]"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    question = models.OneToOneField(
+        SuggestionQuestion,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="recap",
+    )
+    intro = models.TextField(max_length=FieldLimit.SUGGESTION_RECAP_INTRO, blank=True, default="")
+    posted_by = models.ForeignKey(
+        "users.User",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    posted_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        app_label = "community"
+        constraints = [
+            models.CheckConstraint(condition=Q(question__isnull=False), name="recap_has_target")
+        ]
+
+
+class RecapItem(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    recap = models.ForeignKey(Recap, on_delete=models.CASCADE, related_name="items")
+    text = models.CharField(max_length=FieldLimit.SHORT_TEXT)
+    status = models.CharField(max_length=20, choices=RecapItemStatus.choices)
+    display_order = models.PositiveIntegerField()
+
+    class Meta:
+        app_label = "community"
+        ordering = ["display_order"]

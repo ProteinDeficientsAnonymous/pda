@@ -24,6 +24,7 @@ from community.models.choices import (
     PlanningSlotKind,
     PollAvailability,
     QuestionType,
+    RecapItemStatus,
     RejectionReason,
     ReserveEntryKind,
     RsvpQuestionType,
@@ -79,7 +80,7 @@ from community.models.planning import (
 from community.models.poll import EventPoll, PollOption, PollVote
 from community.models.reserve import ReserveEntry
 from community.models.speech import EventSpeech, SpeechTemplate
-from community.models.suggestion import Suggestion, SuggestionQuestion
+from community.models.suggestion import Recap, RecapItem, Suggestion, SuggestionQuestion
 from community.models.survey import (
     Survey,
     SurveyQuestion,
@@ -127,6 +128,9 @@ __all__ = [
     "RsvpQuestionType",
     "EventRsvpQuestion",
     "RSVPStatus",
+    "RecapItemStatus",
+    "Recap",
+    "RecapItem",
     "CancelReason",
     "ShowIfOperator",
     "SurveyQuestionType",
