@@ -1,19 +1,26 @@
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import date, datetime, time, timedelta
+from enum import StrEnum
 from typing import Annotated, Any
 
 from asgiref.sync import sync_to_async
 from community.events.crud import get_event as get_event_view
 from community.events.crud import list_events as list_events_view
 from community.events.description_templates import get_event_description_templates
-from community.events.listing import EventListQuery, hosted_events_q
+from community.events.listing import (
+    EventListQuery,
+    filter_window,
+    hosted_events_q,
+    visible_events,
+)
 from community.events.tags import list_event_tags as list_event_tags_view
-from community.models import Event, EventType
+from community.models import Event, EventFormat, EventType
 from community.models.event import is_past_q
 from django.conf import settings
-from django.db.models import BooleanField, Case, F, When
+from django.db.models import BooleanField, Case, F, QuerySet
+from django.db.models import When as When_
 from django.utils import timezone
-from pydantic import Field
+from pydantic import BaseModel, Field
 from pydantic_core import to_jsonable_python
 from users.models import User
 
@@ -23,7 +30,7 @@ from mcp_gateway.view_calls import call_view
 
 _SUMMARY_FIELDS = (
     *("slug", "title", "status", "event_type", "visibility"),
-    *("start_datetime", "end_datetime", "datetime_tbd", "is_past"),
+    *("event_format", "start_datetime", "end_datetime", "datetime_tbd", "is_past"),
 )
 
 
@@ -37,17 +44,57 @@ def _summary(event: Event) -> dict[str, Any]:
     return {**to_jsonable_python(row), "url": _event_url(row), "tags": tags}
 
 
-def my_events(user: User, include_past: bool, limit: int, offset: int) -> list[dict[str, Any]]:
+class When(StrEnum):
+    UPCOMING = "upcoming"
+    PAST = "past"
+    ALL = "all"
+
+
+class EventFilters(BaseModel):
+    mine: bool = Field(False, description="only events you created or co-host, drafts included")
+    when: When = Field(When.UPCOMING, description="upcoming (and tbd), past, or all")
+    event_type: EventType | None = Field(None, description="official, community or club")
+    event_format: EventFormat | None = Field(None, description="e.g. walk or restaurant")
+    start: date | None = Field(None, description="first day to include")
+    end: date | None = Field(None, description="last day to include")
+
+
+def _day_start(day: date) -> datetime:
+    return datetime.combine(day, time.min, tzinfo=settings.COMMUNITY_TZ)
+
+
+def _filtered(user: User, f: EventFilters) -> QuerySet[Event]:
+    now = timezone.now()
+    if f.mine:
+        rows = Event.objects.filter(hosted_events_q(user, upcoming=f.when == When.UPCOMING))
+    else:
+        rows = visible_events(user)
+        if f.when == When.UPCOMING:
+            rows = rows.filter(~is_past_q(now))
+    if f.when == When.PAST:
+        rows = rows.filter(is_past_q(now))
+    if f.event_type:
+        rows = rows.filter(event_type=f.event_type)
+    if f.event_format:
+        rows = rows.filter(event_format=f.event_format)
+    end = _day_start(f.end + timedelta(days=1)) if f.end else None
+    start = _day_start(f.start) if f.start else None
+    return filter_window(rows, start, end, include_imported=True)
+
+
+def events_page(user: User, f: EventFilters, limit: int, offset: int) -> list[Event]:
     """Upcoming first, undated (tbd) last, then past newest first; id breaks ties for paging."""
     past = Case(
-        When(is_past_q(timezone.now()), then=True), default=False, output_field=BooleanField()
+        When_(is_past_q(timezone.now()), then=True), default=False, output_field=BooleanField()
     )
     rows = (
-        Event.objects.filter(hosted_events_q(user, upcoming=not include_past))
+        _filtered(user, f)
         .annotate(
             listed_past=past,
-            upcoming_start=Case(When(listed_past=False, datetime_tbd=False, then="start_datetime")),
-            past_start=Case(When(listed_past=True, then="start_datetime")),
+            upcoming_start=Case(
+                When_(listed_past=False, datetime_tbd=False, then="start_datetime")
+            ),
+            past_start=Case(When_(listed_past=True, then="start_datetime")),
         )
         .order_by(
             "listed_past",
@@ -57,36 +104,34 @@ def my_events(user: User, include_past: bool, limit: int, offset: int) -> list[d
         )
         .prefetch_related("tags")
     )
-    return [_summary(e) for e in rows[offset : offset + limit + 1]]
+    return list(rows[offset : offset + limit + 1])
 
 
 @pda_tool(
     description=(
-        "list events you host (created or co-host), including your drafts, upcoming first, "
-        "undated (tbd) last. use it to find an event's id before reading or editing it. "
-        "results are paged: only fetch the next page (offset=next_offset) if the event you need "
-        "isn't on this one."
+        "list events on the calendar as the website shows them to you, upcoming first, undated "
+        "(tbd) last, past newest first. filter to events you host (mine, including your drafts), "
+        "upcoming or past, an event type or format, or a date range. use it to find an event's id. "
+        "results are paged: only fetch the next page (offset=next_offset) if you need more."
     )
 )
-async def list_my_events(
-    include_past: Annotated[
-        bool, Field(description="also list past published events, newest first after upcoming")
-    ] = False,
+async def list_events(
+    filters: EventFilters | None = None,
     limit: Annotated[int, Field(ge=1, le=50, description="events per page")] = 20,
     offset: Annotated[int, Field(ge=0, description="next_offset from the previous page")] = 0,
 ) -> dict[str, Any]:
-    rows = await sync_to_async(my_events)(await current_user(), include_past, limit, offset)
-    return {
-        "events": rows[:limit],
-        "next_offset": offset + limit if len(rows) > limit else None,
-    }
+    filters = filters or EventFilters()
+    user = await current_user()
+    rows = await sync_to_async(events_page)(user, filters, limit, offset)
+    next_offset = offset + limit if len(rows) > limit else None
+    return {"events": [_summary(e) for e in rows[:limit]], "next_offset": next_offset}
 
 
 @pda_tool(
     description="read one event's full details by id or slug, as the website shows them to you"
 )
 async def get_event(
-    event: Annotated[str, Field(description="event id (uuid) or slug, e.g. from list_my_events")],
+    event: Annotated[str, Field(description="event id (uuid) or slug, e.g. from list_events")],
 ) -> dict[str, Any]:
     body = await call_view(get_event_view, await current_user(), event_id=event)
     return {**body, "url": _event_url(body)}
