@@ -5,14 +5,8 @@ from typing import Annotated, Any
 
 from asgiref.sync import sync_to_async
 from community.events.crud import get_event as get_event_view
-from community.events.crud import list_events as list_events_view
 from community.events.description_templates import get_event_description_templates
-from community.events.listing import (
-    EventListQuery,
-    filter_window,
-    hosted_events_q,
-    visible_events,
-)
+from community.events.listing import filter_window, hosted_events_q, visible_events
 from community.events.tags import list_event_tags as list_event_tags_view
 from community.models import Event, EventFormat, EventType
 from community.models.event import is_past_q
@@ -44,6 +38,9 @@ def _summary(event: Event) -> dict[str, Any]:
     return {**to_jsonable_python(row), "url": _event_url(row), "tags": tags}
 
 
+_SHARED_TYPES = (EventType.OFFICIAL, EventType.CLUB)
+
+
 class When(StrEnum):
     UPCOMING = "upcoming"
     PAST = "past"
@@ -63,7 +60,7 @@ def _day_start(day: date) -> datetime:
     return datetime.combine(day, time.min, tzinfo=settings.COMMUNITY_TZ)
 
 
-def _filtered(user: User, f: EventFilters) -> QuerySet[Event]:
+def _filtered(user: User, f: EventFilters, share: bool) -> QuerySet[Event]:
     now = timezone.now()
     if f.mine:
         rows = Event.objects.filter(hosted_events_q(user, upcoming=f.when == When.UPCOMING))
@@ -75,6 +72,10 @@ def _filtered(user: User, f: EventFilters) -> QuerySet[Event]:
         rows = rows.filter(is_past_q(now))
     if f.event_type:
         rows = rows.filter(event_type=f.event_type)
+    if share:
+        rows = rows.filter(
+            event_type__in=_SHARED_TYPES, datetime_tbd=False, start_datetime__gte=now
+        )
     if f.event_format:
         rows = rows.filter(event_format=f.event_format)
     end = _day_start(f.end + timedelta(days=1)) if f.end else None
@@ -82,13 +83,15 @@ def _filtered(user: User, f: EventFilters) -> QuerySet[Event]:
     return filter_window(rows, start, end, include_imported=True)
 
 
-def events_page(user: User, f: EventFilters, limit: int, offset: int) -> list[Event]:
+def events_page(
+    user: User, f: EventFilters, limit: int, offset: int, share: bool = False
+) -> list[Event]:
     """Upcoming first, undated (tbd) last, then past newest first; id breaks ties for paging."""
     past = Case(
         When_(is_past_q(timezone.now()), then=True), default=False, output_field=BooleanField()
     )
     rows = (
-        _filtered(user, f)
+        _filtered(user, f, share)
         .annotate(
             listed_past=past,
             upcoming_start=Case(
@@ -102,9 +105,19 @@ def events_page(user: User, f: EventFilters, limit: int, offset: int) -> list[Ev
             F("past_start").desc(nulls_first=True),
             "id",
         )
+        .select_related("club")
         .prefetch_related("tags")
     )
     return list(rows[offset : offset + limit + 1])
+
+
+_SHARE_DAYS = 14
+
+
+def _shareable(f: EventFilters) -> EventFilters:
+    """Dated official and club events that haven't started; the next two weeks unless end is set."""
+    end = f.end or timezone.localdate(timezone=settings.COMMUNITY_TZ) + timedelta(days=_SHARE_DAYS)
+    return f.model_copy(update={"when": When.UPCOMING, "end": end})
 
 
 @pda_tool(
@@ -112,18 +125,27 @@ def events_page(user: User, f: EventFilters, limit: int, offset: int) -> list[Ev
         "list events on the calendar as the website shows them to you, upcoming first, undated "
         "(tbd) last, past newest first. filter to events you host (mine, including your drafts), "
         "upcoming or past, an event type or format, or a date range. use it to find an event's id. "
+        "share_text=true returns ready-to-share text instead: dated official and club events that "
+        "haven't started, through end (default two weeks out), grouped by club (official ones "
+        "under 'Official'); print it as is. "
         "results are paged: only fetch the next page (offset=next_offset) if you need more."
     )
 )
 async def list_events(
     filters: EventFilters | None = None,
+    share_text: Annotated[bool, Field(description="return shareable text, not rows")] = False,
     limit: Annotated[int, Field(ge=1, le=50, description="events per page")] = 20,
     offset: Annotated[int, Field(ge=0, description="next_offset from the previous page")] = 0,
 ) -> dict[str, Any]:
     filters = filters or EventFilters()
+    if share_text:
+        filters = _shareable(filters)
     user = await current_user()
-    rows = await sync_to_async(events_page)(user, filters, limit, offset)
+    rows = await sync_to_async(events_page)(user, filters, limit, offset, share_text)
     next_offset = offset + limit if len(rows) > limit else None
+    if share_text:
+        text = format_upcoming(rows[:limit]) or f"no upcoming events through {filters.end}"
+        return {"text": text, "next_offset": next_offset}
     return {"events": [_summary(e) for e in rows[:limit]], "next_offset": next_offset}
 
 
@@ -156,54 +178,19 @@ async def get_official_event_templates() -> dict[str, Any]:
     return {name: {"text": text, "slots": template_slots(text)} for name, text in templates.items()}
 
 
-def _group_name(event: dict[str, Any], clubs: dict[str, str | None]) -> str:
-    return clubs.get(event["id"]) or EventType(event["event_type"]).label
+def _event_lines(event: Event) -> list[str]:
+    day = event.start_datetime.astimezone(settings.COMMUNITY_TZ)
+    where = f" @ {event.location}" if event.location else ""
+    return [
+        f"{day.month}/{day.day} {event.title}{where}",
+        _event_url({"slug": event.slug, "id": event.id}),
+    ]
 
 
-_SHARED_TYPES = (EventType.OFFICIAL, EventType.CLUB)
-
-
-def _is_shareable(event: dict[str, Any], now: datetime) -> bool:
-    """Dated official and club events that haven't started yet."""
-    if event["event_type"] not in _SHARED_TYPES or event["datetime_tbd"]:
-        return False
-    return datetime.fromisoformat(event["start_datetime"]) >= now
-
-
-def _event_lines(event: dict[str, Any]) -> list[str]:
-    day = datetime.fromisoformat(event["start_datetime"]).astimezone(settings.COMMUNITY_TZ)
-    where = f" @ {event['location']}" if event["location"] else ""
-    return [f"{day.month}/{day.day} {event['title']}{where}", _event_url(event)]
-
-
-def format_upcoming(events: list[dict[str, Any]], clubs: dict[str, str | None]) -> str:
+def format_upcoming(events: list[Event]) -> str:
     """One block per club, or 'Official', in date order: a header, then date lines + urls."""
     groups: dict[str, list[str]] = defaultdict(list)
     for event in events:
-        groups[_group_name(event, clubs)].extend(_event_lines(event))
+        name = event.club.name if event.club else EventType(event.event_type).label
+        groups[name].extend(_event_lines(event))
     return "\n\n".join("\n".join([name, *lines]) for name, lines in groups.items())
-
-
-def _club_names(event_ids: list[str]) -> dict[str, str | None]:
-    rows = Event.objects.filter(id__in=event_ids).values_list("id", "club__name")
-    return {str(event_id): name for event_id, name in rows}
-
-
-@pda_tool(
-    description=(
-        "list upcoming dated official and club events as ready-to-share text, grouped by club "
-        "(official events under 'Official'): a group name, then 'm/d title @ location' and the "
-        "event's link. print the text as is."
-    )
-)
-async def upcoming_events(
-    days: Annotated[int, Field(ge=1, le=90, description="how many days ahead to include")] = 14,
-) -> str:
-    now = timezone.now()
-    params = EventListQuery(upcoming=True, end=now + timedelta(days=days))
-    listed = await call_view(list_events_view, await current_user(), params=params)
-    events = [e for e in listed if _is_shareable(e, now)]
-    if not events:
-        return f"no upcoming events in the next {days} days"
-    clubs = await sync_to_async(_club_names)([e["id"] for e in events])
-    return format_upcoming(events, clubs)
