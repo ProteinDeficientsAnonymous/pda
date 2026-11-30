@@ -6,7 +6,7 @@ from datetime import timedelta
 import icalendar
 from config.auth import gated_jwt
 from django.conf import settings
-from django.db.models import Prefetch, Q
+from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
 from django.utils import timezone
 from ninja import Router
@@ -15,14 +15,13 @@ from pydantic import BaseModel
 from users.models import CalendarFeedScope
 from users.models import User as UserModel
 
-from community.events.helpers import can_see_invite_only, event_co_host_ids
 from community.events.limited_access import event_viewer_for, is_limited, limited_access_event_q
+from community.events.listing import filter_invite_only
 from community.events.read_visibility import enforce_event_read_visibility
 from community.models import (
     DEFAULT_EVENT_DURATION,
     Event,
     EventStatus,
-    PageVisibility,
     RSVPStatus,
     event_lookup_q,
 )
@@ -89,11 +88,7 @@ def _feed_events(user: UserModel):
             is_legacy=False,
         )
         .select_related("created_by")
-        .prefetch_related(
-            "co_hosts",
-            # Only the subscriber's own invite matters for the invite-only check.
-            Prefetch("invited_users", queryset=UserModel.objects.filter(pk=user.pk).only("pk")),
-        )
+        .prefetch_related("co_hosts")
         .order_by("start_datetime")
     )
 
@@ -122,7 +117,7 @@ def _feed_events(user: UserModel):
     if is_limited(user):
         events = events.filter(limited_access_event_q())
 
-    return events
+    return filter_invite_only(events, user, EventStatus.ACTIVE)
 
 
 def _feed_user(token: str):
@@ -149,11 +144,6 @@ def calendar_feed(request, token: str = ""):
     cal.add("x-wr-calname", "PDA Events")
 
     for event in _feed_events(user):
-        if event.visibility == PageVisibility.INVITE_ONLY:
-            co_host_ids = event_co_host_ids(event)
-            invited_user_ids = {str(u.id) for u in event.invited_users.all()}
-            if not can_see_invite_only(user, co_host_ids, invited_user_ids, event.created_by_id):
-                continue
         is_authed = event_viewer_for(user, event) is not None
         cal.add_component(_build_vevent(event, request, is_authed=is_authed))
     cal.add_missing_timezones()
