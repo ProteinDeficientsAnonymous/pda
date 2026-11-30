@@ -61,7 +61,7 @@ export function NoteComposer({ questionId, placeholder, onSent }: Props) {
               onChange={(e) => {
                 setBody(e.target.value);
               }}
-              className="bg-paper border-paper-line leading-7"
+              className="bg-paper border-paper-line bg-[linear-gradient(transparent_27px,var(--color-paper-line)_27px)] bg-size-[100%_28px] bg-local bg-position-[0_8px] leading-7"
             />
             <Toggle
               label={anonymous ? 'keep it anonymous' : 'include my name'}
