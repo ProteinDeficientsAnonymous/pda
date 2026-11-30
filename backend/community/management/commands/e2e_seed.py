@@ -4,6 +4,7 @@ import secrets
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
+from django.conf import settings
 from django.core.cache import caches
 from django.core.management.base import BaseCommand
 from django.db import connection
@@ -27,8 +28,12 @@ from community.models import (
     JoinFormQuestion,
     JoinRequest,
     PageVisibility,
+    Recap,
+    RecapItem,
+    RecapItemStatus,
     RsvpQuestionType,
     RSVPStatus,
+    SuggestionQuestion,
     Survey,
     SurveyQuestion,
     SurveyQuestionType,
@@ -184,10 +189,36 @@ def _screen_user(**fields) -> User:
     return user
 
 
+def _seed_suggestion_questions() -> None:
+    SuggestionQuestion.objects.all().delete()
+    SuggestionQuestion.objects.create(text="what would make our potlucks easier?")
+    SuggestionQuestion.objects.create(
+        text="which new events should we try?",
+        closes_at=datetime(2099, 12, 15, 17, tzinfo=settings.COMMUNITY_TZ),
+    )
+    closed = SuggestionQuestion.objects.create(
+        text="how can we welcome newcomers better?",
+        closes_at=datetime(2026, 1, 1, tzinfo=settings.COMMUNITY_TZ),
+    )
+    recap = Recap.objects.create(
+        question=closed,
+        intro="thank you all. here is what we heard and where it stands.",
+        posted_at=datetime(2026, 1, 5, 12, tzinfo=settings.COMMUNITY_TZ),
+    )
+    items = (
+        ("a buddy for first-timers", RecapItemStatus.THINKING),
+        ("name tags at every event", RecapItemStatus.TRYING),
+        ("a welcome message in the group chat", RecapItemStatus.DONE),
+    )
+    for order, (text, status) in enumerate(items):
+        RecapItem.objects.create(recap=recap, text=text, status=status, display_order=order)
+
+
 def _seed_member_screens() -> dict:
     # Login is capped at 5/minute per IP. Pytest's database has no cache table.
     if "django_cache" in connection.introspection.table_names():
         caches["ratelimit"].clear()
+    _seed_suggestion_questions()
     Event.objects.filter(slug__in=_SCREEN_SLUGS).delete()
     now = timezone.now()
     potluck_at = month_end(now)
