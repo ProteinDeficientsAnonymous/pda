@@ -1,3 +1,11 @@
+# [0.309.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.308.0...v0.309.0) (2026-11-30)
+
+
+### Features
+
+* **mcp:** add list_events tool with mine, past and type filters ([#2735](https://github.com/ProteinDeficientsAnonymous/pda/issues/2735)) ([e8bdcae](https://github.com/ProteinDeficientsAnonymous/pda/commit/e8bdcae0f5e03a569860547a57a87d6ce73f4072))
+* **mcp:** fold upcoming_events into list_events share_text ([#2736](https://github.com/ProteinDeficientsAnonymous/pda/issues/2736)) ([869485f](https://github.com/ProteinDeficientsAnonymous/pda/commit/869485fc669ca0a43a9a10c26305fe5d0ffe0707))
+
 # [0.308.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.307.0...v0.308.0) (2026-11-30)
 
 
