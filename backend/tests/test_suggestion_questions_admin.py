@@ -172,7 +172,7 @@ def test_close_sets_closed_and_is_idempotent(
     assert second.status_code == 200
     q.refresh_from_db()
     assert q.closes_at == first_closes
-    assert AuditLogEntry.objects.filter(action="suggestion_question_closed").count() >= 1
+    assert AuditLogEntry.objects.filter(action="suggestion_question_closed").count() == 1
 
 
 @pytest.mark.django_db
@@ -191,3 +191,14 @@ def test_patch_and_close_member_is_403(api_client):
     resp = api_client.patch(_item_url(q), {"text": "x"}, content_type="application/json", **headers)
     assert resp.status_code == 403
     assert api_client.post(_item_url(q, "close/"), **headers).status_code == 403
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("body", [{"text": None}, {}])
+def test_patch_null_text_or_empty_body_is_422(api_client, admin_headers, body):
+    q = SuggestionQuestion.objects.create(text="keep")
+    resp = api_client.patch(_item_url(q), body, content_type="application/json", **admin_headers)
+    assert resp.status_code == 422
+    q.refresh_from_db()
+    assert q.text == "keep"
+    assert not AuditLogEntry.objects.filter(action="suggestion_question_updated").exists()

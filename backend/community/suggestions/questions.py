@@ -84,13 +84,11 @@ def create_question(request, payload: QuestionIn):
 def update_question(request, question_id: UUID, payload: QuestionPatchIn):
     require_manage_suggestions(request, "update_question", str(question_id))
     changes = payload.model_dump(exclude_unset=True)
-    if changes.get("text") is None:
-        changes.pop("text", None)
     with transaction.atomic():
         question = load_question(question_id, for_update=True)
         for field, value in changes.items():
             setattr(question, field, value)
-        question.save(update_fields=list(changes) or None)
+        question.save(update_fields=list(changes))
     audit_log(
         logging.INFO,
         "suggestion_question_updated",

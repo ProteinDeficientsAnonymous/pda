@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, StringConstraints, model_validator
 
 from community.field_limits import FieldLimit
 
@@ -26,6 +26,14 @@ class QuestionPatchIn(BaseModel):
         | None
     ) = None
     closes_at: datetime | None = None
+
+    @model_validator(mode="after")
+    def _check_patch(self):
+        if not self.model_fields_set:
+            raise ValueError("at least one field is required")
+        if "text" in self.model_fields_set and self.text is None:
+            raise ValueError("text cannot be null")
+        return self
 
 
 class AdminQuestionOut(BaseModel):
