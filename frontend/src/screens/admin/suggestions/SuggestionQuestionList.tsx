@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { extractApiErrorOr } from '@/api/apiErrors';
@@ -11,14 +12,18 @@ import { useConfirm } from '@/components/ui/useConfirm';
 import { ContentError, ContentLoading } from '@/screens/public/ContentContainer';
 import { formatEventTime } from '@/utils/datetime';
 
+import { SuggestionQuestionDialog } from './SuggestionQuestionDialog';
+
 function Section({
   title,
   questions,
   onClose,
+  onEdit,
 }: {
   title: string;
   questions: AdminQuestion[];
   onClose?: (q: AdminQuestion) => void;
+  onEdit: (q: AdminQuestion) => void;
 }) {
   return (
     <section>
@@ -41,16 +46,26 @@ function Section({
                   · {q.suggestionCount} {q.suggestionCount === 1 ? 'note' : 'notes'}
                 </p>
               </div>
-              {onClose ? (
+              <div className="flex gap-2">
                 <Button
                   variant="secondary"
                   onClick={() => {
-                    onClose(q);
+                    onEdit(q);
                   }}
                 >
-                  close now
+                  edit
                 </Button>
-              ) : null}
+                {onClose ? (
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      onClose(q);
+                    }}
+                  >
+                    close now
+                  </Button>
+                ) : null}
+              </div>
             </li>
           ))}
         </ul>
@@ -63,6 +78,7 @@ export function SuggestionQuestionList() {
   const { data: questions = [], isPending, isError } = useSuggestionQuestions();
   const close = useCloseSuggestionQuestion();
   const { confirm, element: confirmElement } = useConfirm();
+  const [dialog, setDialog] = useState<{ existing?: AdminQuestion } | null>(null);
 
   async function askClose(q: AdminQuestion) {
     const ok = await confirm({
@@ -85,14 +101,39 @@ export function SuggestionQuestionList() {
 
   return (
     <div className="flex flex-col gap-6">
+      <div>
+        <Button
+          onClick={() => {
+            setDialog({});
+          }}
+        >
+          add question
+        </Button>
+      </div>
       <Section
         title="open"
         questions={questions.filter((q) => q.isOpen)}
         onClose={(q) => {
           void askClose(q);
         }}
+        onEdit={(q) => {
+          setDialog({ existing: q });
+        }}
       />
-      <Section title="closed" questions={questions.filter((q) => !q.isOpen)} />
+      <Section
+        title="closed"
+        questions={questions.filter((q) => !q.isOpen)}
+        onEdit={(q) => {
+          setDialog({ existing: q });
+        }}
+      />
+      <SuggestionQuestionDialog
+        open={dialog !== null}
+        existing={dialog?.existing}
+        onClose={() => {
+          setDialog(null);
+        }}
+      />
       {confirmElement}
     </div>
   );

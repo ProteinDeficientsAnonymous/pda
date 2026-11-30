@@ -22,6 +22,8 @@ let data: AdminQuestion[];
 vi.mock('@/api/suggestionsAdmin', () => ({
   useSuggestionQuestions: () => ({ data, isPending: false, isError: false }),
   useCloseSuggestionQuestion: () => ({ mutateAsync }),
+  useCreateSuggestionQuestion: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useUpdateSuggestionQuestion: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
 describe('SuggestionQuestionList', () => {
@@ -42,6 +44,16 @@ describe('SuggestionQuestionList', () => {
     expect(screen.getByText(/1 note\b/)).toBeInTheDocument();
     expect(screen.getByText(/no close date/)).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'close now' })).toHaveLength(1);
+  });
+
+  it('opens the dialog to add and to edit', async () => {
+    render(<SuggestionQuestionList />);
+    await userEvent.click(screen.getByRole('button', { name: 'add question' }));
+    expect(screen.getByRole('dialog', { name: 'add question' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'cancel' }));
+    expect(screen.getAllByRole('button', { name: 'edit' })).toHaveLength(2);
+    await userEvent.click(screen.getAllByRole('button', { name: 'edit' })[0]!);
+    expect(screen.getByLabelText('question')).toHaveValue('what to cook?');
   });
 
   it('closes only after confirming', async () => {
