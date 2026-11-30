@@ -234,7 +234,7 @@ def _can_see_guests(requesting_user, viewer_is_cohost: bool, my_rsvp_status: str
 def can_see_invite_only(
     user, co_host_ids: set[str], invited_user_ids: set[str], created_by_id
 ) -> bool:
-    """Invite-only visibility from already-loaded id sets (calendar feed)."""
+    """Invite-only visibility from already-loaded id sets."""
     if user is None:
         return False
     if created_by_id is not None and str(user.pk) == str(created_by_id):

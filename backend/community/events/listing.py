@@ -21,10 +21,13 @@ from community.events.price import price_text
 from community.events.schemas import EventListOut
 from community.models import (
     DEFAULT_EVENT_DURATION,
+    CoHostInviteStatus,
     Event,
+    EventCoHostInvite,
     EventRSVP,
     EventStatus,
     PageVisibility,
+    RSVPStatus,
 )
 from community.models.event import is_past_q
 from community.rsvps.counts import (
@@ -61,6 +64,22 @@ def list_count_annotations():
 def _viewer_is_invited(auth_user) -> Exists:
     return Exists(
         Event.invited_users.through.objects.filter(event_id=OuterRef("pk"), user_id=auth_user.pk)
+    )
+
+
+def _viewer_is_cohost_invitee(auth_user) -> Exists:
+    return Exists(
+        EventCoHostInvite.objects.filter(
+            event_id=OuterRef("pk"), user_id=auth_user.pk, status=CoHostInviteStatus.PENDING
+        )
+    )
+
+
+def _viewer_has_rsvp(auth_user) -> Exists:
+    return Exists(
+        EventRSVP.objects.filter(event_id=OuterRef("pk"), user_id=auth_user.pk).exclude(
+            status=RSVPStatus.REMOVED
+        )
     )
 
 
@@ -101,6 +120,8 @@ def filter_invite_only(events, auth_user, status: str):
         ~Q(visibility=PageVisibility.INVITE_ONLY)
         | hosted_by_q(auth_user)
         | _viewer_is_invited(auth_user)
+        | _viewer_is_cohost_invitee(auth_user)
+        | _viewer_has_rsvp(auth_user)
     )
 
 
