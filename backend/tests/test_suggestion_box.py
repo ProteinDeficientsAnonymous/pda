@@ -4,13 +4,14 @@ from datetime import timedelta
 
 import pytest
 from audit.models import AuditLogEntry
-from community.models import Suggestion, SuggestionQuestion
+from community.models import Recap, RecapItem, Suggestion, SuggestionQuestion
 from community.validation import Code
 from django.utils import timezone
 from users.models import MembershipStatus
 
 from tests._asserts import assert_error_code
 from tests._auth import auth_headers_for
+from tests._query_counts import assert_constant_queries
 from tests._users import make_user
 
 URL = "/api/community/suggestions/box/"
@@ -53,6 +54,45 @@ class TestGetBox:
     def test_limited_user_can_read(self, api_client):
         user = make_user(membership_status=MembershipStatus.TENTATIVE)
         assert api_client.get(URL, **auth_headers_for(user)).status_code == 200
+
+
+def _recap(question, intro="thanks"):
+    recap = Recap.objects.create(question=question, intro=intro)
+    RecapItem.objects.create(recap=recap, text="done", status="done", display_order=0)
+    return recap
+
+
+@pytest.mark.django_db
+class TestBoxRecaps:
+    def test_shows_recap_of_closed_question(self, api_client, headers):
+        q = SuggestionQuestion.objects.create(
+            text="old", closes_at=timezone.now() - timedelta(days=1)
+        )
+        _recap(q)
+        recaps = api_client.get(URL, **headers).json()["recaps"]
+        assert [r["question_text"] for r in recaps] == ["old"]
+        assert recaps[0]["items"] == [{"text": "done", "status": "done"}]
+
+    def test_reopened_question_hides_recap(self, api_client, headers):
+        q = SuggestionQuestion.objects.create(
+            text="old", closes_at=timezone.now() - timedelta(days=1)
+        )
+        _recap(q)
+        q.closes_at = timezone.now() + timedelta(days=1)
+        q.save()
+        assert api_client.get(URL, **headers).json()["recaps"] == []
+
+    def test_recaps_newest_first_and_constant_queries(self, api_client, headers):
+        def grow(n):
+            for i in range(n):
+                q = SuggestionQuestion.objects.create(
+                    text=f"q{i}", closes_at=timezone.now() - timedelta(days=1)
+                )
+                _recap(q)
+
+        assert_constant_queries(api_client, URL, grow, headers)
+        posted = [r["posted_at"] for r in api_client.get(URL, **headers).json()["recaps"]]
+        assert posted == sorted(posted, reverse=True)
 
 
 def _post(api_client, headers, payload):

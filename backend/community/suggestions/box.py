@@ -4,13 +4,14 @@ from config.audit import AuditTarget, AuditTargetType, audit_log, mark_request_a
 from config.auth import gated_jwt
 from django.db import transaction
 from django.db.models import F
+from django.utils import timezone
 from ninja import Router
 from ninja.responses import Status
 
 from community.field_limits import FieldLimit
-from community.models import Suggestion, SuggestionQuestion
+from community.models import Recap, Suggestion, SuggestionQuestion
 from community.shared import ErrorOut
-from community.suggestions.helpers import load_question
+from community.suggestions.helpers import load_question, recap_out
 from community.suggestions.schemas import BoxOut, BoxQuestionOut, SuggestionIn
 from community.validation import Code, raise_validation
 
@@ -24,12 +25,19 @@ def get_box(request):
     questions = SuggestionQuestion.objects.open().order_by(
         F("closes_at").asc(nulls_last=True), "created_at"
     )
+    recaps = (
+        Recap.objects.filter(question__closes_at__lte=timezone.now())
+        .select_related("question")
+        .prefetch_related("items")
+        .order_by("-posted_at")
+    )
     return Status(
         200,
         BoxOut(
             questions=[
                 BoxQuestionOut(id=q.id, text=q.text, closes_at=q.closes_at) for q in questions
-            ]
+            ],
+            recaps=[recap_out(r) for r in recaps],
         ),
     )
 

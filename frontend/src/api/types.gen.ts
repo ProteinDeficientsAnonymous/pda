@@ -3218,6 +3218,7 @@ export interface components {
             id: string;
             /** Is Open */
             is_open: boolean;
+            recap?: components["schemas"]["RecapOut"] | null;
             /** Suggestion Count */
             suggestion_count: number;
             /** Text */
@@ -3575,6 +3576,8 @@ export interface components {
         BoxOut: {
             /** Questions */
             questions: components["schemas"]["BoxQuestionOut"][];
+            /** Recaps */
+            recaps: components["schemas"]["RecapOut"][];
         };
         /** BoxQuestionOut */
         BoxQuestionOut: {

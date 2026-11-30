@@ -37,6 +37,19 @@ class QuestionPatchIn(BaseModel):
         return self
 
 
+class RecapItemOut(BaseModel):
+    text: str
+    status: RecapItemStatus
+
+
+class RecapOut(BaseModel):
+    question_id: UUID
+    question_text: str
+    intro: str
+    items: list[RecapItemOut]
+    posted_at: datetime
+
+
 class AdminQuestionOut(BaseModel):
     id: UUID
     text: str
@@ -44,6 +57,7 @@ class AdminQuestionOut(BaseModel):
     is_open: bool
     created_at: datetime
     suggestion_count: int
+    recap: RecapOut | None = None
 
 
 class BoxQuestionOut(BaseModel):
@@ -54,6 +68,7 @@ class BoxQuestionOut(BaseModel):
 
 class BoxOut(BaseModel):
     questions: list[BoxQuestionOut]
+    recaps: list[RecapOut]
 
 
 class SuggestionIn(BaseModel):
@@ -83,16 +98,3 @@ class RecapIn(BaseModel):
     question_id: UUID
     intro: str = Field("", max_length=FieldLimit.SUGGESTION_RECAP_INTRO)
     items: list[RecapItemIn] = Field(min_length=1, max_length=50)
-
-
-class RecapItemOut(BaseModel):
-    text: str
-    status: RecapItemStatus
-
-
-class RecapOut(BaseModel):
-    question_id: UUID
-    question_text: str
-    intro: str
-    items: list[RecapItemOut]
-    posted_at: datetime
