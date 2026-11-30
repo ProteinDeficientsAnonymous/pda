@@ -85,7 +85,7 @@ async def find_location(
     return [c for c in map(_candidate, body["features"]) if c["name"]]
 
 
-EventRef = Annotated[str, Field(description="event id (uuid) or slug, e.g. from list_my_events")]
+EventRef = Annotated[str, Field(description="event id (uuid) or slug, e.g. from list_events")]
 
 
 async def _apply(user: Any, event_id: str, payload: EventPatchIn) -> dict[str, Any]:

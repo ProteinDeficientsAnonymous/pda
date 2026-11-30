@@ -137,6 +137,12 @@ def filter_scope(events, auth_user, hosted: bool, upcoming: bool):
     return events.filter(_scope_q(auth_user, hosted, upcoming))
 
 
+def visible_events(auth_user):
+    """Published rows the signed-in viewer's calendar lists, invite-only rules included."""
+    events = Event.objects.filter(_status_q(EventStatus.ACTIVE, auth_user, True))
+    return filter_invite_only(events, auth_user, EventStatus.ACTIVE)
+
+
 def hosted_events_q(auth_user, *, upcoming: bool) -> Q:
     """The viewer's drafts plus list_events' hosted=true rows (invite-only never hides a host)."""
     active = _status_q(EventStatus.ACTIVE, auth_user, True) & _scope_q(auth_user, True, upcoming)

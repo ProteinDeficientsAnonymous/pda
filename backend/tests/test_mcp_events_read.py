@@ -17,7 +17,7 @@ from mcp.server.auth.middleware.auth_context import auth_context_var
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp_gateway.event_templates import template_slots
 from mcp_gateway.server import pda_mcp
-from mcp_gateway.tools.events_read import my_events
+from mcp_gateway.tools.events_read import EventFilters, events_page
 from mcp_gateway.view_calls import call_view
 
 from tests._mcp_tool_helpers import signed_in
@@ -51,7 +51,11 @@ def _error(user, name, **arguments) -> dict:
     return json.loads(str(exc_info.value).split(": ", 1)[1])
 
 
-def test_list_my_events_hosted_and_drafts_upcoming_first(test_user):
+def _mine(user, **arguments):
+    return _call(user, "list_events", filters={"mine": True}, **arguments)
+
+
+def test_list_events_mine_hosted_and_drafts_upcoming_first(test_user):
     other = make_public_rsvper("+12025550199", "o@e.com")
     _event(test_user, "later", days=9)
     soon = _event(other, "soon", days=2)
@@ -62,17 +66,17 @@ def test_list_my_events_hosted_and_drafts_upcoming_first(test_user):
     _event(test_user, "tbd dated", days=1, datetime_tbd=True)
     _event(other, "not mine")
     _event(other, "their draft", status=EventStatus.DRAFT)
-    body = _call(test_user, "list_my_events")
+    body = _mine(test_user)
     titles = [r["title"] for r in body["events"]]
     assert titles[:3] == ["soon", "draft", "later"] and set(titles[3:]) == {"tbd", "tbd dated"}
     assert body["next_offset"] is None
     assert body["events"][1]["status"] == "draft"
     assert body["events"][1]["url"].endswith(f"/events/{draft.slug}")
-    with_past = _call(test_user, "list_my_events", include_past=True)["events"]
+    with_past = _call(test_user, "list_events", filters={"mine": True, "when": "all"})["events"]
     assert [r["title"] for r in with_past][-1] == "past"
 
 
-def test_list_my_events_bounds_the_page_in_sql(test_user, django_assert_num_queries):
+def test_list_events_mine_bounds_the_page_in_sql(test_user, django_assert_num_queries):
     other = make_public_rsvper("+12025550199", "o@e.com")
     for i in range(5):
         _event(test_user, f"mine {i}", days=i + 1)
@@ -80,11 +84,11 @@ def test_list_my_events_bounds_the_page_in_sql(test_user, django_assert_num_quer
     _event(test_user, "past", days=-3)
     _event(test_user, "draft", status=EventStatus.DRAFT)
     with django_assert_num_queries(2):
-        rows = my_events(test_user, include_past=False, limit=2, offset=0)
-    assert [r["title"] for r in rows] == ["mine 0", "mine 1", "mine 2"]
+        rows = events_page(test_user, EventFilters(mine=True), limit=2, offset=0)
+    assert [r.title for r in rows] == ["mine 0", "mine 1", "mine 2"]
 
 
-def test_list_my_events_matches_list_events_tentative_filter(test_user):
+def test_list_events_mine_matches_list_events_tentative_filter(test_user):
     # Tentative members can't host through the API; this only guards parity with list_events.
     tentative = make_tentative_member("+12025550177", "t@e.com")
     hidden, community = PageVisibility.MEMBERS_ONLY, EventType.COMMUNITY
@@ -97,26 +101,26 @@ def test_list_my_events_matches_list_events_tentative_filter(test_user):
         event.co_hosts.add(tentative)
     hosted = _listed(tentative, EventListQuery(hosted=True, upcoming=True))
     drafts = _listed(tentative, EventListQuery(status=EventStatus.DRAFT))
-    mine = {r["title"] for r in _call(tentative, "list_my_events")["events"]}
+    mine = {r["title"] for r in _mine(tentative)["events"]}
     assert mine == {e["title"] for e in [*hosted, *drafts]} == {"official", "draft"}
 
 
-def test_list_my_events_pages(test_user):
+def test_list_events_mine_pages(test_user):
     for day in range(1, 6):
         _event(test_user, f"day {day}", days=day)
-    first = _call(test_user, "list_my_events", limit=2)
+    first = _mine(test_user, limit=2)
     assert [r["title"] for r in first["events"]] == ["day 1", "day 2"]
     assert first["next_offset"] == 2
-    last = _call(test_user, "list_my_events", limit=2, offset=4)
+    last = _mine(test_user, limit=2, offset=4)
     assert ([r["title"] for r in last["events"]], last["next_offset"]) == (["day 5"], None)
     with pytest.raises(ToolError):
-        _call(test_user, "list_my_events", limit=51)
+        _mine(test_user, limit=51)
 
 
-def test_list_my_events_pages_tied_events_by_id(test_user):
+def test_list_events_mine_pages_tied_events_by_id(test_user):
     tied = [_event(test_user, f"tbd {i}", datetime_tbd=True) for i in range(5)]
     _event(test_user, "tbd draft", datetime_tbd=True, status=EventStatus.DRAFT)
-    pages = [_call(test_user, "list_my_events", limit=2, offset=o)["events"] for o in (0, 2, 4)]
+    pages = [_mine(test_user, limit=2, offset=o)["events"] for o in (0, 2, 4)]
     ids = [r["id"] for page in pages for r in page]
     assert ids == sorted(ids) and len(set(ids)) == len(tied) + 1
 
@@ -131,7 +135,7 @@ def test_get_event_by_slug_or_id(test_user):
 def test_get_event_hides_someone_elses_draft(test_user):
     draft = _event(make_public_rsvper("+12025550199", "o@e.com"), "x", status=EventStatus.DRAFT)
     assert _error(test_user, "get_event", event=draft.slug)["status"] == 403
-    assert _call(test_user, "list_my_events")["events"] == []
+    assert _mine(test_user)["events"] == []
 
 
 def test_tentative_member_gets_the_views_visibility(test_user):
