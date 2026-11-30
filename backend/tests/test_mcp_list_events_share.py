@@ -63,3 +63,8 @@ def test_share_text_skips_community_past_underway_tbd_far_and_drafts(test_user):
     assert _text(test_user).startswith("no upcoming events through ")
     far_end = (timezone.localdate() + timedelta(days=31)).isoformat()
     assert "far" in _text(test_user, filters={"end": far_end})
+
+
+def test_share_text_leaves_out_your_drafts(test_user):
+    _event(test_user, "draft walk", 1, status=EventStatus.DRAFT)
+    assert "draft walk" not in _text(test_user, filters={"mine": True})

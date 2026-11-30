@@ -8,7 +8,7 @@ from community.events.crud import get_event as get_event_view
 from community.events.description_templates import get_event_description_templates
 from community.events.listing import filter_window, hosted_events_q, visible_events
 from community.events.tags import list_event_tags as list_event_tags_view
-from community.models import Event, EventFormat, EventType
+from community.models import Event, EventFormat, EventStatus, EventType
 from community.models.event import is_past_q
 from django.conf import settings
 from django.db.models import BooleanField, Case, F, QuerySet
@@ -74,7 +74,10 @@ def _filtered(user: User, f: EventFilters, share: bool) -> QuerySet[Event]:
         rows = rows.filter(event_type=f.event_type)
     if share:
         rows = rows.filter(
-            event_type__in=_SHARED_TYPES, datetime_tbd=False, start_datetime__gte=now
+            status=EventStatus.ACTIVE,
+            event_type__in=_SHARED_TYPES,
+            datetime_tbd=False,
+            start_datetime__gte=now,
         )
     if f.event_format:
         rows = rows.filter(event_format=f.event_format)
