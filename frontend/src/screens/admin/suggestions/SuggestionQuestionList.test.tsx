@@ -24,6 +24,7 @@ vi.mock('@/api/suggestionsAdmin', () => ({
   useCloseSuggestionQuestion: () => ({ mutateAsync }),
   useCreateSuggestionQuestion: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useUpdateSuggestionQuestion: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useSaveRecap: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
 describe('SuggestionQuestionList', () => {
@@ -62,5 +63,23 @@ describe('SuggestionQuestionList', () => {
     expect(mutateAsync).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'yes, close' }));
     expect(mutateAsync).toHaveBeenCalledWith('q1');
+  });
+
+  it('offers recap actions on closed rows only', async () => {
+    data = [
+      q({}),
+      q({ id: 'q2', isOpen: false }),
+      q({
+        id: 'q3',
+        isOpen: false,
+        recap: { questionId: 'q3', questionText: 't', intro: '', items: [], postedAt: new Date() },
+      }),
+    ];
+    render(<SuggestionQuestionList />);
+    expect(screen.getAllByRole('button', { name: /recap/ })).toHaveLength(2);
+    await userEvent.click(screen.getByRole('button', { name: 'post recap' }));
+    expect(screen.getByRole('dialog', { name: 'post recap' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'cancel' }));
+    expect(screen.getByRole('button', { name: 'edit recap' })).toBeInTheDocument();
   });
 });
