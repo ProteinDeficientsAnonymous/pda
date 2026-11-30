@@ -1,10 +1,14 @@
+import uuid
 from datetime import timedelta
 
 import pytest
-from community.models import SuggestionQuestion
+from audit.models import AuditLogEntry
+from community.models import Suggestion, SuggestionQuestion
+from community.validation import Code
 from django.utils import timezone
 from users.models import MembershipStatus
 
+from tests._asserts import assert_error_code
 from tests._auth import auth_headers_for
 from tests._users import make_user
 
@@ -35,3 +39,87 @@ class TestGetBox:
     def test_limited_user_can_read(self, api_client):
         user = make_user(membership_status=MembershipStatus.TENTATIVE)
         assert api_client.get(URL, **auth_headers_for(user)).status_code == 200
+
+
+def _post(api_client, headers, payload):
+    return api_client.post(URL, payload, content_type="application/json", **headers)
+
+
+@pytest.mark.django_db
+class TestSubmit:
+    def test_unauthenticated_401(self, api_client):
+        assert _post(api_client, {}, {"body": "hi"}).status_code == 401
+
+    def test_anonymous_submit_stores_no_author(self, api_client, headers):
+        question = SuggestionQuestion.objects.create(text="q")
+        resp = _post(api_client, headers, {"body": "hello", "question_id": str(question.id)})
+        assert resp.status_code == 201
+        stored = Suggestion.objects.get()
+        assert stored.author_id is None
+        assert stored.question_id == question.id
+        assert stored.body == "hello"
+
+    def test_anonymous_defaults_true(self, api_client, headers):
+        _post(api_client, headers, {"body": "hello"})
+        assert Suggestion.objects.get().author_id is None
+
+    def test_anonymous_submit_leaves_no_attributed_audit_row(
+        self, api_client, headers, django_capture_on_commit_callbacks
+    ):
+        question = SuggestionQuestion.objects.create(text="q")
+        with django_capture_on_commit_callbacks(execute=True):
+            resp = _post(api_client, headers, {"body": "hi", "question_id": str(question.id)})
+        assert resp.status_code == 201
+        entry = AuditLogEntry.objects.get(action="suggestion_submitted")
+        assert entry.actor_id is None
+        assert entry.actor_label == "anonymous"
+        assert entry.ip_address is None
+        assert entry.target_id == str(question.id)
+        assert str(Suggestion.objects.get().id) not in str(entry.details)
+
+    def test_questionless_audit_target_is_blank(
+        self, api_client, headers, django_capture_on_commit_callbacks
+    ):
+        with django_capture_on_commit_callbacks(execute=True):
+            _post(api_client, headers, {"body": "hi"})
+        assert AuditLogEntry.objects.get(action="suggestion_submitted").target_id == ""
+
+    def test_named_submit_records_author_and_actor(
+        self, api_client, django_capture_on_commit_callbacks
+    ):
+        user = make_user()
+        with django_capture_on_commit_callbacks(execute=True):
+            resp = _post(api_client, auth_headers_for(user), {"body": "hi", "anonymous": False})
+        assert resp.status_code == 201
+        assert Suggestion.objects.get().author_id == user.pk
+        assert AuditLogEntry.objects.get(action="suggestion_submitted").actor_id == user.pk
+
+    def test_blank_body_rejected_without_actor_in_audit(self, api_client, headers):
+        resp = _post(api_client, headers, {"body": "   "})
+        assert resp.status_code == 400
+        assert_error_code(resp, Code.Suggestion.BODY_REQUIRED)
+        assert not Suggestion.objects.exists()
+        assert not AuditLogEntry.objects.filter(actor__isnull=False).exists()
+
+    def test_closed_question_rejected_without_actor_in_audit(self, api_client, headers):
+        question = SuggestionQuestion.objects.create(
+            text="q", closes_at=timezone.now() - timedelta(minutes=1)
+        )
+        resp = _post(api_client, headers, {"body": "hi", "question_id": str(question.id)})
+        assert resp.status_code == 400
+        assert_error_code(resp, Code.Suggestion.QUESTION_CLOSED)
+        assert not Suggestion.objects.exists()
+        assert not AuditLogEntry.objects.filter(actor__isnull=False).exists()
+
+    def test_unknown_question_404(self, api_client, headers):
+        resp = _post(api_client, headers, {"body": "hi", "question_id": str(uuid.uuid4())})
+        assert resp.status_code == 404
+        assert_error_code(resp, Code.Suggestion.QUESTION_NOT_FOUND)
+        assert not AuditLogEntry.objects.filter(actor__isnull=False).exists()
+
+    def test_body_over_limit_rejected(self, api_client, headers):
+        assert _post(api_client, headers, {"body": "x" * 2001}).status_code == 422
+
+    def test_limited_user_can_submit(self, api_client):
+        user = make_user(membership_status=MembershipStatus.TENTATIVE)
+        assert _post(api_client, auth_headers_for(user), {"body": "hi"}).status_code == 201

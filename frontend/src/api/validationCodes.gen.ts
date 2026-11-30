@@ -182,6 +182,8 @@ export const Code = {
   Suggestion: {
     QuestionNotFound: 'suggestion.question_not_found',
     ClosesAtPast: 'suggestion.closes_at_past',
+    QuestionClosed: 'suggestion.question_closed',
+    BodyRequired: 'suggestion.body_required',
   },
   Survey: {
     NotFound: 'survey.not_found',
@@ -500,6 +502,8 @@ export type ValidationCode =
   | 'user.invalid_veganniversary'
   | 'suggestion.question_not_found'
   | 'suggestion.closes_at_past'
+  | 'suggestion.question_closed'
+  | 'suggestion.body_required'
   | 'survey.not_found'
   | 'survey.closed'
   | 'survey.slug_already_exists'
@@ -766,6 +770,8 @@ export const CODE_PARAMS: Record<ValidationCode, readonly string[]> = {
   'user.invalid_veganniversary': [],
   'suggestion.question_not_found': [],
   'suggestion.closes_at_past': [],
+  'suggestion.question_closed': [],
+  'suggestion.body_required': [],
   'survey.not_found': [],
   'survey.closed': [],
   'survey.slug_already_exists': [],

@@ -8754,6 +8754,37 @@
         "title": "SuggestedEventsOut",
         "type": "object"
       },
+      "SuggestionIn": {
+        "properties": {
+          "anonymous": {
+            "default": true,
+            "title": "Anonymous",
+            "type": "boolean"
+          },
+          "body": {
+            "maxLength": 2000,
+            "title": "Body",
+            "type": "string"
+          },
+          "question_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Id"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "SuggestionIn",
+        "type": "object"
+      },
       "SurveyAnswersIn": {
         "properties": {
           "answers": {
@@ -21500,6 +21531,54 @@
           }
         ],
         "summary": "Get Box",
+        "tags": [
+          "community"
+        ]
+      },
+      "post": {
+        "operationId": "community_suggestions_box_submit_suggestion",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Submit Suggestion",
         "tags": [
           "community"
         ]

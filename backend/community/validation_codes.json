@@ -774,6 +774,16 @@
         "name": "CLOSES_AT_PAST",
         "value": "suggestion.closes_at_past",
         "params": []
+      },
+      {
+        "name": "QUESTION_CLOSED",
+        "value": "suggestion.question_closed",
+        "params": []
+      },
+      {
+        "name": "BODY_REQUIRED",
+        "value": "suggestion.body_required",
+        "params": []
       }
     ],
     "Survey": [

@@ -1,10 +1,17 @@
+import logging
+
+from config.audit import AuditTarget, AuditTargetType, audit_log, mark_request_anonymized
 from config.auth import gated_jwt
+from django.db import transaction
 from django.db.models import F
 from ninja import Router
 from ninja.responses import Status
 
-from community.models import SuggestionQuestion
-from community.suggestions.schemas import BoxOut, BoxQuestionOut
+from community.models import Suggestion, SuggestionQuestion
+from community.shared import ErrorOut
+from community.suggestions.helpers import load_question
+from community.suggestions.schemas import BoxOut, BoxQuestionOut, SuggestionIn
+from community.validation import Code, raise_validation
 
 router = Router()
 
@@ -22,3 +29,39 @@ def get_box(request):
             ]
         ),
     )
+
+
+@router.post(
+    "/suggestions/box/",
+    response={201: None, 400: ErrorOut, 404: ErrorOut},
+    auth=gated_jwt,
+)
+def submit_suggestion(request, payload: SuggestionIn):
+    # Must precede any audit/log call, including on rejection paths, or the actor is recorded.
+    if payload.anonymous:
+        mark_request_anonymized(request)
+    with transaction.atomic():
+        body = payload.body.strip()
+        if not body:
+            raise_validation(Code.Suggestion.BODY_REQUIRED, status_code=400)
+        question = None
+        if payload.question_id:
+            question = load_question(payload.question_id, for_update=True)
+            if not question.is_open():
+                raise_validation(Code.Suggestion.QUESTION_CLOSED, status_code=400)
+        Suggestion.objects.create(
+            body=body,
+            question=question,
+            author=None if payload.anonymous else request.auth,
+        )
+        # Target is the question, never the suggestion row, so the trail can't point at it.
+        audit_log(
+            logging.INFO,
+            "suggestion_submitted",
+            request,
+            target=AuditTarget(
+                type=AuditTargetType.SUGGESTION_QUESTION,
+                id=str(question.id) if question else "",
+            ),
+        )
+    return Status(201, None)

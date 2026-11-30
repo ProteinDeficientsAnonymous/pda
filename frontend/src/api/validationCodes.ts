@@ -403,6 +403,10 @@ function messageForKnownCode(code: KnownCode, err: FieldError): string {
       return "that question isn't around anymore";
     case Code.Suggestion.ClosesAtPast:
       return 'pick a close date in the future';
+    case Code.Suggestion.QuestionClosed:
+      return 'this question has closed';
+    case Code.Suggestion.BodyRequired:
+      return 'write a little something first';
 
     // Survey
     case Code.Survey.NotFound:
