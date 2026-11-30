@@ -401,6 +401,8 @@ function messageForKnownCode(code: KnownCode, err: FieldError): string {
     // Suggestion
     case Code.Suggestion.QuestionNotFound:
       return "that question isn't around anymore";
+    case Code.Suggestion.ClosesAtPast:
+      return 'pick a close date in the future';
 
     // Survey
     case Code.Survey.NotFound:

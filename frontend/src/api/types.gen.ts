@@ -2519,7 +2519,8 @@ export interface paths {
         /** List Questions Admin */
         get: operations["community_suggestions_questions_list_questions_admin"];
         put?: never;
-        post?: never;
+        /** Create Question */
+        post: operations["community_suggestions_questions_create_question"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6269,6 +6270,13 @@ export interface components {
             has_plus_one: boolean;
             /** Status */
             status: string;
+        };
+        /** QuestionIn */
+        QuestionIn: {
+            /** Closes At */
+            closes_at?: string | null;
+            /** Text */
+            text: string;
         };
         /** QuestionSummaryOut */
         QuestionSummaryOut: {
@@ -14924,6 +14932,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminQuestionOut"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_suggestions_questions_create_question: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminQuestionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
             /** @description Forbidden */
