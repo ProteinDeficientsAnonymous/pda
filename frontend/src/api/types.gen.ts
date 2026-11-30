@@ -2509,6 +2509,23 @@ export interface paths {
         patch: operations["community_speech_template_update_speech_template"];
         trace?: never;
     };
+    "/api/community/suggestions/admin/questions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Questions Admin */
+        get: operations["community_suggestions_questions_list_questions_admin"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/community/surveys/": {
         parameters: {
             query?: never;
@@ -3098,6 +3115,27 @@ export interface components {
             /** User Ids */
             user_ids: string[];
         };
+        /** AdminQuestionOut */
+        AdminQuestionOut: {
+            /** Closes At */
+            closes_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Open */
+            is_open: boolean;
+            /** Suggestion Count */
+            suggestion_count: number;
+            /** Text */
+            text: string;
+        };
         /** ApproveJoinRequestOut */
         ApproveJoinRequestOut: {
             /**
@@ -3356,7 +3394,7 @@ export interface components {
          * AuditTargetType
          * @enum {string}
          */
-        AuditTargetType: "club" | "doc_folder" | "document" | "editable_page" | "event" | "event_poll" | "event_tag" | "faq" | "feature_flag" | "guidelines" | "homepage" | "join_form_question" | "join_request" | "mcp_connection" | "member_email_blast" | "member_promotion_email" | "member_promotion_message" | "member_restored_email" | "rejection_email" | "reserve_entry" | "role" | "slot_assignment" | "speech_template" | "survey" | "survey_question" | "tentative_approval_message" | "user" | "welcome_template" | "whatsapp_link";
+        AuditTargetType: "club" | "doc_folder" | "document" | "editable_page" | "event" | "event_poll" | "event_tag" | "faq" | "feature_flag" | "guidelines" | "homepage" | "join_form_question" | "join_request" | "mcp_connection" | "member_email_blast" | "member_promotion_email" | "member_promotion_message" | "member_restored_email" | "rejection_email" | "reserve_entry" | "role" | "slot_assignment" | "speech_template" | "suggestion_question" | "survey" | "survey_question" | "tentative_approval_message" | "user" | "welcome_template" | "whatsapp_link";
         /** AvailabilityIn */
         AvailabilityIn: {
             biannual_interest: components["schemas"]["BiannualInterest"];
@@ -14857,6 +14895,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SpeechTemplateOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_suggestions_questions_list_questions_admin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminQuestionOut"][];
                 };
             };
             /** @description Forbidden */

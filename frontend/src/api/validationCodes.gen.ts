@@ -179,6 +179,9 @@ export const Code = {
     InvalidBirthday: 'user.invalid_birthday',
     InvalidVeganniversary: 'user.invalid_veganniversary',
   },
+  Suggestion: {
+    QuestionNotFound: 'suggestion.question_not_found',
+  },
   Survey: {
     NotFound: 'survey.not_found',
     Closed: 'survey.closed',
@@ -494,6 +497,7 @@ export type ValidationCode =
   | 'user.role_ids_not_found'
   | 'user.invalid_birthday'
   | 'user.invalid_veganniversary'
+  | 'suggestion.question_not_found'
   | 'survey.not_found'
   | 'survey.closed'
   | 'survey.slug_already_exists'
@@ -758,6 +762,7 @@ export const CODE_PARAMS: Record<ValidationCode, readonly string[]> = {
   'user.role_ids_not_found': [],
   'user.invalid_birthday': [],
   'user.invalid_veganniversary': [],
+  'suggestion.question_not_found': [],
   'survey.not_found': [],
   'survey.closed': [],
   'survey.slug_already_exists': [],
