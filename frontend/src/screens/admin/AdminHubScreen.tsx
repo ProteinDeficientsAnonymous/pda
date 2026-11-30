@@ -83,6 +83,12 @@ const TILES: Tile[] = [
     perm: Permission.SendEmailBlast,
   },
   {
+    to: '/admin/suggestions',
+    label: 'suggestions',
+    description: 'read the suggestion box and post what we heard',
+    perm: Permission.ManageSuggestions,
+  },
+  {
     to: '/admin/planning',
     label: 'event planning',
     description: "availability and who's planning what",

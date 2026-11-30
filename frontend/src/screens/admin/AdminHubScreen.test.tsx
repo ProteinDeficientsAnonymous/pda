@@ -55,6 +55,17 @@ describe('AdminHubScreen', () => {
     expect(screen.queryByText('event speech')).not.toBeInTheDocument();
   });
 
+  it('shows the suggestions tile only with the manage_suggestions permission', () => {
+    setAuthed(makeUserWithPermissions([Permission.ManageSuggestions]));
+    const { unmount } = renderHub();
+    expect(screen.getByText('suggestions')).toBeInTheDocument();
+    unmount();
+
+    setAuthed(makeUser({ roles: [] }));
+    renderHub();
+    expect(screen.queryByText('suggestions')).not.toBeInTheDocument();
+  });
+
   it('shows the email blast tile only with the send_email_blast permission', () => {
     setAuthed(makeUserWithPermissions([Permission.SendEmailBlast]));
     const { unmount } = renderHub();
