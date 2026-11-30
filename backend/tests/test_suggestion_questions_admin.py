@@ -107,3 +107,87 @@ def test_create_text_over_300_is_422(api_client, admin_headers):
         URL, {"text": "x" * 301}, content_type="application/json", **admin_headers
     )
     assert resp.status_code == 422
+
+
+def _item_url(question, suffix=""):
+    return f"{URL}{question.id}/{suffix}"
+
+
+@pytest.mark.django_db
+def test_patch_text_only_leaves_closes_at(
+    api_client, admin_headers, django_capture_on_commit_callbacks
+):
+    closes = timezone.now() + timedelta(days=2)
+    q = SuggestionQuestion.objects.create(text="old", closes_at=closes)
+    with django_capture_on_commit_callbacks(execute=True):
+        resp = api_client.patch(
+            _item_url(q),
+            {"text": "  new  "},
+            content_type="application/json",
+            **admin_headers,
+        )
+    assert resp.status_code == 200
+    assert resp.json()["text"] == "new"
+    q.refresh_from_db()
+    assert q.closes_at == closes
+    assert AuditLogEntry.objects.filter(action="suggestion_question_updated").count() == 1
+
+
+@pytest.mark.django_db
+def test_patch_null_closes_at_reopens(api_client, admin_headers):
+    q = SuggestionQuestion.objects.create(text="q", closes_at=timezone.now() - timedelta(days=1))
+    resp = api_client.patch(
+        _item_url(q), {"closes_at": None}, content_type="application/json", **admin_headers
+    )
+    assert resp.status_code == 200
+    assert resp.json()["is_open"] is True
+    q.refresh_from_db()
+    assert q.closes_at is None
+
+
+@pytest.mark.django_db
+def test_patch_past_closes_at_closes(api_client, admin_headers):
+    q = SuggestionQuestion.objects.create(text="q")
+    past = (timezone.now() - timedelta(hours=1)).isoformat()
+    resp = api_client.patch(
+        _item_url(q), {"closes_at": past}, content_type="application/json", **admin_headers
+    )
+    assert resp.status_code == 200
+    assert resp.json()["is_open"] is False
+
+
+@pytest.mark.django_db
+def test_close_sets_closed_and_is_idempotent(
+    api_client, admin_headers, django_capture_on_commit_callbacks
+):
+    q = SuggestionQuestion.objects.create(text="q")
+    with django_capture_on_commit_callbacks(execute=True):
+        first = api_client.post(_item_url(q, "close/"), **admin_headers)
+    assert first.status_code == 200
+    assert first.json()["is_open"] is False
+    q.refresh_from_db()
+    first_closes = q.closes_at
+    assert first_closes is not None
+    second = api_client.post(_item_url(q, "close/"), **admin_headers)
+    assert second.status_code == 200
+    q.refresh_from_db()
+    assert q.closes_at == first_closes
+    assert AuditLogEntry.objects.filter(action="suggestion_question_closed").count() >= 1
+
+
+@pytest.mark.django_db
+def test_patch_and_close_unknown_id_is_404(api_client, admin_headers):
+    bad = f"{URL}00000000-0000-0000-0000-000000000000/"
+    resp = api_client.patch(bad, {"text": "x"}, content_type="application/json", **admin_headers)
+    assert resp.status_code == 404
+    assert_error_code(resp, Code.Suggestion.QUESTION_NOT_FOUND)
+    assert api_client.post(bad + "close/", **admin_headers).status_code == 404
+
+
+@pytest.mark.django_db
+def test_patch_and_close_member_is_403(api_client):
+    q = SuggestionQuestion.objects.create(text="q")
+    headers = auth_headers_for(make_user())
+    resp = api_client.patch(_item_url(q), {"text": "x"}, content_type="application/json", **headers)
+    assert resp.status_code == 403
+    assert api_client.post(_item_url(q, "close/"), **headers).status_code == 403

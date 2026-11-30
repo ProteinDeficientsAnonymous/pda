@@ -15,6 +15,19 @@ class QuestionIn(BaseModel):
     closes_at: datetime | None = None
 
 
+class QuestionPatchIn(BaseModel):
+    text: (
+        Annotated[
+            str,
+            StringConstraints(
+                strip_whitespace=True, min_length=1, max_length=FieldLimit.SHORT_TEXT
+            ),
+        ]
+        | None
+    ) = None
+    closes_at: datetime | None = None
+
+
 class AdminQuestionOut(BaseModel):
     id: UUID
     text: str
