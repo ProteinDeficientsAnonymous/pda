@@ -7975,6 +7975,119 @@
         "title": "ReactorOut",
         "type": "object"
       },
+      "RecapIn": {
+        "properties": {
+          "intro": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Intro",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecapItemIn"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "items"
+        ],
+        "title": "RecapIn",
+        "type": "object"
+      },
+      "RecapItemIn": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/RecapItemStatus"
+          },
+          "text": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "status"
+        ],
+        "title": "RecapItemIn",
+        "type": "object"
+      },
+      "RecapItemOut": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/RecapItemStatus"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "status"
+        ],
+        "title": "RecapItemOut",
+        "type": "object"
+      },
+      "RecapItemStatus": {
+        "enum": [
+          "thinking",
+          "trying",
+          "done"
+        ],
+        "title": "RecapItemStatus",
+        "type": "string"
+      },
+      "RecapOut": {
+        "properties": {
+          "intro": {
+            "title": "Intro",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecapItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "posted_at": {
+            "format": "date-time",
+            "title": "Posted At",
+            "type": "string"
+          },
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "question_text": {
+            "title": "Question Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "question_text",
+          "intro",
+          "items",
+          "posted_at"
+        ],
+        "title": "RecapOut",
+        "type": "object"
+      },
       "RejectionEmailOut": {
         "properties": {
           "body": {
@@ -21633,6 +21746,73 @@
           }
         ],
         "summary": "Close Question",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/suggestions/admin/recaps/": {
+      "put": {
+        "operationId": "community_suggestions_recaps_upsert_recap",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecapIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecapOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Upsert Recap",
         "tags": [
           "community"
         ]

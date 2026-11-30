@@ -2,9 +2,10 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, StringConstraints, model_validator
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 from community.field_limits import FieldLimit
+from community.models.choices import RecapItemStatus
 
 
 class QuestionIn(BaseModel):
@@ -68,3 +69,30 @@ class InboxItemOut(BaseModel):
     question_text: str | None
     author_name: str | None
     created_at: datetime
+
+
+class RecapItemIn(BaseModel):
+    text: Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, min_length=1, max_length=FieldLimit.SHORT_TEXT),
+    ]
+    status: RecapItemStatus
+
+
+class RecapIn(BaseModel):
+    question_id: UUID
+    intro: str = Field("", max_length=FieldLimit.SUGGESTION_RECAP_INTRO)
+    items: list[RecapItemIn] = Field(min_length=1, max_length=50)
+
+
+class RecapItemOut(BaseModel):
+    text: str
+    status: RecapItemStatus
+
+
+class RecapOut(BaseModel):
+    question_id: UUID
+    question_text: str
+    intro: str
+    items: list[RecapItemOut]
+    posted_at: datetime
