@@ -86,3 +86,36 @@ export function useCloseSuggestionQuestion() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['suggestions'] }),
   });
 }
+
+export interface QuestionInput {
+  text: string;
+  closes_at: string | null;
+}
+
+export function useCreateSuggestionQuestion() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: QuestionInput) => {
+      const { data } = await apiClient.post<WireAdminQuestion>(
+        '/api/community/suggestions/admin/questions/',
+        input,
+      );
+      return mapAdminQuestion(data);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['suggestions'] }),
+  });
+}
+
+export function useUpdateSuggestionQuestion(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (patch: Partial<QuestionInput>) => {
+      const { data } = await apiClient.patch<WireAdminQuestion>(
+        `/api/community/suggestions/admin/questions/${id}/`,
+        patch,
+      );
+      return mapAdminQuestion(data);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['suggestions'] }),
+  });
+}
