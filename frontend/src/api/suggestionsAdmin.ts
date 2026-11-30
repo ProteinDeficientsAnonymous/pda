@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient } from './client';
-import { mapRecap, type Recap } from './suggestions';
+import { mapRecap, type Recap, type RecapStatus } from './suggestions';
 import type { components } from './types.gen';
 
 type WireInboxItem = components['schemas']['InboxItemOut'];
+type WireRecap = components['schemas']['RecapOut'];
 type WireAdminQuestion = components['schemas']['AdminQuestionOut'];
 
 export interface InboxItem {
@@ -115,6 +116,26 @@ export function useUpdateSuggestionQuestion(id: string) {
         patch,
       );
       return mapAdminQuestion(data);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['suggestions'] }),
+  });
+}
+
+export interface RecapInput {
+  question_id: string;
+  intro: string;
+  items: { text: string; status: RecapStatus }[];
+}
+
+export function useSaveRecap() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: RecapInput) => {
+      const { data } = await apiClient.put<WireRecap>(
+        '/api/community/suggestions/admin/recaps/',
+        input,
+      );
+      return mapRecap(data);
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['suggestions'] }),
   });
