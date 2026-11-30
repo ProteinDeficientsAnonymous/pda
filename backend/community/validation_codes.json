@@ -784,6 +784,11 @@
         "name": "BODY_REQUIRED",
         "value": "suggestion.body_required",
         "params": []
+      },
+      {
+        "name": "BODY_TOO_LONG",
+        "value": "suggestion.body_too_long",
+        "params": []
       }
     ],
     "Survey": [

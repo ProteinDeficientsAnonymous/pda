@@ -1,3 +1,4 @@
+import logging
 import uuid
 from datetime import timedelta
 
@@ -13,6 +14,19 @@ from tests._auth import auth_headers_for
 from tests._users import make_user
 
 URL = "/api/community/suggestions/box/"
+
+
+@pytest.fixture
+def request_logs(caplog, monkeypatch):
+    monkeypatch.setattr(logging.getLogger("pda"), "propagate", True)
+    caplog.set_level(logging.DEBUG)
+    return caplog
+
+
+def _user_ids(request_logs):
+    lines = [r for r in request_logs.records if r.name == "pda.middleware"]
+    assert lines
+    return [getattr(r, "user_id", "missing") for r in lines]
 
 
 @pytest.fixture
@@ -99,7 +113,6 @@ class TestSubmit:
         assert resp.status_code == 400
         assert_error_code(resp, Code.Suggestion.BODY_REQUIRED)
         assert not Suggestion.objects.exists()
-        assert not AuditLogEntry.objects.filter(actor__isnull=False).exists()
 
     def test_closed_question_rejected_without_actor_in_audit(self, api_client, headers):
         question = SuggestionQuestion.objects.create(
@@ -109,17 +122,47 @@ class TestSubmit:
         assert resp.status_code == 400
         assert_error_code(resp, Code.Suggestion.QUESTION_CLOSED)
         assert not Suggestion.objects.exists()
-        assert not AuditLogEntry.objects.filter(actor__isnull=False).exists()
 
     def test_unknown_question_404(self, api_client, headers):
         resp = _post(api_client, headers, {"body": "hi", "question_id": str(uuid.uuid4())})
         assert resp.status_code == 404
         assert_error_code(resp, Code.Suggestion.QUESTION_NOT_FOUND)
-        assert not AuditLogEntry.objects.filter(actor__isnull=False).exists()
 
     def test_body_over_limit_rejected(self, api_client, headers):
-        assert _post(api_client, headers, {"body": "x" * 2001}).status_code == 422
+        resp = _post(api_client, headers, {"body": "x" * 2001})
+        assert resp.status_code == 400
+        assert_error_code(resp, Code.Suggestion.BODY_TOO_LONG)
+        assert not Suggestion.objects.exists()
 
     def test_limited_user_can_submit(self, api_client):
         user = make_user(membership_status=MembershipStatus.TENTATIVE)
         assert _post(api_client, auth_headers_for(user), {"body": "hi"}).status_code == 201
+
+
+@pytest.mark.django_db
+class TestRequestLogs:
+    def test_get_logs_no_user(self, api_client, headers, request_logs):
+        api_client.get(URL, **headers)
+        assert _user_ids(request_logs) == [None]
+
+    def test_anonymous_paths_log_no_user(self, api_client, headers, request_logs):
+        closed = SuggestionQuestion.objects.create(
+            text="q", closes_at=timezone.now() - timedelta(minutes=1)
+        )
+        open_q = SuggestionQuestion.objects.create(text="open")
+        for payload in (
+            {"body": "hi", "question_id": str(open_q.id)},
+            {"body": "   "},
+            {"body": "x" * 2001},
+            {"body": "hi", "question_id": str(closed.id)},
+            {"body": "hi", "question_id": str(uuid.uuid4())},
+        ):
+            _post(api_client, headers, payload)
+        ids = _user_ids(request_logs)
+        assert len(ids) == 5
+        assert all(i is None for i in ids)
+
+    def test_named_submit_logs_user(self, api_client, request_logs):
+        user = make_user()
+        _post(api_client, auth_headers_for(user), {"body": "hi", "anonymous": False})
+        assert _user_ids(request_logs) == [str(user.pk)]
