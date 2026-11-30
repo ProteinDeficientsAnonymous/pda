@@ -40,3 +40,4 @@ def test_renders_status_line_and_link(status, line):
         assert "especially a white cis man" in body
         assert "let people finish their thoughts" in body
         assert "let the facilitators know" in body
+        assert "stay off your phone" in body
