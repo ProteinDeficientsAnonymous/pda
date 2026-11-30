@@ -10,7 +10,7 @@ HOW_TO_SHOW_UP_POINTS = (
     "Stay curious — ask questions and really listen to the answers",
     "Stay off your phone so you can be present with the people around you",
     "If you're a cis man, and especially a white cis man, be mindful of the space you take up. Let people finish their thoughts before jumping in, notice if you're steering every conversation, and make room for others. If you see other men cutting people off, be the one to ask them to let others finish.",
-    "If you're white, be mindful of your privilege and watch for microaggressions. If someone names one, thank them and listen rather than getting defensive or explaining yourself. If you see someone else make one, say something or let the facilitators know.",
+    "Be mindful of your privileged identities, whether racial, gender, class, or others, and watch for microaggressions. If someone names one, thank them and listen rather than getting defensive or explaining yourself. If you see someone else make one, say something or let the facilitators know.",
 )
 
 HOW_TO_SHOW_UP = "How to show up at PDA events:\n" + "\n".join(
