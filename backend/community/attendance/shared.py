@@ -10,7 +10,13 @@ from community.shared import require_permission as check_permission
 
 
 def require_permission(request, action: str, *keys: PermissionKey) -> None:
-    check_permission(request, *keys, endpoint=action, target_type=AuditTargetType.EVENT)
+    check_permission(
+        request,
+        *keys,
+        endpoint=action,
+        target_type=AuditTargetType.EVENT,
+        details={"action": action},
+    )
 
 
 def upsert_attendance_rsvps(event: Event, marks: dict[UUID, tuple[str, str]]) -> set[UUID]:
