@@ -1,0 +1,76 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { apiClient } from '@/api/client';
+import { renderWithProviders } from '@/test/render';
+
+import { NoteComposer } from './NoteComposer';
+
+vi.mock('@/api/client');
+
+const mockedPost = vi.mocked(apiClient.post);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+function renderComposer(onSent?: () => void) {
+  renderWithProviders(
+    <NoteComposer questionId="q1" placeholder="write here" {...(onSent ? { onSent } : {})} />,
+  );
+}
+
+function type(text: string) {
+  fireEvent.change(screen.getByPlaceholderText('write here'), { target: { value: text } });
+}
+
+describe('NoteComposer', () => {
+  it('shows a message and sends nothing for an empty note', () => {
+    renderComposer();
+    type('   ');
+    fireEvent.click(screen.getByRole('button', { name: 'send note' }));
+    expect(screen.getByText('write a little something first')).toBeInTheDocument();
+    expect(mockedPost).not.toHaveBeenCalled();
+  });
+
+  it('posts anonymous true by default and shows the thank-you', async () => {
+    mockedPost.mockResolvedValueOnce({ data: null });
+    const onSent = vi.fn();
+    renderComposer(onSent);
+    expect(screen.getByText("include your name if you'd like us to follow up")).toBeInTheDocument();
+    type('more tea please');
+    fireEvent.click(screen.getByRole('button', { name: 'send note' }));
+    expect(await screen.findByText('got it, thank you for sharing')).toBeInTheDocument();
+    expect(mockedPost).toHaveBeenCalledWith('/api/community/suggestions/box/', {
+      body: 'more tea please',
+      question_id: 'q1',
+      anonymous: true,
+    });
+    expect(onSent).toHaveBeenCalled();
+  });
+
+  it('posts anonymous false when toggled and hides the hint', async () => {
+    mockedPost.mockResolvedValueOnce({ data: null });
+    renderComposer();
+    fireEvent.click(screen.getByRole('switch'));
+    expect(screen.getByText('include my name')).toBeInTheDocument();
+    expect(screen.queryByText(/follow up/)).not.toBeInTheDocument();
+    type('hello');
+    fireEvent.click(screen.getByRole('button', { name: 'send note' }));
+    await waitFor(() => {
+      expect(mockedPost).toHaveBeenCalledWith(
+        '/api/community/suggestions/box/',
+        expect.objectContaining({ anonymous: false }),
+      );
+    });
+  });
+
+  it('keeps the text and shows the error on failure', async () => {
+    mockedPost.mockRejectedValueOnce(new Error('boom'));
+    renderComposer();
+    type('keep me');
+    fireEvent.click(screen.getByRole('button', { name: 'send note' }));
+    expect(await screen.findByText("couldn't send — try again")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('write here')).toHaveValue('keep me');
+  });
+});
