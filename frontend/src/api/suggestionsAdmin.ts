@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient } from './client';
 import { mapRecap, type Recap } from './suggestions';
@@ -71,5 +71,18 @@ export function useSuggestionQuestions() {
       );
       return data.map(mapAdminQuestion);
     },
+  });
+}
+
+export function useCloseSuggestionQuestion() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { data } = await apiClient.post<WireAdminQuestion>(
+        `/api/community/suggestions/admin/questions/${id}/close/`,
+      );
+      return mapAdminQuestion(data);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['suggestions'] }),
   });
 }
