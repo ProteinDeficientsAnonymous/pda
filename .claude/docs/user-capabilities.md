@@ -50,9 +50,10 @@ Directory and search both respect each member's `show_phone`, `show_email`, `sho
 | event feedback survey | per-attendee token link | per-attendee token link | per-attendee token link | per-attendee token link |
 | calendar subscription feed | ❌ | ❌ | ✅ | ✅ |
 | weekly / monthly digest emails | ❌ | ❌ | ✅ | ✅ |
+| suggestion box (`/suggestions`): send notes, answer open questions, read recaps | ❌ | ❌ | ✅ | ✅ |
 | hold roles | ❌ | ❌ | attendance-paused keep the member role | ✅ |
 
-"Members-only" pages and surveys only check that someone is signed in, so limited users see them too.
+"Members-only" pages and surveys only check that someone is signed in, so limited users see them too. The suggestion box is the same: any signed-in member or limited user can use it.
 
 ## Elevated permissions
 
