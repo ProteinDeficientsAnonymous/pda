@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { AxiosError, type AxiosResponse } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { apiClient } from '@/api/client';
@@ -47,6 +48,11 @@ describe('NoteComposer', () => {
       anonymous: true,
     });
     expect(onSent).toHaveBeenCalled();
+    const sendButton = screen.getByRole('button', { name: 'send note', hidden: true });
+    expect(sendButton).toBeDisabled();
+    expect(sendButton.closest('[inert]')).not.toBeNull();
+    fireEvent.click(sendButton);
+    expect(mockedPost).toHaveBeenCalledTimes(1);
   });
 
   it('posts anonymous false when toggled and hides the hint', async () => {
@@ -72,5 +78,19 @@ describe('NoteComposer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'send note' }));
     expect(await screen.findByText("couldn't send — try again")).toBeInTheDocument();
     expect(screen.getByPlaceholderText('write here')).toHaveValue('keep me');
+  });
+
+  it('shows the coded message when the question has closed', async () => {
+    mockedPost.mockRejectedValueOnce(
+      new AxiosError('Request failed', 'ERR', undefined, undefined, {
+        status: 400,
+        data: { detail: [{ code: 'suggestion.question_closed' }] },
+      } as AxiosResponse),
+    );
+    renderComposer();
+    type('too late');
+    fireEvent.click(screen.getByRole('button', { name: 'send note' }));
+    expect(await screen.findByText('this question has closed')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('write here')).toHaveValue('too late');
   });
 });
