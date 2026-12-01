@@ -70,9 +70,10 @@ interface SubmitInput {
   anonymous: boolean;
 }
 
-// no box invalidation on success: a refetch right after an anonymous submit could time-link the two requests
+// no box invalidation and no error report: either would send an attributed request time-linked to an anonymous submit
 export function useSubmitSuggestion() {
   return useMutation({
+    meta: { skipErrorReport: true },
     mutationFn: async ({ body, questionId, anonymous }: SubmitInput) => {
       await apiClient.post('/api/community/suggestions/box/', {
         body,
