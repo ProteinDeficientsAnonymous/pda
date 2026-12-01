@@ -194,8 +194,8 @@ def test_patch_and_close_member_is_403(api_client):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("body", [{"text": None}, {}])
-def test_patch_null_text_or_empty_body_is_422(api_client, admin_headers, body):
+@pytest.mark.parametrize("body", [{"text": None}, {}, {"closes_at": "2030-01-05T17:00:00"}])
+def test_patch_invalid_body_is_422(api_client, admin_headers, body):
     q = SuggestionQuestion.objects.create(text="keep")
     resp = api_client.patch(_item_url(q), body, content_type="application/json", **admin_headers)
     assert resp.status_code == 422
