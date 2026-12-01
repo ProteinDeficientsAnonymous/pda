@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { extractApiErrorOr } from '@/api/apiErrors';
 import { SUGGESTION_BODY_MAX, useSubmitSuggestion } from '@/api/suggestions';
@@ -14,6 +14,7 @@ interface Props {
 }
 
 export function NoteComposer({ questionId, placeholder, onSent }: Props) {
+  const fieldId = useId();
   const [body, setBody] = useState('');
   const [anonymous, setAnonymous] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -53,6 +54,7 @@ export function NoteComposer({ questionId, placeholder, onSent }: Props) {
         <div className="overflow-hidden">
           <div>
             <Textarea
+              id={fieldId}
               label="your note"
               placeholder={placeholder}
               value={body}
