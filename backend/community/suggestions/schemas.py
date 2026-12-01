@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, StringConstraints
+from pydantic import AwareDatetime, BaseModel, StringConstraints
 
 from community.field_limits import FieldLimit
 
@@ -12,7 +12,7 @@ class QuestionIn(BaseModel):
         str,
         StringConstraints(strip_whitespace=True, min_length=1, max_length=FieldLimit.SHORT_TEXT),
     ]
-    closes_at: datetime | None = None
+    closes_at: AwareDatetime | None = None
 
 
 class AdminQuestionOut(BaseModel):

@@ -102,8 +102,10 @@ def test_create_past_closes_at_is_400(api_client, admin_headers):
 
 
 @pytest.mark.django_db
-def test_create_text_over_300_is_422(api_client, admin_headers):
-    resp = api_client.post(
-        URL, {"text": "x" * 301}, content_type="application/json", **admin_headers
-    )
+@pytest.mark.parametrize(
+    "payload",
+    [{"text": "x" * 301}, {"text": "   "}, {"text": "q", "closes_at": "2099-12-05T10:00:00"}],
+)
+def test_create_invalid_payload_is_422(api_client, admin_headers, payload):
+    resp = api_client.post(URL, payload, content_type="application/json", **admin_headers)
     assert resp.status_code == 422
