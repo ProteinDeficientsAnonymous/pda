@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { extractApiErrorOr } from '@/api/apiErrors';
 import { SUGGESTION_BODY_MAX, useSubmitSuggestion } from '@/api/suggestions';
@@ -19,6 +19,7 @@ export function NoteComposer({ questionId, placeholder, onSent }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const submit = useSubmitSuggestion();
+  const textareaId = useId();
 
   function send() {
     const trimmed = body.trim();
@@ -55,6 +56,7 @@ export function NoteComposer({ questionId, placeholder, onSent }: Props) {
           <div className="bg-paper border-paper-line relative rounded-md border p-3 shadow-(--shadow-sm)">
             <span className="bg-tape absolute -top-2 left-6 h-4 w-16 -rotate-2 rounded-sm" />
             <Textarea
+              id={textareaId}
               label="your note"
               placeholder={placeholder}
               value={body}

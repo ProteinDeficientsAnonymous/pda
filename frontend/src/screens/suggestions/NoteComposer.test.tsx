@@ -93,4 +93,14 @@ describe('NoteComposer', () => {
     expect(await screen.findByText('this question has closed')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('write here')).toHaveValue('too late');
   });
+
+  it('gives each composer its own textarea id', () => {
+    renderWithProviders(
+      <>
+        <NoteComposer questionId="q1" placeholder="a" />
+        <NoteComposer questionId="q2" placeholder="b" />
+      </>,
+    );
+    expect(screen.getByPlaceholderText('a').id).not.toBe(screen.getByPlaceholderText('b').id);
+  });
 });
