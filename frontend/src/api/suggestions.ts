@@ -70,7 +70,7 @@ interface SubmitInput {
   anonymous: boolean;
 }
 
-// no box invalidation and no error report: either would send an attributed request time-linked to an anonymous submit
+// error reports are attributed and would time-link an anonymous submit; skipping the box refetch backs up get_box's anonymization
 export function useSubmitSuggestion() {
   return useMutation({
     meta: { skipErrorReport: true },
