@@ -266,6 +266,12 @@ describe('messageForCode', () => {
     );
   });
 
+  it('asks for a future close date on a suggestion question', () => {
+    expect(messageForCode({ code: Code.Suggestion.ClosesAtPast, field: 'closes_at' })).toBe(
+      'pick a close date in the future',
+    );
+  });
+
   it('returns a safe fallback for unknown codes', () => {
     expect(messageForCode({ code: 'something_the_fe_doesnt_know', field: null })).toMatch(
       /double-check/i,
