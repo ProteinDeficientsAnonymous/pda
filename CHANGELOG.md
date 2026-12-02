@@ -1,3 +1,11 @@
+# [0.310.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.309.3...v0.310.0) (2026-12-02)
+
+
+### Features
+
+* **suggestions:** add manage_suggestions and box models ([#2739](https://github.com/ProteinDeficientsAnonymous/pda/issues/2739)) ([f347cd8](https://github.com/ProteinDeficientsAnonymous/pda/commit/f347cd8f30f88312219ee4b7f0dba9a9878f18ea))
+* **suggestions:** admin list of box questions ([#2740](https://github.com/ProteinDeficientsAnonymous/pda/issues/2740)) ([5bb9865](https://github.com/ProteinDeficientsAnonymous/pda/commit/5bb9865d0b3a2cef48e2df281fa5608315cf7cf2))
+
 ## [0.309.3](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.309.2...v0.309.3) (2026-12-02)
 
 
