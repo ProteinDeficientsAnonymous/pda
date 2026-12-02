@@ -119,7 +119,10 @@ describe('RecapEditorDialog', () => {
   });
 
   it('stops adding items at the server limit', () => {
-    const many = { ...recap, items: Array.from({ length: 50 }, () => items[0]) };
+    const many = {
+      ...recap,
+      items: Array.from({ length: 50 }, () => ({ text: 'potluck', status: 'trying' as const })),
+    };
     render(<RecapEditorDialog open onClose={vi.fn()} question={{ ...base, recap: many }} />);
     expect(screen.getByRole('button', { name: 'add item' })).toBeDisabled();
   });
