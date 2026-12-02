@@ -36,7 +36,7 @@ function Section({
                 <p className="text-sm">{q.text}</p>
                 <p className="text-muted mt-1 text-xs">
                   {q.closesAt
-                    ? `closes ${formatEventTime(q.closesAt, 'MMM d, h:mm a').toLowerCase()}`
+                    ? `${q.isOpen ? 'closes' : 'closed'} ${formatEventTime(q.closesAt, 'MMM d, h:mm a').toLowerCase()}`
                     : 'no close date'}{' '}
                   · {q.suggestionCount} {q.suggestionCount === 1 ? 'note' : 'notes'}
                 </p>
@@ -71,7 +71,7 @@ export function SuggestionQuestionList() {
       confirmLabel: 'yes, close',
       destructive: true,
     });
-    if (!ok) return;
+    if (!ok || close.isPending) return;
     try {
       await close.mutateAsync(q.id);
       toast.success('question closed');
