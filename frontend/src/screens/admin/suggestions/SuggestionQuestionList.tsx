@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { toast } from 'sonner';
 
 import { extractApiErrorOr } from '@/api/apiErrors';
@@ -12,20 +12,17 @@ import { useConfirm } from '@/components/ui/useConfirm';
 import { ContentError, ContentLoading } from '@/screens/public/ContentContainer';
 import { formatEventTime } from '@/utils/datetime';
 
+import { RecapEditorDialog } from './RecapEditorDialog';
 import { SuggestionQuestionDialog } from './SuggestionQuestionDialog';
 
 function Section({
   title,
   questions,
-  onClose,
-  onEdit,
-  busy,
+  actions,
 }: {
   title: string;
   questions: AdminQuestion[];
-  onClose?: (q: AdminQuestion) => void;
-  onEdit: (q: AdminQuestion) => void;
-  busy?: boolean;
+  actions: (q: AdminQuestion) => ReactNode;
 }) {
   return (
     <section>
@@ -48,27 +45,7 @@ function Section({
                   · {q.suggestionCount} {q.suggestionCount === 1 ? 'note' : 'notes'}
                 </p>
               </div>
-              <div className="flex gap-2">
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    onEdit(q);
-                  }}
-                >
-                  edit
-                </Button>
-                {onClose ? (
-                  <Button
-                    variant="secondary"
-                    disabled={busy}
-                    onClick={() => {
-                      onClose(q);
-                    }}
-                  >
-                    close now
-                  </Button>
-                ) : null}
-              </div>
+              <div className="flex gap-2">{actions(q)}</div>
             </li>
           ))}
         </ul>
@@ -82,6 +59,18 @@ export function SuggestionQuestionList() {
   const close = useCloseSuggestionQuestion();
   const { confirm, element: confirmElement } = useConfirm();
   const [dialog, setDialog] = useState<{ existing?: AdminQuestion } | null>(null);
+  const [recapFor, setRecapFor] = useState<AdminQuestion | null>(null);
+
+  const editButton = (q: AdminQuestion) => (
+    <Button
+      variant="secondary"
+      onClick={() => {
+        setDialog({ existing: q });
+      }}
+    >
+      edit
+    </Button>
+  );
 
   async function askClose(q: AdminQuestion) {
     const ok = await confirm({
@@ -116,21 +105,47 @@ export function SuggestionQuestionList() {
       <Section
         title="open"
         questions={questions.filter((q) => q.isOpen)}
-        busy={close.isPending}
-        onClose={(q) => {
-          void askClose(q);
-        }}
-        onEdit={(q) => {
-          setDialog({ existing: q });
-        }}
+        actions={(q) => (
+          <>
+            {editButton(q)}
+            <Button
+              variant="secondary"
+              disabled={close.isPending}
+              onClick={() => {
+                void askClose(q);
+              }}
+            >
+              close now
+            </Button>
+          </>
+        )}
       />
       <Section
         title="closed"
         questions={questions.filter((q) => !q.isOpen)}
-        onEdit={(q) => {
-          setDialog({ existing: q });
-        }}
+        actions={(q) => (
+          <>
+            {editButton(q)}
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setRecapFor(q);
+              }}
+            >
+              {q.recap ? 'edit recap' : 'post recap'}
+            </Button>
+          </>
+        )}
       />
+      {recapFor ? (
+        <RecapEditorDialog
+          open
+          question={recapFor}
+          onClose={() => {
+            setRecapFor(null);
+          }}
+        />
+      ) : null}
       <SuggestionQuestionDialog
         open={dialog !== null}
         existing={dialog?.existing}
