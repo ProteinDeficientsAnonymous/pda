@@ -148,20 +148,28 @@ class TestSubmit:
         assert Suggestion.objects.get().author_id == user.pk
         assert AuditLogEntry.objects.get(action="suggestion_submitted").actor_id == user.pk
 
-    def test_blank_body_rejected_without_actor_in_audit(self, api_client, headers):
-        resp = _post(api_client, headers, {"body": "   "})
+    def test_blank_body_rejected_without_actor_in_audit(
+        self, api_client, headers, django_capture_on_commit_callbacks
+    ):
+        with django_capture_on_commit_callbacks(execute=True):
+            resp = _post(api_client, headers, {"body": "   "})
         assert resp.status_code == 400
         assert_error_code(resp, Code.Suggestion.BODY_REQUIRED)
         assert not Suggestion.objects.exists()
+        assert not AuditLogEntry.objects.exclude(actor_id=None).exists()
 
-    def test_closed_question_rejected_without_actor_in_audit(self, api_client, headers):
+    def test_closed_question_rejected_without_actor_in_audit(
+        self, api_client, headers, django_capture_on_commit_callbacks
+    ):
         question = SuggestionQuestion.objects.create(
             text="q", closes_at=timezone.now() - timedelta(minutes=1)
         )
-        resp = _post(api_client, headers, {"body": "hi", "question_id": str(question.id)})
+        with django_capture_on_commit_callbacks(execute=True):
+            resp = _post(api_client, headers, {"body": "hi", "question_id": str(question.id)})
         assert resp.status_code == 400
         assert_error_code(resp, Code.Suggestion.QUESTION_CLOSED)
         assert not Suggestion.objects.exists()
+        assert not AuditLogEntry.objects.exclude(actor_id=None).exists()
 
     def test_unknown_question_404(self, api_client, headers):
         resp = _post(api_client, headers, {"body": "hi", "question_id": str(uuid.uuid4())})
@@ -196,10 +204,12 @@ class TestRequestLogs:
             {"body": "x" * 2001},
             {"body": "hi", "question_id": str(closed.id)},
             {"body": "hi", "question_id": str(uuid.uuid4())},
+            {"body": "hi", "question_id": "not-a-uuid"},
+            {"body": "hi", "anonymous": "false"},
         ):
             _post(api_client, headers, payload)
         ids = _user_ids(request_logs)
-        assert len(ids) == 5
+        assert len(ids) == 7
         assert all(i is None for i in ids)
 
     def test_named_submit_logs_user(self, api_client, request_logs):
