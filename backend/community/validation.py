@@ -187,6 +187,7 @@ class Code:
         QUESTION_CLOSED = "suggestion.question_closed"
         BODY_REQUIRED = "suggestion.body_required"
         BODY_TOO_LONG = "suggestion.body_too_long"
+        RECAP_TARGET_OPEN = "suggestion.recap_target_open"
 
     class Survey:
         NOT_FOUND = "survey.not_found"

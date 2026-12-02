@@ -789,6 +789,11 @@
         "name": "BODY_TOO_LONG",
         "value": "suggestion.body_too_long",
         "params": []
+      },
+      {
+        "name": "RECAP_TARGET_OPEN",
+        "value": "suggestion.recap_target_open",
+        "params": []
       }
     ],
     "Survey": [

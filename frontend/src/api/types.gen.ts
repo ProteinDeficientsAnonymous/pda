@@ -2578,6 +2578,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/community/suggestions/admin/recaps/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Upsert Recap */
+        put: operations["community_suggestions_recaps_upsert_recap"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/community/suggestions/box/": {
         parameters: {
             query?: never;
@@ -6506,6 +6523,57 @@ export interface components {
             photo_url: string;
             /** User Id */
             user_id: string;
+        };
+        /** RecapIn */
+        RecapIn: {
+            /**
+             * Intro
+             * @default
+             */
+            intro: string;
+            /** Items */
+            items: components["schemas"]["RecapItemIn"][];
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+        };
+        /** RecapItemIn */
+        RecapItemIn: {
+            status: components["schemas"]["RecapItemStatus"];
+            /** Text */
+            text: string;
+        };
+        /** RecapItemOut */
+        RecapItemOut: {
+            status: components["schemas"]["RecapItemStatus"];
+            /** Text */
+            text: string;
+        };
+        /**
+         * RecapItemStatus
+         * @enum {string}
+         */
+        RecapItemStatus: "thinking" | "trying" | "done";
+        /** RecapOut */
+        RecapOut: {
+            /** Intro */
+            intro: string;
+            /** Items */
+            items: components["schemas"]["RecapItemOut"][];
+            /**
+             * Posted At
+             * Format: date-time
+             */
+            posted_at: string;
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /** Question Text */
+            question_text: string;
         };
         /** RejectionEmailOut */
         RejectionEmailOut: {
@@ -15215,6 +15283,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminQuestionOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_suggestions_recaps_upsert_recap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecapIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecapOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
             /** @description Forbidden */

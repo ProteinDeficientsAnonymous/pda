@@ -185,6 +185,7 @@ export const Code = {
     QuestionClosed: 'suggestion.question_closed',
     BodyRequired: 'suggestion.body_required',
     BodyTooLong: 'suggestion.body_too_long',
+    RecapTargetOpen: 'suggestion.recap_target_open',
   },
   Survey: {
     NotFound: 'survey.not_found',
@@ -506,6 +507,7 @@ export type ValidationCode =
   | 'suggestion.question_closed'
   | 'suggestion.body_required'
   | 'suggestion.body_too_long'
+  | 'suggestion.recap_target_open'
   | 'survey.not_found'
   | 'survey.closed'
   | 'survey.slug_already_exists'
@@ -775,6 +777,7 @@ export const CODE_PARAMS: Record<ValidationCode, readonly string[]> = {
   'suggestion.question_closed': [],
   'suggestion.body_required': [],
   'suggestion.body_too_long': [],
+  'suggestion.recap_target_open': [],
   'survey.not_found': [],
   'survey.closed': [],
   'survey.slug_already_exists': [],

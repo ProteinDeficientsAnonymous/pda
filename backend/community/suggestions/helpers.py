@@ -4,7 +4,8 @@ from uuid import UUID
 from config.audit import AuditTarget, AuditTargetType, audit_log
 from users.permissions import PermissionKey
 
-from community.models import SuggestionQuestion
+from community.models import Recap, SuggestionQuestion
+from community.suggestions.schemas import RecapItemOut, RecapOut
 from community.validation import Code, raise_validation
 
 
@@ -43,3 +44,13 @@ def load_question(question_id: UUID, *, for_update: bool = False) -> SuggestionQ
         return qs.get(id=question_id)
     except SuggestionQuestion.DoesNotExist:
         raise_validation(Code.Suggestion.QUESTION_NOT_FOUND, status_code=404)
+
+
+def recap_out(recap: Recap) -> RecapOut:
+    return RecapOut(
+        question_id=recap.question_id,
+        question_text=recap.question.text,
+        intro=recap.intro,
+        items=[RecapItemOut(text=i.text, status=i.status) for i in recap.items.all()],
+        posted_at=recap.posted_at,
+    )

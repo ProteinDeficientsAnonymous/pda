@@ -409,6 +409,8 @@ function messageForKnownCode(code: KnownCode, err: FieldError): string {
       return 'write a little something first';
     case Code.Suggestion.BodyTooLong:
       return 'keep it under 2000 characters';
+    case Code.Suggestion.RecapTargetOpen:
+      return 'close the question before posting a recap';
 
     // Survey
     case Code.Survey.NotFound:

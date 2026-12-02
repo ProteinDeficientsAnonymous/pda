@@ -346,3 +346,11 @@ describe('blast messages', () => {
     expect(messageForCode({ code, field: null })).toBe(message);
   });
 });
+
+describe('suggestion recap messages', () => {
+  it('asks to close the question before posting a recap', () => {
+    expect(messageForCode({ code: Code.Suggestion.RecapTargetOpen, field: null })).toBe(
+      'close the question before posting a recap',
+    );
+  });
+});
