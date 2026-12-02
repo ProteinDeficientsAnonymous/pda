@@ -1,7 +1,9 @@
 import logging
+from uuid import UUID
 
 from config.audit import AuditTarget, AuditTargetType, audit_log
 from config.auth import gated_jwt
+from django.db import transaction
 from django.db.models import Count
 from django.utils import timezone
 from ninja import Router
@@ -9,8 +11,8 @@ from ninja.responses import Status
 
 from community.models import SuggestionQuestion
 from community.shared import ErrorOut
-from community.suggestions.helpers import require_manage_suggestions
-from community.suggestions.schemas import AdminQuestionOut, QuestionIn
+from community.suggestions.helpers import load_question, require_manage_suggestions
+from community.suggestions.schemas import AdminQuestionOut, QuestionIn, QuestionPatchIn
 from community.validation import Code, raise_validation
 
 router = Router()
@@ -72,3 +74,53 @@ def create_question(request, payload: QuestionIn):
         ),
     )
     return Status(201, admin_question_out(question, 0, now))
+
+
+@router.patch(
+    "/suggestions/admin/questions/{question_id}/",
+    response={200: AdminQuestionOut, 403: ErrorOut, 404: ErrorOut},
+    auth=gated_jwt,
+)
+def update_question(request, question_id: UUID, payload: QuestionPatchIn):
+    require_manage_suggestions(request, "update_question", str(question_id))
+    changes = payload.model_dump(exclude_unset=True)
+    with transaction.atomic():
+        question = load_question(question_id, for_update=True)
+        for field, value in changes.items():
+            setattr(question, field, value)
+        question.save(update_fields=list(changes))
+    audit_log(
+        logging.INFO,
+        "suggestion_question_updated",
+        request,
+        target=AuditTarget(
+            type=AuditTargetType.SUGGESTION_QUESTION,
+            id=str(question.id),
+            details={"fields": sorted(changes)},
+        ),
+    )
+    return Status(200, admin_question_out(question, question.suggestions.count(), timezone.now()))
+
+
+@router.post(
+    "/suggestions/admin/questions/{question_id}/close/",
+    response={200: AdminQuestionOut, 403: ErrorOut, 404: ErrorOut},
+    auth=gated_jwt,
+)
+def close_question(request, question_id: UUID):
+    require_manage_suggestions(request, "close_question", str(question_id))
+    now = timezone.now()
+    with transaction.atomic():
+        question = load_question(question_id, for_update=True)
+        was_open = question.is_open(now)
+        if was_open:
+            question.closes_at = now
+            question.save(update_fields=["closes_at"])
+    if was_open:
+        audit_log(
+            logging.INFO,
+            "suggestion_question_closed",
+            request,
+            target=AuditTarget(type=AuditTargetType.SUGGESTION_QUESTION, id=str(question.id)),
+        )
+    return Status(200, admin_question_out(question, question.suggestions.count(), now))

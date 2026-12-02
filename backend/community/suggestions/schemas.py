@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, StringConstraints
+from pydantic import AwareDatetime, BaseModel, StringConstraints, model_validator
 
 from community.field_limits import FieldLimit
 
@@ -13,6 +13,27 @@ class QuestionIn(BaseModel):
         StringConstraints(strip_whitespace=True, min_length=1, max_length=FieldLimit.SHORT_TEXT),
     ]
     closes_at: AwareDatetime | None = None
+
+
+class QuestionPatchIn(BaseModel):
+    text: (
+        Annotated[
+            str,
+            StringConstraints(
+                strip_whitespace=True, min_length=1, max_length=FieldLimit.SHORT_TEXT
+            ),
+        ]
+        | None
+    ) = None
+    closes_at: AwareDatetime | None = None
+
+    @model_validator(mode="after")
+    def _check_patch(self):
+        if not self.model_fields_set:
+            raise ValueError("at least one field is required")
+        if "text" in self.model_fields_set and self.text is None:
+            raise ValueError("text cannot be null")
+        return self
 
 
 class AdminQuestionOut(BaseModel):
