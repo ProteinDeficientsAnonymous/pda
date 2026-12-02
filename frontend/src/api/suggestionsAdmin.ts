@@ -7,6 +7,9 @@ import type { components } from './types.gen';
 type WireInboxItem = components['schemas']['InboxItemOut'];
 type WireAdminQuestion = components['schemas']['AdminQuestionOut'];
 
+export const INBOX_ALL = 'all';
+export const INBOX_PLAIN = 'plain';
+
 export interface InboxItem {
   id: string;
   body: string;
@@ -55,7 +58,7 @@ export function useSuggestionInbox(questionId: string) {
     queryFn: async () => {
       const { data } = await apiClient.get<WireInboxItem[]>(
         '/api/community/suggestions/admin/inbox/',
-        { params: questionId === 'all' ? {} : { question_id: questionId } },
+        { params: questionId === INBOX_ALL ? {} : { question_id: questionId } },
       );
       return data.map(mapInboxItem);
     },
