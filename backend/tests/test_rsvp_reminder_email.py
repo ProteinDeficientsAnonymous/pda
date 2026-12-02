@@ -25,6 +25,7 @@ def test_renders_status_line_and_link(status, line):
         event_when="Saturday, November 7 at 12:00 PM",
         event_location="The Park",
         rsvp_url="https://pda.test/events/vegan-potluck",
+        include_how_to_show_up=True,
     )
 
     send_rsvp_reminder_email(sender=sender, details=details)
@@ -41,3 +42,23 @@ def test_renders_status_line_and_link(status, line):
         assert "let people finish their thoughts" in body
         assert "let the facilitators know" in body
         assert "stay off your phone" in body
+
+
+def test_omits_how_to_show_up_when_not_included():
+    sender = MagicMock()
+    sender.send.return_value = SendResult(success=True)
+    details = RsvpReminderEmailDetails(
+        to="guest@example.com",
+        display_name="Sam",
+        status=RSVPStatus.ATTENDING,
+        event_title="Vegan Potluck",
+        event_when="Saturday, November 7 at 12:00 PM",
+        event_location="The Park",
+        rsvp_url="https://pda.test/events/vegan-potluck",
+    )
+
+    send_rsvp_reminder_email(sender=sender, details=details)
+
+    for body in (sender.send.call_args.kwargs["text"], sender.send.call_args.kwargs["html"]):
+        assert "how to show up" not in body
+        assert "plans changed?" in body

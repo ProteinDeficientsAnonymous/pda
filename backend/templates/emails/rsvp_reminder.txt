@@ -5,11 +5,11 @@
 when: {{ event_when|lower }}{% if event_location %}
 where: {{ event_location|lower }}{% endif %}
 
-how to show up at pda events:
+{% if include_how_to_show_up %}how to show up at pda events:
 
 {% for point in how_to_show_up %}• {{ point|lower }}
 {% endfor %}
-plans changed? update your rsvp so someone else can take your spot:
+{% endif %}plans changed? update your rsvp so someone else can take your spot:
 
 {{ rsvp_url }}
 
