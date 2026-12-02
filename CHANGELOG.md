@@ -1,3 +1,33 @@
+# [0.311.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.310.0...v0.311.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* **surveys:** refresh without replaying an anonymous survey submit ([#2764](https://github.com/ProteinDeficientsAnonymous/pda/issues/2764)) ([4fb3171](https://github.com/ProteinDeficientsAnonymous/pda/commit/4fb3171a66a420659803d15b471f88a5ea717850))
+
+
+### Features
+
+* **suggestions:** add and edit box questions ([#2757](https://github.com/ProteinDeficientsAnonymous/pda/issues/2757)) ([89f9ecb](https://github.com/ProteinDeficientsAnonymous/pda/commit/89f9ecbbae4113259d1a7780b71f39f80f7d8fc9))
+* **suggestions:** add question dialog ([#2756](https://github.com/ProteinDeficientsAnonymous/pda/issues/2756)) ([d29e745](https://github.com/ProteinDeficientsAnonymous/pda/commit/d29e745f6b5c68a6b5b4fc9035e3ca14830c3286))
+* **suggestions:** admin inbox ([#2745](https://github.com/ProteinDeficientsAnonymous/pda/issues/2745)) ([080e3e0](https://github.com/ProteinDeficientsAnonymous/pda/commit/080e3e0e43b43e58876fe03289895f5c9c6b53ee))
+* **suggestions:** admin inbox ([#2754](https://github.com/ProteinDeficientsAnonymous/pda/issues/2754)) ([b1363f3](https://github.com/ProteinDeficientsAnonymous/pda/commit/b1363f34b9b7b7fb161163a4950e1289b902f621))
+* **suggestions:** admin question list and close now ([#2755](https://github.com/ProteinDeficientsAnonymous/pda/issues/2755)) ([30aa309](https://github.com/ProteinDeficientsAnonymous/pda/commit/30aa3094fe45c78bac563d5f869459c024c0224c))
+* **suggestions:** create box questions ([#2741](https://github.com/ProteinDeficientsAnonymous/pda/issues/2741)) ([18cae55](https://github.com/ProteinDeficientsAnonymous/pda/commit/18cae551172bcb385e9977b0b61212b1ec8800af))
+* **suggestions:** edit and close box questions ([#2742](https://github.com/ProteinDeficientsAnonymous/pda/issues/2742)) ([a0228c6](https://github.com/ProteinDeficientsAnonymous/pda/commit/a0228c679b1a022c8f7f64e51d03e1dc3ac863a7))
+* **suggestions:** list open box questions for members ([#2743](https://github.com/ProteinDeficientsAnonymous/pda/issues/2743)) ([d910294](https://github.com/ProteinDeficientsAnonymous/pda/commit/d91029424b9dba357a42eabb536f682f1bed0704))
+* **suggestions:** note composer ([#2750](https://github.com/ProteinDeficientsAnonymous/pda/issues/2750)) ([7d0a27b](https://github.com/ProteinDeficientsAnonymous/pda/commit/7d0a27b9b0fad8605cef2e1220c23bebdb4cb4d1))
+* **suggestions:** post recaps on closed box questions ([#2747](https://github.com/ProteinDeficientsAnonymous/pda/issues/2747)) ([deabd99](https://github.com/ProteinDeficientsAnonymous/pda/commit/deabd9915a08deafe25afccd5f3c36edd2dcc33f))
+* **suggestions:** recap editor ([#2759](https://github.com/ProteinDeficientsAnonymous/pda/issues/2759)) ([bc48e5f](https://github.com/ProteinDeficientsAnonymous/pda/commit/bc48e5fd7eee11e3dd433a43755be4c71c3eb310))
+* **suggestions:** recap editor dialog ([#2758](https://github.com/ProteinDeficientsAnonymous/pda/issues/2758)) ([b01e8af](https://github.com/ProteinDeficientsAnonymous/pda/commit/b01e8afd6da2d2cb371810e5d41c7c4be5ea445d))
+* **suggestions:** recap models ([#2746](https://github.com/ProteinDeficientsAnonymous/pda/issues/2746)) ([2efb405](https://github.com/ProteinDeficientsAnonymous/pda/commit/2efb405bd6ad20357332c126f0ce1c7a57d78dfd))
+* **suggestions:** show recaps ([#2748](https://github.com/ProteinDeficientsAnonymous/pda/issues/2748)) ([b57961e](https://github.com/ProteinDeficientsAnonymous/pda/commit/b57961ebb4b69efb27aeeee3dcd0e51eb54e080f))
+* **suggestions:** submit notes to the suggestion box ([#2744](https://github.com/ProteinDeficientsAnonymous/pda/issues/2744)) ([caac1b2](https://github.com/ProteinDeficientsAnonymous/pda/commit/caac1b2b8b99849a369315d515cb30e0aeca4c28))
+* **suggestions:** suggestion box api hooks ([#2749](https://github.com/ProteinDeficientsAnonymous/pda/issues/2749)) ([6a979dd](https://github.com/ProteinDeficientsAnonymous/pda/commit/6a979dd45564ad806b32a87e84879827aea5bcb2))
+* **suggestions:** suggestion box screen ([#2752](https://github.com/ProteinDeficientsAnonymous/pda/issues/2752)) ([0c9c592](https://github.com/ProteinDeficientsAnonymous/pda/commit/0c9c5926ef7ffac4da41eb2da8e850f34ed7f371))
+* **suggestions:** taped question notes ([#2751](https://github.com/ProteinDeficientsAnonymous/pda/issues/2751)) ([72bf142](https://github.com/ProteinDeficientsAnonymous/pda/commit/72bf1420d78f6feba26dd8c1ca2ce323dbf3ca41))
+* **suggestions:** what we heard recaps ([#2753](https://github.com/ProteinDeficientsAnonymous/pda/issues/2753)) ([bb10848](https://github.com/ProteinDeficientsAnonymous/pda/commit/bb10848aab2f211b43b7868cd3d9020efaaa88d6))
+
 # [0.310.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.309.3...v0.310.0) (2026-12-02)
 
 
