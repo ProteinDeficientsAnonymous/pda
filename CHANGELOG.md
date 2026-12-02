@@ -1,3 +1,17 @@
+## [0.309.3](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.309.2...v0.309.3) (2026-12-02)
+
+
+### Bug Fixes
+
+* **events:** only show how-to-show-up in reminders for club and official events ([#2761](https://github.com/ProteinDeficientsAnonymous/pda/issues/2761)) ([24bafe6](https://github.com/ProteinDeficientsAnonymous/pda/commit/24bafe6823139a09dc87c97b2ccac6755fa541ac))
+
+## [0.309.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.309.1...v0.309.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* make tests independent of the 1st of the month ([#2762](https://github.com/ProteinDeficientsAnonymous/pda/issues/2762)) ([a47f638](https://github.com/ProteinDeficientsAnonymous/pda/commit/a47f638b2c7009cd873545424c4e7ba74a0a1596))
+
 ## [0.309.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.309.0...v0.309.1) (2026-11-30)
 
 

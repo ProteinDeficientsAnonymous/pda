@@ -1,10 +1,9 @@
 import { TZDate } from '@date-fns/tz';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { addMinutes, format } from 'date-fns';
+import { addMinutes } from 'date-fns';
 import { describe, expect, it, vi } from 'vitest';
 
 import { emptyEventFormValues, type EventFormValues } from '@/api/eventWrites';
-import { toEventZone } from '@/utils/datetime';
 
 import { EventFormBasics } from './EventFormBasics';
 
@@ -164,20 +163,25 @@ describe('EventFormBasics ends picker defaults', () => {
   });
 
   it('leaves the starts picker with its existing defaults', () => {
-    const { onChange } = renderBasics();
+    // 10am et on the 1st: a non-et browser must still open on march, not february.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(et(2030, 2, 1, 10, 0));
+    try {
+      const { onChange } = renderBasics();
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'pick a date & time' })[0]!);
+      fireEvent.click(screen.getAllByRole('button', { name: 'pick a date & time' })[0]!);
 
-    expect(screen.getByText(format(new Date(), 'MMMM yyyy'))).toBeInTheDocument();
-    expect(screen.getByDisplayValue('12:00')).toBeInTheDocument();
-    expect(onChange).not.toHaveBeenCalled();
+      expect(screen.getByText('March 2030')).toBeInTheDocument();
+      expect(screen.getByDisplayValue('12:00')).toBeInTheDocument();
+      expect(onChange).not.toHaveBeenCalled();
 
-    fireEvent.click(dayButton(format(new Date(), 'yyyy-MM-dd')));
-    expect(onChange).toHaveBeenCalledTimes(1);
-    const patch = onChange.mock.calls[0]![0] as Partial<EventFormValues>;
-    const picked = toEventZone(new Date(patch.startDatetime!));
-    expect(picked.getHours()).toBe(12);
-    expect(picked.getMinutes()).toBe(0);
+      fireEvent.click(dayButton('2030-03-01'));
+      expect(onChange).toHaveBeenCalledTimes(1);
+      const patch = onChange.mock.calls[0]![0] as Partial<EventFormValues>;
+      expect(new Date(patch.startDatetime!)).toEqual(et(2030, 2, 1, 12, 0));
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
