@@ -7,17 +7,12 @@ import axios, {
 
 import { API_BASE_URL } from '@/config/env';
 
+import { AuthReplaySkippedError } from './authReplaySkipped';
+
 declare module 'axios' {
   interface AxiosRequestConfig {
     // refresh on 401 but don't replay, so an attributed refresh never sits right next to an anonymized request
     skipAuthReplay?: boolean;
-  }
-}
-
-export class AuthReplaySkippedError extends Error {
-  constructor() {
-    super('session refreshed; request not replayed');
-    this.name = 'AuthReplaySkippedError';
   }
 }
 
