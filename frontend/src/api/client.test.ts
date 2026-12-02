@@ -1,6 +1,7 @@
 import MockAdapter from 'axios-mock-adapter';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { AuthReplaySkippedError } from './authReplaySkipped';
 import { apiClient, authClient, setAuthBridge } from './client';
 
 let accessToken: string | null = null;
@@ -172,6 +173,26 @@ describe('apiClient refresh interceptor', () => {
     await expect(apiClient.get('/api/events')).rejects.toThrow();
     // Should have attempted exactly twice: original + one retry. No infinite loop.
     expect(attempts).toBe(2);
+
+    apiMock.restore();
+    authMock.restore();
+  });
+
+  it('refreshes but does not replay a skipAuthReplay request', async () => {
+    const apiMock = new MockAdapter(apiClient);
+    const authMock = new MockAdapter(authClient);
+    authMock.onPost('/api/auth/refresh/').reply(200, { access: 'access-v2' });
+    let attempts = 0;
+    apiMock.onPost('/api/anon').reply(() => {
+      attempts += 1;
+      return [401, { detail: 'expired' }];
+    });
+
+    await expect(apiClient.post('/api/anon', {}, { skipAuthReplay: true })).rejects.toBeInstanceOf(
+      AuthReplaySkippedError,
+    );
+    expect(attempts).toBe(1);
+    expect(accessToken).toBe('access-v2');
 
     apiMock.restore();
     authMock.restore();
