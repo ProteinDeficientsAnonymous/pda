@@ -1,7 +1,8 @@
+import json
 import logging
 
 from config.audit import AuditTarget, AuditTargetType, audit_log, mark_request_anonymized
-from config.auth import gated_jwt
+from config.auth import GatedJWTAuth, gated_jwt
 from django.db import transaction
 from django.db.models import F
 from ninja import Router
@@ -15,6 +16,22 @@ from community.suggestions.schemas import BoxOut, BoxQuestionOut, SuggestionIn
 from community.validation import Code, raise_validation
 
 router = Router()
+
+
+def _asks_for_name(request) -> bool:
+    try:
+        data = json.loads(request.body)
+    except ValueError:
+        return False
+    return isinstance(data, dict) and data.get("anonymous") is False
+
+
+class BoxSubmitAuth(GatedJWTAuth):
+    def authenticate(self, request, token):
+        # Auth runs before payload validation, so a 422 or auth rejection still drops the actor.
+        if not _asks_for_name(request):
+            mark_request_anonymized(request)
+        return super().authenticate(request, token)
 
 
 @router.get("/suggestions/box/", response={200: BoxOut}, auth=gated_jwt)
@@ -37,12 +54,9 @@ def get_box(request):
 @router.post(
     "/suggestions/box/",
     response={201: None, 400: ErrorOut, 404: ErrorOut},
-    auth=gated_jwt,
+    auth=BoxSubmitAuth(),
 )
 def submit_suggestion(request, payload: SuggestionIn):
-    # Must precede any audit/log call, including on rejection paths, or the actor is recorded.
-    if payload.anonymous:
-        mark_request_anonymized(request)
     with transaction.atomic():
         body = payload.body.strip()
         if not body:

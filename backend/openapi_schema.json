@@ -10456,6 +10456,10 @@
       }
     },
     "securitySchemes": {
+      "BoxSubmitAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      },
       "GatedJWTAuth": {
         "scheme": "bearer",
         "type": "http"
@@ -21704,7 +21708,7 @@
         },
         "security": [
           {
-            "GatedJWTAuth": []
+            "BoxSubmitAuth": []
           }
         ],
         "summary": "Submit Suggestion",

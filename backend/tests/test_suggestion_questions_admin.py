@@ -102,10 +102,12 @@ def test_create_past_closes_at_is_400(api_client, admin_headers):
 
 
 @pytest.mark.django_db
-def test_create_text_over_300_is_422(api_client, admin_headers):
-    resp = api_client.post(
-        URL, {"text": "x" * 301}, content_type="application/json", **admin_headers
-    )
+@pytest.mark.parametrize(
+    "payload",
+    [{"text": "x" * 301}, {"text": "   "}, {"text": "q", "closes_at": "2099-12-05T10:00:00"}],
+)
+def test_create_invalid_payload_is_422(api_client, admin_headers, payload):
+    resp = api_client.post(URL, payload, content_type="application/json", **admin_headers)
     assert resp.status_code == 422
 
 
@@ -194,8 +196,8 @@ def test_patch_and_close_member_is_403(api_client):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("body", [{"text": None}, {}])
-def test_patch_null_text_or_empty_body_is_422(api_client, admin_headers, body):
+@pytest.mark.parametrize("body", [{"text": None}, {}, {"closes_at": "2030-01-05T17:00:00"}])
+def test_patch_invalid_body_is_422(api_client, admin_headers, body):
     q = SuggestionQuestion.objects.create(text="keep")
     resp = api_client.patch(_item_url(q), body, content_type="application/json", **admin_headers)
     assert resp.status_code == 422
