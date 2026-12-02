@@ -2,7 +2,14 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, Field, StringConstraints, model_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    Field,
+    StrictBool,
+    StringConstraints,
+    model_validator,
+)
 
 from community.field_limits import FieldLimit
 from community.models.choices import RecapItemStatus
@@ -13,7 +20,7 @@ class QuestionIn(BaseModel):
         str,
         StringConstraints(strip_whitespace=True, min_length=1, max_length=FieldLimit.SHORT_TEXT),
     ]
-    closes_at: datetime | None = None
+    closes_at: AwareDatetime | None = None
 
 
 class QuestionPatchIn(BaseModel):
@@ -26,7 +33,7 @@ class QuestionPatchIn(BaseModel):
         ]
         | None
     ) = None
-    closes_at: datetime | None = None
+    closes_at: AwareDatetime | None = None
 
     @model_validator(mode="after")
     def _check_patch(self):
@@ -74,7 +81,7 @@ class BoxOut(BaseModel):
 class SuggestionIn(BaseModel):
     body: str
     question_id: UUID | None = None
-    anonymous: bool = True
+    anonymous: StrictBool = True
 
 
 class InboxItemOut(BaseModel):
