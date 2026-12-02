@@ -6,6 +6,7 @@ import type { components } from './types.gen';
 
 type WireInboxItem = components['schemas']['InboxItemOut'];
 type WireAdminQuestion = components['schemas']['AdminQuestionOut'];
+type QuestionInput = components['schemas']['QuestionIn'];
 
 export interface InboxItem {
   id: string;
@@ -87,11 +88,6 @@ export function useCloseSuggestionQuestion() {
   });
 }
 
-export interface QuestionInput {
-  text: string;
-  closes_at: string | null;
-}
-
 export function useCreateSuggestionQuestion() {
   const qc = useQueryClient();
   return useMutation({
@@ -109,7 +105,7 @@ export function useCreateSuggestionQuestion() {
 export function useUpdateSuggestionQuestion(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (patch: Partial<QuestionInput>) => {
+    mutationFn: async (patch: components['schemas']['QuestionPatchIn']) => {
       const { data } = await apiClient.patch<WireAdminQuestion>(
         `/api/community/suggestions/admin/questions/${id}/`,
         patch,

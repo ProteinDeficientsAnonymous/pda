@@ -58,6 +58,15 @@ describe('SuggestionQuestionDialog', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it('blocks a blank question without a request', async () => {
+    const user = userEvent.setup();
+    render(<SuggestionQuestionDialog open onClose={vi.fn()} />);
+    await user.type(screen.getByLabelText('question'), '   ');
+    await user.click(screen.getByRole('button', { name: 'save' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('question required');
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it('prefills on edit and closes without a request when nothing changed', async () => {
     const onClose = vi.fn();
     const user = userEvent.setup();
