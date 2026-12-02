@@ -75,11 +75,11 @@ export function useSubmitSuggestion() {
   return useMutation({
     meta: { skipErrorReport: true },
     mutationFn: async ({ body, questionId, anonymous }: SubmitInput) => {
-      await apiClient.post('/api/community/suggestions/box/', {
-        body,
-        question_id: questionId,
-        anonymous,
-      });
+      await apiClient.post(
+        '/api/community/suggestions/box/',
+        { body, question_id: questionId, anonymous },
+        { skipAuthReplay: true },
+      );
     },
   });
 }
