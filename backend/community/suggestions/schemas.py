@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, StringConstraints, model_validator
+from pydantic import AwareDatetime, BaseModel, StrictBool, StringConstraints, model_validator
 
 from community.field_limits import FieldLimit
 
@@ -53,3 +53,9 @@ class BoxQuestionOut(BaseModel):
 
 class BoxOut(BaseModel):
     questions: list[BoxQuestionOut]
+
+
+class SuggestionIn(BaseModel):
+    body: str
+    question_id: UUID | None = None
+    anonymous: StrictBool = True

@@ -184,6 +184,9 @@ class Code:
     class Suggestion:
         QUESTION_NOT_FOUND = "suggestion.question_not_found"
         CLOSES_AT_PAST = "suggestion.closes_at_past"
+        QUESTION_CLOSED = "suggestion.question_closed"
+        BODY_REQUIRED = "suggestion.body_required"
+        BODY_TOO_LONG = "suggestion.body_too_long"
 
     class Survey:
         NOT_FOUND = "survey.not_found"

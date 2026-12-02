@@ -2571,7 +2571,8 @@ export interface paths {
         /** Get Box */
         get: operations["community_suggestions_box_get_box"];
         put?: never;
-        post?: never;
+        /** Submit Suggestion */
+        post: operations["community_suggestions_box_submit_suggestion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6750,6 +6751,18 @@ export interface components {
              */
             club_event_from_picked_club: boolean;
             next_official_event: components["schemas"]["SuggestedEventOut"] | null;
+        };
+        /** SuggestionIn */
+        SuggestionIn: {
+            /**
+             * Anonymous
+             * @default true
+             */
+            anonymous: boolean;
+            /** Body */
+            body: string;
+            /** Question Id */
+            question_id?: string | null;
         };
         /** SurveyAnswersIn */
         SurveyAnswersIn: {
@@ -15162,6 +15175,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BoxOut"];
+                };
+            };
+        };
+    };
+    community_suggestions_box_submit_suggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuggestionIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
         };
