@@ -50,6 +50,7 @@ const PublicRsvps = lazyWithRetry(() => import('@/screens/events/PublicRsvpsScre
 const Notifications = lazyWithRetry(() => import('@/screens/notifications/NotificationsScreen'));
 const Profile = lazyWithRetry(() => import('@/screens/profile/ProfileScreen'));
 const Settings = lazyWithRetry(() => import('@/screens/settings/SettingsScreen'));
+const SuggestionBox = lazyWithRetry(() => import('@/screens/suggestions/SuggestionBoxScreen'));
 const Docs = lazyWithRetry(() => import('@/screens/docs/DocsScreen'));
 const DocDetail = lazyWithRetry(() => import('@/screens/docs/DocDetailScreen'));
 const Survey = lazyWithRetry(() => import('@/screens/surveys/SurveyScreen'));
@@ -70,6 +71,9 @@ const SurveyBuilder = lazyWithRetry(() => import('@/screens/admin/SurveyBuilderS
 const SurveyCreate = lazyWithRetry(() => import('@/screens/admin/SurveyCreateScreen'));
 const SurveyResponses = lazyWithRetry(() => import('@/screens/admin/SurveyResponsesScreen'));
 const SurveyPreview = lazyWithRetry(() => import('@/screens/admin/SurveyPreviewScreen'));
+const SuggestionsAdmin = lazyWithRetry(
+  () => import('@/screens/admin/suggestions/SuggestionsAdminScreen'),
+);
 const SpeechTemplate = lazyWithRetry(() => import('@/screens/admin/SpeechTemplateScreen'));
 const Planning = lazyWithRetry(() => import('@/screens/admin/planning/PlanningScreen'));
 const Members = lazyWithRetry(() => import('@/screens/admin/MembersScreen'));
@@ -128,6 +132,7 @@ export const router = createBrowserRouter([
                 element: <RequireAuth />,
                 children: [
                   { path: '/settings', element: el(<Settings />) },
+                  { path: '/suggestions', element: el(<SuggestionBox />) },
                   { path: '/notifications', element: el(<Notifications />) },
                   { path: '/profile', element: el(<Profile />) },
                   { path: '/volunteer', element: el(<Volunteer />) },
@@ -218,6 +223,10 @@ export const router = createBrowserRouter([
                   { path: '/admin/surveys/:id/responses', element: el(<SurveyResponses />) },
                   { path: '/admin/surveys/:id/preview', element: el(<SurveyPreview />) },
                 ],
+              },
+              {
+                element: <RequirePermission perm={Permission.ManageSuggestions} />,
+                children: [{ path: '/admin/suggestions', element: el(<SuggestionsAdmin />) }],
               },
 
               {

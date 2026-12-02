@@ -181,6 +181,14 @@ class Code:
         INVALID_BIRTHDAY = "user.invalid_birthday"
         INVALID_VEGANNIVERSARY = "user.invalid_veganniversary"
 
+    class Suggestion:
+        QUESTION_NOT_FOUND = "suggestion.question_not_found"
+        CLOSES_AT_PAST = "suggestion.closes_at_past"
+        QUESTION_CLOSED = "suggestion.question_closed"
+        BODY_REQUIRED = "suggestion.body_required"
+        BODY_TOO_LONG = "suggestion.body_too_long"
+        RECAP_TARGET_OPEN = "suggestion.recap_target_open"
+
     class Survey:
         NOT_FOUND = "survey.not_found"
         CLOSED = "survey.closed"

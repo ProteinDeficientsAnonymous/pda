@@ -3,6 +3,7 @@ import logging
 from unittest.mock import MagicMock
 
 import pytest
+from community import shared
 from community.models import Survey, SurveyQuestion, SurveyQuestionType, SurveyResponse
 from community.surveys import crud, responses
 from community.validation import Code
@@ -35,6 +36,7 @@ def audit_spy(monkeypatch):
     spy = MagicMock()
     monkeypatch.setattr(crud, "audit_log", spy)
     monkeypatch.setattr(responses, "audit_log", spy)
+    monkeypatch.setattr(shared, "audit_log", spy)
     return spy
 
 

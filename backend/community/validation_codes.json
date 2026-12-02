@@ -764,6 +764,38 @@
         "params": []
       }
     ],
+    "Suggestion": [
+      {
+        "name": "QUESTION_NOT_FOUND",
+        "value": "suggestion.question_not_found",
+        "params": []
+      },
+      {
+        "name": "CLOSES_AT_PAST",
+        "value": "suggestion.closes_at_past",
+        "params": []
+      },
+      {
+        "name": "QUESTION_CLOSED",
+        "value": "suggestion.question_closed",
+        "params": []
+      },
+      {
+        "name": "BODY_REQUIRED",
+        "value": "suggestion.body_required",
+        "params": []
+      },
+      {
+        "name": "BODY_TOO_LONG",
+        "value": "suggestion.body_too_long",
+        "params": []
+      },
+      {
+        "name": "RECAP_TARGET_OPEN",
+        "value": "suggestion.recap_target_open",
+        "params": []
+      }
+    ],
     "Survey": [
       {
         "name": "NOT_FOUND",

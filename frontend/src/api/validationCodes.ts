@@ -398,6 +398,20 @@ function messageForKnownCode(code: KnownCode, err: FieldError): string {
     case Code.User.InvalidVeganniversary:
       return "that's not a valid veganniversary";
 
+    // Suggestion
+    case Code.Suggestion.QuestionNotFound:
+      return "that question isn't around anymore";
+    case Code.Suggestion.ClosesAtPast:
+      return 'pick a close date in the future';
+    case Code.Suggestion.QuestionClosed:
+      return 'this question has closed';
+    case Code.Suggestion.BodyRequired:
+      return 'write a little something first';
+    case Code.Suggestion.BodyTooLong:
+      return 'keep it under 2000 characters';
+    case Code.Suggestion.RecapTargetOpen:
+      return 'close the question before posting a recap';
+
     // Survey
     case Code.Survey.NotFound:
       return 'survey not found';

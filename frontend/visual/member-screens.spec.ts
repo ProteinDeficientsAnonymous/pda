@@ -65,6 +65,7 @@ test('member screens', async ({ page }) => {
       text: 'potluck',
     }),
     screen('volunteer', '/volunteer', { heading: 'volunteer' }),
+    screen('suggestions', '/suggestions', { heading: 'what we heard' }),
     screen('join-member', '/join', { heading: "you're already in" }),
     screen('admin', '/admin', { text: 'nothing available to you yet' }),
     screen('event-create', '/events/add', { label: 'title' }),

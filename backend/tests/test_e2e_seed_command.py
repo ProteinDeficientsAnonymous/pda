@@ -18,6 +18,7 @@ from community.models import (
     JoinRequest,
     PlanningYear,
     RSVPStatus,
+    SuggestionQuestion,
     Survey,
 )
 from django.core.management import call_command
@@ -130,7 +131,17 @@ def test_e2e_seed_member_screens_fixed_copy(capsys):
     assert guest.is_member is False
     assert EventRSVP.objects.filter(event=event, user=guest).exists()
     assert out["guest_token"]
+    questions = SuggestionQuestion.objects.all()
+    assert questions.count() == 3
+    assert questions.filter(closes_at__isnull=True).count() == 1
+    assert [i.status for i in questions.get(recap__isnull=False).recap.items.all()] == [
+        "thinking",
+        "trying",
+        "done",
+    ]
+    SuggestionQuestion.objects.create(text="unrelated question")
     call_command("e2e_seed", "member-screens")
+    assert SuggestionQuestion.objects.count() == 4
     assert User.objects.filter(phone_number="+17025550002").count() == 1
     assert Event.objects.filter(slug="potluck").count() == 1
 
