@@ -28,11 +28,9 @@ export function QuestionNote({ question }: { question: BoxQuestion }) {
           <span>tap to answer</span>
         </span>
       </button>
-      {open ? (
-        <div className="mt-3">
-          <NoteComposer questionId={question.id} placeholder="your answer…" />
-        </div>
-      ) : null}
+      <div hidden={!open} className="mt-3">
+        <NoteComposer questionId={question.id} placeholder="your answer…" />
+      </div>
     </TapedNote>
   );
 }

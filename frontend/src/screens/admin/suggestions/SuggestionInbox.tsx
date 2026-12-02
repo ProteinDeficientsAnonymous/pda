@@ -1,18 +1,23 @@
 import { useState } from 'react';
 
-import { useSuggestionInbox, useSuggestionQuestions } from '@/api/suggestionsAdmin';
+import {
+  INBOX_ALL,
+  INBOX_PLAIN,
+  useSuggestionInbox,
+  useSuggestionQuestions,
+} from '@/api/suggestionsAdmin';
 import { Select } from '@/components/ui/Select';
 import { ContentError, ContentLoading } from '@/screens/public/ContentContainer';
 import { formatEventTime } from '@/utils/datetime';
 
 export function SuggestionInbox() {
-  const [filter, setFilter] = useState('all');
+  const [filter, setFilter] = useState(INBOX_ALL);
   const { data: questions = [] } = useSuggestionQuestions();
   const { data: items = [], isPending, isError } = useSuggestionInbox(filter);
 
   const options = [
-    { value: 'all', label: 'all' },
-    { value: 'plain', label: 'plain box' },
+    { value: INBOX_ALL, label: 'all' },
+    { value: INBOX_PLAIN, label: 'plain box' },
     ...questions.map((q) => ({ value: q.id, label: q.text })),
   ];
 

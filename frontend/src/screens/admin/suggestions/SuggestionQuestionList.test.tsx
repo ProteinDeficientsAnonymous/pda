@@ -7,6 +7,8 @@ import type { AdminQuestion } from '@/api/suggestionsAdmin';
 import { SuggestionQuestionList } from './SuggestionQuestionList';
 
 const mutateAsync = vi.fn();
+const toastError = vi.hoisted(() => vi.fn());
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: toastError } }));
 const q = (o: Partial<AdminQuestion>): AdminQuestion => ({
   id: 'q1',
   text: 'what to cook?',
@@ -62,5 +64,20 @@ describe('SuggestionQuestionList', () => {
     expect(mutateAsync).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'yes, close' }));
     expect(mutateAsync).toHaveBeenCalledWith('q1');
+  });
+
+  it('does nothing when the confirm is cancelled', async () => {
+    render(<SuggestionQuestionList />);
+    await userEvent.click(screen.getByRole('button', { name: 'close now' }));
+    await userEvent.click(screen.getByRole('button', { name: 'cancel' }));
+    expect(mutateAsync).not.toHaveBeenCalled();
+  });
+
+  it('toasts when closing fails', async () => {
+    mutateAsync.mockRejectedValue(new Error('boom'));
+    render(<SuggestionQuestionList />);
+    await userEvent.click(screen.getByRole('button', { name: 'close now' }));
+    await userEvent.click(screen.getByRole('button', { name: 'yes, close' }));
+    expect(toastError).toHaveBeenCalledWith("couldn't close — try again");
   });
 });
