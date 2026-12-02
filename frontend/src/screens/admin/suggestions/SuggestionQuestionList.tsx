@@ -15,10 +15,12 @@ function Section({
   title,
   questions,
   onClose,
+  busy,
 }: {
   title: string;
   questions: AdminQuestion[];
   onClose?: (q: AdminQuestion) => void;
+  busy?: boolean;
 }) {
   return (
     <section>
@@ -44,6 +46,7 @@ function Section({
               {onClose ? (
                 <Button
                   variant="secondary"
+                  disabled={busy}
                   onClick={() => {
                     onClose(q);
                   }}
@@ -71,7 +74,7 @@ export function SuggestionQuestionList() {
       confirmLabel: 'yes, close',
       destructive: true,
     });
-    if (!ok || close.isPending) return;
+    if (!ok) return;
     try {
       await close.mutateAsync(q.id);
       toast.success('question closed');
@@ -88,6 +91,7 @@ export function SuggestionQuestionList() {
       <Section
         title="open"
         questions={questions.filter((q) => q.isOpen)}
+        busy={close.isPending}
         onClose={(q) => {
           void askClose(q);
         }}
