@@ -71,6 +71,9 @@ const SurveyBuilder = lazyWithRetry(() => import('@/screens/admin/SurveyBuilderS
 const SurveyCreate = lazyWithRetry(() => import('@/screens/admin/SurveyCreateScreen'));
 const SurveyResponses = lazyWithRetry(() => import('@/screens/admin/SurveyResponsesScreen'));
 const SurveyPreview = lazyWithRetry(() => import('@/screens/admin/SurveyPreviewScreen'));
+const SuggestionsAdmin = lazyWithRetry(
+  () => import('@/screens/admin/suggestions/SuggestionsAdminScreen'),
+);
 const SpeechTemplate = lazyWithRetry(() => import('@/screens/admin/SpeechTemplateScreen'));
 const Planning = lazyWithRetry(() => import('@/screens/admin/planning/PlanningScreen'));
 const Members = lazyWithRetry(() => import('@/screens/admin/MembersScreen'));
@@ -220,6 +223,10 @@ export const router = createBrowserRouter([
                   { path: '/admin/surveys/:id/responses', element: el(<SurveyResponses />) },
                   { path: '/admin/surveys/:id/preview', element: el(<SurveyPreview />) },
                 ],
+              },
+              {
+                element: <RequirePermission perm={Permission.ManageSuggestions} />,
+                children: [{ path: '/admin/suggestions', element: el(<SuggestionsAdmin />) }],
               },
 
               {

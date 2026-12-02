@@ -1,0 +1,78 @@
+import { useQuery } from '@tanstack/react-query';
+
+import { apiClient } from './client';
+import { mapRecap, type Recap } from './suggestions';
+import type { components } from './types.gen';
+
+type WireInboxItem = components['schemas']['InboxItemOut'];
+type WireAdminQuestion = components['schemas']['AdminQuestionOut'];
+
+export const INBOX_ALL = 'all';
+export const INBOX_PLAIN = 'plain';
+
+export interface InboxItem {
+  id: string;
+  body: string;
+  questionId: string | null;
+  questionText: string | null;
+  authorName: string | null;
+  createdAt: Date;
+}
+
+export interface AdminQuestion {
+  id: string;
+  text: string;
+  closesAt: Date | null;
+  isOpen: boolean;
+  createdAt: Date;
+  suggestionCount: number;
+  recap: Recap | null;
+}
+
+function mapInboxItem(w: WireInboxItem): InboxItem {
+  return {
+    id: w.id,
+    body: w.body,
+    questionId: w.question_id,
+    questionText: w.question_text,
+    authorName: w.author_name,
+    createdAt: new Date(w.created_at),
+  };
+}
+
+function mapAdminQuestion(w: WireAdminQuestion): AdminQuestion {
+  return {
+    id: w.id,
+    text: w.text,
+    closesAt: w.closes_at ? new Date(w.closes_at) : null,
+    isOpen: w.is_open,
+    createdAt: new Date(w.created_at),
+    suggestionCount: w.suggestion_count,
+    recap: w.recap ? mapRecap(w.recap) : null,
+  };
+}
+
+export function useSuggestionInbox(questionId: string) {
+  return useQuery({
+    queryKey: ['suggestions', 'inbox', questionId],
+    queryFn: async () => {
+      const { data } = await apiClient.get<WireInboxItem[]>(
+        '/api/community/suggestions/admin/inbox/',
+        { params: questionId === INBOX_ALL ? {} : { question_id: questionId } },
+      );
+      return data.map(mapInboxItem);
+    },
+  });
+}
+
+export function useSuggestionQuestions() {
+  return useQuery({
+    queryKey: ['suggestions', 'questions'],
+    queryFn: async () => {
+      const { data } = await apiClient.get<WireAdminQuestion[]>(
+        '/api/community/suggestions/admin/questions/',
+      );
+      return data.map(mapAdminQuestion);
+    },
+  });
+}
