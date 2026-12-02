@@ -1,3 +1,10 @@
+## [0.309.3](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.309.2...v0.309.3) (2026-12-02)
+
+
+### Bug Fixes
+
+* **events:** only show how-to-show-up in reminders for club and official events ([#2761](https://github.com/ProteinDeficientsAnonymous/pda/issues/2761)) ([24bafe6](https://github.com/ProteinDeficientsAnonymous/pda/commit/24bafe6823139a09dc87c97b2ccac6755fa541ac))
+
 ## [0.309.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.309.1...v0.309.2) (2026-12-01)
 
 
