@@ -7,6 +7,12 @@ type WireBox = components['schemas']['BoxOut'];
 type WireRecap = components['schemas']['RecapOut'];
 export type RecapStatus = components['schemas']['RecapItemStatus'];
 
+export const RECAP_STATUS_LABELS: Record<RecapStatus, string> = {
+  thinking: 'thinking about it',
+  trying: 'trying it',
+  done: 'done',
+};
+
 export interface BoxQuestion {
   id: string;
   text: string;

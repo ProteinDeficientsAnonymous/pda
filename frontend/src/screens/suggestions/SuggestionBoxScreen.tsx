@@ -3,6 +3,7 @@ import { ContentContainer, ContentError, ContentLoading } from '@/screens/public
 
 import { NoteComposer } from './NoteComposer';
 import { QuestionNote } from './QuestionNote';
+import { RecapList } from './RecapList';
 import { TapedNote } from './TapedNote';
 
 const PLAIN_PLACEHOLDER = 'a suggestion, a worry, a thank you…';
@@ -33,6 +34,7 @@ export default function SuggestionBoxScreen() {
       <TapedNote>
         <NoteComposer questionId={null} placeholder={PLAIN_PLACEHOLDER} />
       </TapedNote>
+      <RecapList recaps={data.recaps} />
     </ContentContainer>
   );
 }
