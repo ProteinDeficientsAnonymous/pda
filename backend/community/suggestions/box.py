@@ -5,13 +5,14 @@ from config.audit import AuditTarget, AuditTargetType, audit_log, mark_request_a
 from config.auth import GatedJWTAuth, gated_jwt
 from django.db import transaction
 from django.db.models import F
+from django.utils import timezone
 from ninja import Router
 from ninja.responses import Status
 
 from community.field_limits import FieldLimit
-from community.models import Suggestion, SuggestionQuestion
+from community.models import Recap, Suggestion, SuggestionQuestion
 from community.shared import ErrorOut
-from community.suggestions.helpers import load_question
+from community.suggestions.helpers import load_question, recap_out
 from community.suggestions.schemas import BoxOut, BoxQuestionOut, SuggestionIn
 from community.validation import Code, raise_validation
 
@@ -45,7 +46,13 @@ def _box_questions() -> list[BoxQuestionOut]:
 def get_box(request):
     # a refetch right after an anonymous submit would time-link it
     mark_request_anonymized(request)
-    return Status(200, BoxOut(questions=_box_questions()))
+    recaps = (
+        Recap.objects.filter(question__closes_at__lte=timezone.now())
+        .select_related("question")
+        .prefetch_related("items")
+        .order_by("-posted_at")
+    )
+    return Status(200, BoxOut(questions=_box_questions(), recaps=[recap_out(r) for r in recaps]))
 
 
 @router.post(

@@ -2,7 +2,7 @@ from datetime import timedelta
 
 import pytest
 from audit.models import AuditLogEntry
-from community.models import Suggestion, SuggestionQuestion
+from community.models import Recap, RecapItem, Suggestion, SuggestionQuestion
 from community.validation import Code
 from django.utils import timezone
 from users.permissions import PermissionKey
@@ -204,3 +204,22 @@ def test_patch_invalid_body_is_422(api_client, admin_headers, body):
     q.refresh_from_db()
     assert q.text == "keep"
     assert not AuditLogEntry.objects.filter(action="suggestion_question_updated").exists()
+
+
+@pytest.mark.django_db
+def test_list_includes_recap_or_null_with_constant_queries(api_client, admin_headers):
+    def grow(n):
+        for i in range(n):
+            q = SuggestionQuestion.objects.create(
+                text=f"q{i}", closes_at=timezone.now() - timedelta(days=1)
+            )
+            if i % 2:
+                recap = Recap.objects.create(question=q, intro="hi")
+                RecapItem.objects.create(recap=recap, text="x", status="done", display_order=0)
+
+    assert_constant_queries(api_client, URL, grow, admin_headers)
+    rows = api_client.get(URL, **admin_headers).json()
+    with_recap = [r for r in rows if r["recap"]]
+    assert with_recap and len(with_recap) < len(rows)
+    assert with_recap[0]["recap"]["items"] == [{"text": "x", "status": "done"}]
+    assert with_recap[0]["recap"]["question_text"] == with_recap[0]["text"]

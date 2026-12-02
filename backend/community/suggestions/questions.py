@@ -11,7 +11,7 @@ from ninja.responses import Status
 
 from community.models import SuggestionQuestion
 from community.shared import ErrorOut
-from community.suggestions.helpers import load_question, require_manage_suggestions
+from community.suggestions.helpers import load_question, recap_out, require_manage_suggestions
 from community.suggestions.schemas import AdminQuestionOut, QuestionIn, QuestionPatchIn
 from community.validation import Code, raise_validation
 
@@ -26,6 +26,7 @@ def admin_question_out(question: SuggestionQuestion, count: int, now) -> AdminQu
         is_open=question.is_open(now),
         created_at=question.created_at,
         suggestion_count=count,
+        recap=recap_out(recap) if (recap := getattr(question, "recap", None)) else None,
     )
 
 
@@ -37,7 +38,11 @@ def admin_question_out(question: SuggestionQuestion, count: int, now) -> AdminQu
 def list_questions_admin(request):
     require_manage_suggestions(request, "list_questions_admin")
     now = timezone.now()
-    questions = list(SuggestionQuestion.objects.annotate(suggestion_count=Count("suggestions")))
+    questions = list(
+        SuggestionQuestion.objects.annotate(suggestion_count=Count("suggestions"))
+        .select_related("recap")
+        .prefetch_related("recap__items")
+    )
     open_qs = sorted(
         (q for q in questions if q.is_open(now)),
         key=lambda q: (q.closes_at is None, q.closes_at or now, q.created_at),

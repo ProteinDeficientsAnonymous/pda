@@ -73,6 +73,16 @@
             "title": "Is Open",
             "type": "boolean"
           },
+          "recap": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecapOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "suggestion_count": {
             "title": "Suggestion Count",
             "type": "integer"
@@ -1067,10 +1077,18 @@
             },
             "title": "Questions",
             "type": "array"
+          },
+          "recaps": {
+            "items": {
+              "$ref": "#/components/schemas/RecapOut"
+            },
+            "title": "Recaps",
+            "type": "array"
           }
         },
         "required": [
-          "questions"
+          "questions",
+          "recaps"
         ],
         "title": "BoxOut",
         "type": "object"
