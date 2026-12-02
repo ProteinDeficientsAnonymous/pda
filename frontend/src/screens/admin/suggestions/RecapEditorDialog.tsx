@@ -107,6 +107,7 @@ function DialogBody({ open, onClose, question }: Props) {
                 <Button
                   variant="ghost"
                   type="button"
+                  aria-label={`remove item ${String(n)}`}
                   onClick={() => {
                     setRows((rs) => rs.filter((x) => x.id !== r.id));
                   }}
