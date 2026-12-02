@@ -173,7 +173,7 @@ export function useSubmitSurvey(slug: string, responseId: string | null = null, 
   const qc = useQueryClient();
   return useMutation({
     // an attributed error report or refresh-and-replay would time-link the member to an anonymous response
-    meta: anonymous ? { skipErrorReport: true } : undefined,
+    ...(anonymous ? { meta: { skipErrorReport: true } } : {}),
     mutationFn: async (answers: Record<string, AnswerValue>) => {
       const params = submitParams(slug, responseId);
       const { data } = await apiClient.post<WireSurveyResponse>(
