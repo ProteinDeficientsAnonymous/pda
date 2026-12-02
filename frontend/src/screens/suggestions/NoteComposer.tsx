@@ -46,6 +46,7 @@ export function NoteComposer({ questionId, placeholder, onSent }: Props) {
     <div>
       <div
         aria-hidden={sent}
+        inert={sent}
         className={cn(
           'grid transition-all duration-500 ease-in-out',
           sent ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100',
@@ -77,7 +78,11 @@ export function NoteComposer({ questionId, placeholder, onSent }: Props) {
                 {error}
               </p>
             ) : null}
-            <Button className="mt-2 rounded-full" onClick={send} disabled={submit.isPending}>
+            <Button
+              className="mt-2 rounded-full"
+              onClick={send}
+              disabled={submit.isPending || sent}
+            >
               send note
             </Button>
           </div>
