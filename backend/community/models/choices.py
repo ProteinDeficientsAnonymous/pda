@@ -219,3 +219,9 @@ class FeedbackType(models.TextChoices):
     BUG = "bug", "Bug"
     FEATURE_REQUEST = "feature request", "Feature request"
     IMPROVEMENT = "improvement", "Improvement"
+
+
+class RecapItemStatus(models.TextChoices):
+    THINKING = "thinking", "thinking about it"
+    TRYING = "trying", "trying it"
+    DONE = "done", "done"

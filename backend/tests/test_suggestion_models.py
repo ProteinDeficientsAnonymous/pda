@@ -1,7 +1,8 @@
 from datetime import timedelta
 
 import pytest
-from community.models import SuggestionQuestion
+from community.models import Recap, RecapItem, RecapItemStatus, SuggestionQuestion
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 
@@ -26,3 +27,28 @@ class TestSuggestionQuestionOpen:
         assert not past.is_open(now)
         assert not exact.is_open(now)
         assert list(SuggestionQuestion.objects.open(now)) == []
+
+
+@pytest.mark.django_db
+class TestRecap:
+    def test_constraint_rejects_recap_without_question(self):
+        with pytest.raises(IntegrityError), transaction.atomic():
+            Recap.objects.create(question=None)
+
+    def test_items_order_by_display_order(self):
+        recap = Recap.objects.create(question=SuggestionQuestion.objects.create(text="q"))
+        for order, text in [(2, "c"), (0, "a"), (1, "b")]:
+            RecapItem.objects.create(
+                recap=recap, text=text, status=RecapItemStatus.DONE, display_order=order
+            )
+        assert [i.text for i in recap.items.all()] == ["a", "b", "c"]
+
+    def test_deleting_question_cascades_to_recap_and_items(self):
+        q = SuggestionQuestion.objects.create(text="q")
+        recap = Recap.objects.create(question=q)
+        RecapItem.objects.create(
+            recap=recap, text="a", status=RecapItemStatus.TRYING, display_order=0
+        )
+        q.delete()
+        assert not Recap.objects.exists()
+        assert not RecapItem.objects.exists()
