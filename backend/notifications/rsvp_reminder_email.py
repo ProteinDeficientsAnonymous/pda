@@ -17,6 +17,7 @@ class RsvpReminderEmailDetails:
     event_when: str
     event_location: str
     rsvp_url: str
+    include_how_to_show_up: bool = False
 
 
 def send_rsvp_reminder_email(
