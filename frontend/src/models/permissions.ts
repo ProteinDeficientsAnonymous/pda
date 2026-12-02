@@ -10,6 +10,7 @@ export const Permission = {
   EditJoinQuestions: 'edit_join_questions',
   EditSpeechTemplate: 'edit_speech_template',
   ManageSurveys: 'manage_surveys',
+  ManageSuggestions: 'manage_suggestions',
   ManageEventPlanning: 'manage_event_planning',
   ViewEventPlanning: 'view_event_planning',
   TagOfficialEvent: 'tag_official_event',
