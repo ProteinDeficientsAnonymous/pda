@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { AuthReplaySkippedError } from '@/api/authReplaySkipped';
 import { apiClient } from '@/api/client';
 import { getStoredSurveyToken, setStoredSurveyToken } from '@/api/surveyTokenStorage';
 import { makeQueryClient, renderWithProviders } from '@/test/render';
@@ -297,6 +298,28 @@ describe('SurveyScreen post-submit confirmation', () => {
     renderScreen();
     await screen.findByRole('button', { name: 'submit' });
     expect(screen.queryByText('thanks!')).not.toBeInTheDocument();
+  });
+});
+
+describe('SurveyScreen anonymous submit after a session refresh', () => {
+  it('asks to submit again, keeping the answers', async () => {
+    mockedGet.mockResolvedValue({ data: { ...baseWireSurvey, anonymous: true } });
+    mockedPost.mockRejectedValueOnce(new AuthReplaySkippedError());
+    renderScreen();
+
+    const field = await screen.findByLabelText('thoughts · required');
+    fireEvent.change(field, { target: { value: 'keep me' } });
+    fireEvent.click(screen.getByRole('button', { name: 'submit' }));
+
+    expect(
+      await screen.findByText("you've been signed back in — tap submit again"),
+    ).toBeInTheDocument();
+    expect(mockedPost).toHaveBeenCalledWith(
+      '/api/community/surveys/view/feedback/respond/',
+      { answers: { q1: 'keep me' } },
+      { params: undefined, skipAuthReplay: true },
+    );
+    expect(field).toHaveValue('keep me');
   });
 });
 
