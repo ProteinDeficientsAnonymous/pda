@@ -3,7 +3,7 @@ import { enUS } from 'date-fns/locale/en-US';
 import { useEffect, useRef, useState } from 'react';
 import { DayPicker } from 'react-day-picker';
 
-import { useToday } from '@/hooks/useToday';
+import { useEventToday } from '@/hooks/useToday';
 import {
   COMMUNITY_TZ_NAME,
   EVENT_TZ_LABEL,
@@ -60,7 +60,7 @@ export function DateTimePicker({
   const selectedDate = isoToDate(value);
   const baseDate = selectedDate ?? (defaultDate ? toEventZone(defaultDate) : undefined);
   // Start-of-today so "today" itself is still selectable.
-  const todayStart = startOfEventDay(useToday());
+  const todayStart = useEventToday();
   const dayMatcher = minDate
     ? { before: startOfEventDay(minDate) }
     : disablePast
