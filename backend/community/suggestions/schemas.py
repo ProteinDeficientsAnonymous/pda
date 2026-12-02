@@ -59,3 +59,12 @@ class SuggestionIn(BaseModel):
     body: str
     question_id: UUID | None = None
     anonymous: StrictBool = True
+
+
+class InboxItemOut(BaseModel):
+    id: UUID
+    body: str
+    question_id: UUID | None
+    question_text: str | None
+    author_name: str | None
+    created_at: datetime
