@@ -11,8 +11,8 @@ export function RecapList({ recaps }: { recaps: Recap[] }) {
             <h3 className="text-base font-medium">{recap.questionText}</h3>
             {recap.intro ? <p className="text-sm whitespace-pre-line">{recap.intro}</p> : null}
             <ul className="flex flex-col gap-2">
-              {recap.items.map((item) => (
-                <li key={item.text} className="flex items-start justify-between gap-3 text-sm">
+              {recap.items.map((item, index) => (
+                <li key={index} className="flex items-start justify-between gap-3 text-sm">
                   <span>{item.text}</span>
                   <span className="border-border-strong text-muted shrink-0 rounded-full border px-2 py-0.5 text-xs">
                     {RECAP_STATUS_LABELS[item.status]}

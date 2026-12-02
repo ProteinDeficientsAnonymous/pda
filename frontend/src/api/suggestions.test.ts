@@ -3,10 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { apiClient } from '@/api/client';
 import { makeQueryClient, queryWrapper } from '@/test/render';
+import { reportError } from '@/utils/errorReporter';
 
+import { queryClient } from './queryClient';
 import { mapRecap, useSubmitSuggestion, useSuggestionBox } from './suggestions';
 
 vi.mock('@/api/client');
+vi.mock('@/utils/errorReporter', () => ({ reportError: vi.fn() }));
 
 const mockedGet = vi.mocked(apiClient.get);
 const mockedPost = vi.mocked(apiClient.post);
@@ -64,5 +67,16 @@ describe('useSubmitSuggestion', () => {
     });
     expect(spy).not.toHaveBeenCalled();
     expect(mockedGet).not.toHaveBeenCalled();
+  });
+
+  it('does not send an error report when an anonymous submit fails', async () => {
+    mockedPost.mockRejectedValueOnce(new Error('boom'));
+    const { result } = renderHook(() => useSubmitSuggestion(), {
+      wrapper: queryWrapper(queryClient),
+    });
+    await expect(
+      result.current.mutateAsync({ body: 'hi', questionId: null, anonymous: true }),
+    ).rejects.toThrow('boom');
+    expect(reportError).not.toHaveBeenCalled();
   });
 });

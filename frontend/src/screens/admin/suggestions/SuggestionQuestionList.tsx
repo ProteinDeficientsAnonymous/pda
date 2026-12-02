@@ -15,10 +15,12 @@ function Section({
   title,
   questions,
   onClose,
+  busy,
 }: {
   title: string;
   questions: AdminQuestion[];
   onClose?: (q: AdminQuestion) => void;
+  busy?: boolean;
 }) {
   return (
     <section>
@@ -36,7 +38,7 @@ function Section({
                 <p className="text-sm">{q.text}</p>
                 <p className="text-muted mt-1 text-xs">
                   {q.closesAt
-                    ? `closes ${formatEventTime(q.closesAt, 'MMM d, h:mm a').toLowerCase()}`
+                    ? `${q.isOpen ? 'closes' : 'closed'} ${formatEventTime(q.closesAt, 'MMM d, h:mm a').toLowerCase()}`
                     : 'no close date'}{' '}
                   · {q.suggestionCount} {q.suggestionCount === 1 ? 'note' : 'notes'}
                 </p>
@@ -44,6 +46,7 @@ function Section({
               {onClose ? (
                 <Button
                   variant="secondary"
+                  disabled={busy}
                   onClick={() => {
                     onClose(q);
                   }}
@@ -88,6 +91,7 @@ export function SuggestionQuestionList() {
       <Section
         title="open"
         questions={questions.filter((q) => q.isOpen)}
+        busy={close.isPending}
         onClose={(q) => {
           void askClose(q);
         }}
