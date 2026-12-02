@@ -1,7 +1,8 @@
 import MockAdapter from 'axios-mock-adapter';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AuthReplaySkippedError, apiClient, authClient, setAuthBridge } from './client';
+import { AuthReplaySkippedError } from './authReplaySkipped';
+import { apiClient, authClient, setAuthBridge } from './client';
 
 let accessToken: string | null = null;
 const onSessionExpired = vi.fn();
