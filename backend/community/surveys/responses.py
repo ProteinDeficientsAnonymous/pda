@@ -11,7 +11,7 @@ from users.helpers import visible_display_name
 from users.permissions import PermissionKey
 
 from community.models import Survey, SurveyResponse
-from community.shared import ErrorOut, day_only, sort_by_day_then_id
+from community.shared import ErrorOut, day_only, require_permission, sort_by_day_then_id
 from community.surveys.schemas import SurveyResponseOut
 from community.validation import Code, raise_validation
 
@@ -36,22 +36,9 @@ def load_survey_for_responses(request, survey_id: UUID, endpoint: str) -> Survey
     endpoint(str): operation name recorded in the permission-denied audit entry.
     return(Survey): the survey, with questions prefetched.
     """
-    if not request.auth.has_permission(PermissionKey.MANAGE_SURVEYS):
-        audit_log(
-            logging.WARNING,
-            "permission_denied",
-            request,
-            persist=False,
-            target=AuditTarget(
-                type=AuditTargetType.SURVEY,
-                id=str(survey_id),
-                details={
-                    "endpoint": endpoint,
-                    "required_permission": PermissionKey.MANAGE_SURVEYS,
-                },
-            ),
-        )
-        raise_validation(Code.Perm.DENIED, status_code=403, action="manage_surveys")
+    target = AuditTarget(AuditTargetType.SURVEY, str(survey_id))
+    key = PermissionKey.MANAGE_SURVEYS
+    require_permission(request, key, endpoint=endpoint, action="manage_surveys", target=target)
     try:
         return Survey.objects.prefetch_related("questions").get(id=survey_id)
     except Survey.DoesNotExist:
@@ -91,23 +78,9 @@ def list_survey_responses(request, survey_id: UUID, event_id: UUID | None = None
     auth=gated_jwt,
 )
 def delete_survey_response(request, survey_id: UUID, response_id: UUID):
-    if not request.auth.has_permission(PermissionKey.MANAGE_SURVEYS):
-        audit_log(
-            logging.WARNING,
-            "permission_denied",
-            request,
-            persist=False,
-            target=AuditTarget(
-                type=AuditTargetType.SURVEY,
-                id=str(survey_id),
-                details={
-                    "endpoint": "delete_survey_response",
-                    "response_id": str(response_id),
-                    "required_permission": PermissionKey.MANAGE_SURVEYS,
-                },
-            ),
-        )
-        raise_validation(Code.Perm.DENIED, status_code=403, action="manage_surveys")
+    target = AuditTarget(AuditTargetType.SURVEY, str(survey_id), {"response_id": str(response_id)})
+    key, endpoint = PermissionKey.MANAGE_SURVEYS, "delete_survey_response"
+    require_permission(request, key, endpoint=endpoint, action="manage_surveys", target=target)
     try:
         response = SurveyResponse.objects.get(id=response_id, survey_id=survey_id)
     except SurveyResponse.DoesNotExist:
