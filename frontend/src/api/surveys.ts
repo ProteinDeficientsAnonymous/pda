@@ -169,14 +169,17 @@ function submitParams(slug: string, responseId: string | null) {
   return Object.keys(params).length > 0 ? params : undefined;
 }
 
-export function useSubmitSurvey(slug: string, responseId: string | null = null) {
+export function useSubmitSurvey(slug: string, responseId: string | null = null, anonymous = false) {
   const qc = useQueryClient();
   return useMutation({
+    // an attributed error report or refresh-and-replay would time-link the member to an anonymous response
+    meta: anonymous ? { skipErrorReport: true } : undefined,
     mutationFn: async (answers: Record<string, AnswerValue>) => {
+      const params = submitParams(slug, responseId);
       const { data } = await apiClient.post<WireSurveyResponse>(
         `/api/community/surveys/view/${slug}/respond/`,
         { answers },
-        { params: submitParams(slug, responseId) },
+        anonymous ? { params, skipAuthReplay: true } : { params },
       );
       if (data.response_token) setStoredSurveyToken(slug, data.response_token);
       return data;
