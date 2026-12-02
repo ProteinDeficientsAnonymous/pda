@@ -260,9 +260,29 @@ describe('messageForCode', () => {
     expect(messageForCode({ code, field: null })).not.toMatch(/double-check/i);
   });
 
+  it.each([
+    [Code.Suggestion.QuestionClosed, 'this question has closed'],
+    [Code.Suggestion.BodyRequired, 'write a little something first'],
+    [Code.Suggestion.BodyTooLong, 'keep it under 2000 characters'],
+  ])('gives suggestion box code %s its copy', (code, copy) => {
+    expect(messageForCode({ code, field: null })).toBe(copy);
+  });
+
   it('should return lowercase copy when user status transition is invalid', () => {
     expect(messageForCode({ code: Code.User.InvalidStatusTransition, field: null })).toBe(
       "that status change isn't allowed",
+    );
+  });
+
+  it('asks for a future close date on a suggestion question', () => {
+    expect(messageForCode({ code: Code.Suggestion.ClosesAtPast, field: 'closes_at' })).toBe(
+      'pick a close date in the future',
+    );
+  });
+
+  it('says a suggestion question is gone', () => {
+    expect(messageForCode({ code: Code.Suggestion.QuestionNotFound, field: null })).toBe(
+      "that question isn't around anymore",
     );
   });
 
@@ -324,5 +344,13 @@ describe('blast messages', () => {
     [Code.Notification.BlastNoOwnEmail, 'add an email to your profile to send yourself a test'],
   ])('%s', (code, message) => {
     expect(messageForCode({ code, field: null })).toBe(message);
+  });
+});
+
+describe('suggestion recap messages', () => {
+  it('asks to close the question before posting a recap', () => {
+    expect(messageForCode({ code: Code.Suggestion.RecapTargetOpen, field: null })).toBe(
+      'close the question before posting a recap',
+    );
   });
 });
