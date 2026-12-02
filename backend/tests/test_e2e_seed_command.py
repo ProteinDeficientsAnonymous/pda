@@ -139,8 +139,9 @@ def test_e2e_seed_member_screens_fixed_copy(capsys):
         "trying",
         "done",
     ]
+    SuggestionQuestion.objects.create(text="unrelated question")
     call_command("e2e_seed", "member-screens")
-    assert SuggestionQuestion.objects.count() == 3
+    assert SuggestionQuestion.objects.count() == 4
     assert User.objects.filter(phone_number="+17025550002").count() == 1
     assert Event.objects.filter(slug="potluck").count() == 1
 

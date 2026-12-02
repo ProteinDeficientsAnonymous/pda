@@ -18,7 +18,8 @@ const item = (o: Partial<InboxItem>): InboxItem => ({
 });
 const question = { id: 'q1', text: 'what to cook?' } as AdminQuestion;
 
-vi.mock('@/api/suggestionsAdmin', () => ({
+vi.mock('@/api/suggestionsAdmin', async (orig) => ({
+  ...(await orig<object>()),
   useSuggestionInbox: (id: string): unknown => useInbox(id),
   useSuggestionQuestions: () => ({ data: [question] }),
 }));
@@ -48,6 +49,16 @@ describe('SuggestionsAdminScreen', () => {
     );
     expect(screen.getByText('anonymous', { exact: false })).not.toHaveTextContent(/\d:\d\d/);
     expect(screen.getByText('sam', { exact: false })).toHaveTextContent('mar 6, 2:30 pm');
+  });
+
+  it.each([
+    [{ isPending: true }, 'loading…'],
+    [{ isError: true }, "couldn't load suggestions — try refreshing"],
+    [{ data: [] }, 'nothing here yet'],
+  ])('renders the %o state', (state, text) => {
+    useInbox.mockReturnValue({ data: [], isPending: false, isError: false, ...state });
+    render(<SuggestionsAdminScreen />);
+    expect(screen.getByText(text)).toBeInTheDocument();
   });
 
   it('queries with the chosen filter', async () => {
