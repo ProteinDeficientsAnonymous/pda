@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { extractApiErrorOr } from '@/api/apiErrors';
 import { SUGGESTION_BODY_MAX, useSubmitSuggestion } from '@/api/suggestions';
@@ -14,6 +14,7 @@ interface Props {
 }
 
 export function NoteComposer({ questionId, placeholder, onSent }: Props) {
+  const fieldId = useId();
   const [body, setBody] = useState('');
   const [anonymous, setAnonymous] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -45,6 +46,7 @@ export function NoteComposer({ questionId, placeholder, onSent }: Props) {
     <div>
       <div
         aria-hidden={sent}
+        inert={sent}
         className={cn(
           'grid transition-all duration-500 ease-in-out',
           sent ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100',
@@ -53,6 +55,7 @@ export function NoteComposer({ questionId, placeholder, onSent }: Props) {
         <div className="overflow-hidden">
           <div>
             <Textarea
+              id={fieldId}
               label="your note"
               placeholder={placeholder}
               value={body}
@@ -75,7 +78,11 @@ export function NoteComposer({ questionId, placeholder, onSent }: Props) {
                 {error}
               </p>
             ) : null}
-            <Button className="mt-2 rounded-full" onClick={send} disabled={submit.isPending}>
+            <Button
+              className="mt-2 rounded-full"
+              onClick={send}
+              disabled={submit.isPending || sent}
+            >
               send note
             </Button>
           </div>

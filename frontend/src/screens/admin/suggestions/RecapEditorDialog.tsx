@@ -23,6 +23,8 @@ interface Row {
   status: RecapStatus;
 }
 
+const MAX_ITEMS = 50;
+
 const STATUS_OPTIONS = Object.entries(RECAP_STATUS_LABELS).map(([value, label]) => ({
   value,
   label,
@@ -40,6 +42,10 @@ function DialogBody({ open, onClose, question }: Props) {
     (question.recap?.items ?? []).map((i) => ({ ...i, id: crypto.randomUUID() })),
   );
   const [error, setError] = useState<string | null>(null);
+
+  function close() {
+    if (!save.isPending) onClose();
+  }
 
   function patchRow(id: string, patch: Partial<Row>) {
     setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
@@ -65,7 +71,7 @@ function DialogBody({ open, onClose, question }: Props) {
   }
 
   return (
-    <Dialog open={open} onClose={onClose} title={question.recap ? 'edit recap' : 'post recap'}>
+    <Dialog open={open} onClose={close} title={question.recap ? 'edit recap' : 'post recap'}>
       <form onSubmit={(e) => void onSubmit(e)} className="flex flex-col gap-3">
         <Textarea
           label="intro (optional)"
@@ -107,6 +113,7 @@ function DialogBody({ open, onClose, question }: Props) {
                 <Button
                   variant="ghost"
                   type="button"
+                  aria-label={`remove item ${String(n)}`}
                   onClick={() => {
                     setRows((rs) => rs.filter((x) => x.id !== r.id));
                   }}
@@ -121,6 +128,7 @@ function DialogBody({ open, onClose, question }: Props) {
           <Button
             variant="secondary"
             type="button"
+            disabled={rows.length >= MAX_ITEMS}
             onClick={() => {
               setRows((rs) => [...rs, { id: crypto.randomUUID(), text: '', status: 'thinking' }]);
             }}
