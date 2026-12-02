@@ -183,6 +183,7 @@ class Code:
 
     class Suggestion:
         QUESTION_NOT_FOUND = "suggestion.question_not_found"
+        CLOSES_AT_PAST = "suggestion.closes_at_past"
 
     class Survey:
         NOT_FOUND = "survey.not_found"

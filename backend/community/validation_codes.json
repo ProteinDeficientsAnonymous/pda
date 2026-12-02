@@ -769,6 +769,11 @@
         "name": "QUESTION_NOT_FOUND",
         "value": "suggestion.question_not_found",
         "params": []
+      },
+      {
+        "name": "CLOSES_AT_PAST",
+        "value": "suggestion.closes_at_past",
+        "params": []
       }
     ],
     "Survey": [

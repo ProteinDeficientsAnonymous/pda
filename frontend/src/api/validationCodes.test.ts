@@ -266,6 +266,12 @@ describe('messageForCode', () => {
     );
   });
 
+  it('asks for a future close date on a suggestion question', () => {
+    expect(messageForCode({ code: Code.Suggestion.ClosesAtPast, field: 'closes_at' })).toBe(
+      'pick a close date in the future',
+    );
+  });
+
   it('says a suggestion question is gone', () => {
     expect(messageForCode({ code: Code.Suggestion.QuestionNotFound, field: null })).toBe(
       "that question isn't around anymore",
