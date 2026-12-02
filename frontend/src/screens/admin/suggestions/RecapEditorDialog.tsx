@@ -23,6 +23,8 @@ interface Row {
   status: RecapStatus;
 }
 
+const MAX_ITEMS = 50;
+
 const STATUS_OPTIONS = Object.entries(RECAP_STATUS_LABELS).map(([value, label]) => ({
   value,
   label,
@@ -122,6 +124,7 @@ function DialogBody({ open, onClose, question }: Props) {
           <Button
             variant="secondary"
             type="button"
+            disabled={rows.length >= MAX_ITEMS}
             onClick={() => {
               setRows((rs) => [...rs, { id: crypto.randomUUID(), text: '', status: 'thinking' }]);
             }}

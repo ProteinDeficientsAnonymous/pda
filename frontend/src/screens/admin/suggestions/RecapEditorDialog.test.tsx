@@ -115,4 +115,10 @@ describe('RecapEditorDialog', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('close the question before');
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  it('stops adding items at the server limit', () => {
+    const many = { ...recap, items: Array.from({ length: 50 }, () => items[0]) };
+    render(<RecapEditorDialog open onClose={vi.fn()} question={{ ...base, recap: many }} />);
+    expect(screen.getByRole('button', { name: 'add item' })).toBeDisabled();
+  });
 });
