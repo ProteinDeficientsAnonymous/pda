@@ -7,6 +7,20 @@ import axios, {
 
 import { API_BASE_URL } from '@/config/env';
 
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    // refresh on 401 but don't replay, so an attributed refresh never sits right next to an anonymized request
+    skipAuthReplay?: boolean;
+  }
+}
+
+export class AuthReplaySkippedError extends Error {
+  constructor() {
+    super('session refreshed; request not replayed');
+    this.name = 'AuthReplaySkippedError';
+  }
+}
+
 interface RetryableConfig extends InternalAxiosRequestConfig {
   _retried?: boolean;
 }
@@ -122,6 +136,7 @@ apiClient.interceptors.response.use(
     // either way, don't retry — surface the original error. On a real expiry
     // runRefresh already fired onSessionExpired.
     if (!result.ok) throw error;
+    if (config.skipAuthReplay) throw new AuthReplaySkippedError();
 
     // Refresh succeeded and the original 401 proves the request had no side
     // effect, so replay it once with the new token — regardless of method.
