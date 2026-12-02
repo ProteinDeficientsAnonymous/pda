@@ -60,11 +60,11 @@ describe('useSubmitSuggestion', () => {
     const spy = vi.spyOn(qc, 'invalidateQueries');
     const { result } = renderHook(() => useSubmitSuggestion(), { wrapper: queryWrapper(qc) });
     await result.current.mutateAsync({ body: 'hi', questionId: 'q1', anonymous: true });
-    expect(mockedPost).toHaveBeenCalledWith('/api/community/suggestions/box/', {
-      body: 'hi',
-      question_id: 'q1',
-      anonymous: true,
-    });
+    expect(mockedPost).toHaveBeenCalledWith(
+      '/api/community/suggestions/box/',
+      { body: 'hi', question_id: 'q1', anonymous: true },
+      { skipAuthReplay: true },
+    );
     expect(spy).not.toHaveBeenCalled();
     expect(mockedGet).not.toHaveBeenCalled();
   });
