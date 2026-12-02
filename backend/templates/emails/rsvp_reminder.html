@@ -5,10 +5,10 @@
     <p style="margin: 0 0 16px;">hi{% if display_name %} {{ display_name|lower }}{% endif %} —</p>
     <p style="margin: 0 0 16px;"><strong>{{ event_title|lower }}</strong> is tomorrow. {% if status == "attending" %}you're going 🌱{% elif status == "maybe" %}you rsvp'd maybe — please confirm so the host can plan.{% else %}you're on the waitlist — we'll email you if a spot opens up.{% endif %}</p>
     <p style="margin: 0 0 24px;">when: {{ event_when|lower }}{% if event_location %}<br>where: {{ event_location|lower }}{% endif %}</p>
-    <p style="margin: 0 0 8px;"><strong>how to show up at pda events</strong></p>
+    {% if include_how_to_show_up %}<p style="margin: 0 0 8px;"><strong>how to show up at pda events</strong></p>
     <ul style="margin: 0 0 24px; padding-left: 20px;">
       {% for point in how_to_show_up %}<li>{{ point|lower }}</li>
-      {% endfor %}</ul>
+      {% endfor %}</ul>{% endif %}
     <p style="margin: 0 0 24px;">plans changed? update your rsvp so someone else can take your spot.</p>
     <p style="margin: 0 0 24px;">
       <a href="{{ rsvp_url }}" style="display: inline-block; background: #3c6939; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: 500;">view your rsvp</a>
