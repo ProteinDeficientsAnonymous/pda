@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { AxiosError, type AxiosResponse } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { AuthReplaySkippedError } from '@/api/authReplaySkipped';
 import { apiClient } from '@/api/client';
 import { renderWithProviders } from '@/test/render';
 
@@ -42,11 +43,11 @@ describe('NoteComposer', () => {
     type('more tea please');
     fireEvent.click(screen.getByRole('button', { name: 'send note' }));
     expect(await screen.findByText('got it, thank you for sharing')).toBeInTheDocument();
-    expect(mockedPost).toHaveBeenCalledWith('/api/community/suggestions/box/', {
-      body: 'more tea please',
-      question_id: 'q1',
-      anonymous: true,
-    });
+    expect(mockedPost).toHaveBeenCalledWith(
+      '/api/community/suggestions/box/',
+      { body: 'more tea please', question_id: 'q1', anonymous: true },
+      { skipAuthReplay: true },
+    );
     expect(onSent).toHaveBeenCalled();
     const sendButton = screen.getByRole('button', { name: 'send note', hidden: true });
     expect(sendButton).toBeDisabled();
@@ -67,6 +68,7 @@ describe('NoteComposer', () => {
       expect(mockedPost).toHaveBeenCalledWith(
         '/api/community/suggestions/box/',
         expect.objectContaining({ anonymous: false }),
+        { skipAuthReplay: true },
       );
     });
   });
@@ -78,6 +80,17 @@ describe('NoteComposer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'send note' }));
     expect(await screen.findByText("couldn't send — try again")).toBeInTheDocument();
     expect(screen.getByPlaceholderText('write here')).toHaveValue('keep me');
+  });
+
+  it('asks to send again after a session refresh, keeping the text', async () => {
+    mockedPost.mockRejectedValueOnce(new AuthReplaySkippedError());
+    renderComposer();
+    type('try me');
+    fireEvent.click(screen.getByRole('button', { name: 'send note' }));
+    expect(
+      await screen.findByText("you've been signed back in — tap send note again"),
+    ).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('write here')).toHaveValue('try me');
   });
 
   it('shows the coded message when the question has closed', async () => {

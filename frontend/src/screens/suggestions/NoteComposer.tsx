@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 
 import { extractApiErrorOr } from '@/api/apiErrors';
+import { AuthReplaySkippedError } from '@/api/authReplaySkipped';
 import { SUGGESTION_BODY_MAX, useSubmitSuggestion } from '@/api/suggestions';
 import { Button } from '@/components/ui/Button';
 import { Textarea } from '@/components/ui/Textarea';
@@ -36,7 +37,11 @@ export function NoteComposer({ questionId, placeholder, onSent }: Props) {
           onSent?.();
         },
         onError: (err) => {
-          setError(extractApiErrorOr(err, "couldn't send — try again"));
+          setError(
+            err instanceof AuthReplaySkippedError
+              ? "you've been signed back in — tap send note again"
+              : extractApiErrorOr(err, "couldn't send — try again"),
+          );
         },
       },
     );
