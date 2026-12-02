@@ -80,12 +80,8 @@ def _blast_out(blast: MemberEmailBlast) -> BlastOut:
 
 
 def _require_permission(request, endpoint: str) -> None:
-    require_permission(
-        request,
-        PermissionKey.SEND_EMAIL_BLAST,
-        endpoint=endpoint,
-        target_type=AuditTargetType.MEMBER_EMAIL_BLAST,
-    )
+    target = AuditTarget(AuditTargetType.MEMBER_EMAIL_BLAST)
+    require_permission(request, PermissionKey.SEND_EMAIL_BLAST, endpoint=endpoint, target=target)
 
 
 @router.post("preview/", response={200: BlastPreviewOut, **_ERRORS}, auth=gated_jwt)

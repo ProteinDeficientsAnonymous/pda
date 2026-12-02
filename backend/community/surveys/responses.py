@@ -36,14 +36,9 @@ def load_survey_for_responses(request, survey_id: UUID, endpoint: str) -> Survey
     endpoint(str): operation name recorded in the permission-denied audit entry.
     return(Survey): the survey, with questions prefetched.
     """
-    require_permission(
-        request,
-        PermissionKey.MANAGE_SURVEYS,
-        endpoint=endpoint,
-        action="manage_surveys",
-        target_type=AuditTargetType.SURVEY,
-        target_id=str(survey_id),
-    )
+    target = AuditTarget(AuditTargetType.SURVEY, str(survey_id))
+    key = PermissionKey.MANAGE_SURVEYS
+    require_permission(request, key, endpoint=endpoint, action="manage_surveys", target=target)
     try:
         return Survey.objects.prefetch_related("questions").get(id=survey_id)
     except Survey.DoesNotExist:
@@ -83,15 +78,9 @@ def list_survey_responses(request, survey_id: UUID, event_id: UUID | None = None
     auth=gated_jwt,
 )
 def delete_survey_response(request, survey_id: UUID, response_id: UUID):
-    require_permission(
-        request,
-        PermissionKey.MANAGE_SURVEYS,
-        endpoint="delete_survey_response",
-        action="manage_surveys",
-        target_type=AuditTargetType.SURVEY,
-        target_id=str(survey_id),
-        details={"response_id": str(response_id)},
-    )
+    target = AuditTarget(AuditTargetType.SURVEY, str(survey_id), {"response_id": str(response_id)})
+    key, endpoint = PermissionKey.MANAGE_SURVEYS, "delete_survey_response"
+    require_permission(request, key, endpoint=endpoint, action="manage_surveys", target=target)
     try:
         response = SurveyResponse.objects.get(id=response_id, survey_id=survey_id)
     except SurveyResponse.DoesNotExist:

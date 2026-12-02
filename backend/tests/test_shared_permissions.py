@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 from community.shared import require_permission
 from community.validation import Code, ValidationException
-from config.audit import AuditTargetType
+from config.audit import AuditTarget, AuditTargetType
 from users.permissions import PermissionKey
 
 
@@ -44,19 +44,22 @@ class TestRequirePermission:
         handler = _Capture()
         audit_logger.addHandler(handler)
         try:
-            with pytest.raises(ValidationException):
+            with pytest.raises(ValidationException) as exc:
                 require_permission(
                     _request(),
                     PermissionKey.MANAGE_USERS,
                     PermissionKey.MANAGE_SURVEYS,
                     endpoint="list_users",
-                    target_type=AuditTargetType.USER,
-                    details={"extra": 1},
+                    action="manage_users",
+                    target=AuditTarget(AuditTargetType.USER, "u1", {"extra": 1}),
                 )
         finally:
             audit_logger.removeHandler(handler)
 
+        assert exc.value.params == {"action": "manage_users"}
         match = next(r for r in records if getattr(r, "action", None) == "permission_denied")
+        assert match.target_type == AuditTargetType.USER
+        assert match.target_id == "u1"
         assert match.details["endpoint"] == "list_users"
         assert match.details["required_permission"] == ["manage_users", "manage_surveys"]
         assert match.details["extra"] == 1

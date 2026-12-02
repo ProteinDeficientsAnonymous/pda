@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from config.audit import AuditTargetType
+from config.audit import AuditTarget, AuditTargetType
 from django.db import transaction
 from django.utils import timezone
 from users.permissions import PermissionKey
@@ -10,13 +10,8 @@ from community.shared import require_permission as check_permission
 
 
 def require_permission(request, action: str, *keys: PermissionKey) -> None:
-    check_permission(
-        request,
-        *keys,
-        endpoint=action,
-        target_type=AuditTargetType.EVENT,
-        details={"action": action},
-    )
+    target = AuditTarget(AuditTargetType.EVENT, details={"action": action})
+    check_permission(request, *keys, endpoint=action, target=target)
 
 
 def upsert_attendance_rsvps(event: Event, marks: dict[UUID, tuple[str, str]]) -> set[UUID]:

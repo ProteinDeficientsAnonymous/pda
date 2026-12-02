@@ -4,7 +4,7 @@ from collections.abc import Callable
 from datetime import date, datetime, time
 from urllib.parse import urlparse
 
-from config.audit import AuditTarget, AuditTargetType, audit_log
+from config.audit import AuditTarget, audit_log
 from config.auth import HARD_ACCOUNT_BLOCKS, account_block_code
 from django.conf import settings
 from django.contrib.auth.models import AnonymousUser
@@ -89,41 +89,34 @@ _DISPLAY_NAME_REJECT_RE = re.compile(r'[\d@#$%^&*()+=\[\]{}<>|\\/:;!?~`"]')
 _DISPLAY_NAME_MAX_LENGTH = 64
 
 
-def require_permission(  # noqa: PLR0913
+def require_permission(
     request,
     *keys: PermissionKey,
     endpoint: str,
     action: str | None = None,
-    target_type: AuditTargetType | str = "",
-    target_id: str = "",
-    details: dict | None = None,
+    target: AuditTarget = AuditTarget(),
 ) -> None:
     """Raise 403 and write a permission_denied audit unless the caller holds any of keys.
 
     request(HttpRequest): the authenticated request.
     keys(PermissionKey): permissions that each grant access.
-    endpoint(str): operation name recorded in the audit entry.
+    endpoint(str): operation name recorded in the audit details.
     action(str | None): action param on the error; defaults to endpoint.
-    target_type(AuditTargetType | str): audit target type.
-    target_id(str): audit target id.
-    details(dict | None): extra audit details.
+    target(AuditTarget): audit target; endpoint and required_permission merge into its details.
     """
     if any(request.auth.has_permission(key) for key in keys):
         return
+    details = {
+        "endpoint": endpoint,
+        "required_permission": keys[0] if len(keys) == 1 else list(keys),
+        **(target.details or {}),
+    }
     audit_log(
         logging.WARNING,
         "permission_denied",
         request,
         persist=False,
-        target=AuditTarget(
-            type=target_type,
-            id=target_id,
-            details={
-                "endpoint": endpoint,
-                "required_permission": keys[0] if len(keys) == 1 else list(keys),
-                **(details or {}),
-            },
-        ),
+        target=target._replace(details=details),
     )
     raise_validation(Code.Perm.DENIED, status_code=403, action=action or endpoint)
 

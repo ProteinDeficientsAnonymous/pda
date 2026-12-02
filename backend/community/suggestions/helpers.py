@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from config.audit import AuditTargetType
+from config.audit import AuditTarget, AuditTargetType
 from users.permissions import PermissionKey
 
 from community.models import Recap, SuggestionQuestion
@@ -16,14 +16,9 @@ def require_manage_suggestions(request, endpoint: str, target_id: str = "") -> N
     endpoint(str): operation name recorded in the audit entry.
     target_id(str): id of the question being acted on, if any.
     """
-    require_permission(
-        request,
-        PermissionKey.MANAGE_SUGGESTIONS,
-        endpoint=endpoint,
-        action="manage_suggestions",
-        target_type=AuditTargetType.SUGGESTION_QUESTION,
-        target_id=target_id,
-    )
+    target = AuditTarget(AuditTargetType.SUGGESTION_QUESTION, target_id)
+    key = PermissionKey.MANAGE_SUGGESTIONS
+    require_permission(request, key, endpoint=endpoint, action="manage_suggestions", target=target)
 
 
 def load_question(question_id: UUID, *, for_update: bool = False) -> SuggestionQuestion:

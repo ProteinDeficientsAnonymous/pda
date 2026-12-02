@@ -42,13 +42,8 @@ router = Router()
 
 
 def require_manage_users(request, endpoint: str, user_id: str | None = None) -> None:
-    require_permission(
-        request,
-        PermissionKey.MANAGE_USERS,
-        endpoint=endpoint,
-        target_type=AuditTargetType.USER if user_id is not None else "",
-        target_id=user_id or "",
-    )
+    target = AuditTarget() if user_id is None else AuditTarget(AuditTargetType.USER, user_id)
+    require_permission(request, PermissionKey.MANAGE_USERS, endpoint=endpoint, target=target)
 
 
 def _matches_for_non_admin(u: User, q: str, digits: str) -> bool:
