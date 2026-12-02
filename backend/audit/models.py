@@ -28,6 +28,7 @@ class AuditTargetType(models.TextChoices):
     ROLE = "role", "Role"
     SLOT_ASSIGNMENT = "slot_assignment", "Slot assignment"
     SPEECH_TEMPLATE = "speech_template", "Speech template"
+    SUGGESTION_QUESTION = "suggestion_question", "Suggestion question"
     SURVEY = "survey", "Survey"
     SURVEY_QUESTION = "survey_question", "Survey question"
     TENTATIVE_APPROVAL_MESSAGE = "tentative_approval_message", "Tentative approval message"

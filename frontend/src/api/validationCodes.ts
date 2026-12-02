@@ -398,6 +398,10 @@ function messageForKnownCode(code: KnownCode, err: FieldError): string {
     case Code.User.InvalidVeganniversary:
       return "that's not a valid veganniversary";
 
+    // Suggestion
+    case Code.Suggestion.QuestionNotFound:
+      return "that question isn't around anymore";
+
     // Survey
     case Code.Survey.NotFound:
       return 'survey not found';

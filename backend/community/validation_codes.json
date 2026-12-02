@@ -764,6 +764,13 @@
         "params": []
       }
     ],
+    "Suggestion": [
+      {
+        "name": "QUESTION_NOT_FOUND",
+        "value": "suggestion.question_not_found",
+        "params": []
+      }
+    ],
     "Survey": [
       {
         "name": "NOT_FOUND",
