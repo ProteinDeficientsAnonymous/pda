@@ -37,6 +37,7 @@ Source of truth: `frontend/src/router/routes.tsx`. All lazy-loaded screens sit u
 |------|--------|
 | `/guidelines` | Guidelines |
 | `/settings` | Settings (profile, accessibility, **calendar ICS feed**) |
+| `/suggestions` | Suggestion box (members send notes, anonymous by default; answer open questions) |
 | `/profile` | Profile |
 | `/volunteer` | Volunteer |
 | `/day-of` | Day-of guide for official events (members read; `manage_event_planning` edits) |
