@@ -58,7 +58,9 @@ describe('SuggestionBoxScreen', () => {
       'aria-expanded',
       'false',
     );
-    expect(screen.getAllByPlaceholderText('your answer…')).toHaveLength(1);
+    const [firstAnswer, secondAnswer] = screen.getAllByPlaceholderText('your answer…');
+    expect(firstAnswer).toBeVisible();
+    expect(secondAnswer).not.toBeVisible();
   });
 
   it('shows an error when the box fails to load', async () => {
