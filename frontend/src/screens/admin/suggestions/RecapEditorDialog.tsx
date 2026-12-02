@@ -43,6 +43,10 @@ function DialogBody({ open, onClose, question }: Props) {
   );
   const [error, setError] = useState<string | null>(null);
 
+  function close() {
+    if (!save.isPending) onClose();
+  }
+
   function patchRow(id: string, patch: Partial<Row>) {
     setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   }
@@ -67,7 +71,7 @@ function DialogBody({ open, onClose, question }: Props) {
   }
 
   return (
-    <Dialog open={open} onClose={onClose} title={question.recap ? 'edit recap' : 'post recap'}>
+    <Dialog open={open} onClose={close} title={question.recap ? 'edit recap' : 'post recap'}>
       <form onSubmit={(e) => void onSubmit(e)} className="flex flex-col gap-3">
         <Textarea
           label="intro (optional)"

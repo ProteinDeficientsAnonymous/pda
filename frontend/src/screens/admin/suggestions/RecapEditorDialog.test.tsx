@@ -9,9 +9,10 @@ import type { AdminQuestion } from '@/api/suggestionsAdmin';
 import { RecapEditorDialog } from './RecapEditorDialog';
 
 const save = vi.fn();
+let pending = false;
 
 vi.mock('@/api/suggestionsAdmin', () => ({
-  useSaveRecap: () => ({ mutateAsync: save, isPending: false }),
+  useSaveRecap: () => ({ mutateAsync: save, isPending: pending }),
 }));
 
 vi.mock('@/components/SortableList', () => ({
@@ -50,6 +51,7 @@ const withRecap = { ...base, recap };
 describe('RecapEditorDialog', () => {
   beforeEach(() => {
     save.mockReset().mockResolvedValue(undefined);
+    pending = false;
   });
 
   it('posts items in display order', async () => {
@@ -120,5 +122,13 @@ describe('RecapEditorDialog', () => {
     const many = { ...recap, items: Array.from({ length: 50 }, () => items[0]) };
     render(<RecapEditorDialog open onClose={vi.fn()} question={{ ...base, recap: many }} />);
     expect(screen.getByRole('button', { name: 'add item' })).toBeDisabled();
+  });
+
+  it('stays open while a save is in flight', async () => {
+    pending = true;
+    const onClose = vi.fn();
+    render(<RecapEditorDialog open onClose={onClose} question={withRecap} />);
+    await userEvent.setup().keyboard('{Escape}');
+    expect(onClose).not.toHaveBeenCalled();
   });
 });
