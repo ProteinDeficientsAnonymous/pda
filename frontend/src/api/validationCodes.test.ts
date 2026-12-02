@@ -266,6 +266,18 @@ describe('messageForCode', () => {
     );
   });
 
+  it('asks for a future close date on a suggestion question', () => {
+    expect(messageForCode({ code: Code.Suggestion.ClosesAtPast, field: 'closes_at' })).toBe(
+      'pick a close date in the future',
+    );
+  });
+
+  it('says a suggestion question is gone', () => {
+    expect(messageForCode({ code: Code.Suggestion.QuestionNotFound, field: null })).toBe(
+      "that question isn't around anymore",
+    );
+  });
+
   it('returns a safe fallback for unknown codes', () => {
     expect(messageForCode({ code: 'something_the_fe_doesnt_know', field: null })).toMatch(
       /double-check/i,

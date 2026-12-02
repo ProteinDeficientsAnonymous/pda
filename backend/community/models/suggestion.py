@@ -74,4 +74,3 @@ class Suggestion(models.Model):
 
     class Meta:
         app_label = "community"
-        ordering = ["-created_at"]
