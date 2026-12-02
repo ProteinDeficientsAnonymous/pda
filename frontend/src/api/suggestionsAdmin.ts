@@ -6,6 +6,10 @@ import type { components } from './types.gen';
 
 type WireInboxItem = components['schemas']['InboxItemOut'];
 type WireAdminQuestion = components['schemas']['AdminQuestionOut'];
+type QuestionInput = components['schemas']['QuestionIn'];
+
+export const INBOX_ALL = 'all';
+export const INBOX_PLAIN = 'plain';
 
 export interface InboxItem {
   id: string;
@@ -55,7 +59,7 @@ export function useSuggestionInbox(questionId: string) {
     queryFn: async () => {
       const { data } = await apiClient.get<WireInboxItem[]>(
         '/api/community/suggestions/admin/inbox/',
-        { params: questionId === 'all' ? {} : { question_id: questionId } },
+        { params: questionId === INBOX_ALL ? {} : { question_id: questionId } },
       );
       return data.map(mapInboxItem);
     },
@@ -87,11 +91,6 @@ export function useCloseSuggestionQuestion() {
   });
 }
 
-export interface QuestionInput {
-  text: string;
-  closes_at: string | null;
-}
-
 export function useCreateSuggestionQuestion() {
   const qc = useQueryClient();
   return useMutation({
@@ -109,7 +108,7 @@ export function useCreateSuggestionQuestion() {
 export function useUpdateSuggestionQuestion(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (patch: Partial<QuestionInput>) => {
+    mutationFn: async (patch: components['schemas']['QuestionPatchIn']) => {
       const { data } = await apiClient.patch<WireAdminQuestion>(
         `/api/community/suggestions/admin/questions/${id}/`,
         patch,
