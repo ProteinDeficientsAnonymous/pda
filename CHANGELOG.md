@@ -1,3 +1,10 @@
+## [0.312.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.312.0...v0.312.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **suggestions:** replace the anonymity tooltip with one plain subtext ([#2787](https://github.com/ProteinDeficientsAnonymous/pda/issues/2787)) ([c33a5e0](https://github.com/ProteinDeficientsAnonymous/pda/commit/c33a5e08b773d66ba89cf9b64045b86c3f229834))
+
 # [0.312.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.311.0...v0.312.0) (2026-12-03)
 
 
