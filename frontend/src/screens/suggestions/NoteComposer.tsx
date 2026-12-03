@@ -5,8 +5,9 @@ import { AuthReplaySkippedError } from '@/api/authReplaySkipped';
 import { SUGGESTION_BODY_MAX, useSubmitSuggestion } from '@/api/suggestions';
 import { Button } from '@/components/ui/Button';
 import { Textarea } from '@/components/ui/Textarea';
-import { Toggle } from '@/components/ui/Toggle';
 import { cn } from '@/utils/cn';
+
+import { AnonymousToggle } from './AnonymousToggle';
 
 interface Props {
   questionId: string | null;
@@ -70,14 +71,7 @@ export function NoteComposer({ questionId, placeholder, onSent }: Props) {
               }}
               className="bg-paper border-paper-line bg-[linear-gradient(transparent_27px,var(--color-paper-line)_27px)] bg-size-[100%_28px] bg-local bg-position-[0_8px] leading-7"
             />
-            <Toggle
-              label={anonymous ? 'keep it anonymous' : 'include my name'}
-              checked={anonymous}
-              onChange={setAnonymous}
-            />
-            {anonymous ? (
-              <p className="text-muted text-xs">include your name if you'd like us to follow up</p>
-            ) : null}
+            <AnonymousToggle checked={anonymous} onChange={setAnonymous} />
             {error ? (
               <p role="alert" className="text-destructive mt-1 text-sm">
                 {error}

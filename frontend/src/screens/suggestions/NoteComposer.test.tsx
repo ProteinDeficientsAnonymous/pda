@@ -39,7 +39,9 @@ describe('NoteComposer', () => {
     mockedPost.mockResolvedValueOnce({ data: null });
     const onSent = vi.fn();
     renderComposer(onSent);
-    expect(screen.getByText("include your name if you'd like us to follow up")).toBeInTheDocument();
+    expect(
+      screen.getByRole('switch', { description: 'turn off to submit with your name' }),
+    ).toBeChecked();
     type('more tea please');
     fireEvent.click(screen.getByRole('button', { name: 'send note' }));
     expect(await screen.findByText('got it, thank you for sharing')).toBeInTheDocument();
@@ -56,12 +58,12 @@ describe('NoteComposer', () => {
     expect(mockedPost).toHaveBeenCalledTimes(1);
   });
 
-  it('posts anonymous false when toggled and hides the hint', async () => {
+  it('posts anonymous false when toggled off', async () => {
     mockedPost.mockResolvedValueOnce({ data: null });
     renderComposer();
     fireEvent.click(screen.getByRole('switch'));
-    expect(screen.getByText('include my name')).toBeInTheDocument();
-    expect(screen.queryByText(/follow up/)).not.toBeInTheDocument();
+    expect(screen.getByText('keep it anonymous')).toBeInTheDocument();
+    expect(screen.getByRole('switch')).not.toBeChecked();
     type('hello');
     fireEvent.click(screen.getByRole('button', { name: 'send note' }));
     await waitFor(() => {
