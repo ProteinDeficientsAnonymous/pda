@@ -48,7 +48,7 @@ from ._e2e_common import (
     random_phone,
 )
 from ._e2e_planning import seed_view_planner
-from ._e2e_suggestions import seed_suggestion_questions
+from ._e2e_suggestions import seed_screen_wall, seed_suggestion_questions
 
 
 def _seed_member() -> dict:
@@ -369,6 +369,7 @@ def _seed_member_screens() -> dict:
         "consent_phone": "+17025550009",
         "survey_id": str(survey.id),
         "doc_id": str(document.id),
+        "idea_wall_id": seed_screen_wall(seed, [jamie, ada]),
     }
 
 

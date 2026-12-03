@@ -47,6 +47,7 @@ export interface SeedScenarioMap {
     consent_phone: string;
     survey_id: string;
     doc_id: string;
+    idea_wall_id: string;
   };
   'attendance-report': {
     event_id: string;
