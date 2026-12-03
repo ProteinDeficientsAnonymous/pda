@@ -6,7 +6,7 @@ import { cn } from '@/utils/cn';
 const TILTS = ['-rotate-1', 'rotate-0', 'rotate-1'] as const;
 
 // Stable per note so the wall doesn't reshuffle between renders (or screenshots).
-export function noteTilt(id: string): string {
+function noteTilt(id: string): string {
   let sum = 0;
   for (const ch of id) sum += ch.charCodeAt(0);
   return TILTS[sum % TILTS.length] ?? 'rotate-0';
