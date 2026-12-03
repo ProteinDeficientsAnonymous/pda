@@ -27,7 +27,8 @@ export function WallNoteForm({ wallId }: { wallId: string }) {
       { body: trimmed, anonymous },
       {
         onSuccess: () => {
-          setBody('');
+          // keep anything typed while the post was in flight
+          setBody((current) => (current.trim() === trimmed ? '' : current));
         },
         onError: (err) => {
           setError(
