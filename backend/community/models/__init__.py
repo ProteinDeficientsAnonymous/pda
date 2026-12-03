@@ -86,6 +86,8 @@ from community.models.suggestion import (
     RecapItem,
     Suggestion,
     SuggestionQuestion,
+    WallNote,
+    WallVote,
 )
 from community.models.survey import (
     Survey,
@@ -183,6 +185,8 @@ __all__ = [
     "SpeechTemplate",
     "IdeaWall",
     "Suggestion",
+    "WallNote",
+    "WallVote",
     "SuggestionQuestion",
     "Survey",
     "SurveyQuestion",

@@ -86,6 +86,7 @@ class IdeaWallQuerySet(models.QuerySet["IdeaWall"]):
 class IdeaWall(models.Model):
     if TYPE_CHECKING:
         created_by_id: uuid.UUID | None
+        notes: "Manager[WallNote]"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     prompt = models.CharField(max_length=FieldLimit.SHORT_TEXT)
@@ -113,6 +114,48 @@ class IdeaWall(models.Model):
     def is_open(self, now: datetime | None = None) -> bool:
         now = now or timezone.now()
         return self.closes_at is None or self.closes_at > now
+
+
+class WallNote(models.Model):
+    if TYPE_CHECKING:
+        wall_id: uuid.UUID
+        author_id: uuid.UUID | None
+        hidden_by_id: uuid.UUID | None
+        votes: "Manager[WallVote]"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    wall = models.ForeignKey(IdeaWall, on_delete=models.CASCADE, related_name="notes")
+    body = models.CharField(max_length=FieldLimit.WALL_NOTE_BODY)
+    author = models.ForeignKey(
+        "users.User",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    hidden_at = models.DateTimeField(null=True, blank=True)
+    hidden_by = models.ForeignKey(
+        "users.User",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        app_label = "community"
+
+
+class WallVote(models.Model):
+    # No timestamp: a vote time could be lined up against an anonymous note.
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    note = models.ForeignKey(WallNote, on_delete=models.CASCADE, related_name="votes")
+    user = models.ForeignKey("users.User", on_delete=models.CASCADE, related_name="+")
+
+    class Meta:
+        app_label = "community"
+        constraints = [models.UniqueConstraint(fields=["note", "user"], name="unique_wall_vote")]
 
 
 class Recap(models.Model):
