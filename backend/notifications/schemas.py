@@ -8,6 +8,7 @@ class NotificationOut(BaseModel):
     notification_type: str
     event_id: str | None
     survey_id: str | None
+    idea_wall_id: str | None
     related_user_id: str | None
     message: str
     is_read: bool

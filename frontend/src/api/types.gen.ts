@@ -6129,6 +6129,8 @@ export interface components {
             event_id: string | null;
             /** Id */
             id: string;
+            /** Idea Wall Id */
+            idea_wall_id: string | null;
             /** Is Read */
             is_read: boolean;
             /** Message */

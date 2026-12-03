@@ -30,6 +30,7 @@ export const NotificationType = {
   PlanningUpcoming: 'planning_upcoming',
   PlanningAvailability: 'planning_availability',
   AccountDeleted: 'account_deleted',
+  WallInvite: 'wall_invite',
 } as const;
 
 export interface AppNotification {
@@ -37,6 +38,7 @@ export interface AppNotification {
   notificationType: string;
   eventId: string | null;
   surveyId: string | null;
+  ideaWallId: string | null;
   relatedUserId: string | null;
   message: string;
   isRead: boolean;

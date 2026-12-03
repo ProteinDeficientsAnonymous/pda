@@ -42,6 +42,7 @@ class NotificationType(models.TextChoices):
     PLANNING_DECLINED = "planning_declined", "Planning Declined"
     PLANNING_UPCOMING = "planning_upcoming", "Planning Upcoming"
     PLANNING_AVAILABILITY = "planning_availability", "Planning Availability"
+    WALL_INVITE = "wall_invite", "Wall Invite"
 
 
 class Notification(models.Model):
@@ -76,6 +77,13 @@ class Notification(models.Model):
         blank=True,
         on_delete=models.SET_NULL,
         related_name="related_notifications",
+    )
+    idea_wall = models.ForeignKey(
+        "community.IdeaWall",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="notifications",
     )
     message = models.CharField(max_length=255)
     is_read = models.BooleanField(default=False)

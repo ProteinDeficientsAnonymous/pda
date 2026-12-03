@@ -295,6 +295,7 @@ export function makeNotification(id: string, message: string, isRead = false): A
     notificationType: NotificationType.EventInvite,
     eventId: 'evt1',
     surveyId: null,
+    ideaWallId: null,
     relatedUserId: null,
     message,
     isRead,
