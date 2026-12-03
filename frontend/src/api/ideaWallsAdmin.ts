@@ -96,3 +96,24 @@ export function useUpdateIdeaWall(id: string) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ideaWallKeys.all }),
   });
 }
+
+interface InvitesInput {
+  wallId: string;
+  userIds: string[];
+  roleIds: string[];
+}
+
+export function useSetWallInvites() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ wallId, userIds, roleIds }: InvitesInput) => {
+      const url = `${ADMIN_BASE}${encodeURIComponent(wallId)}/invites/`;
+      const { data } = await apiClient.put<WireAdminWall>(url, {
+        user_ids: userIds,
+        role_ids: roleIds,
+      });
+      return mapAdminWall(data);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ideaWallKeys.all }),
+  });
+}

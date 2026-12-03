@@ -29,7 +29,11 @@ vi.mock('@/api/ideaWallsAdmin', () => ({
   useCloseIdeaWall: () => ({ mutateAsync }),
   useCreateIdeaWall: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useUpdateIdeaWall: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useSetWallInvites: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
+
+vi.mock('@/api/roles', () => ({ useRoles: () => ({ data: [] }) }));
+vi.mock('@/api/userSearch', () => ({ useUserSearch: () => ({ data: [] }) }));
 
 function renderList() {
   render(
