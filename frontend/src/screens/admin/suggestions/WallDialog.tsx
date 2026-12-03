@@ -46,6 +46,7 @@ function DialogBody({ open, onClose, existing }: Props) {
   const [people, setPeople] = useState<MemberSearchResult[]>(existing?.invitedUsers ?? []);
   const [roleIds, setRoleIds] = useState(new Set(existing?.invitedRoleIds ?? []));
   const [error, setError] = useState<string | null>(null);
+  const [invitesUnsure, setInvitesUnsure] = useState(false);
   const setInvites = useSetWallInvites();
   const busy = create.isPending || update.isPending || setInvites.isPending;
 
@@ -79,7 +80,9 @@ function DialogBody({ open, onClose, existing }: Props) {
         // a retry after a failed invite save must not create a second wall
         setCreated({ id: wallId, prompt: trimmed, closesAt });
       }
-      if (wallId && invitesChanged()) {
+      // a failed PUT may still have committed, so the baseline is unknown until one succeeds
+      if (wallId && (invitesUnsure || invitesChanged())) {
+        setInvitesUnsure(true);
         await setInvites.mutateAsync({
           wallId,
           userIds: people.map((p) => p.id),
