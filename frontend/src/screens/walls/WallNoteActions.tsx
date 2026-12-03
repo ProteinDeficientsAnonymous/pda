@@ -27,7 +27,7 @@ export function WallNoteActions({ wall, note }: Props) {
       <button
         type="button"
         aria-pressed={note.votedByMe}
-        disabled={!wall.isOpen}
+        disabled={!wall.isOpen || vote.isPending}
         onClick={() => {
           vote.mutate({ noteId: note.id, voted: !note.votedByMe });
         }}

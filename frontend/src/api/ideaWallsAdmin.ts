@@ -7,6 +7,7 @@ import type { components } from './types.gen';
 import type { MemberSearchResult } from './userSearch';
 
 const ADMIN_BASE = '/api/community/suggestions/admin/walls/';
+const adminWallsKey = [...ideaWallKeys.all, 'admin'] as const;
 
 export function useSetNoteHidden(wallId: string) {
   const qc = useQueryClient();
@@ -15,7 +16,10 @@ export function useSetNoteHidden(wallId: string) {
       const action = hidden ? 'hide' : 'unhide';
       await apiClient.post(`${ADMIN_BASE}notes/${encodeURIComponent(noteId)}/${action}/`);
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: ideaWallKeys.detail(wallId) }),
+    onSettled: async () => {
+      await qc.invalidateQueries({ queryKey: ideaWallKeys.detail(wallId) });
+      await qc.invalidateQueries({ queryKey: adminWallsKey });
+    },
   });
 }
 
@@ -32,8 +36,6 @@ export interface AdminIdeaWall {
   invitedRoleIds: string[];
   recap: Recap | null;
 }
-
-const adminWallsKey = [...ideaWallKeys.all, 'admin'] as const;
 
 function mapAdminWall(w: WireAdminWall): AdminIdeaWall {
   return {
