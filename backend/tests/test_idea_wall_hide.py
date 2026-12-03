@@ -72,3 +72,15 @@ class TestHide:
         assert entry.details["note_id"] == str(note.id)
         assert str(note.author_id) not in str(entry.details)
         assert "Sam" not in str(entry.details)
+
+    def test_anonymous_note_audit_has_no_note_id(
+        self, api_client, admin, django_capture_on_commit_callbacks
+    ):
+        anon = WallNote.objects.create(wall=IdeaWall.objects.create(prompt="p"), body="b")
+        with django_capture_on_commit_callbacks(execute=True):
+            act(api_client, anon.id, "hide", admin)
+            act(api_client, anon.id, "unhide", admin)
+        for action in ("wall_note_hidden", "wall_note_unhidden"):
+            entry = AuditLogEntry.objects.get(action=action)
+            assert entry.target_id == str(anon.wall_id)
+            assert str(anon.id) not in str(entry.details)
