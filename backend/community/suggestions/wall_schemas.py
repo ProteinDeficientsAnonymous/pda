@@ -3,6 +3,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, StrictBool
 
+from community.suggestions.schemas import RecapOut
+
 
 class WallSummaryOut(BaseModel):
     id: UUID
@@ -26,6 +28,7 @@ class WallDetailOut(WallSummaryOut):
     invited_role_names: list[str]
     invited_people: list[str]
     can_manage: bool
+    recap: RecapOut | None
     notes: list[WallNoteOut]
 
 

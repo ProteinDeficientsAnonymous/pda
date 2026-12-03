@@ -23,6 +23,7 @@ describe('mapRecap', () => {
     const recap = mapRecap({
       question_id: 'q1',
       question_text: 'what next?',
+      wall_id: null,
       intro: 'thanks',
       items: [{ text: 'more tea', status: 'trying' }],
       posted_at: '2026-11-30T12:00:00Z',

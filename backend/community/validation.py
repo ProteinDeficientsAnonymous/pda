@@ -188,6 +188,7 @@ class Code:
         BODY_REQUIRED = "suggestion.body_required"
         BODY_TOO_LONG = "suggestion.body_too_long"
         RECAP_TARGET_OPEN = "suggestion.recap_target_open"
+        RECAP_TARGET_REQUIRED = "suggestion.recap_target_required"
 
     class IdeaWall:
         NOT_FOUND = "idea_wall.not_found"

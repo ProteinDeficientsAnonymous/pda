@@ -186,6 +186,7 @@ export const Code = {
     BodyRequired: 'suggestion.body_required',
     BodyTooLong: 'suggestion.body_too_long',
     RecapTargetOpen: 'suggestion.recap_target_open',
+    RecapTargetRequired: 'suggestion.recap_target_required',
   },
   IdeaWall: {
     NotFound: 'idea_wall.not_found',
@@ -518,6 +519,7 @@ export type ValidationCode =
   | 'suggestion.body_required'
   | 'suggestion.body_too_long'
   | 'suggestion.recap_target_open'
+  | 'suggestion.recap_target_required'
   | 'idea_wall.not_found'
   | 'idea_wall.note_not_found'
   | 'idea_wall.closed'
@@ -796,6 +798,7 @@ export const CODE_PARAMS: Record<ValidationCode, readonly string[]> = {
   'suggestion.body_required': [],
   'suggestion.body_too_long': [],
   'suggestion.recap_target_open': [],
+  'suggestion.recap_target_required': [],
   'idea_wall.not_found': [],
   'idea_wall.note_not_found': [],
   'idea_wall.closed': [],

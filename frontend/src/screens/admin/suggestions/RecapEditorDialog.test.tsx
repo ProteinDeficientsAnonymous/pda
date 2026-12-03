@@ -45,7 +45,14 @@ const items = [
   { text: 'potluck', status: 'trying' as const },
   { text: 'zine', status: 'done' as const },
 ];
-const recap = { questionId: 'q1', questionText: '', intro: 'hello', items, postedAt: new Date() };
+const recap = {
+  questionId: 'q1',
+  questionText: '',
+  wallId: null,
+  intro: 'hello',
+  items,
+  postedAt: new Date(),
+};
 const withRecap = { ...base, recap };
 
 describe('RecapEditorDialog', () => {

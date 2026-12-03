@@ -13,8 +13,9 @@ from users.helpers import visible_display_name
 from users.models import User
 
 from community.field_limits import FieldLimit
-from community.models import IdeaWall, WallNote, WallVote
+from community.models import IdeaWall, Recap, WallNote, WallVote
 from community.shared import ErrorOut, day_only, sort_by_day_then_id
+from community.suggestions.helpers import recap_out
 from community.suggestions.wall_access import (
     can_manage_walls,
     note_for_viewer,
@@ -104,6 +105,14 @@ def _with_note_count(walls):
     return walls.annotate(note_count=Count("notes", filter=VISIBLE_NOTES, distinct=True))
 
 
+def _closed_wall_recap(wall: IdeaWall):
+    # A reopened wall keeps its recap but only shows it once it closes again.
+    if wall.is_open():
+        return None
+    recap = Recap.objects.filter(wall=wall).prefetch_related("items").first()
+    return recap_out(recap) if recap else None
+
+
 @router.get("/suggestions/walls/", response={200: list[WallSummaryOut]}, auth=gated_jwt)
 def list_walls(request):
     # a refetch right after an anonymous post would time-link it
@@ -133,6 +142,7 @@ def get_wall(request, wall_id: UUID):
             invited_role_names=sorted(r.name for r in wall.invited_roles.all()),
             invited_people=people,
             can_manage=can_manage,
+            recap=_closed_wall_recap(wall),
             notes=serialize_notes(wall, viewer, can_manage),
         ),
     )

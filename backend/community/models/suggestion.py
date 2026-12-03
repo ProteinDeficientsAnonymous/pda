@@ -161,12 +161,20 @@ class WallVote(models.Model):
 class Recap(models.Model):
     if TYPE_CHECKING:
         question_id: uuid.UUID | None
+        wall_id: uuid.UUID | None
         posted_by_id: uuid.UUID | None
         items: "Manager[RecapItem]"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     question = models.OneToOneField(
         SuggestionQuestion,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="recap",
+    )
+    wall = models.OneToOneField(
+        IdeaWall,
         null=True,
         blank=True,
         on_delete=models.CASCADE,
@@ -185,7 +193,11 @@ class Recap(models.Model):
     class Meta:
         app_label = "community"
         constraints = [
-            models.CheckConstraint(condition=Q(question__isnull=False), name="recap_has_target")
+            models.CheckConstraint(
+                condition=Q(question__isnull=False, wall__isnull=True)
+                | Q(question__isnull=True, wall__isnull=False),
+                name="recap_exactly_one_target",
+            )
         ]
 
 

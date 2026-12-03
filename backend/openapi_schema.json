@@ -8024,13 +8024,31 @@
             "type": "array"
           },
           "question_id": {
-            "format": "uuid",
-            "title": "Question Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Id"
+          },
+          "wall_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wall Id"
           }
         },
         "required": [
-          "question_id",
           "items"
         ],
         "title": "RecapIn",
@@ -8100,18 +8118,45 @@
             "type": "string"
           },
           "question_id": {
-            "format": "uuid",
-            "title": "Question Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Id"
           },
           "question_text": {
-            "title": "Question Text",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Text"
+          },
+          "wall_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wall Id"
           }
         },
         "required": [
           "question_id",
           "question_text",
+          "wall_id",
           "intro",
           "items",
           "posted_at"
@@ -10650,6 +10695,16 @@
           "prompt": {
             "title": "Prompt",
             "type": "string"
+          },
+          "recap": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecapOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -10661,6 +10716,7 @@
           "invited_role_names",
           "invited_people",
           "can_manage",
+          "recap",
           "notes"
         ],
         "title": "WallDetailOut",

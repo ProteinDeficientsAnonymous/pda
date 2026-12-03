@@ -365,6 +365,7 @@ describe('idea wall messages', () => {
     [Code.IdeaWall.InviteeNotEligible, 'only members can be invited'],
     [Code.IdeaWall.RoleNotFound, "that role doesn't exist"],
     [Code.IdeaWall.RecapWallOpen, 'close the wall before posting a recap'],
+    [Code.Suggestion.RecapTargetRequired, 'pick a question or a wall'],
   ])('%s', (code, message) => {
     expect(messageForCode({ code, field: null })).toBe(message);
   });

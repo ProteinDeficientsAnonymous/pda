@@ -50,8 +50,9 @@ class RecapItemOut(BaseModel):
 
 
 class RecapOut(BaseModel):
-    question_id: UUID
-    question_text: str
+    question_id: UUID | None
+    question_text: str | None
+    wall_id: UUID | None
     intro: str
     items: list[RecapItemOut]
     posted_at: datetime
@@ -102,6 +103,7 @@ class RecapItemIn(BaseModel):
 
 
 class RecapIn(BaseModel):
-    question_id: UUID
+    question_id: UUID | None = None
+    wall_id: UUID | None = None
     intro: str = Field("", max_length=FieldLimit.SUGGESTION_RECAP_INTRO)
     items: list[RecapItemIn] = Field(min_length=1, max_length=50)
