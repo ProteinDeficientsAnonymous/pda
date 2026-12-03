@@ -10513,6 +10513,48 @@
         "title": "WaitlistOrderIn",
         "type": "object"
       },
+      "WallSummaryOut": {
+        "properties": {
+          "closes_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closes At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_open": {
+            "title": "Is Open",
+            "type": "boolean"
+          },
+          "note_count": {
+            "title": "Note Count",
+            "type": "integer"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "prompt",
+          "closes_at",
+          "is_open",
+          "note_count"
+        ],
+        "title": "WallSummaryOut",
+        "type": "object"
+      },
       "WelcomeTemplateOut": {
         "properties": {
           "body": {
@@ -21910,6 +21952,37 @@
           }
         ],
         "summary": "Submit Suggestion",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/suggestions/walls/": {
+      "get": {
+        "operationId": "community_suggestions_walls_list_walls",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WallSummaryOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "List Walls",
         "tags": [
           "community"
         ]
