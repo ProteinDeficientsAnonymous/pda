@@ -10717,6 +10717,32 @@
         "title": "WallInviteeOut",
         "type": "object"
       },
+      "WallInvitesIn": {
+        "properties": {
+          "role_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Role Ids",
+            "type": "array"
+          },
+          "user_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "User Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "user_ids",
+          "role_ids"
+        ],
+        "title": "WallInvitesIn",
+        "type": "object"
+      },
       "WallNoteIn": {
         "properties": {
           "anonymous": {
@@ -10785,6 +10811,37 @@
           "hidden"
         ],
         "title": "WallNoteOut",
+        "type": "object"
+      },
+      "WallPatchIn": {
+        "properties": {
+          "closes_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closes At"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt"
+          }
+        },
+        "title": "WallPatchIn",
         "type": "object"
       },
       "WallSummaryOut": {
@@ -22273,6 +22330,210 @@
           }
         ],
         "summary": "Create Wall",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/suggestions/admin/walls/{wall_id}/": {
+      "patch": {
+        "operationId": "community_suggestions_walls_admin_update_wall",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "wall_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Wall Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WallPatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WallAdminOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Update Wall",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/suggestions/admin/walls/{wall_id}/close/": {
+      "post": {
+        "operationId": "community_suggestions_walls_admin_close_wall",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "wall_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Wall Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WallAdminOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Close Wall",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/suggestions/admin/walls/{wall_id}/invites/": {
+      "put": {
+        "operationId": "community_suggestions_walls_admin_set_wall_invites",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "wall_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Wall Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WallInvitesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WallAdminOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Set Wall Invites",
         "tags": [
           "community"
         ]
