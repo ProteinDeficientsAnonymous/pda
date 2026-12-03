@@ -137,6 +137,8 @@ def get_wall(request, wall_id: UUID):
 def post_note(request, wall_id: UUID, payload: WallNoteIn):
     with transaction.atomic():
         wall = wall_for_viewer(request.auth, wall_id)
+        # Lock so a concurrent close can't slip a note onto a closed wall.
+        wall = IdeaWall.objects.select_for_update().get(id=wall.id)
         if not wall.is_open():
             raise_validation(Code.IdeaWall.CLOSED, status_code=400)
         body = payload.body.strip()
