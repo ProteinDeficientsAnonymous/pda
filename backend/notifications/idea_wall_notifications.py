@@ -11,7 +11,7 @@ from notifications.service import notify_users
 if TYPE_CHECKING:
     from community.models import IdeaWall
 
-MESSAGE_LIMIT = Notification._meta.get_field("message").max_length
+MESSAGE_LIMIT = 255  # Notification.message max_length
 
 
 def _invite_message(wall: IdeaWall) -> str:
