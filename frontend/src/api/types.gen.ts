@@ -2630,6 +2630,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/community/suggestions/walls/{wall_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Wall */
+        get: operations["community_suggestions_walls_get_wall"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/community/surveys/": {
         parameters: {
             query?: never;
@@ -7534,6 +7551,53 @@ export interface components {
         WaitlistOrderIn: {
             /** User Ids */
             user_ids: string[];
+        };
+        /** WallDetailOut */
+        WallDetailOut: {
+            /** Can Manage */
+            can_manage: boolean;
+            /** Closes At */
+            closes_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Invited People */
+            invited_people: string[];
+            /** Invited Role Names */
+            invited_role_names: string[];
+            /** Is Open */
+            is_open: boolean;
+            /** Note Count */
+            note_count: number;
+            /** Notes */
+            notes: components["schemas"]["WallNoteOut"][];
+            /** Prompt */
+            prompt: string;
+        };
+        /** WallNoteOut */
+        WallNoteOut: {
+            /** Author Name */
+            author_name: string | null;
+            /** Body */
+            body: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Hidden */
+            hidden: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Vote Count */
+            vote_count: number;
+            /** Voted By Me */
+            voted_by_me: boolean;
         };
         /** WallSummaryOut */
         WallSummaryOut: {
@@ -15468,6 +15532,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WallSummaryOut"][];
+                };
+            };
+        };
+    };
+    community_suggestions_walls_get_wall: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                wall_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WallDetailOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
         };

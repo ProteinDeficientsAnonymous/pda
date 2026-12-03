@@ -10513,6 +10513,129 @@
         "title": "WaitlistOrderIn",
         "type": "object"
       },
+      "WallDetailOut": {
+        "properties": {
+          "can_manage": {
+            "title": "Can Manage",
+            "type": "boolean"
+          },
+          "closes_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closes At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "invited_people": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Invited People",
+            "type": "array"
+          },
+          "invited_role_names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Invited Role Names",
+            "type": "array"
+          },
+          "is_open": {
+            "title": "Is Open",
+            "type": "boolean"
+          },
+          "note_count": {
+            "title": "Note Count",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/WallNoteOut"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "prompt",
+          "closes_at",
+          "is_open",
+          "note_count",
+          "invited_role_names",
+          "invited_people",
+          "can_manage",
+          "notes"
+        ],
+        "title": "WallDetailOut",
+        "type": "object"
+      },
+      "WallNoteOut": {
+        "properties": {
+          "author_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Name"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "hidden": {
+            "title": "Hidden",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "vote_count": {
+            "title": "Vote Count",
+            "type": "integer"
+          },
+          "voted_by_me": {
+            "title": "Voted By Me",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "author_name",
+          "created_at",
+          "vote_count",
+          "voted_by_me",
+          "hidden"
+        ],
+        "title": "WallNoteOut",
+        "type": "object"
+      },
       "WallSummaryOut": {
         "properties": {
           "closes_at": {
@@ -21983,6 +22106,54 @@
           }
         ],
         "summary": "List Walls",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/suggestions/walls/{wall_id}/": {
+      "get": {
+        "operationId": "community_suggestions_walls_get_wall",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "wall_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Wall Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WallDetailOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Get Wall",
         "tags": [
           "community"
         ]
