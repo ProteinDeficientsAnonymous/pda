@@ -107,6 +107,21 @@ describe('WallDialog', () => {
     expect(setInvites).toHaveBeenCalledTimes(2);
   });
 
+  it('saves prompt edits made before retrying a failed invite save', async () => {
+    setInvites.mockRejectedValueOnce(new Error('nope'));
+    const user = userEvent.setup();
+    render(<WallDialog open onClose={vi.fn()} />);
+    await user.type(screen.getByLabelText('prompt'), 'potluck?');
+    await user.click(screen.getByRole('button', { name: 'no roles' }));
+    await user.click(screen.getByRole('checkbox', { name: 'event planners' }));
+    await user.click(screen.getByRole('button', { name: 'save' }));
+    await screen.findByRole('alert');
+    await user.type(screen.getByLabelText('prompt'), ' in may');
+    await user.click(screen.getByRole('button', { name: 'save' }));
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(update).toHaveBeenCalledWith({ prompt: 'potluck? in may' });
+  });
+
   it('prefills invited people and roles on edit', () => {
     render(
       <WallDialog
