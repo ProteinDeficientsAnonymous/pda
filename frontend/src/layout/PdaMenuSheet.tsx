@@ -30,11 +30,20 @@ const AUTHED_ITEMS: MenuItem[] = [
   { to: '/settings', label: 'settings' },
 ];
 
+const IDEA_WALLS_ITEM: MenuItem = { to: '/walls', label: 'idea walls' };
+
+function authedItems(hasIdeaWalls: boolean): MenuItem[] {
+  if (!hasIdeaWalls) return AUTHED_ITEMS;
+  const at = AUTHED_ITEMS.findIndex((i) => i.to === '/suggestions') + 1;
+  return [...AUTHED_ITEMS.slice(0, at), IDEA_WALLS_ITEM, ...AUTHED_ITEMS.slice(at)];
+}
+
 export function PdaMenuSheet({ open, onClose }: Props) {
   const navigate = useNavigate();
   const location = useLocation();
   const isAuthed = useAuthStore((s) => s.status === 'authed');
   const logout = useAuthStore((s) => s.logout);
+  const hasIdeaWalls = useAuthStore((s) => s.user?.hasIdeaWalls ?? false);
 
   useEffect(() => {
     if (!open) return;
@@ -49,7 +58,7 @@ export function PdaMenuSheet({ open, onClose }: Props) {
 
   if (!open) return null;
 
-  const items: MenuItem[] = [...ALWAYS_ITEMS, ...(isAuthed ? AUTHED_ITEMS : [])];
+  const items: MenuItem[] = [...ALWAYS_ITEMS, ...(isAuthed ? authedItems(hasIdeaWalls) : [])];
 
   function go(to: string) {
     onClose();

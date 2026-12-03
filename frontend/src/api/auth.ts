@@ -75,6 +75,7 @@ interface WireUser {
   photo_updated_at?: string | null;
   roles: WireRole[];
   rep_club_ids?: string[];
+  has_idea_walls?: boolean;
 }
 
 interface TokenOut {
@@ -148,6 +149,7 @@ function mapUser(u: WireUser): User {
     photoUpdatedAt: u.photo_updated_at ?? null,
     roles: u.roles.map(mapRole),
     repClubIds: u.rep_club_ids ?? [],
+    hasIdeaWalls: u.has_idea_walls ?? false,
   };
 }
 

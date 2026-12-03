@@ -38,6 +38,8 @@ Source of truth: `frontend/src/router/routes.tsx`. All lazy-loaded screens sit u
 | `/guidelines` | Guidelines |
 | `/settings` | Settings (profile, accessibility, **calendar ICS feed**) |
 | `/suggestions` | Suggestion box (members send notes, anonymous by default; answer open questions) |
+| `/walls` | Idea walls you're on (invite-only; menu item shows only with `has_idea_walls`) |
+| `/walls/:id` | One idea wall: notes, +1s, recap; 404 for anyone not on it |
 | `/profile` | Profile |
 | `/volunteer` | Volunteer |
 | `/day-of` | Day-of guide for official events (members read; `manage_event_planning` edits) |
