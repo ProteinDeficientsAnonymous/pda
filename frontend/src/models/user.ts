@@ -99,6 +99,7 @@ export interface User {
   photoUpdatedAt: string | null;
   roles: Role[];
   repClubIds: string[];
+  hasIdeaWalls: boolean;
 }
 
 /**

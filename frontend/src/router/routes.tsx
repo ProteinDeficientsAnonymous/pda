@@ -51,6 +51,7 @@ const Notifications = lazyWithRetry(() => import('@/screens/notifications/Notifi
 const Profile = lazyWithRetry(() => import('@/screens/profile/ProfileScreen'));
 const Settings = lazyWithRetry(() => import('@/screens/settings/SettingsScreen'));
 const SuggestionBox = lazyWithRetry(() => import('@/screens/suggestions/SuggestionBoxScreen'));
+const IdeaWalls = lazyWithRetry(() => import('@/screens/walls/WallsScreen'));
 const Docs = lazyWithRetry(() => import('@/screens/docs/DocsScreen'));
 const DocDetail = lazyWithRetry(() => import('@/screens/docs/DocDetailScreen'));
 const Survey = lazyWithRetry(() => import('@/screens/surveys/SurveyScreen'));
@@ -133,6 +134,7 @@ export const router = createBrowserRouter([
                 children: [
                   { path: '/settings', element: el(<Settings />) },
                   { path: '/suggestions', element: el(<SuggestionBox />) },
+                  { path: '/walls', element: el(<IdeaWalls />) },
                   { path: '/notifications', element: el(<Notifications />) },
                   { path: '/profile', element: el(<Profile />) },
                   { path: '/volunteer', element: el(<Volunteer />) },

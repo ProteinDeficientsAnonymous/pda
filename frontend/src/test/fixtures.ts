@@ -151,6 +151,7 @@ export function makeUser(overrides: Partial<User> = {}): User {
     attendanceNudgeOptOut: false,
     hostDigestOptOut: false,
     repClubIds: [],
+    hasIdeaWalls: false,
     weekStart: 'sunday',
     calendarFeedScope: 'all',
     calendarFeedExcludedTypes: [],
