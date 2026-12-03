@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime
 
 from django.conf import settings
@@ -63,7 +64,9 @@ def seed_screen_wall(viewer: User, others: list[User]) -> str:
     )
     voters = [viewer, *others]
     for day, (body, author, votes) in enumerate(notes, start=1):
-        note = WallNote.objects.create(wall=wall, body=body, author=author)
+        # note tilt is derived from the id, so random ids would shift the visual shot every run
+        note_id = uuid.uuid5(uuid.NAMESPACE_URL, f"pda-e2e-wall-note-{day}")
+        note = WallNote.objects.create(id=note_id, wall=wall, body=body, author=author)
         when = datetime(2026, 11, day, 12, tzinfo=settings.COMMUNITY_TZ)
         WallNote.objects.filter(pk=note.pk).update(created_at=when)
         for voter in voters[:votes]:
