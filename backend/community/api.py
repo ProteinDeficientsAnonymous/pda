@@ -77,6 +77,7 @@ from community.suggestions.inbox import router as suggestion_inbox_router
 from community.suggestions.questions import router as suggestion_questions_router
 from community.suggestions.recaps import router as suggestion_recaps_router
 from community.suggestions.walls import router as idea_walls_router
+from community.suggestions.walls_admin import router as idea_walls_admin_router
 from community.surveys.crud import router as surveys_router
 from community.surveys.public import router as surveys_public_router
 from community.surveys.reports import router as survey_reports_router
@@ -141,6 +142,7 @@ router.add_router("", suggestion_box_router)
 router.add_router("", suggestion_inbox_router)
 router.add_router("", suggestion_recaps_router)
 router.add_router("", idea_walls_router)
+router.add_router("", idea_walls_admin_router)
 router.add_router("", surveys_router)
 router.add_router("", surveys_public_router)
 router.add_router("", survey_reports_router)

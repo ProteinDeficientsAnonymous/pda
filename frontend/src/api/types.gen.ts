@@ -2595,6 +2595,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/community/suggestions/admin/walls/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Walls Admin */
+        get: operations["community_suggestions_walls_admin_list_walls_admin"];
+        put?: never;
+        /** Create Wall */
+        post: operations["community_suggestions_walls_admin_create_wall"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/community/suggestions/box/": {
         parameters: {
             query?: never;
@@ -7594,6 +7612,28 @@ export interface components {
             /** User Ids */
             user_ids: string[];
         };
+        /** WallAdminOut */
+        WallAdminOut: {
+            /** Closes At */
+            closes_at: string | null;
+            /** Hidden Count */
+            hidden_count: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Invited Role Ids */
+            invited_role_ids: string[];
+            /** Invited Users */
+            invited_users: components["schemas"]["WallInviteeOut"][];
+            /** Is Open */
+            is_open: boolean;
+            /** Note Count */
+            note_count: number;
+            /** Prompt */
+            prompt: string;
+        };
         /** WallDetailOut */
         WallDetailOut: {
             /** Can Manage */
@@ -7617,6 +7657,25 @@ export interface components {
             notes: components["schemas"]["WallNoteOut"][];
             /** Prompt */
             prompt: string;
+        };
+        /** WallIn */
+        WallIn: {
+            /** Closes At */
+            closes_at?: string | null;
+            /** Prompt */
+            prompt: string;
+        };
+        /** WallInviteeOut */
+        WallInviteeOut: {
+            /** Full Name */
+            full_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Phone Number */
+            phone_number: string;
         };
         /** WallNoteIn */
         WallNoteIn: {
@@ -15506,6 +15565,77 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_suggestions_walls_admin_list_walls_admin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WallAdminOut"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_suggestions_walls_admin_create_wall: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WallIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WallAdminOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
