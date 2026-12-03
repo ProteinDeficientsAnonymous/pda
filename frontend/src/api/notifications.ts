@@ -16,6 +16,7 @@ interface WireNotification {
   notification_type: string;
   event_id: string | null;
   survey_id: string | null;
+  idea_wall_id: string | null;
   related_user_id: string | null;
   message: string;
   is_read: boolean;
@@ -28,6 +29,7 @@ function mapNotification(n: WireNotification): AppNotification {
     notificationType: n.notification_type,
     eventId: n.event_id,
     surveyId: n.survey_id,
+    ideaWallId: n.idea_wall_id,
     relatedUserId: n.related_user_id,
     message: n.message,
     isRead: n.is_read,

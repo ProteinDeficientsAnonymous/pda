@@ -6715,6 +6715,17 @@
             "title": "Id",
             "type": "string"
           },
+          "idea_wall_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idea Wall Id"
+          },
           "is_read": {
             "title": "Is Read",
             "type": "boolean"
@@ -6755,6 +6766,7 @@
           "notification_type",
           "event_id",
           "survey_id",
+          "idea_wall_id",
           "related_user_id",
           "message",
           "is_read",

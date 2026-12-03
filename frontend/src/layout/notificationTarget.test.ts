@@ -10,6 +10,7 @@ function notification(overrides: Partial<AppNotification>): AppNotification {
     notificationType: NotificationType.EventInvite,
     eventId: 'e1',
     surveyId: null,
+    ideaWallId: null,
     relatedUserId: null,
     message: '',
     isRead: false,
@@ -32,6 +33,16 @@ describe('notificationTarget', () => {
   it('sends a survey response to that survey’s responses page', () => {
     const n = notification({ notificationType: NotificationType.SurveyResponse, surveyId: 's1' });
     expect(notificationTarget(n)).toBe('/admin/surveys/s1/responses');
+  });
+
+  it('sends a wall invite to that wall', () => {
+    const n = notification({ notificationType: NotificationType.WallInvite, ideaWallId: 'w1' });
+    expect(notificationTarget(n)).toBe('/walls/w1');
+  });
+
+  it('falls back to the walls list when the wall is gone', () => {
+    const n = notification({ notificationType: NotificationType.WallInvite });
+    expect(notificationTarget(n)).toBe('/walls');
   });
 
   it('falls back to the survey list when the survey is gone', () => {
