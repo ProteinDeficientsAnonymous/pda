@@ -36,10 +36,9 @@ export function WallDialog(props: Props) {
 function DialogBody({ open, onClose, existing }: Props) {
   const create = useCreateIdeaWall();
   const initialCloses = existing?.closesAt?.toISOString() ?? null;
-  const [created, setCreated] = useState<SavedWall | null>(null);
-  const saved: SavedWall | null = existing
-    ? { id: existing.id, prompt: existing.prompt, closesAt: initialCloses }
-    : created;
+  const [saved, setSaved] = useState<SavedWall | null>(
+    existing ? { id: existing.id, prompt: existing.prompt, closesAt: initialCloses } : null,
+  );
   const update = useUpdateIdeaWall(saved?.id ?? '');
   const [prompt, setPrompt] = useState(existing?.prompt ?? '');
   const [closesAt, setClosesAt] = useState<string | null>(initialCloses);
@@ -73,12 +72,14 @@ function DialogBody({ open, onClose, existing }: Props) {
         const patch: { prompt?: string; closes_at?: string | null } = {};
         if (trimmed !== saved.prompt) patch.prompt = trimmed;
         if (closesAt !== saved.closesAt) patch.closes_at = closesAt;
-        if (Object.keys(patch).length > 0) await update.mutateAsync(patch);
-        if (created) setCreated({ id: created.id, prompt: trimmed, closesAt });
+        if (Object.keys(patch).length > 0) {
+          await update.mutateAsync(patch);
+          setSaved({ id: saved.id, prompt: trimmed, closesAt });
+        }
       } else {
         wallId = (await create.mutateAsync({ prompt: trimmed, closes_at: closesAt })).id;
         // a retry after a failed invite save must not create a second wall
-        setCreated({ id: wallId, prompt: trimmed, closesAt });
+        setSaved({ id: wallId, prompt: trimmed, closesAt });
       }
       // a failed PUT may still have committed, so the baseline is unknown until one succeeds
       if (wallId && (invitesUnsure || invitesChanged())) {
