@@ -794,6 +794,11 @@
         "name": "RECAP_TARGET_OPEN",
         "value": "suggestion.recap_target_open",
         "params": []
+      },
+      {
+        "name": "RECAP_TARGET_REQUIRED",
+        "value": "suggestion.recap_target_required",
+        "params": []
       }
     ],
     "IdeaWall": [

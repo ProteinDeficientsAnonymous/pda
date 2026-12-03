@@ -6710,11 +6710,10 @@ export interface components {
             intro: string;
             /** Items */
             items: components["schemas"]["RecapItemIn"][];
-            /**
-             * Question Id
-             * Format: uuid
-             */
-            question_id: string;
+            /** Question Id */
+            question_id?: string | null;
+            /** Wall Id */
+            wall_id?: string | null;
         };
         /** RecapItemIn */
         RecapItemIn: {
@@ -6744,13 +6743,12 @@ export interface components {
              * Format: date-time
              */
             posted_at: string;
-            /**
-             * Question Id
-             * Format: uuid
-             */
-            question_id: string;
+            /** Question Id */
+            question_id: string | null;
             /** Question Text */
-            question_text: string;
+            question_text: string | null;
+            /** Wall Id */
+            wall_id: string | null;
         };
         /** RejectionEmailOut */
         RejectionEmailOut: {
@@ -7742,6 +7740,7 @@ export interface components {
             notes: components["schemas"]["WallNoteOut"][];
             /** Prompt */
             prompt: string;
+            recap: components["schemas"]["RecapOut"] | null;
         };
         /** WallIn */
         WallIn: {

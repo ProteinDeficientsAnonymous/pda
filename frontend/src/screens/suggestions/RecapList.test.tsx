@@ -8,6 +8,7 @@ import { RecapList } from './RecapList';
 const recap: Recap = {
   questionId: 'q1',
   questionText: 'what should we cook?',
+  wallId: null,
   intro: 'thanks, everyone',
   items: [
     { text: 'more soup', status: 'thinking' },

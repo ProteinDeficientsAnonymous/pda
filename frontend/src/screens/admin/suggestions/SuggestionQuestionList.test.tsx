@@ -74,7 +74,14 @@ describe('SuggestionQuestionList', () => {
       q({
         id: 'q3',
         isOpen: false,
-        recap: { questionId: 'q3', questionText: 't', intro: '', items: [], postedAt: new Date() },
+        recap: {
+          questionId: 'q3',
+          questionText: 't',
+          wallId: null,
+          intro: '',
+          items: [],
+          postedAt: new Date(),
+        },
       }),
     ];
     render(<SuggestionQuestionList />);

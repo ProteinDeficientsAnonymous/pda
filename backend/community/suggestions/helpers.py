@@ -35,7 +35,8 @@ def load_question(question_id: UUID, *, for_update: bool = False) -> SuggestionQ
 def recap_out(recap: Recap) -> RecapOut:
     return RecapOut(
         question_id=recap.question_id,
-        question_text=recap.question.text,
+        question_text=recap.question.text if recap.question else None,
+        wall_id=recap.wall_id,
         intro=recap.intro,
         items=[RecapItemOut(text=i.text, status=i.status) for i in recap.items.all()],
         posted_at=recap.posted_at,

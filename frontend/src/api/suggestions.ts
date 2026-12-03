@@ -25,8 +25,9 @@ export interface RecapItem {
 }
 
 export interface Recap {
-  questionId: string;
-  questionText: string;
+  questionId: string | null;
+  questionText: string | null;
+  wallId: string | null;
   intro: string;
   items: RecapItem[];
   postedAt: Date;
@@ -41,6 +42,7 @@ export function mapRecap(w: WireRecap): Recap {
   return {
     questionId: w.question_id,
     questionText: w.question_text,
+    wallId: w.wall_id,
     intro: w.intro,
     items: w.items.map((i) => ({ text: i.text, status: i.status })),
     postedAt: new Date(w.posted_at),

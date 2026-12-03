@@ -411,6 +411,8 @@ function messageForKnownCode(code: KnownCode, err: FieldError): string {
       return 'keep it under 2000 characters';
     case Code.Suggestion.RecapTargetOpen:
       return 'close the question before posting a recap';
+    case Code.Suggestion.RecapTargetRequired:
+      return 'pick a question or a wall';
     case Code.IdeaWall.NotFound:
       return "there's nothing here";
     case Code.IdeaWall.NoteNotFound:
