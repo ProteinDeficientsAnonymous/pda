@@ -1,7 +1,10 @@
+import json
+import logging
 from uuid import UUID
 
-from config.audit import mark_request_anonymized
-from config.auth import gated_jwt
+from config.audit import AuditTarget, AuditTargetType, audit_log, mark_request_anonymized
+from config.auth import GatedJWTAuth, gated_jwt
+from django.db import transaction
 from django.db.models import Count, Exists, OuterRef, Q
 from django.utils import timezone
 from ninja import Router
@@ -9,12 +12,41 @@ from ninja.responses import Status
 from users.helpers import visible_display_name
 from users.models import User
 
+from community.field_limits import FieldLimit
 from community.models import IdeaWall, WallNote, WallVote
 from community.shared import ErrorOut, day_only, sort_by_day_then_id
-from community.suggestions.wall_access import can_manage_walls, wall_for_viewer, walls_visible_to
-from community.suggestions.wall_schemas import WallDetailOut, WallNoteOut, WallSummaryOut
+from community.suggestions.wall_access import (
+    can_manage_walls,
+    wall_for_viewer,
+    walls_visible_to,
+)
+from community.suggestions.wall_schemas import (
+    WallDetailOut,
+    WallNoteIn,
+    WallNoteOut,
+    WallSummaryOut,
+)
+from community.validation import Code, raise_validation
 
 router = Router()
+
+
+def _asks_anonymous(request) -> bool:
+    try:
+        data = json.loads(request.body)
+    except ValueError:
+        return False
+    # Anything but an absent or explicit false flag errs toward anonymous.
+    return isinstance(data, dict) and data.get("anonymous", False) is not False
+
+
+class WallNoteAuth(GatedJWTAuth):
+    def authenticate(self, request, token):
+        # Auth runs before payload validation, so a 422 or auth rejection still drops the actor.
+        if _asks_anonymous(request):
+            mark_request_anonymized(request)
+        return super().authenticate(request, token)
+
 
 VISIBLE_NOTES = Q(notes__hidden_at__isnull=True)
 
@@ -95,3 +127,33 @@ def get_wall(request, wall_id: UUID):
             notes=serialize_notes(wall, viewer, can_manage),
         ),
     )
+
+
+@router.post(
+    "/suggestions/walls/{wall_id}/notes/",
+    response={201: WallNoteOut, 400: ErrorOut, 404: ErrorOut},
+    auth=WallNoteAuth(),
+)
+def post_note(request, wall_id: UUID, payload: WallNoteIn):
+    with transaction.atomic():
+        wall = wall_for_viewer(request.auth, wall_id)
+        if not wall.is_open():
+            raise_validation(Code.IdeaWall.CLOSED, status_code=400)
+        body = payload.body.strip()
+        if not body:
+            raise_validation(Code.IdeaWall.NOTE_BODY_REQUIRED, status_code=400)
+        if len(body) > FieldLimit.WALL_NOTE_BODY:
+            raise_validation(Code.IdeaWall.NOTE_BODY_TOO_LONG, status_code=400)
+        note = WallNote.objects.create(
+            wall=wall, body=body, author=None if payload.anonymous else request.auth
+        )
+        # Target is the wall, never the note, so the trail can't point at an anonymous row.
+        audit_log(
+            logging.INFO,
+            "wall_note_posted",
+            request,
+            target=AuditTarget(type=AuditTargetType.IDEA_WALL, id=str(wall.id)),
+        )
+    note.vote_count = 0  # ty: ignore[unresolved-attribute]
+    note.voted_by_me = False  # ty: ignore[unresolved-attribute]
+    return Status(201, note_out(note, request.auth))

@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictBool
 
 
 class WallSummaryOut(BaseModel):
@@ -27,3 +27,8 @@ class WallDetailOut(WallSummaryOut):
     invited_people: list[str]
     can_manage: bool
     notes: list[WallNoteOut]
+
+
+class WallNoteIn(BaseModel):
+    body: str
+    anonymous: StrictBool = False
