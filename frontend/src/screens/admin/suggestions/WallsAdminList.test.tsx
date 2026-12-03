@@ -27,6 +27,8 @@ let data: AdminIdeaWall[];
 vi.mock('@/api/ideaWallsAdmin', () => ({
   useAdminIdeaWalls: () => ({ data, isPending: false, isError: false }),
   useCloseIdeaWall: () => ({ mutateAsync }),
+  useCreateIdeaWall: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useUpdateIdeaWall: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
 function renderList() {
@@ -63,6 +65,15 @@ describe('WallsAdminList', () => {
       '/walls/w2',
     );
     expect(screen.getAllByRole('button', { name: 'close now' })).toHaveLength(1);
+  });
+
+  it('opens the dialog to add and to edit', async () => {
+    renderList();
+    await userEvent.click(screen.getByRole('button', { name: 'new wall' }));
+    expect(screen.getByRole('dialog', { name: 'new wall' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'cancel' }));
+    await userEvent.click(screen.getAllByRole('button', { name: 'edit' })[0]!);
+    expect(screen.getByLabelText('prompt')).toHaveValue('potluck ideas?');
   });
 
   it('closes only after confirming', async () => {

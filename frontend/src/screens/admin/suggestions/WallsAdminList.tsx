@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 
@@ -8,6 +9,8 @@ import { useConfirm } from '@/components/ui/useConfirm';
 import { ContentError, ContentLoading } from '@/screens/public/ContentContainer';
 import { formatEventTime } from '@/utils/datetime';
 
+import { WallDialog } from './WallDialog';
+
 function metaLine(w: AdminIdeaWall): string {
   const when = w.closesAt
     ? `${w.isOpen ? 'closes' : 'closed'} ${formatEventTime(w.closesAt, 'MMM d, h:mm a').toLowerCase()}`
@@ -17,7 +20,13 @@ function metaLine(w: AdminIdeaWall): string {
   return `${when} · ${notes}${hidden}`;
 }
 
-function Row({ wall, onClose }: { wall: AdminIdeaWall; onClose: (w: AdminIdeaWall) => void }) {
+interface RowProps {
+  wall: AdminIdeaWall;
+  onEdit: (w: AdminIdeaWall) => void;
+  onClose: (w: AdminIdeaWall) => void;
+}
+
+function Row({ wall, onEdit, onClose }: RowProps) {
   return (
     <li className="border-border flex items-start justify-between gap-3 rounded-md border p-4">
       <div>
@@ -28,6 +37,14 @@ function Row({ wall, onClose }: { wall: AdminIdeaWall; onClose: (w: AdminIdeaWal
         <Link to={`/walls/${wall.id}`} className="text-sm underline">
           open wall
         </Link>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            onEdit(wall);
+          }}
+        >
+          edit
+        </Button>
         {wall.isOpen ? (
           <Button
             variant="secondary"
@@ -47,6 +64,7 @@ export function WallsAdminList() {
   const { data: walls = [], isPending, isError } = useAdminIdeaWalls();
   const close = useCloseIdeaWall();
   const { confirm, element: confirmElement } = useConfirm();
+  const [dialog, setDialog] = useState<{ existing?: AdminIdeaWall } | null>(null);
 
   async function askClose(w: AdminIdeaWall) {
     const ok = await confirm({
@@ -69,12 +87,35 @@ export function WallsAdminList() {
 
   return (
     <div className="flex flex-col gap-6">
+      <div>
+        <Button
+          onClick={() => {
+            setDialog({});
+          }}
+        >
+          new wall
+        </Button>
+      </div>
       {walls.length === 0 ? <p className="text-muted text-sm">no walls yet</p> : null}
       <ul className="flex flex-col gap-3">
         {walls.map((w) => (
-          <Row key={w.id} wall={w} onClose={(wall) => void askClose(wall)} />
+          <Row
+            key={w.id}
+            wall={w}
+            onEdit={(wall) => {
+              setDialog({ existing: wall });
+            }}
+            onClose={(wall) => void askClose(wall)}
+          />
         ))}
       </ul>
+      <WallDialog
+        open={dialog !== null}
+        existing={dialog?.existing}
+        onClose={() => {
+          setDialog(null);
+        }}
+      />
       {confirmElement}
     </div>
   );
