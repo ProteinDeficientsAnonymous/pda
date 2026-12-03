@@ -33,7 +33,7 @@ export interface AdminIdeaWall {
 
 const adminWallsKey = [...ideaWallKeys.all, 'admin'] as const;
 
-export function mapAdminWall(w: WireAdminWall): AdminIdeaWall {
+function mapAdminWall(w: WireAdminWall): AdminIdeaWall {
   return {
     id: w.id,
     prompt: w.prompt,
@@ -65,6 +65,31 @@ export function useCloseIdeaWall() {
   return useMutation({
     mutationFn: async (id: string) => {
       await apiClient.post(`${ADMIN_BASE}${encodeURIComponent(id)}/close/`);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ideaWallKeys.all }),
+  });
+}
+
+type WallPatch = components['schemas']['WallPatchIn'];
+
+export function useCreateIdeaWall() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: components['schemas']['WallIn']) => {
+      const { data } = await apiClient.post<WireAdminWall>(ADMIN_BASE, input);
+      return mapAdminWall(data);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ideaWallKeys.all }),
+  });
+}
+
+export function useUpdateIdeaWall(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (patch: WallPatch) => {
+      const url = `${ADMIN_BASE}${encodeURIComponent(id)}/`;
+      const { data } = await apiClient.patch<WireAdminWall>(url, patch);
+      return mapAdminWall(data);
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ideaWallKeys.all }),
   });

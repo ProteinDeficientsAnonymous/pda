@@ -4,12 +4,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from '@/api/client';
 import { makeQueryClient, queryWrapper } from '@/test/render';
 
-import { useAdminIdeaWalls, useCloseIdeaWall } from './ideaWallsAdmin';
+import {
+  useAdminIdeaWalls,
+  useCloseIdeaWall,
+  useCreateIdeaWall,
+  useUpdateIdeaWall,
+} from './ideaWallsAdmin';
 
 vi.mock('@/api/client');
 
 const mockedGet = vi.mocked(apiClient.get);
 const mockedPost = vi.mocked(apiClient.post);
+const mockedPatch = vi.mocked(apiClient.patch);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -53,5 +59,36 @@ describe('useCloseIdeaWall', () => {
     await result.current.mutateAsync('w1');
     expect(mockedPost).toHaveBeenCalledWith('/api/community/suggestions/admin/walls/w1/close/');
     expect(spy).toHaveBeenCalledWith({ queryKey: ['ideaWalls'] });
+  });
+});
+
+const WIRE = {
+  id: 'w1',
+  prompt: 'p',
+  closes_at: null,
+  is_open: true,
+  note_count: 0,
+  hidden_count: 0,
+  invited_users: [],
+  invited_role_ids: [],
+};
+
+describe('create and update', () => {
+  it('posts a new wall and patches an existing one', async () => {
+    mockedPost.mockResolvedValueOnce({ data: WIRE });
+    mockedPatch.mockResolvedValueOnce({ data: { ...WIRE, prompt: 'q' } });
+    const wrapper = queryWrapper();
+    const created = renderHook(() => useCreateIdeaWall(), { wrapper });
+    expect(await created.result.current.mutateAsync({ prompt: 'p' })).toMatchObject({ id: 'w1' });
+    expect(mockedPost).toHaveBeenCalledWith('/api/community/suggestions/admin/walls/', {
+      prompt: 'p',
+    });
+    const updated = renderHook(() => useUpdateIdeaWall('w1'), { wrapper });
+    expect(await updated.result.current.mutateAsync({ prompt: 'q' })).toMatchObject({
+      prompt: 'q',
+    });
+    expect(mockedPatch).toHaveBeenCalledWith('/api/community/suggestions/admin/walls/w1/', {
+      prompt: 'q',
+    });
   });
 });
