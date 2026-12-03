@@ -7,6 +7,7 @@ import { TapedNote } from '@/screens/suggestions/TapedNote';
 
 import { wallMetaLine } from './wallMeta';
 import { WallNoteCard } from './WallNoteCard';
+import { WallNoteForm } from './WallNoteForm';
 
 function whoIsOn(wall: IdeaWallDetail): string | null {
   const names = [...wall.invitedRoleNames, ...wall.invitedPeople];
@@ -46,6 +47,7 @@ export default function WallScreen() {
           />
         ))}
       </div>
+      {wall.isOpen ? <WallNoteForm wallId={wall.id} /> : null}
     </ContentContainer>
   );
 }
