@@ -187,6 +187,16 @@ export const Code = {
     BodyTooLong: 'suggestion.body_too_long',
     RecapTargetOpen: 'suggestion.recap_target_open',
   },
+  IdeaWall: {
+    NotFound: 'idea_wall.not_found',
+    NoteNotFound: 'idea_wall.note_not_found',
+    Closed: 'idea_wall.closed',
+    NoteBodyRequired: 'idea_wall.note_body_required',
+    NoteBodyTooLong: 'idea_wall.note_body_too_long',
+    InviteeNotEligible: 'idea_wall.invitee_not_eligible',
+    RoleNotFound: 'idea_wall.role_not_found',
+    RecapWallOpen: 'idea_wall.recap_wall_open',
+  },
   Survey: {
     NotFound: 'survey.not_found',
     Closed: 'survey.closed',
@@ -508,6 +518,14 @@ export type ValidationCode =
   | 'suggestion.body_required'
   | 'suggestion.body_too_long'
   | 'suggestion.recap_target_open'
+  | 'idea_wall.not_found'
+  | 'idea_wall.note_not_found'
+  | 'idea_wall.closed'
+  | 'idea_wall.note_body_required'
+  | 'idea_wall.note_body_too_long'
+  | 'idea_wall.invitee_not_eligible'
+  | 'idea_wall.role_not_found'
+  | 'idea_wall.recap_wall_open'
   | 'survey.not_found'
   | 'survey.closed'
   | 'survey.slug_already_exists'
@@ -778,6 +796,14 @@ export const CODE_PARAMS: Record<ValidationCode, readonly string[]> = {
   'suggestion.body_required': [],
   'suggestion.body_too_long': [],
   'suggestion.recap_target_open': [],
+  'idea_wall.not_found': [],
+  'idea_wall.note_not_found': [],
+  'idea_wall.closed': [],
+  'idea_wall.note_body_required': [],
+  'idea_wall.note_body_too_long': [],
+  'idea_wall.invitee_not_eligible': [],
+  'idea_wall.role_not_found': [],
+  'idea_wall.recap_wall_open': [],
   'survey.not_found': [],
   'survey.closed': [],
   'survey.slug_already_exists': [],
