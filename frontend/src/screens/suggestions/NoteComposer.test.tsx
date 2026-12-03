@@ -40,7 +40,9 @@ describe('NoteComposer', () => {
     const onSent = vi.fn();
     renderComposer(onSent);
     expect(
-      screen.getByRole('switch', { description: 'turn off to submit with your name' }),
+      screen.getByRole('switch', {
+        description: "when toggled off, we'll submit with your name and profile",
+      }),
     ).toBeChecked();
     type('more tea please');
     fireEvent.click(screen.getByRole('button', { name: 'send note' }));
