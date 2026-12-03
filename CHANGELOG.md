@@ -1,3 +1,10 @@
+# [0.312.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.311.0...v0.312.0) (2026-12-03)
+
+
+### Features
+
+* **suggestions:** fixed anonymous toggle label with a what-gets-shared tooltip ([#2782](https://github.com/ProteinDeficientsAnonymous/pda/issues/2782)) ([dae76cb](https://github.com/ProteinDeficientsAnonymous/pda/commit/dae76cb5c7db270d0e2dea120db996258896a1f5))
+
 # [0.311.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.310.0...v0.311.0) (2026-12-02)
 
 
