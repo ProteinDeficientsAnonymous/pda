@@ -16,9 +16,7 @@ def walls_visible_to(user: User) -> QuerySet[IdeaWall]:
     """return(QuerySet[IdeaWall]): walls the user is invited to (directly or by a role held now), or all of them for managers."""
     if can_manage_walls(user):
         return IdeaWall.objects.all()
-    return IdeaWall.objects.filter(
-        Q(invited_users=user) | Q(invited_roles__in=user.roles.all())
-    ).distinct()
+    return IdeaWall.objects.filter(Q(invited_users=user) | Q(invited_roles__users=user)).distinct()
 
 
 def wall_for_viewer(user: User, wall_id: UUID) -> IdeaWall:

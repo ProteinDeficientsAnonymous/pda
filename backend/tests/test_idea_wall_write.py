@@ -4,9 +4,10 @@ from datetime import timedelta
 
 import pytest
 from audit.models import AuditLogEntry
-from community.models import IdeaWall, WallNote
+from community.models import IdeaWall, WallNote, WallVote
 from community.validation import Code
 from django.utils import timezone
+from users.roles import Role
 
 from tests._asserts import assert_error_code
 from tests._auth import auth_headers_for
@@ -46,6 +47,11 @@ def wall(member):
 def post_note(client, wall, headers, payload):
     url = f"/api/community/suggestions/walls/{wall.id}/notes/"
     return client.post(url, data=json.dumps(payload), content_type="application/json", **headers)
+
+
+def vote(client, note, headers, *, method="post"):
+    url = f"/api/community/suggestions/walls/notes/{note.id}/vote/"
+    return getattr(client, method)(url, **headers)
 
 
 def close(wall):
@@ -110,3 +116,57 @@ class TestPostNote:
     def test_named_post_logs_user(self, api_client, member, wall, headers, request_logs):
         post_note(api_client, wall, headers, {"body": "hi"})
         assert _user_ids(request_logs) == [str(member.pk)]
+
+
+@pytest.mark.django_db
+class TestVote:
+    def test_toggle(self, api_client, wall, headers):
+        note = WallNote.objects.create(wall=wall, body="b")
+        assert vote(api_client, note, headers).json() == {"vote_count": 1, "voted_by_me": True}
+        assert vote(api_client, note, headers).json()["vote_count"] == 1
+        removed = vote(api_client, note, headers, method="delete").json()
+        assert removed == {"vote_count": 0, "voted_by_me": False}
+
+    def test_own_note_allowed(self, api_client, member, wall, headers):
+        note = WallNote.objects.create(wall=wall, body="b", author=member)
+        assert vote(api_client, note, headers).status_code == 200
+
+    def test_closed_wall_rejected(self, api_client, wall, headers):
+        note = WallNote.objects.create(wall=wall, body="b")
+        close(wall)
+        assert_error_code(vote(api_client, note, headers), Code.IdeaWall.CLOSED)
+        assert not WallVote.objects.exists()
+
+    def test_hidden_note_404_for_member(self, api_client, wall, headers):
+        note = WallNote.objects.create(wall=wall, body="b", hidden_at=timezone.now())
+        assert vote(api_client, note, headers).status_code == 404
+
+    def test_outsider_404(self, api_client, wall):
+        note = WallNote.objects.create(wall=wall, body="b")
+        assert vote(api_client, note, auth_headers_for(make_user())).status_code == 404
+
+    def test_vote_logs_no_user(self, api_client, wall, headers, request_logs):
+        note = WallNote.objects.create(wall=wall, body="b")
+        vote(api_client, note, headers)
+        vote(api_client, note, headers, method="delete")
+        assert _user_ids(request_logs) == [None, None]
+
+
+@pytest.mark.django_db
+class TestHasIdeaWalls:
+    def me(self, client, user) -> bool:
+        return client.get("/api/auth/me/", **auth_headers_for(user)).json()["has_idea_walls"]
+
+    def test_true_when_invited(self, api_client, member, wall):
+        assert self.me(api_client, member) is True
+
+    def test_false_after_role_removed(self, api_client, member):
+        role = Role.objects.create(name="event planners")
+        member.roles.add(role)
+        IdeaWall.objects.create(prompt="p").invited_roles.add(role)
+        assert self.me(api_client, member) is True
+        member.roles.remove(role)
+        assert self.me(api_client, member) is False
+
+    def test_false_for_outsider(self, api_client, wall):
+        assert self.me(api_client, make_user()) is False
