@@ -150,12 +150,14 @@ export function useToggleWallVote(wallId: string) {
     },
     onMutate: async (input) => {
       await qc.cancelQueries({ queryKey: key });
-      const previous = qc.getQueryData<IdeaWallDetail>(key);
-      if (previous) qc.setQueryData(key, withVote(previous, input));
-      return { previous };
+      qc.setQueryData<IdeaWallDetail>(key, (wall) => wall && withVote(wall, input));
     },
-    onError: (_err, _input, context) => {
-      if (context?.previous) qc.setQueryData(key, context.previous);
+    // undo just this note so other in-flight +1s keep their optimistic state
+    onError: (_err, { noteId, voted }) => {
+      qc.setQueryData<IdeaWallDetail>(
+        key,
+        (wall) => wall && withVote(wall, { noteId, voted: !voted }),
+      );
     },
     onSettled: () => qc.invalidateQueries({ queryKey: key }),
   });
