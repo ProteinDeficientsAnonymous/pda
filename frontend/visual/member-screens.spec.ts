@@ -66,6 +66,9 @@ test('member screens', async ({ page }) => {
     }),
     screen('volunteer', '/volunteer', { heading: 'volunteer' }),
     screen('suggestions', '/suggestions', { heading: 'what we heard' }),
+    screen('idea-wall', `/walls/${data.idea_wall_id}`, {
+      heading: 'how should we plan the spring potluck?',
+    }),
     screen('join-member', '/join', { heading: "you're already in" }),
     screen('admin', '/admin', { text: 'nothing available to you yet' }),
     screen('event-create', '/events/add', { label: 'title' }),

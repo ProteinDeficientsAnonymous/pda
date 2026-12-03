@@ -15,6 +15,7 @@ from community.models import (
     Document,
     Event,
     EventRSVP,
+    IdeaWall,
     JoinRequest,
     PlanningYear,
     RSVPStatus,
@@ -152,6 +153,9 @@ def test_e2e_seed_member_screens_host_admin_and_gates(capsys):
     out = json.loads(capsys.readouterr().out)
     hike = Event.objects.get(slug="hike")
     assert out["hike_id"] == str(hike.id)
+    wall = IdeaWall.objects.get(id=out["idea_wall_id"])
+    assert wall.invited_users.filter(phone_number="+17025550002").exists()
+    assert wall.notes.filter(author__isnull=True).count() == 2
     picnic = Event.objects.get(slug="picnic")
     assert picnic.status == "cancelled"
     ada = User.objects.get(phone_number="+17025550006")
