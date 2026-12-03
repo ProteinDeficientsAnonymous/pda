@@ -14,6 +14,11 @@ from community.validation import Code, raise_validation
 router = Router()
 
 
+def _note_details(note: WallNote) -> dict | None:
+    # An anonymous note's id leads to its exact post time, which could be matched to its author.
+    return {"note_id": str(note.id)} if note.author_id else None
+
+
 def _locked_note(note_id: UUID) -> WallNote:
     note = WallNote.objects.select_for_update().select_related("wall").filter(id=note_id).first()
     if note is None:
@@ -35,8 +40,7 @@ def hide_note(request, note_id: UUID):
         note.hidden_at = timezone.now()
         note.hidden_by = request.auth
         note.save(update_fields=["hidden_at", "hidden_by"])
-    # Only the note id: the trail never names who wrote it.
-    audit_wall(request, "wall_note_hidden", note.wall, {"note_id": str(note.id)})
+    audit_wall(request, "wall_note_hidden", note.wall, _note_details(note))
     return Status(204, None)
 
 
@@ -54,5 +58,5 @@ def unhide_note(request, note_id: UUID):
         note.hidden_at = None
         note.hidden_by = None
         note.save(update_fields=["hidden_at", "hidden_by"])
-    audit_wall(request, "wall_note_unhidden", note.wall, {"note_id": str(note.id)})
+    audit_wall(request, "wall_note_unhidden", note.wall, _note_details(note))
     return Status(204, None)
