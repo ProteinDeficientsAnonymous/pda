@@ -354,3 +354,18 @@ describe('suggestion recap messages', () => {
     );
   });
 });
+
+describe('idea wall messages', () => {
+  it.each([
+    [Code.IdeaWall.NotFound, "there's nothing here"],
+    [Code.IdeaWall.NoteNotFound, "that note isn't here anymore"],
+    [Code.IdeaWall.Closed, 'this wall is closed'],
+    [Code.IdeaWall.NoteBodyRequired, 'write a little something first'],
+    [Code.IdeaWall.NoteBodyTooLong, 'keep it under 500 characters'],
+    [Code.IdeaWall.InviteeNotEligible, 'only members can be invited'],
+    [Code.IdeaWall.RoleNotFound, "that role doesn't exist"],
+    [Code.IdeaWall.RecapWallOpen, 'close the wall before posting a recap'],
+  ])('%s', (code, message) => {
+    expect(messageForCode({ code, field: null })).toBe(message);
+  });
+});
