@@ -16,6 +16,7 @@ class AuditTargetType(models.TextChoices):
     FEATURE_FLAG = "feature_flag", "Feature flag"
     GUIDELINES = "guidelines", "Guidelines"
     HOMEPAGE = "homepage", "Homepage"
+    IDEA_WALL = "idea_wall", "Idea wall"
     JOIN_FORM_QUESTION = "join_form_question", "Join form question"
     JOIN_REQUEST = "join_request", "Join request"
     MCP_CONNECTION = "mcp_connection", "MCP connection"

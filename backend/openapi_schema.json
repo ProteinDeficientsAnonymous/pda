@@ -771,6 +771,7 @@
           "feature_flag",
           "guidelines",
           "homepage",
+          "idea_wall",
           "join_form_question",
           "join_request",
           "mcp_connection",
@@ -10584,6 +10585,24 @@
         "title": "WallDetailOut",
         "type": "object"
       },
+      "WallNoteIn": {
+        "properties": {
+          "anonymous": {
+            "default": false,
+            "title": "Anonymous",
+            "type": "boolean"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "WallNoteIn",
+        "type": "object"
+      },
       "WallNoteOut": {
         "properties": {
           "author_name": {
@@ -10765,6 +10784,10 @@
         "type": "http"
       },
       "OptionalJWTAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "WallNoteAuth": {
         "scheme": "bearer",
         "type": "http"
       }
@@ -22154,6 +22177,74 @@
           }
         ],
         "summary": "Get Wall",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/suggestions/walls/{wall_id}/notes/": {
+      "post": {
+        "operationId": "community_suggestions_walls_post_note",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "wall_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Wall Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WallNoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WallNoteOut"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "WallNoteAuth": []
+          }
+        ],
+        "summary": "Post Note",
         "tags": [
           "community"
         ]
