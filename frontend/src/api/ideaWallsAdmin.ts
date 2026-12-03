@@ -6,6 +6,8 @@ import type { components } from './types.gen';
 import type { MemberSearchResult } from './userSearch';
 
 const ADMIN_BASE = '/api/community/suggestions/admin/walls/';
+const adminWallsKey = [...ideaWallKeys.all, 'admin'] as const;
+
 export function useSetNoteHidden(wallId: string) {
   const qc = useQueryClient();
   return useMutation({
@@ -32,8 +34,6 @@ export interface AdminIdeaWall {
   invitedUsers: MemberSearchResult[];
   invitedRoleIds: string[];
 }
-
-const adminWallsKey = [...ideaWallKeys.all, 'admin'] as const;
 
 function mapAdminWall(w: WireAdminWall): AdminIdeaWall {
   return {
