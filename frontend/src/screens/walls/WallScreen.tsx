@@ -6,6 +6,7 @@ import { ContentContainer, ContentError, ContentLoading } from '@/screens/public
 import { TapedNote } from '@/screens/suggestions/TapedNote';
 
 import { wallMetaLine } from './wallMeta';
+import { WallNoteActions } from './WallNoteActions';
 import { WallNoteCard } from './WallNoteCard';
 import { WallNoteForm } from './WallNoteForm';
 
@@ -43,7 +44,7 @@ export default function WallScreen() {
           <WallNoteCard
             key={note.id}
             note={note}
-            actions={<span>+{String(note.voteCount)} same</span>}
+            actions={<WallNoteActions wall={wall} note={note} />}
           />
         ))}
       </div>
