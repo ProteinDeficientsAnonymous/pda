@@ -9,6 +9,7 @@ import { useConfirm } from '@/components/ui/useConfirm';
 import { ContentError, ContentLoading } from '@/screens/public/ContentContainer';
 import { formatEventTime } from '@/utils/datetime';
 
+import { RecapEditorDialog } from './RecapEditorDialog';
 import { WallDialog } from './WallDialog';
 
 function metaLine(w: AdminIdeaWall): string {
@@ -24,9 +25,10 @@ interface RowProps {
   wall: AdminIdeaWall;
   onEdit: (w: AdminIdeaWall) => void;
   onClose: (w: AdminIdeaWall) => void;
+  onRecap: (w: AdminIdeaWall) => void;
 }
 
-function Row({ wall, onEdit, onClose }: RowProps) {
+function Row({ wall, onEdit, onClose, onRecap }: RowProps) {
   return (
     <li className="border-border flex items-start justify-between gap-3 rounded-md border p-4">
       <div>
@@ -54,7 +56,16 @@ function Row({ wall, onEdit, onClose }: RowProps) {
           >
             close now
           </Button>
-        ) : null}
+        ) : (
+          <Button
+            variant="secondary"
+            onClick={() => {
+              onRecap(wall);
+            }}
+          >
+            {wall.recap ? 'edit recap' : 'post recap'}
+          </Button>
+        )}
       </div>
     </li>
   );
@@ -65,6 +76,7 @@ export function WallsAdminList() {
   const close = useCloseIdeaWall();
   const { confirm, element: confirmElement } = useConfirm();
   const [dialog, setDialog] = useState<{ existing?: AdminIdeaWall } | null>(null);
+  const [recapFor, setRecapFor] = useState<AdminIdeaWall | null>(null);
 
   async function askClose(w: AdminIdeaWall) {
     const ok = await confirm({
@@ -106,9 +118,19 @@ export function WallsAdminList() {
               setDialog({ existing: wall });
             }}
             onClose={(wall) => void askClose(wall)}
+            onRecap={setRecapFor}
           />
         ))}
       </ul>
+      {recapFor ? (
+        <RecapEditorDialog
+          open
+          target={{ kind: 'wall', id: recapFor.id, recap: recapFor.recap }}
+          onClose={() => {
+            setRecapFor(null);
+          }}
+        />
+      ) : null}
       <WallDialog
         open={dialog !== null}
         existing={dialog?.existing}

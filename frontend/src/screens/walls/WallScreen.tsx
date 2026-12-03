@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { getApiStatus } from '@/api/apiErrors';
 import { type IdeaWallDetail, useIdeaWall } from '@/api/ideaWalls';
 import { ContentContainer, ContentError, ContentLoading } from '@/screens/public/ContentContainer';
+import { RecapList } from '@/screens/suggestions/RecapList';
 import { TapedNote } from '@/screens/suggestions/TapedNote';
 
 import { wallMetaLine } from './wallMeta';
@@ -39,6 +40,11 @@ export default function WallScreen() {
         <p className="text-muted mt-1 text-xs">{wallMetaLine(wall)}</p>
       </TapedNote>
       {who ? <p className="text-muted mb-6 text-xs">{who}</p> : null}
+      {wall.recap ? (
+        <div className="mb-8">
+          <RecapList recaps={[wall.recap]} />
+        </div>
+      ) : null}
       <div className="grid grid-cols-2 gap-4">
         {wall.notes.map((note) => (
           <WallNoteCard

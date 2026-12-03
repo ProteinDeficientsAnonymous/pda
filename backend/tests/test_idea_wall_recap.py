@@ -98,3 +98,9 @@ class TestReads:
         wall = closed_wall()
         put(api_client, headers, wall_id=str(wall.id))
         assert self.detail(api_client, wall, make_user()).status_code == 404
+
+    def test_admin_row_carries_recap(self, api_client, headers):
+        wall = closed_wall()
+        put(api_client, headers, wall_id=str(wall.id))
+        rows = api_client.get("/api/community/suggestions/admin/walls/", **headers).json()
+        assert rows[0]["recap"]["items"] == ITEMS

@@ -7,8 +7,10 @@ export function RecapList({ recaps }: { recaps: Recap[] }) {
       <h2 className="mb-4 text-xl font-medium">what we heard</h2>
       <div className="flex flex-col gap-6">
         {recaps.map((recap) => (
-          <article key={recap.questionId} className="flex flex-col gap-2">
-            <h3 className="text-base font-medium">{recap.questionText}</h3>
+          <article key={recap.questionId ?? recap.wallId} className="flex flex-col gap-2">
+            {recap.questionText ? (
+              <h3 className="text-base font-medium">{recap.questionText}</h3>
+            ) : null}
             {recap.intro ? <p className="text-sm whitespace-pre-line">{recap.intro}</p> : null}
             <ul className="flex flex-col gap-2">
               {recap.items.map((item, index) => (

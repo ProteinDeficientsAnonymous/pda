@@ -63,7 +63,7 @@ describe('RecapEditorDialog', () => {
 
   it('posts items in display order', async () => {
     const user = userEvent.setup();
-    render(<RecapEditorDialog open onClose={vi.fn()} question={base} />);
+    render(<RecapEditorDialog open onClose={vi.fn()} target={{ kind: 'question', ...base }} />);
     await user.type(screen.getByLabelText('intro (optional)'), 'thanks all');
     await user.click(screen.getByRole('button', { name: 'add item' }));
     await user.type(screen.getByLabelText('item 1'), 'potluck');
@@ -82,7 +82,9 @@ describe('RecapEditorDialog', () => {
   });
 
   it('prefills an existing recap', () => {
-    render(<RecapEditorDialog open onClose={vi.fn()} question={withRecap} />);
+    render(
+      <RecapEditorDialog open onClose={vi.fn()} target={{ kind: 'question', ...withRecap }} />,
+    );
     expect(screen.getByLabelText('intro (optional)')).toHaveValue('hello');
     expect(screen.getByLabelText('item 1')).toHaveValue('potluck');
     expect(screen.getByLabelText('status 1')).toHaveValue('trying');
@@ -90,7 +92,7 @@ describe('RecapEditorDialog', () => {
 
   it('blocks save when an item is blank', async () => {
     const user = userEvent.setup();
-    render(<RecapEditorDialog open onClose={vi.fn()} question={base} />);
+    render(<RecapEditorDialog open onClose={vi.fn()} target={{ kind: 'question', ...base }} />);
     await user.click(screen.getByRole('button', { name: 'add item' }));
     await user.click(screen.getByRole('button', { name: 'post' }));
     expect(await screen.findByText('add some text to each item')).toBeInTheDocument();
@@ -98,13 +100,15 @@ describe('RecapEditorDialog', () => {
   });
 
   it('disables post with no items', () => {
-    render(<RecapEditorDialog open onClose={vi.fn()} question={base} />);
+    render(<RecapEditorDialog open onClose={vi.fn()} target={{ kind: 'question', ...base }} />);
     expect(screen.getByRole('button', { name: 'post' })).toBeDisabled();
   });
 
   it('reorders and removes items before posting', async () => {
     const user = userEvent.setup();
-    render(<RecapEditorDialog open onClose={vi.fn()} question={withRecap} />);
+    render(
+      <RecapEditorDialog open onClose={vi.fn()} target={{ kind: 'question', ...withRecap }} />,
+    );
     await user.click(screen.getByRole('button', { name: 'simulate reorder' }));
     await user.click(screen.getByRole('button', { name: 'remove item 2' }));
     await user.click(screen.getByRole('button', { name: 'post' }));
@@ -119,7 +123,9 @@ describe('RecapEditorDialog', () => {
     save.mockRejectedValueOnce(err);
     const onClose = vi.fn();
     const user = userEvent.setup();
-    render(<RecapEditorDialog open onClose={onClose} question={withRecap} />);
+    render(
+      <RecapEditorDialog open onClose={onClose} target={{ kind: 'question', ...withRecap }} />,
+    );
     await user.click(screen.getByRole('button', { name: 'post' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('close the question before');
     expect(onClose).not.toHaveBeenCalled();
@@ -130,14 +136,22 @@ describe('RecapEditorDialog', () => {
       ...recap,
       items: Array.from({ length: 50 }, () => ({ text: 'potluck', status: 'trying' as const })),
     };
-    render(<RecapEditorDialog open onClose={vi.fn()} question={{ ...base, recap: many }} />);
+    render(
+      <RecapEditorDialog
+        open
+        onClose={vi.fn()}
+        target={{ kind: 'question', ...base, recap: many }}
+      />,
+    );
     expect(screen.getByRole('button', { name: 'add item' })).toBeDisabled();
   });
 
   it('stays open while a save is in flight', async () => {
     pending = true;
     const onClose = vi.fn();
-    render(<RecapEditorDialog open onClose={onClose} question={withRecap} />);
+    render(
+      <RecapEditorDialog open onClose={onClose} target={{ kind: 'question', ...withRecap }} />,
+    );
     await userEvent.setup().keyboard('{Escape}');
     expect(onClose).not.toHaveBeenCalled();
   });

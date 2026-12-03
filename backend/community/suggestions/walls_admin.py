@@ -16,6 +16,7 @@ from users.roles import Role
 
 from community.models import IdeaWall
 from community.shared import ErrorOut, require_permission
+from community.suggestions.helpers import recap_out
 from community.suggestions.wall_access import wall_invitee_ids
 from community.suggestions.wall_admin_schemas import (
     WallAdminOut,
@@ -44,7 +45,7 @@ def admin_walls() -> QuerySet[IdeaWall]:
     return IdeaWall.objects.annotate(
         note_count=Count("notes", filter=Q(notes__hidden_at__isnull=True), distinct=True),
         hidden_count=Count("notes", filter=Q(notes__hidden_at__isnull=False), distinct=True),
-    ).prefetch_related("invited_users", "invited_roles")
+    ).prefetch_related("invited_users", "invited_roles", "recap__items")
 
 
 def load_admin_wall(wall_id: UUID) -> IdeaWall:
@@ -76,6 +77,7 @@ def wall_admin_out(wall: IdeaWall, viewer: User) -> WallAdminOut:
         hidden_count=wall.hidden_count,  # ty: ignore[unresolved-attribute]
         invited_users=people,
         invited_role_ids=sorted((r.id for r in wall.invited_roles.all()), key=str),
+        recap=recap_out(recap) if (recap := getattr(wall, "recap", None)) else None,
     )
 
 

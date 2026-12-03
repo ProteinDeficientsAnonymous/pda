@@ -121,7 +121,8 @@ export function useUpdateSuggestionQuestion(id: string) {
 }
 
 export interface RecapInput {
-  question_id: string;
+  question_id?: string;
+  wall_id?: string;
   intro: string;
   items: { text: string; status: RecapStatus }[];
 }
@@ -136,6 +137,9 @@ export function useSaveRecap() {
       );
       return mapRecap(data);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['suggestions'] }),
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ['suggestions'] });
+      await qc.invalidateQueries({ queryKey: ['ideaWalls'] });
+    },
   });
 }

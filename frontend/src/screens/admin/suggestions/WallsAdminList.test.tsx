@@ -20,6 +20,7 @@ const wall = (o: Partial<AdminIdeaWall>): AdminIdeaWall => ({
   hiddenCount: 0,
   invitedUsers: [],
   invitedRoleIds: [],
+  recap: null,
   ...o,
 });
 let data: AdminIdeaWall[];
@@ -30,6 +31,11 @@ vi.mock('@/api/ideaWallsAdmin', () => ({
   useCreateIdeaWall: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useUpdateIdeaWall: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useSetWallInvites: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
+
+const saveRecap = vi.fn();
+vi.mock('@/api/suggestionsAdmin', () => ({
+  useSaveRecap: () => ({ mutateAsync: saveRecap, isPending: false }),
 }));
 
 vi.mock('@/api/roles', () => ({ useRoles: () => ({ data: [] }) }));
@@ -94,6 +100,21 @@ describe('WallsAdminList', () => {
     await userEvent.click(screen.getByRole('button', { name: 'close now' }));
     await userEvent.click(screen.getByRole('button', { name: 'yes, close' }));
     expect(toastError).toHaveBeenCalledWith("couldn't close — try again");
+  });
+
+  it('posts a recap for a closed wall', async () => {
+    saveRecap.mockResolvedValue(undefined);
+    renderList();
+    expect(screen.getAllByRole('button', { name: /recap/ })).toHaveLength(1);
+    await userEvent.click(screen.getByRole('button', { name: 'post recap' }));
+    await userEvent.click(screen.getByRole('button', { name: 'add item' }));
+    await userEvent.type(screen.getByLabelText('item 1'), 'saturday potluck');
+    await userEvent.click(screen.getByRole('button', { name: 'post' }));
+    expect(saveRecap).toHaveBeenCalledWith({
+      wall_id: 'w2',
+      intro: '',
+      items: [{ text: 'saturday potluck', status: 'thinking' }],
+    });
   });
 
   it('says when there are no walls', () => {

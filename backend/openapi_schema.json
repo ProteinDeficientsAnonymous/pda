@@ -10625,6 +10625,16 @@
           "prompt": {
             "title": "Prompt",
             "type": "string"
+          },
+          "recap": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecapOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -10635,7 +10645,8 @@
           "note_count",
           "hidden_count",
           "invited_users",
-          "invited_role_ids"
+          "invited_role_ids",
+          "recap"
         ],
         "title": "WallAdminOut",
         "type": "object"

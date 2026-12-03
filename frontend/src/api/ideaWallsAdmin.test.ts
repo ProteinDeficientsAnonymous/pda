@@ -37,6 +37,7 @@ describe('useAdminIdeaWalls', () => {
           hidden_count: 1,
           invited_users: [{ id: 'u1', full_name: 'Sam Lee', phone_number: '' }],
           invited_role_ids: ['r1'],
+          recap: null,
         },
       ],
     });
@@ -76,6 +77,7 @@ const WIRE = {
   hidden_count: 0,
   invited_users: [],
   invited_role_ids: [],
+  recap: null,
 };
 
 describe('create and update', () => {
