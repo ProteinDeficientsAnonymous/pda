@@ -140,7 +140,7 @@ export function SuggestionQuestionList() {
       {recapFor ? (
         <RecapEditorDialog
           open
-          question={recapFor}
+          target={{ kind: 'question', id: recapFor.id, recap: recapFor.recap }}
           onClose={() => {
             setRecapFor(null);
           }}

@@ -7716,6 +7716,7 @@ export interface components {
             note_count: number;
             /** Prompt */
             prompt: string;
+            recap: components["schemas"]["RecapOut"] | null;
         };
         /** WallDetailOut */
         WallDetailOut: {

@@ -2,8 +2,8 @@ import type { SyntheticEvent } from 'react';
 import { useState } from 'react';
 
 import { extractApiErrorOr } from '@/api/apiErrors';
-import { RECAP_STATUS_LABELS, type RecapStatus } from '@/api/suggestions';
-import { type AdminQuestion, useSaveRecap } from '@/api/suggestionsAdmin';
+import { type Recap, RECAP_STATUS_LABELS, type RecapStatus } from '@/api/suggestions';
+import { useSaveRecap } from '@/api/suggestionsAdmin';
 import { SortableList } from '@/components/SortableList';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -11,10 +11,16 @@ import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { TextField } from '@/components/ui/TextField';
 
+export interface RecapTarget {
+  kind: 'question' | 'wall';
+  id: string;
+  recap: Recap | null;
+}
+
 interface Props {
   open: boolean;
   onClose: () => void;
-  question: AdminQuestion;
+  target: RecapTarget;
 }
 
 interface Row {
@@ -32,14 +38,14 @@ const STATUS_OPTIONS = Object.entries(RECAP_STATUS_LABELS).map(([value, label]) 
 
 export function RecapEditorDialog(props: Props) {
   if (!props.open) return null;
-  return <DialogBody key={props.question.id} {...props} />;
+  return <DialogBody key={props.target.id} {...props} />;
 }
 
-function DialogBody({ open, onClose, question }: Props) {
+function DialogBody({ open, onClose, target }: Props) {
   const save = useSaveRecap();
-  const [intro, setIntro] = useState(question.recap?.intro ?? '');
+  const [intro, setIntro] = useState(target.recap?.intro ?? '');
   const [rows, setRows] = useState<Row[]>(() =>
-    (question.recap?.items ?? []).map((i) => ({ ...i, id: crypto.randomUUID() })),
+    (target.recap?.items ?? []).map((i) => ({ ...i, id: crypto.randomUUID() })),
   );
   const [error, setError] = useState<string | null>(null);
 
@@ -60,7 +66,7 @@ function DialogBody({ open, onClose, question }: Props) {
     }
     try {
       await save.mutateAsync({
-        question_id: question.id,
+        ...(target.kind === 'wall' ? { wall_id: target.id } : { question_id: target.id }),
         intro: intro.trim(),
         items: rows.map((r) => ({ text: r.text.trim(), status: r.status })),
       });
@@ -71,7 +77,7 @@ function DialogBody({ open, onClose, question }: Props) {
   }
 
   return (
-    <Dialog open={open} onClose={close} title={question.recap ? 'edit recap' : 'post recap'}>
+    <Dialog open={open} onClose={close} title={target.recap ? 'edit recap' : 'post recap'}>
       <form onSubmit={(e) => void onSubmit(e)} className="flex flex-col gap-3">
         <Textarea
           label="intro (optional)"

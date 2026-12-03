@@ -5,6 +5,7 @@ from uuid import UUID
 from pydantic import AwareDatetime, BaseModel, StringConstraints, model_validator
 
 from community.field_limits import FieldLimit
+from community.suggestions.schemas import RecapOut
 
 Prompt = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=FieldLimit.SHORT_TEXT)
@@ -49,3 +50,4 @@ class WallAdminOut(BaseModel):
     hidden_count: int
     invited_users: list[WallInviteeOut]
     invited_role_ids: list[UUID]
+    recap: RecapOut | None

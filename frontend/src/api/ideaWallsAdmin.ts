@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient } from './client';
 import { ideaWallKeys } from './ideaWalls';
+import { mapRecap, type Recap } from './suggestions';
 import type { components } from './types.gen';
 import type { MemberSearchResult } from './userSearch';
 
@@ -29,6 +30,7 @@ export interface AdminIdeaWall {
   hiddenCount: number;
   invitedUsers: MemberSearchResult[];
   invitedRoleIds: string[];
+  recap: Recap | null;
 }
 
 const adminWallsKey = [...ideaWallKeys.all, 'admin'] as const;
@@ -47,6 +49,7 @@ function mapAdminWall(w: WireAdminWall): AdminIdeaWall {
       phoneNumber: u.phone_number,
     })),
     invitedRoleIds: w.invited_role_ids,
+    recap: w.recap ? mapRecap(w.recap) : null,
   };
 }
 

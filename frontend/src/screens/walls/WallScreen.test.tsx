@@ -68,4 +68,24 @@ describe('WallScreen', () => {
     expect(await screen.findByText('closed · 1 note')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'post to the wall' })).not.toBeInTheDocument();
   });
+
+  it('shows the recap above the notes on a closed wall', async () => {
+    mockedGet.mockResolvedValueOnce({
+      data: wireWall({
+        is_open: false,
+        recap: {
+          question_id: null,
+          question_text: null,
+          wall_id: 'w1',
+          intro: 'thanks, everyone',
+          items: [{ text: 'saturday potluck', status: 'done' }],
+          posted_at: '2027-01-05T12:00:00Z',
+        },
+      }),
+    });
+    renderWall();
+    expect(await screen.findByRole('heading', { name: 'what we heard' })).toBeInTheDocument();
+    expect(screen.getByText('thanks, everyone')).toBeInTheDocument();
+    expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0);
+  });
 });

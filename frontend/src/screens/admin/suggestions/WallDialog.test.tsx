@@ -47,6 +47,7 @@ const existing: AdminIdeaWall = {
   hiddenCount: 0,
   invitedUsers: [],
   invitedRoleIds: [],
+  recap: null,
 };
 
 describe('WallDialog', () => {
