@@ -2613,6 +2613,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/community/suggestions/walls/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Walls */
+        get: operations["community_suggestions_walls_list_walls"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/community/surveys/": {
         parameters: {
             query?: never;
@@ -7517,6 +7534,22 @@ export interface components {
         WaitlistOrderIn: {
             /** User Ids */
             user_ids: string[];
+        };
+        /** WallSummaryOut */
+        WallSummaryOut: {
+            /** Closes At */
+            closes_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Open */
+            is_open: boolean;
+            /** Note Count */
+            note_count: number;
+            /** Prompt */
+            prompt: string;
         };
         /** WelcomeTemplateOut */
         WelcomeTemplateOut: {
@@ -15415,6 +15448,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_suggestions_walls_list_walls: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WallSummaryOut"][];
                 };
             };
         };
