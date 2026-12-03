@@ -138,7 +138,9 @@ function withVote(wall: IdeaWallDetail, { noteId, voted }: VoteInput): IdeaWallD
 export function useToggleWallVote(wallId: string) {
   const qc = useQueryClient();
   const key = ideaWallKeys.detail(wallId);
+  const mutationKey = [...key, 'vote'];
   return useMutation({
+    mutationKey,
     meta: { skipErrorReport: true },
     mutationFn: async ({ noteId, voted }: VoteInput) => {
       const url = `${BASE}notes/${encodeURIComponent(noteId)}/vote/`;
@@ -150,15 +152,18 @@ export function useToggleWallVote(wallId: string) {
     },
     onMutate: async (input) => {
       await qc.cancelQueries({ queryKey: key });
+      const prior = qc.getQueryData<IdeaWallDetail>(key)?.notes.find((n) => n.id === input.noteId);
       qc.setQueryData<IdeaWallDetail>(key, (wall) => wall && withVote(wall, input));
+      return { prior };
     },
     // undo just this note so other in-flight +1s keep their optimistic state
-    onError: (_err, { noteId, voted }) => {
-      qc.setQueryData<IdeaWallDetail>(
-        key,
-        (wall) => wall && withVote(wall, { noteId, voted: !voted }),
-      );
+    onError: (_err, { noteId }, context) => {
+      const voted = context?.prior?.votedByMe;
+      if (voted === undefined) return;
+      qc.setQueryData<IdeaWallDetail>(key, (wall) => wall && withVote(wall, { noteId, voted }));
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: key }),
+    // a refetch while another +1 is in flight would wipe its optimistic state
+    onSettled: () =>
+      qc.isMutating({ mutationKey }) === 1 ? qc.invalidateQueries({ queryKey: key }) : undefined,
   });
 }

@@ -71,7 +71,6 @@ describe('WallNoteActions', () => {
       .mockReturnValueOnce(new Promise(() => undefined));
     renderWall({ notes: [wireNote(), wireNote({ id: 'n2', body: 'other' })] });
     const buttons = await screen.findAllByRole('button', { name: '+0 same' });
-    mockedGet.mockReturnValue(new Promise(() => undefined));
     fireEvent.click(buttons[0]!);
     await screen.findByRole('button', { name: '+1 same' });
     fireEvent.click(screen.getByRole('button', { name: '+0 same' }));
@@ -83,6 +82,7 @@ describe('WallNoteActions', () => {
       expect(screen.getByRole('button', { name: '+0 same' })).toBeInTheDocument();
     });
     expect(screen.getByRole('button', { name: '+1 same' })).toHaveAttribute('aria-pressed', 'true');
+    expect(mockedGet).toHaveBeenCalledTimes(1);
   });
 
   it('makes +1s read-only on a closed wall', async () => {
