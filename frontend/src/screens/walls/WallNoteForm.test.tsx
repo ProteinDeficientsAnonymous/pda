@@ -63,6 +63,27 @@ describe('WallNoteForm', () => {
     });
   });
 
+  it('keeps text typed while the post was sending', async () => {
+    let resolve: (value: { data: object }) => void = () => {};
+    mockedPost.mockReturnValueOnce(
+      new Promise((r) => {
+        resolve = r;
+      }),
+    );
+    renderWithProviders(<WallNoteForm wallId="w1" />);
+    type('idea one');
+    post();
+    type('idea two');
+    resolve({ data: {} });
+    await waitFor(() => {
+      expect(mockedPost).toHaveBeenCalledTimes(1);
+    });
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'post to the wall' })).toBeEnabled();
+    });
+    expect(screen.getByLabelText('your idea')).toHaveValue('idea two');
+  });
+
   it('asks for something before posting a blank note', () => {
     renderWithProviders(<WallNoteForm wallId="w1" />);
     type('   ');

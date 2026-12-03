@@ -108,6 +108,51 @@ describe('WallDialog', () => {
     expect(setInvites).toHaveBeenCalledTimes(2);
   });
 
+  it('saves prompt edits made before retrying a failed invite save', async () => {
+    setInvites.mockRejectedValueOnce(new Error('nope'));
+    const user = userEvent.setup();
+    render(<WallDialog open onClose={vi.fn()} />);
+    await user.type(screen.getByLabelText('prompt'), 'potluck?');
+    await user.click(screen.getByRole('button', { name: 'no roles' }));
+    await user.click(screen.getByRole('checkbox', { name: 'event planners' }));
+    await user.click(screen.getByRole('button', { name: 'save' }));
+    await screen.findByRole('alert');
+    await user.type(screen.getByLabelText('prompt'), ' in may');
+    await user.click(screen.getByRole('button', { name: 'save' }));
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(update).toHaveBeenCalledWith({ prompt: 'potluck? in may' });
+  });
+
+  it('compares a retried edit against what the first save patched', async () => {
+    setInvites.mockRejectedValueOnce(new Error('nope'));
+    const user = userEvent.setup();
+    render(<WallDialog open onClose={vi.fn()} existing={existing} />);
+    const prompt = screen.getByLabelText('prompt');
+    await user.type(prompt, '!');
+    await user.click(screen.getByRole('button', { name: 'no roles' }));
+    await user.click(screen.getByRole('checkbox', { name: 'event planners' }));
+    await user.click(screen.getByRole('button', { name: 'save' }));
+    await screen.findByRole('alert');
+    await user.type(prompt, '{backspace}');
+    await user.click(screen.getByRole('button', { name: 'save' }));
+    expect(update).toHaveBeenLastCalledWith({ prompt: 'potluck ideas?' });
+  });
+
+  it('resends invites on retry even when they look unchanged', async () => {
+    setInvites.mockRejectedValueOnce(new Error('timeout'));
+    const user = userEvent.setup();
+    render(<WallDialog open onClose={vi.fn()} />);
+    await user.type(screen.getByLabelText('prompt'), 'potluck?');
+    await user.click(screen.getByRole('button', { name: 'no roles' }));
+    await user.click(screen.getByRole('checkbox', { name: 'event planners' }));
+    await user.click(screen.getByRole('button', { name: 'save' }));
+    await screen.findByRole('alert');
+    await user.click(screen.getByRole('button', { name: 'event planners' }));
+    await user.click(screen.getByRole('checkbox', { name: 'event planners' }));
+    await user.click(screen.getByRole('button', { name: 'save' }));
+    expect(setInvites).toHaveBeenLastCalledWith({ wallId: 'new', userIds: [], roleIds: [] });
+  });
+
   it('prefills invited people and roles on edit', () => {
     render(
       <WallDialog

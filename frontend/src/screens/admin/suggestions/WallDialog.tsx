@@ -16,6 +16,12 @@ import { Textarea } from '@/components/ui/Textarea';
 
 import { WallInvitesFields } from './WallInvitesFields';
 
+interface SavedWall {
+  id: string;
+  prompt: string;
+  closesAt: string | null;
+}
+
 interface Props {
   open: boolean;
   onClose: () => void;
@@ -29,14 +35,17 @@ export function WallDialog(props: Props) {
 
 function DialogBody({ open, onClose, existing }: Props) {
   const create = useCreateIdeaWall();
-  const update = useUpdateIdeaWall(existing?.id ?? '');
   const initialCloses = existing?.closesAt?.toISOString() ?? null;
+  const [saved, setSaved] = useState<SavedWall | null>(
+    existing ? { id: existing.id, prompt: existing.prompt, closesAt: initialCloses } : null,
+  );
+  const update = useUpdateIdeaWall(saved?.id ?? '');
   const [prompt, setPrompt] = useState(existing?.prompt ?? '');
   const [closesAt, setClosesAt] = useState<string | null>(initialCloses);
   const [people, setPeople] = useState<MemberSearchResult[]>(existing?.invitedUsers ?? []);
   const [roleIds, setRoleIds] = useState(new Set(existing?.invitedRoleIds ?? []));
   const [error, setError] = useState<string | null>(null);
-  const [createdId, setCreatedId] = useState<string | null>(null);
+  const [invitesUnsure, setInvitesUnsure] = useState(false);
   const setInvites = useSetWallInvites();
   const busy = create.isPending || update.isPending || setInvites.isPending;
 
@@ -58,18 +67,23 @@ function DialogBody({ open, onClose, existing }: Props) {
       return;
     }
     try {
-      let wallId = existing?.id ?? createdId;
-      if (existing) {
+      let wallId = saved?.id;
+      if (saved) {
         const patch: { prompt?: string; closes_at?: string | null } = {};
-        if (trimmed !== existing.prompt) patch.prompt = trimmed;
-        if (closesAt !== initialCloses) patch.closes_at = closesAt;
-        if (Object.keys(patch).length > 0) await update.mutateAsync(patch);
-      } else if (!wallId) {
+        if (trimmed !== saved.prompt) patch.prompt = trimmed;
+        if (closesAt !== saved.closesAt) patch.closes_at = closesAt;
+        if (Object.keys(patch).length > 0) {
+          await update.mutateAsync(patch);
+          setSaved({ id: saved.id, prompt: trimmed, closesAt });
+        }
+      } else {
         wallId = (await create.mutateAsync({ prompt: trimmed, closes_at: closesAt })).id;
         // a retry after a failed invite save must not create a second wall
-        setCreatedId(wallId);
+        setSaved({ id: wallId, prompt: trimmed, closesAt });
       }
-      if (wallId && invitesChanged()) {
+      // a failed PUT may still have committed, so the baseline is unknown until one succeeds
+      if (wallId && (invitesUnsure || invitesChanged())) {
+        setInvitesUnsure(true);
         await setInvites.mutateAsync({
           wallId,
           userIds: people.map((p) => p.id),
