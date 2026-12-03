@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { getApiStatus } from './apiErrors';
 import { apiClient } from './client';
@@ -9,6 +9,7 @@ type WireSummary = components['schemas']['WallSummaryOut'];
 type WireDetail = components['schemas']['WallDetailOut'];
 type WireNote = components['schemas']['WallNoteOut'];
 
+export const WALL_NOTE_MAX = 500;
 const BASE = '/api/community/suggestions/walls/';
 
 export interface IdeaWallSummary {
@@ -93,5 +94,26 @@ export function useIdeaWall(id: string) {
       return mapWallDetail(data);
     },
     retry: (count, err) => getApiStatus(err) !== 404 && count < 3,
+  });
+}
+
+interface PostNoteInput {
+  body: string;
+  anonymous: boolean;
+}
+
+// error reports are attributed and would time-link an anonymous post
+export function usePostWallNote(wallId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    meta: { skipErrorReport: true },
+    mutationFn: async ({ body, anonymous }: PostNoteInput) => {
+      await apiClient.post(
+        `${BASE}${encodeURIComponent(wallId)}/notes/`,
+        { body, anonymous },
+        { skipAuthReplay: true },
+      );
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ideaWallKeys.all }),
   });
 }

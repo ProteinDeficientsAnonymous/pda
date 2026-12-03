@@ -61,4 +61,11 @@ describe('WallScreen', () => {
     renderWall();
     expect(await screen.findByText("there's nothing here")).toBeInTheDocument();
   });
+
+  it('shows the add form only while the wall is open', async () => {
+    mockedGet.mockResolvedValueOnce({ data: wireWall({ is_open: false }) });
+    renderWall();
+    expect(await screen.findByText('closed · 1 note')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'post to the wall' })).not.toBeInTheDocument();
+  });
 });
