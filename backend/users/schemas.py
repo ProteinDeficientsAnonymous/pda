@@ -3,8 +3,10 @@ from typing import Annotated, Literal
 
 from community.field_limits import FieldLimit
 from community.models.choices import EventType
+from community.suggestions.wall_access import walls_visible_to
 from community.validation import Code, raise_validation
 from config.media_proxy import media_path
+from django.db.models import prefetch_related_objects
 from pydantic import BaseModel, BeforeValidator, EmailStr, Field, field_validator, model_validator
 
 from users._consents import ConsentType
@@ -183,11 +185,15 @@ class UserOut(BaseModel):
     date_joined: datetime
     roles: list[RoleOut]
     rep_club_ids: list[str] = []
+    has_idea_walls: bool = False
 
     @classmethod
     def for_self(cls, user: User) -> "UserOut":
+        # One roles load serves both the roles list and the has_idea_walls permission check.
+        prefetch_related_objects([user], "roles")
         out = cls.from_user(user)
         out.rep_club_ids = sorted(str(pk) for pk in user.rep_clubs.values_list("pk", flat=True))
+        out.has_idea_walls = walls_visible_to(user).exists()
         return out
 
     @classmethod

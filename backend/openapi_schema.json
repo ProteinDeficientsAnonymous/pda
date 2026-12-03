@@ -10023,6 +10023,11 @@
             "title": "Full Name",
             "type": "string"
           },
+          "has_idea_walls": {
+            "default": false,
+            "title": "Has Idea Walls",
+            "type": "boolean"
+          },
           "has_joined_whatsapp": {
             "default": false,
             "title": "Has Joined Whatsapp",
@@ -10697,6 +10702,24 @@
         "title": "WallSummaryOut",
         "type": "object"
       },
+      "WallVoteOut": {
+        "properties": {
+          "vote_count": {
+            "title": "Vote Count",
+            "type": "integer"
+          },
+          "voted_by_me": {
+            "title": "Voted By Me",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "vote_count",
+          "voted_by_me"
+        ],
+        "title": "WallVoteOut",
+        "type": "object"
+      },
       "WelcomeTemplateOut": {
         "properties": {
           "body": {
@@ -10784,6 +10807,10 @@
         "type": "http"
       },
       "OptionalJWTAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "VoteAuth": {
         "scheme": "bearer",
         "type": "http"
       },
@@ -22129,6 +22156,120 @@
           }
         ],
         "summary": "List Walls",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/suggestions/walls/notes/{note_id}/vote/": {
+      "delete": {
+        "operationId": "community_suggestions_walls_remove_vote",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Note Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WallVoteOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "VoteAuth": []
+          }
+        ],
+        "summary": "Remove Vote",
+        "tags": [
+          "community"
+        ]
+      },
+      "post": {
+        "operationId": "community_suggestions_walls_add_vote",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Note Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WallVoteOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "VoteAuth": []
+          }
+        ],
+        "summary": "Add Vote",
         "tags": [
           "community"
         ]

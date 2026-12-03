@@ -32,3 +32,8 @@ class WallDetailOut(WallSummaryOut):
 class WallNoteIn(BaseModel):
     body: str
     anonymous: StrictBool = False
+
+
+class WallVoteOut(BaseModel):
+    vote_count: int
+    voted_by_me: bool

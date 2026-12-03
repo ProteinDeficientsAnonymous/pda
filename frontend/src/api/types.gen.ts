@@ -2630,6 +2630,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/community/suggestions/walls/notes/{note_id}/vote/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Vote */
+        post: operations["community_suggestions_walls_add_vote"];
+        /** Remove Vote */
+        delete: operations["community_suggestions_walls_remove_vote"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/community/suggestions/walls/{wall_id}/": {
         parameters: {
             query?: never;
@@ -7332,6 +7350,11 @@ export interface components {
              */
             full_name: string;
             /**
+             * Has Idea Walls
+             * @default false
+             */
+            has_idea_walls: boolean;
+            /**
              * Has Joined Whatsapp
              * @default false
              */
@@ -7641,6 +7664,13 @@ export interface components {
             note_count: number;
             /** Prompt */
             prompt: string;
+        };
+        /** WallVoteOut */
+        WallVoteOut: {
+            /** Vote Count */
+            vote_count: number;
+            /** Voted By Me */
+            voted_by_me: boolean;
         };
         /** WelcomeTemplateOut */
         WelcomeTemplateOut: {
@@ -15559,6 +15589,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WallSummaryOut"][];
+                };
+            };
+        };
+    };
+    community_suggestions_walls_add_vote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WallVoteOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_suggestions_walls_remove_vote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WallVoteOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
         };

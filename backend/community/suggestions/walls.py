@@ -17,6 +17,7 @@ from community.models import IdeaWall, WallNote, WallVote
 from community.shared import ErrorOut, day_only, sort_by_day_then_id
 from community.suggestions.wall_access import (
     can_manage_walls,
+    note_for_viewer,
     wall_for_viewer,
     walls_visible_to,
 )
@@ -25,6 +26,7 @@ from community.suggestions.wall_schemas import (
     WallNoteIn,
     WallNoteOut,
     WallSummaryOut,
+    WallVoteOut,
 )
 from community.validation import Code, raise_validation
 
@@ -45,6 +47,13 @@ class WallNoteAuth(GatedJWTAuth):
         # Auth runs before payload validation, so a 422 or auth rejection still drops the actor.
         if _asks_anonymous(request):
             mark_request_anonymized(request)
+        return super().authenticate(request, token)
+
+
+class VoteAuth(GatedJWTAuth):
+    def authenticate(self, request, token):
+        # Request logs would otherwise show who +1'd which note.
+        mark_request_anonymized(request)
         return super().authenticate(request, token)
 
 
@@ -157,3 +166,33 @@ def post_note(request, wall_id: UUID, payload: WallNoteIn):
     note.vote_count = 0  # ty: ignore[unresolved-attribute]
     note.voted_by_me = False  # ty: ignore[unresolved-attribute]
     return Status(201, note_out(note, request.auth))
+
+
+def _votable_note(request, note_id: UUID) -> WallNote:
+    note = note_for_viewer(request.auth, note_id)
+    if not note.wall.is_open():
+        raise_validation(Code.IdeaWall.CLOSED, status_code=400)
+    return note
+
+
+def _vote_out(note: WallNote, user: User) -> WallVoteOut:
+    votes = WallVote.objects.filter(note=note)
+    return WallVoteOut(vote_count=votes.count(), voted_by_me=votes.filter(user=user).exists())
+
+
+VOTE_URL = "/suggestions/walls/notes/{note_id}/vote/"
+VOTE_RESPONSES = {200: WallVoteOut, 400: ErrorOut, 404: ErrorOut}
+
+
+@router.post(VOTE_URL, response=VOTE_RESPONSES, auth=VoteAuth())
+def add_vote(request, note_id: UUID):
+    note = _votable_note(request, note_id)
+    WallVote.objects.get_or_create(note=note, user=request.auth)
+    return Status(200, _vote_out(note, request.auth))
+
+
+@router.delete(VOTE_URL, response=VOTE_RESPONSES, auth=VoteAuth())
+def remove_vote(request, note_id: UUID):
+    note = _votable_note(request, note_id)
+    WallVote.objects.filter(note=note, user=request.auth).delete()
+    return Status(200, _vote_out(note, request.auth))
