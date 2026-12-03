@@ -18,6 +18,11 @@ const item = (o: Partial<InboxItem>): InboxItem => ({
 });
 const question = { id: 'q1', text: 'what to cook?' } as AdminQuestion;
 
+vi.mock('@/api/ideaWallsAdmin', () => ({
+  useAdminIdeaWalls: () => ({ data: [], isPending: false, isError: false }),
+  useCloseIdeaWall: () => ({ mutateAsync: vi.fn() }),
+}));
+
 vi.mock('@/api/suggestionsAdmin', async (orig) => ({
   ...(await orig<object>()),
   useSuggestionInbox: (id: string): unknown => useInbox(id),
@@ -66,5 +71,11 @@ describe('SuggestionsAdminScreen', () => {
     expect(useInbox).toHaveBeenLastCalledWith('all');
     await userEvent.selectOptions(screen.getByLabelText('filter'), 'q1');
     expect(useInbox).toHaveBeenLastCalledWith('q1');
+  });
+
+  it('switches to the walls tab', async () => {
+    render(<SuggestionsAdminScreen />);
+    await userEvent.click(screen.getByRole('radio', { name: 'walls' }));
+    expect(screen.getByText('no walls yet')).toBeInTheDocument();
   });
 });
