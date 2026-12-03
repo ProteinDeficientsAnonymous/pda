@@ -10,10 +10,12 @@ from pydantic import BaseModel
 from users.models import User
 
 from community.events.schemas import EventOut
-from community.models import Event, EventRSVP, JoinRequest
+from community.models import Event, EventRSVP, EventType, JoinRequest
 from community.rsvps.payment import payment_enforced_for_event
 from community.shared import logger
 from community.validation import Code, raise_validation
+
+HOW_TO_SHOW_UP_EVENT_TYPES = (EventType.OFFICIAL, EventType.CLUB)
 
 
 class PublicRsvpStateOut(BaseModel):
@@ -70,6 +72,10 @@ def event_page_url(event: Event) -> str:
     return f"{settings.FRONTEND_BASE_URL}/events/{event.slug or event.id}"
 
 
+def shows_how_to_show_up(event: Event) -> bool:
+    return event.event_type in HOW_TO_SHOW_UP_EVENT_TYPES
+
+
 def email_details(event: Event, user: User, token_str: str) -> RsvpEmailDetails:
     return RsvpEmailDetails(
         to=user.email,
@@ -80,6 +86,7 @@ def email_details(event: Event, user: User, token_str: str) -> RsvpEmailDetails:
         event_links=collect_event_links(event),
         manage_url=manage_rsvp_url(token_str),
         join_url=f"{settings.FRONTEND_BASE_URL}/join",
+        include_how_to_show_up=shows_how_to_show_up(event),
     )
 
 
