@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, StringConstraints
+from pydantic import AwareDatetime, BaseModel, StringConstraints, model_validator
 
 from community.field_limits import FieldLimit
 
@@ -14,6 +14,24 @@ Prompt = Annotated[
 class WallIn(BaseModel):
     prompt: Prompt
     closes_at: AwareDatetime | None = None
+
+
+class WallPatchIn(BaseModel):
+    prompt: Prompt | None = None
+    closes_at: AwareDatetime | None = None
+
+    @model_validator(mode="after")
+    def _check_patch(self):
+        if not self.model_fields_set:
+            raise ValueError("at least one field is required")
+        if "prompt" in self.model_fields_set and self.prompt is None:
+            raise ValueError("prompt cannot be null")
+        return self
+
+
+class WallInvitesIn(BaseModel):
+    user_ids: list[UUID]
+    role_ids: list[UUID]
 
 
 class WallInviteeOut(BaseModel):
