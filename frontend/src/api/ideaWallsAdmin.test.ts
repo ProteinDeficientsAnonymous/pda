@@ -8,6 +8,7 @@ import {
   useAdminIdeaWalls,
   useCloseIdeaWall,
   useCreateIdeaWall,
+  useSetWallInvites,
   useUpdateIdeaWall,
 } from './ideaWallsAdmin';
 
@@ -16,6 +17,7 @@ vi.mock('@/api/client');
 const mockedGet = vi.mocked(apiClient.get);
 const mockedPost = vi.mocked(apiClient.post);
 const mockedPatch = vi.mocked(apiClient.patch);
+const mockedPut = vi.mocked(apiClient.put);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -89,6 +91,18 @@ describe('create and update', () => {
     });
     expect(mockedPatch).toHaveBeenCalledWith('/api/community/suggestions/admin/walls/w1/', {
       prompt: 'q',
+    });
+  });
+});
+
+describe('useSetWallInvites', () => {
+  it('puts the full people and role lists', async () => {
+    mockedPut.mockResolvedValueOnce({ data: WIRE });
+    const { result } = renderHook(() => useSetWallInvites(), { wrapper: queryWrapper() });
+    await result.current.mutateAsync({ wallId: 'w1', userIds: ['u1'], roleIds: ['r1'] });
+    expect(mockedPut).toHaveBeenCalledWith('/api/community/suggestions/admin/walls/w1/invites/', {
+      user_ids: ['u1'],
+      role_ids: ['r1'],
     });
   });
 });

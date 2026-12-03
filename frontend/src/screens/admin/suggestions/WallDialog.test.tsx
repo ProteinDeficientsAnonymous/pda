@@ -9,10 +9,20 @@ import { WallDialog } from './WallDialog';
 
 const create = vi.fn();
 const update = vi.fn();
+const setInvites = vi.fn();
 
 vi.mock('@/api/ideaWallsAdmin', () => ({
   useCreateIdeaWall: () => ({ mutateAsync: create, isPending: false }),
   useUpdateIdeaWall: () => ({ mutateAsync: update, isPending: false }),
+  useSetWallInvites: () => ({ mutateAsync: setInvites, isPending: false }),
+}));
+
+vi.mock('@/api/roles', () => ({
+  useRoles: () => ({ data: [{ id: 'r1', name: 'event planners' }] }),
+}));
+
+vi.mock('@/api/userSearch', () => ({
+  useUserSearch: () => ({ data: [{ id: 'u2', fullName: 'Jamie Okafor', phoneNumber: '' }] }),
 }));
 
 vi.mock('@/components/ui/DateTimePicker', () => ({
@@ -41,8 +51,9 @@ const existing: AdminIdeaWall = {
 
 describe('WallDialog', () => {
   beforeEach(() => {
-    create.mockReset().mockResolvedValue(undefined);
+    create.mockReset().mockResolvedValue({ id: 'new' });
     update.mockReset().mockResolvedValue(undefined);
+    setInvites.mockReset().mockResolvedValue(undefined);
   });
 
   it('creates with the prompt and close date', async () => {
@@ -67,6 +78,49 @@ describe('WallDialog', () => {
     await user.click(screen.getByRole('button', { name: 'clear date' }));
     await user.click(screen.getByRole('button', { name: 'save' }));
     expect(update).toHaveBeenCalledWith({ closes_at: null });
+    expect(setInvites).not.toHaveBeenCalled();
+  });
+
+  it('invites roles and people on a new wall', async () => {
+    const user = userEvent.setup();
+    render(<WallDialog open onClose={vi.fn()} />);
+    await user.type(screen.getByLabelText('prompt'), 'potluck?');
+    await user.click(screen.getByRole('button', { name: 'no roles' }));
+    await user.click(screen.getByRole('checkbox', { name: 'event planners' }));
+    await user.type(screen.getByLabelText('people'), 'ja');
+    await user.click(screen.getByRole('button', { name: /Jamie Okafor/ }));
+    await user.click(screen.getByRole('button', { name: 'save' }));
+    expect(setInvites).toHaveBeenCalledWith({ wallId: 'new', userIds: ['u2'], roleIds: ['r1'] });
+  });
+
+  it('retries a failed invite save without creating a second wall', async () => {
+    setInvites.mockRejectedValueOnce(new Error('nope'));
+    const user = userEvent.setup();
+    render(<WallDialog open onClose={vi.fn()} />);
+    await user.type(screen.getByLabelText('prompt'), 'potluck?');
+    await user.click(screen.getByRole('button', { name: 'no roles' }));
+    await user.click(screen.getByRole('checkbox', { name: 'event planners' }));
+    await user.click(screen.getByRole('button', { name: 'save' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent("couldn't save — try again");
+    await user.click(screen.getByRole('button', { name: 'save' }));
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(setInvites).toHaveBeenCalledTimes(2);
+  });
+
+  it('prefills invited people and roles on edit', () => {
+    render(
+      <WallDialog
+        open
+        onClose={vi.fn()}
+        existing={{
+          ...existing,
+          invitedUsers: [{ id: 'u1', fullName: 'Sam Lee', phoneNumber: '' }],
+          invitedRoleIds: ['r1'],
+        }}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'event planners' })).toBeInTheDocument();
+    expect(screen.getByLabelText('selected people')).toHaveTextContent('Sam Lee');
   });
 
   it('shows the past-date error and stays open', async () => {
