@@ -8,15 +8,19 @@ from notifications.email_sender import EmailSender, EmailStream, get_email_sende
 from notifications.rsvp_reminder_email import RsvpReminderEmailDetails, send_rsvp_reminder_email
 from users.models import PublicRsvpToken
 
-from community.models import Event, EventRSVP, EventStatus, EventType, RSVPStatus
-from community.rsvps.public_shared import event_page_url, format_event_when, manage_rsvp_url
+from community.models import Event, EventRSVP, EventStatus, RSVPStatus
+from community.rsvps.public_shared import (
+    event_page_url,
+    format_event_when,
+    manage_rsvp_url,
+    shows_how_to_show_up,
+)
 from community.rsvps.status_emails import member_email_ids
 from community.shared import local_midnight
 
 logger = logging.getLogger(__name__)
 
 REMINDED_STATUSES = (RSVPStatus.ATTENDING, RSVPStatus.MAYBE, RSVPStatus.WAITLISTED)
-HOW_TO_SHOW_UP_EVENT_TYPES = (EventType.OFFICIAL, EventType.CLUB)
 
 
 def due_rsvp_reminder_events(now: datetime) -> QuerySet[Event]:
@@ -50,7 +54,7 @@ def _send(sender: EmailSender, event: Event, rsvp: EventRSVP, member_ids: set[st
                 event_when=format_event_when(event),
                 event_location=event.location,
                 rsvp_url=_rsvp_url(event, rsvp, member_ids),
-                include_how_to_show_up=event.event_type in HOW_TO_SHOW_UP_EVENT_TYPES,
+                include_how_to_show_up=shows_how_to_show_up(event),
             ),
         )
     except Exception:

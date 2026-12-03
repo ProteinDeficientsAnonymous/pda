@@ -19,6 +19,7 @@ from community.rsvps.public_shared import (
     email_details,
     event_page_url,
     log_email_failure,
+    shows_how_to_show_up,
     unpaid_user_ids,
 )
 from community.shared import logger
@@ -39,6 +40,7 @@ def _member_email_details(event: Event, user: User) -> MemberRsvpEmailDetails:
         event_location=event.location,
         event_links=collect_event_links(event),
         event_url=event_page_url(event),
+        include_how_to_show_up=shows_how_to_show_up(event),
     )
 
 

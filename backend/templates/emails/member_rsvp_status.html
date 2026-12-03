@@ -12,6 +12,10 @@
     {% if event_when %}<p style="margin: 0 0 8px;">when: {{ event_when|lower }}</p>{% endif %}
     {% if event_location %}<p style="margin: 0 0 8px;">where: {{ event_location|lower }}</p>{% endif %}
     {% for link in event_links %}<p style="margin: 0 0 8px; font-size: 13px; word-break: break-all;"><a href="{{ link }}" style="color: #3c6939;">{{ link }}</a></p>{% endfor %}
+    {% if include_how_to_show_up %}<p style="margin: 24px 0 8px;"><strong>how to show up at pda events</strong></p>
+    <ul style="margin: 0 0 24px; padding-left: 20px;">
+      {% for point in how_to_show_up %}<li>{{ point|lower }}</li>
+      {% endfor %}</ul>{% endif %}
     <p style="margin: 24px 0 24px;">
       <a href="{{ event_url }}" style="display: inline-block; background: #3c6939; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: 500;">view event</a>
     </p>

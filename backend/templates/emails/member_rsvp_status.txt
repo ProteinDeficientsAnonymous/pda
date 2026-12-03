@@ -7,7 +7,11 @@ your spot isn't confirmed until you pay for this event. payment details are on t
 when: {{ event_when|lower }}{% endif %}{% if event_location %}
 where: {{ event_location|lower }}{% endif %}
 {% for link in event_links %}{{ link }}
-{% endfor %}
+{% endfor %}{% if include_how_to_show_up %}
+how to show up at pda events:
+
+{% for point in how_to_show_up %}• {{ point|lower }}
+{% endfor %}{% endif %}
 view the event:
 
 {{ event_url }}
