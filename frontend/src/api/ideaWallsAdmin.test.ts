@@ -8,6 +8,7 @@ import {
   useAdminIdeaWalls,
   useCloseIdeaWall,
   useCreateIdeaWall,
+  useSetNoteHidden,
   useUpdateIdeaWall,
 } from './ideaWallsAdmin';
 
@@ -43,6 +44,8 @@ describe('useAdminIdeaWalls', () => {
     });
     expect(result.current.data?.[0]).toMatchObject({
       closesAt: new Date('2027-01-04T17:00:00Z'),
+      isOpen: true,
+      noteCount: 2,
       hiddenCount: 1,
       invitedUsers: [{ id: 'u1', fullName: 'Sam Lee', phoneNumber: '' }],
       invitedRoleIds: ['r1'],
@@ -89,6 +92,23 @@ describe('create and update', () => {
     });
     expect(mockedPatch).toHaveBeenCalledWith('/api/community/suggestions/admin/walls/w1/', {
       prompt: 'q',
+    });
+  });
+});
+
+describe('useSetNoteHidden', () => {
+  it('hides the note and refreshes the wall and the walls tab', async () => {
+    mockedPost.mockResolvedValueOnce({ data: {} });
+    const qc = makeQueryClient();
+    const spy = vi.spyOn(qc, 'invalidateQueries');
+    const { result } = renderHook(() => useSetNoteHidden('w1'), { wrapper: queryWrapper(qc) });
+    await result.current.mutateAsync({ noteId: 'n1', hidden: true });
+    expect(mockedPost).toHaveBeenCalledWith(
+      '/api/community/suggestions/admin/walls/notes/n1/hide/',
+    );
+    await waitFor(() => {
+      expect(spy).toHaveBeenCalledWith({ queryKey: ['ideaWalls', 'w1'] });
+      expect(spy).toHaveBeenCalledWith({ queryKey: ['ideaWalls', 'admin'] });
     });
   });
 });
