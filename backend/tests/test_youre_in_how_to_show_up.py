@@ -1,8 +1,9 @@
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
-from community.models import Event, EventType
-from community.rsvps.public_shared import shows_how_to_show_up
+from community.models import Event, EventType, RSVPStatus
+from community.rsvps.public_shared import email_details, shows_how_to_show_up
+from community.rsvps.status_emails import email_member_rsvp_status
 from notifications.email_helpers import (
     MemberRsvpEmailDetails,
     RsvpEmailDetails,
@@ -11,6 +12,7 @@ from notifications.email_helpers import (
     send_rsvp_waitlist_promoted_email,
 )
 from notifications.email_sender import SendResult
+from users.models import User
 
 HEADING = "how to show up at pda events"
 
@@ -59,6 +61,29 @@ def _public_details(include: bool) -> RsvpEmailDetails:
 )
 def test_shows_how_to_show_up_only_for_official_and_club(event_type, expected):
     assert shows_how_to_show_up(Event(event_type=event_type)) is expected
+
+
+@pytest.mark.parametrize(
+    "event_type, expected",
+    [(EventType.CLUB, True), (EventType.COMMUNITY, False)],
+)
+def test_public_email_details_sets_flag_from_event_type(event_type, expected):
+    event = Event(title="Potluck", slug="potluck", event_type=event_type)
+    details = email_details(event, User(email="g@example.com"), "tok")
+    assert details.include_how_to_show_up is expected
+
+
+@pytest.mark.parametrize(
+    "event_type, expected",
+    [(EventType.OFFICIAL, True), (EventType.COMMUNITY, False)],
+)
+def test_member_you_re_in_email_sets_flag_from_event_type(event_type, expected):
+    sender = _sender()
+    event = Event(title="Potluck", slug="potluck", event_type=event_type)
+    with patch("community.rsvps.status_emails.get_email_sender", return_value=sender):
+        email_member_rsvp_status(None, event, User(email="m@example.com"), RSVPStatus.ATTENDING)
+    for body in _bodies(sender):
+        assert (HEADING in body) is expected
 
 
 @pytest.mark.parametrize("kind", ["attending", "promoted"])
