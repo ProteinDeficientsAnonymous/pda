@@ -5,85 +5,44 @@ from community.models import WhatsAppGroupNumber
 from tests._mcp_tool_helpers import run_tool, tool_names
 from tests._users import make_user
 
-REMOVE, ADD = "remove_from_whatsapp", "add_to_whatsapp_group"
+TOOL = "remove_from_whatsapp"
 
 
 def _remove(user, *people):
-    return run_tool(user, REMOVE, people=list(people))["results"]
+    return run_tool(user, TOOL, people=list(people))["results"]
 
 
 @pytest.mark.django_db
-class TestPermissions:
-    def test_hidden_without_manage_users(self):
-        assert not {REMOVE, ADD} & tool_names(make_user())
+class TestRemoveFromWhatsapp:
+    def test_needs_manage_users(self, manage_users_user):
+        assert TOOL not in tool_names(make_user())
+        assert TOOL in tool_names(manage_users_user)
 
-    def test_listed_with_manage_users(self, manage_users_user):
-        assert {REMOVE, ADD} <= tool_names(manage_users_user)
-
-
-@pytest.mark.django_db
-class TestRemove:
-    def test_deletes_row_by_phone_and_audits_actor(self, manage_users_user):
+    def test_removes_by_phone_and_audits_actor_without_the_number(self, manage_users_user):
         WhatsAppGroupNumber.objects.create(phone_number="+12025550123", name="Pat")
 
         [res] = _remove(manage_users_user, "(202) 555-0123")
 
-        assert res["result"] == "removed_from_table"
+        assert res["result"] == "removed"
         assert not WhatsAppGroupNumber.objects.exists()
         entry = AuditLogEntry.objects.get(action="whatsapp_group_number_removed")
         assert entry.actor_id == manage_users_user.pk
+        assert "+1202" not in str(entry.details) + entry.target_id
 
-    def test_clears_member_flag_by_name(self, manage_users_user):
-        member = make_user(first_name="Sam", last_name="Lee", has_joined_whatsapp=True)
+    def test_removes_by_name_and_reports_per_person(self, manage_users_user):
+        WhatsAppGroupNumber.objects.create(phone_number="+12025550124", name="Pat Doe")
 
-        [res] = _remove(manage_users_user, "sam lee")
+        results = _remove(manage_users_user, "pat doe", "Nobody Here")
 
-        assert res["result"] == "cleared_member_flag"
-        member.refresh_from_db()
-        assert member.has_joined_whatsapp is False
-        assert AuditLogEntry.objects.filter(action="user_updated").exists()
+        assert [r["result"] for r in results] == ["removed", "not_found"]
 
-    def test_member_not_tracked(self, manage_users_user):
-        make_user(first_name="Sam", last_name="Lee")
-        assert _remove(manage_users_user, "Sam Lee")[0]["result"] == "already_not_tracked"
-
-    def test_ambiguous_name_changes_nothing_and_hides_phones(self, manage_users_user):
-        WhatsAppGroupNumber.objects.create(phone_number="+12025550124", name="Alex")
-        make_user(first_name="Alex", has_joined_whatsapp=True)
+    def test_ambiguous_name_changes_nothing(self, manage_users_user):
+        for n in ("+12025550125", "+12025550126"):
+            WhatsAppGroupNumber.objects.create(phone_number=n, name="Alex")
 
         [res] = _remove(manage_users_user, "Alex")
 
         assert res["result"] == "ambiguous"
-        assert {c["kind"] for c in res["candidates"]} == {"table_row", "member"}
+        assert len(res["candidates"]) == 2
         assert "+1202" not in str(res)
-        assert WhatsAppGroupNumber.objects.count() == 1
-
-    def test_candidate_id_resolves(self, manage_users_user):
-        row = WhatsAppGroupNumber.objects.create(phone_number="+12025550125", name="Alex")
-        assert _remove(manage_users_user, str(row.pk))[0]["result"] == "removed_from_table"
-
-    def test_several_people_get_per_person_results(self, manage_users_user):
-        WhatsAppGroupNumber.objects.create(phone_number="+12025550126")
-        results = _remove(manage_users_user, "+12025550126", "Nobody Here")
-        assert [r["result"] for r in results] == ["removed_from_table", "not_found"]
-
-
-@pytest.mark.django_db
-class TestAdd:
-    def test_adds_and_audits(self, manage_users_user):
-        res = run_tool(manage_users_user, ADD, phone="2025550130", name="Kai")
-
-        assert res["result"] == "added"
-        assert WhatsAppGroupNumber.objects.get(phone_number="+12025550130").name == "Kai"
-        entry = AuditLogEntry.objects.get(action="whatsapp_group_number_added")
-        assert entry.actor_id == manage_users_user.pk
-
-    def test_member_number_skipped(self, manage_users_user):
-        make_user(phone_number="+12025550132")
-        res = run_tool(manage_users_user, ADD, phone="+12025550132")
-        assert res["result"] == "is_member"
-        assert not WhatsAppGroupNumber.objects.exists()
-
-    def test_invalid_number_rejected(self, manage_users_user):
-        assert run_tool(manage_users_user, ADD, phone="abc")["result"] == "invalid_number"
-        assert not WhatsAppGroupNumber.objects.exists()
+        assert WhatsAppGroupNumber.objects.count() == 2
