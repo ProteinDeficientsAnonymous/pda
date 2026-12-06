@@ -977,6 +977,11 @@
         "params": []
       },
       {
+        "name": "ALREADY_IN_WHATSAPP",
+        "value": "join_request.already_in_whatsapp",
+        "params": []
+      },
+      {
         "name": "PHONE_ALREADY_INVITED",
         "value": "join_request.phone_already_invited",
         "params": []

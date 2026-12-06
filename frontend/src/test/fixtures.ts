@@ -264,6 +264,7 @@ export function makeRequest(overrides: Partial<JoinRequestSummary> = {}): JoinRe
     rejectionNote: '',
     onboardedAt: null,
     userHasJoinedWhatsapp: false,
+    alreadyInWhatsapp: false,
     rsvpBreakdown: {
       attendedOfficial: 0,
       attendedClub: 0,
