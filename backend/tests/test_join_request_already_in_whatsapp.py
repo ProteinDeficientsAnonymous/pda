@@ -52,3 +52,4 @@ class TestAlreadyInWhatsapp:
         assert response.status_code == 200
         assert not WhatsAppGroupNumber.objects.filter(phone_number=PHONE).exists()
         assert JoinRequest.objects.get(id=sample_join_request.id).status == "approved"
+        assert User.objects.get(phone_number=PHONE).has_joined_whatsapp

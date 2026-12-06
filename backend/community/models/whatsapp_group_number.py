@@ -5,11 +5,7 @@ from django.utils import timezone
 
 
 class WhatsAppGroupNumber(models.Model):
-    """A phone number in the community WhatsApp group that has no site account.
-
-    Removed when the number's join request is approved (the user's own
-    has_joined_whatsapp flag takes over from then on).
-    """
+    """WhatsApp-group number with no site account; deleted when its join request is approved."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     phone_number = models.CharField(max_length=20, unique=True)

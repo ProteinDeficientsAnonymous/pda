@@ -7,7 +7,9 @@ from users.models import User
 @pytest.fixture
 def csv_file(tmp_path):
     path = tmp_path / "numbers.csv"
-    path.write_text("name,phone\nAda,+12025550101\n,(202) 555-0102\nHas Account,+12025550103\n")
+    path.write_text(
+        "name,phone\nAda,+12025550101\n,(202) 555-0102\nHas Account,+12025550103\nNo Phone,\nShort Row\nBad Number,12345\n"
+    )
     return path
 
 
@@ -19,7 +21,9 @@ def test_loads_normalized_numbers_and_skips_accounts(csv_file, capsys):
         "+12025550101",
         "+12025550102",
     }
-    assert "created=2" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "created=2" in out
+    assert "skipped_invalid=1" in out
 
 
 @pytest.mark.django_db
