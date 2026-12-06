@@ -34,6 +34,7 @@ class AuditTargetType(models.TextChoices):
     TENTATIVE_APPROVAL_MESSAGE = "tentative_approval_message", "Tentative approval message"
     USER = "user", "User"
     WELCOME_TEMPLATE = "welcome_template", "Welcome template"
+    WHATSAPP_GROUP_NUMBER = "whatsapp_group_number", "WhatsApp group number"
     WHATSAPP_LINK = "whatsapp_link", "WhatsApp link"
 
 
