@@ -91,12 +91,10 @@ async def _remove(actor: User, person: str) -> dict[str, Any]:
     PermissionKey.MANAGE_USERS,
     description=(
         "record that people left or were removed from the community whatsapp group. each person "
-        "is a phone number, a full name or an id (from a previous ambiguous result). a number "
-        "in the no-account table is deleted from it; a member with has_joined_whatsapp has it "
-        "cleared. returns one result per person: removed_from_table, cleared_member_flag, "
-        "already_not_tracked, not_found, or ambiguous (with candidates: ask which, then retry "
-        "with the candidate's id). nothing is guessed. only call it for people the user said "
-        "left."
+        "is a phone number, full name or id. a no-account number is deleted from the table; a "
+        "member's has_joined_whatsapp is cleared. per person: removed_from_table, "
+        "cleared_member_flag, already_not_tracked, not_found, or ambiguous (candidates with ids: "
+        "ask which, retry with the id). only for people the user said left."
     ),
 )
 async def remove_from_whatsapp(
@@ -132,10 +130,9 @@ def _add(actor: User, phone: str, name: str) -> dict[str, Any]:
 @pda_tool(
     PermissionKey.MANAGE_USERS,
     description=(
-        "record a number that is in the community whatsapp group but has no site account. "
-        "result is added, already_loaded, invalid_number (unparseable: nothing stored; bare "
-        "digits are read as US) or is_member (they have an account: use find_members and the "
-        "member's has_joined_whatsapp flag instead; nothing stored)."
+        "record a number in the community whatsapp group that has no site account. result: "
+        "added, already_loaded, invalid_number (bare digits read as US) or is_member (use the "
+        "member's has_joined_whatsapp flag instead). invalid and member numbers store nothing."
     ),
 )
 async def add_to_whatsapp_group(

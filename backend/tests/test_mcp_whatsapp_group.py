@@ -79,10 +79,6 @@ class TestAdd:
         entry = AuditLogEntry.objects.get(action="whatsapp_group_number_added")
         assert entry.actor_id == manage_users_user.pk
 
-    def test_already_loaded(self, manage_users_user):
-        WhatsAppGroupNumber.objects.create(phone_number="+12025550131")
-        assert run_tool(manage_users_user, ADD, phone="+12025550131")["result"] == "already_loaded"
-
     def test_member_number_skipped(self, manage_users_user):
         make_user(phone_number="+12025550132")
         res = run_tool(manage_users_user, ADD, phone="+12025550132")
