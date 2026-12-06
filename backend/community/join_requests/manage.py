@@ -397,7 +397,11 @@ def _apply_status_transition(
             return join_request, magic_token, False, before_status
         if payload.event == JoinRequestEvent.APPROVE:
             provisioned = provision_approved_user(join_request, actor, was_tentative=was_tentative)
-            WhatsAppGroupNumber.objects.filter(phone_number=join_request.phone_number).delete()
+            deleted, _ = WhatsAppGroupNumber.objects.filter(
+                phone_number=join_request.phone_number
+            ).delete()
+            if deleted and (member := applicant_user(join_request)):
+                User.objects.filter(pk=member.pk).update(has_joined_whatsapp=True)
             if provisioned.reactivated_user is not None:
                 _audit_reactivated(request, provisioned.reactivated_user, join_request)
             return (
