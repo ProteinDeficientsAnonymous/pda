@@ -48,9 +48,6 @@ class TestRemove:
         make_user(first_name="Sam", last_name="Lee")
         assert _remove(manage_users_user, "Sam Lee")[0]["result"] == "already_not_tracked"
 
-    def test_not_found(self, manage_users_user):
-        assert _remove(manage_users_user, "Nobody Here")[0]["result"] == "not_found"
-
     def test_ambiguous_name_changes_nothing_and_hides_phones(self, manage_users_user):
         WhatsAppGroupNumber.objects.create(phone_number="+12025550124", name="Alex")
         make_user(first_name="Alex", has_joined_whatsapp=True)
@@ -68,7 +65,7 @@ class TestRemove:
 
     def test_several_people_get_per_person_results(self, manage_users_user):
         WhatsAppGroupNumber.objects.create(phone_number="+12025550126")
-        results = _remove(manage_users_user, "+12025550126", "Ghost")
+        results = _remove(manage_users_user, "+12025550126", "Nobody Here")
         assert [r["result"] for r in results] == ["removed_from_table", "not_found"]
 
 

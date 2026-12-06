@@ -2,7 +2,6 @@ import logging
 import re
 from types import SimpleNamespace
 from typing import Annotated, Any
-from uuid import UUID
 
 from asgiref.sync import sync_to_async
 from community.models import WhatsAppGroupNumber
@@ -20,6 +19,7 @@ from mcp_gateway.server import current_user, pda_tool
 from mcp_gateway.view_calls import call_view
 
 E164 = re.compile(r"\+[1-9]\d{6,14}")
+UUID_RE = re.compile(r"[0-9a-f-]{32,36}", re.I)
 
 
 def _audit(actor: User, action: str, target_id: str, details: dict[str, Any]) -> None:
@@ -33,20 +33,13 @@ def _audit(actor: User, action: str, target_id: str, details: dict[str, Any]) ->
     )
 
 
-def _as_uuid(value: str) -> UUID | None:
-    try:
-        return UUID(value)
-    except ValueError:
-        return None
-
-
 def _match(person: str) -> tuple[list[WhatsAppGroupNumber], list[User]]:
     """Rows and members matching a phone number, an id, or a full name."""
     phone = normalize_phone_number(person)
     if E164.fullmatch(phone):
         rows_q, members_q = Q(phone_number=phone), Q(phone_number=phone)
-    elif (pk := _as_uuid(person)) is not None:
-        rows_q, members_q = Q(pk=pk), Q(pk=pk)
+    elif UUID_RE.fullmatch(person):
+        rows_q, members_q = Q(pk=person), Q(pk=person)
     else:
         rows_q = Q(name__iexact=person)
         members_q = Q(full__iexact=person)
