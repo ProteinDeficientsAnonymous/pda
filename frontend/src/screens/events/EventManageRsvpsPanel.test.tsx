@@ -266,7 +266,9 @@ describe('EventManageRsvpsPanel', () => {
 
   it('shows the payment toggle for non-member guests on a paid event', () => {
     renderPanel(paidEvent({ name: 'Walkin', isMember: false, paymentVerified: true }));
-    expect(screen.getByRole('button', { name: 'payment verified, unverify payment' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'payment verified, unverify payment' }),
+    ).toBeInTheDocument();
   });
 
   describe('waitlist order', () => {
