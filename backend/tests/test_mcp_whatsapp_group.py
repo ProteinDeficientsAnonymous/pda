@@ -5,7 +5,7 @@ from community.models import WhatsAppGroupNumber
 from tests._mcp_tool_helpers import run_tool, tool_names
 from tests._users import make_user
 
-TOOL = "remove_from_whatsapp"
+TOOL = "remove_whatsapp_only_numbers"
 
 
 def _remove(user, *people):

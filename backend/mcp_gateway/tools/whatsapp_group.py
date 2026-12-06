@@ -46,14 +46,15 @@ def _remove(actor: User, person: str) -> dict[str, Any]:
 @pda_tool(
     PermissionKey.MANAGE_USERS,
     description=(
-        "take people off the list of whatsapp-group numbers that have no site account, after "
-        "they left or were removed from the group. each person is a phone number or the name "
-        "stored with it. per person: removed, not_found (not on the list: they may be a member, "
-        "see find_members) or ambiguous (several share that name: ask the user for the "
-        "phone number instead). nothing is guessed. only for people the user said left."
+        "take numbers off the list of people in the whatsapp group who have no site account "
+        "(this does not touch whatsapp itself or members), once they left or were removed from "
+        "the group. each person is a phone number or the name stored with it. per person: "
+        "removed, not_found (not on the list: they may be a member, see find_members) or "
+        "ambiguous (several share that name: ask the user for the phone number instead). "
+        "nothing is guessed. only for people the user said left."
     ),
 )
-async def remove_from_whatsapp(
+async def remove_whatsapp_only_numbers(
     people: Annotated[
         list[str], Field(min_length=1, max_length=50, description="phone numbers or names")
     ],
