@@ -2,6 +2,7 @@ import csv
 from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 from users.models import User
 from users.phone import normalize_phone_number
 
@@ -33,16 +34,20 @@ class Command(BaseCommand):
             for r in rows
             if r["site_account"].strip() == "no"
         }
-        users = User.objects.filter(phone_number__in=removed_with_account, has_joined_whatsapp=True)
+        matched = User.objects.filter(phone_number__in=removed_with_account)
+        users = matched.filter(has_joined_whatsapp=True)
         table_rows = WhatsAppGroupNumber.objects.filter(phone_number__in=no_account)
+        matched_count, to_clear = matched.count(), users.count()
         counts = {
             "rows": len(rows),
-            "users_to_clear": users.count(),
-            "users_already_clear": len(removed_with_account) - users.count(),
+            "users_to_clear": to_clear,
+            "users_already_clear": matched_count - to_clear,
+            "users_not_found": len(removed_with_account) - matched_count,
             "table_rows_to_delete": table_rows.count(),
         }
         if not dry_run:
-            users.update(has_joined_whatsapp=False)
-            table_rows.delete()
+            with transaction.atomic():
+                users.update(has_joined_whatsapp=False)
+                table_rows.delete()
         prefix = "dry run: " if dry_run else ""
         self.stdout.write(prefix + " ".join(f"{k}={v}" for k, v in counts.items()))
