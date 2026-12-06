@@ -7,7 +7,9 @@ from users.models import User
 @pytest.fixture
 def csv_file(tmp_path):
     path = tmp_path / "numbers.csv"
-    path.write_text("name,phone\nAda,+12025550101\n,(202) 555-0102\nHas Account,+12025550103\n")
+    path.write_text(
+        "name,phone\nAda,+12025550101\n,(202) 555-0102\nHas Account,+12025550103\nNo Phone,\nShort Row\n"
+    )
     return path
 
 

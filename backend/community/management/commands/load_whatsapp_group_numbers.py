@@ -20,7 +20,11 @@ class Command(BaseCommand):
             raise CommandError("csv file not found")
         with csv_path.open(newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
-        phones = {normalize_phone_number(r["phone"].strip()): r["name"].strip() for r in rows}
+        phones = {
+            normalize_phone_number(phone): (r.get("name") or "").strip()
+            for r in rows
+            if (phone := (r.get("phone") or "").strip())
+        }
         has_account = set(
             User.objects.filter(phone_number__in=phones).values_list("phone_number", flat=True)
         )
