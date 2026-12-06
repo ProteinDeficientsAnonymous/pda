@@ -49,8 +49,8 @@ def _remove(actor: User, person: str) -> dict[str, Any]:
         "take people off the list of whatsapp-group numbers that have no site account, after "
         "they left or were removed from the group. each person is a phone number or the name "
         "stored with it. per person: removed, not_found (not on the list: they may be a member, "
-        "see find_members) or ambiguous (several share that name: candidates with ids; retry "
-        "with the id's number or ask). nothing is guessed. only for people the user said left."
+        "see find_members) or ambiguous (several share that name: ask the user for the "
+        "phone number instead). nothing is guessed. only for people the user said left."
     ),
 )
 async def remove_from_whatsapp(
