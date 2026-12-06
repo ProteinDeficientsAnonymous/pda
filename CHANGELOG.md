@@ -1,3 +1,10 @@
+# [0.313.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.312.1...v0.313.0) (2026-12-06)
+
+
+### Features
+
+* **mcp:** list, archive and edit tentative people ([#2798](https://github.com/ProteinDeficientsAnonymous/pda/issues/2798)) ([6616d70](https://github.com/ProteinDeficientsAnonymous/pda/commit/6616d70179d3d1bc33f8a9bfaef71e366ce8f812))
+
 ## [0.312.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.312.0...v0.312.1) (2026-12-03)
 
 
