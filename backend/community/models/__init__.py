@@ -88,6 +88,7 @@ from community.models.survey import (
 )
 from community.models.tag import EventTag
 from community.models.tentative_attendance_nudge import TentativeAttendanceNudge
+from community.models.whatsapp_group_number import WhatsAppGroupNumber
 from community.models.whatsapp_join_reminder import WhatsAppJoinReminder
 
 __all__ = [
@@ -181,5 +182,6 @@ __all__ = [
     "SurveyQuestion",
     "SurveyResponse",
     "TentativeAttendanceNudge",
+    "WhatsAppGroupNumber",
     "WhatsAppJoinReminder",
 ]
