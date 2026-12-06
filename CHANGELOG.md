@@ -1,3 +1,10 @@
+# [0.314.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.313.0...v0.314.0) (2026-12-06)
+
+
+### Features
+
+* **join-requests:** store whatsapp-only group numbers ([#2797](https://github.com/ProteinDeficientsAnonymous/pda/issues/2797)) ([44af117](https://github.com/ProteinDeficientsAnonymous/pda/commit/44af1174b79ad43f22014d02289a2796fc097f09))
+
 # [0.313.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.312.1...v0.313.0) (2026-12-06)
 
 
