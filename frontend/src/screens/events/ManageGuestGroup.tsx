@@ -57,7 +57,7 @@ export function GuestGroup({
 type PaymentState = 'verified' | 'says-paid' | 'unpaid';
 
 const PAYMENT_BADGE: Record<PaymentState, { icon: string; label: string; classes: string }> = {
-  verified: { icon: '✓', label: 'verified', classes: 'bg-success-subtle text-success' },
+  verified: { icon: '✓', label: 'payment verified', classes: 'bg-success-subtle text-success' },
   'says-paid': { icon: '◐', label: 'says paid', classes: 'bg-warning-subtle text-warning' },
   unpaid: { icon: '○', label: 'unpaid', classes: 'bg-surface-dim text-foreground-secondary' },
 };

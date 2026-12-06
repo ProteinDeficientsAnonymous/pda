@@ -231,10 +231,10 @@ describe('EventManageRsvpsPanel', () => {
     expect(toggle).toHaveTextContent('says paid');
   });
 
-  it('shows verified for a host-verified guest', () => {
+  it('shows payment verified for a host-verified guest', () => {
     renderPanel(paidEvent({ paidConfirmed: true, paymentVerified: true }));
-    const toggle = screen.getByRole('button', { name: 'verified, unverify payment' });
-    expect(toggle).toHaveTextContent('verified');
+    const toggle = screen.getByRole('button', { name: 'payment verified, unverify payment' });
+    expect(toggle).toHaveTextContent('payment verified');
   });
 
   it('marks an unpaid guest verified when the toggle is clicked', () => {
@@ -257,7 +257,7 @@ describe('EventManageRsvpsPanel', () => {
 
   it('unverifies a verified guest when the toggle is clicked', () => {
     renderPanel(paidEvent({ paidConfirmed: true, paymentVerified: true }));
-    fireEvent.click(screen.getByRole('button', { name: 'verified, unverify payment' }));
+    fireEvent.click(screen.getByRole('button', { name: 'payment verified, unverify payment' }));
     expect(setGuestPaymentMutate).toHaveBeenCalledWith(
       { userId: 'u1', verified: false },
       expect.objectContaining({ onError: expect.any(Function) }),
@@ -266,7 +266,9 @@ describe('EventManageRsvpsPanel', () => {
 
   it('shows the payment toggle for non-member guests on a paid event', () => {
     renderPanel(paidEvent({ name: 'Walkin', isMember: false, paymentVerified: true }));
-    expect(screen.getByRole('button', { name: 'verified, unverify payment' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'payment verified, unverify payment' }),
+    ).toBeInTheDocument();
   });
 
   describe('waitlist order', () => {
