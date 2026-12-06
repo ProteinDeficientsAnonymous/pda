@@ -1,7 +1,7 @@
 {
   "name": "frontend",
   "private": true,
-  "version": "0.314.1",
+  "version": "0.315.0",
   "type": "module",
   "packageManager": "pnpm@10.33.0",
   "scripts": {

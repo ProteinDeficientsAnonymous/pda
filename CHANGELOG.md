@@ -1,3 +1,10 @@
+# [0.315.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.314.1...v0.315.0) (2026-12-06)
+
+
+### Features
+
+* **join-requests:** flag applicants already in whatsapp, block tentative ([#2799](https://github.com/ProteinDeficientsAnonymous/pda/issues/2799)) ([2ed989b](https://github.com/ProteinDeficientsAnonymous/pda/commit/2ed989b2df1c28f122f709f2a51fbebbef5f8edb))
+
 ## [0.314.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.314.0...v0.314.1) (2026-12-06)
 
 
