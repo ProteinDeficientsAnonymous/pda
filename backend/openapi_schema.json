@@ -5638,6 +5638,11 @@
       },
       "JoinRequestOut": {
         "properties": {
+          "already_in_whatsapp": {
+            "default": false,
+            "title": "Already In Whatsapp",
+            "type": "boolean"
+          },
           "answers": {
             "default": [],
             "items": {

@@ -34,6 +34,7 @@ from community.join_requests.approval import (
     send_join_approval,
 )
 from community.join_requests.grace import WHATSAPP_GRACE_DAYS
+from community.join_requests.whatsapp import whatsapp_group_phones
 from community.models import (
     AttendanceStatus,
     EventRSVP,
@@ -42,6 +43,7 @@ from community.models import (
     JoinRequestEvent,
     JoinRequestStatus,
     RSVPStatus,
+    WhatsAppGroupNumber,
 )
 from community.rsvps.counts import NON_REPORTABLE_EVENT_STATUSES
 from community.shared import ErrorOut
@@ -87,6 +89,7 @@ class JoinRequestOut(BaseModel):
     rejection_note: str = ""
     onboarded_at: datetime | None = None
     user_has_joined_whatsapp: bool = False
+    already_in_whatsapp: bool = False
     # Prior engagement of the linked (non-member) user, so admins can gauge
     # involvement before approving. "attended" = host-marked ATTENDED;
     # "upcoming" = ATTENDING on a future event. All 0 when no user is attached.
@@ -242,7 +245,8 @@ def join_request_out(
         JoinRequestAnswerOut(question_id=qid, label=data["label"], answer=data["answer"])
         for qid, data in in_form_order(jr.custom_answers or {}, order or question_order())
     ]
-    history = phone_history(jr, lookups or phone_lookups([jr]))
+    lookups_ = lookups or phone_lookups([jr])
+    history = phone_history(jr, lookups_)
     user = jr.user or history.phone_user
     breakdown = _rsvp_breakdown(user)
     return JoinRequestOut(
@@ -267,6 +271,7 @@ def join_request_out(
         rejection_note=jr.rejection_note,
         onboarded_at=user.onboarded_at if user else None,
         user_has_joined_whatsapp=user.has_joined_whatsapp if user else False,
+        already_in_whatsapp=jr.phone_number in lookups_.whatsapp_phones,
         attended_official_count=breakdown.attended_official,
         attended_club_count=breakdown.attended_club,
         upcoming_official_count=breakdown.upcoming_official,
@@ -377,6 +382,11 @@ def _apply_status_transition(
         except JoinRequest.DoesNotExist:
             raise_validation(Code.JoinRequest.NOT_FOUND, status_code=404)
 
+        if payload.event == JoinRequestEvent.MARK_TENTATIVE and whatsapp_group_phones(
+            {join_request.phone_number}
+        ):
+            raise_validation(Code.JoinRequest.ALREADY_IN_WHATSAPP, status_code=409)
+
         before_status = str(join_request.status)
         was_tentative = before_status == JoinRequestStatus.TENTATIVE
         join_request.save(update_fields=_apply_decision_fields(join_request, payload, actor))
@@ -387,6 +397,7 @@ def _apply_status_transition(
             return join_request, magic_token, False, before_status
         if payload.event == JoinRequestEvent.APPROVE:
             provisioned = provision_approved_user(join_request, actor, was_tentative=was_tentative)
+            WhatsAppGroupNumber.objects.filter(phone_number=join_request.phone_number).delete()
             if provisioned.reactivated_user is not None:
                 _audit_reactivated(request, provisioned.reactivated_user, join_request)
             return (

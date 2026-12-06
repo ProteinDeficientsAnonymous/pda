@@ -7,6 +7,7 @@ from django.db.models import Prefetch
 from pydantic import BaseModel
 from users.models import PAUSED_STATUSES, MembershipStatus, User
 
+from community.join_requests.whatsapp import whatsapp_group_phones
 from community.models import EventRSVP, JoinRequest, JoinRequestStatus
 
 
@@ -26,6 +27,7 @@ class PreviousArchiveOut(BaseModel):
 class PhoneLookups(NamedTuple):
     users_by_phone: dict[str, User]
     rejections_by_phone: dict[str, list[JoinRequest]]
+    whatsapp_phones: set[str]
 
 
 def phone_lookups(join_requests: Iterable[JoinRequest]) -> PhoneLookups:
@@ -46,7 +48,9 @@ def phone_lookups(join_requests: Iterable[JoinRequest]) -> PhoneLookups:
     rejections: dict[str, list[JoinRequest]] = defaultdict(list)
     for rejection in rejected:
         rejections[rejection.phone_number].append(rejection)
-    return PhoneLookups({u.phone_number: u for u in users}, rejections)
+    return PhoneLookups(
+        {u.phone_number: u for u in users}, rejections, whatsapp_group_phones(phones)
+    )
 
 
 class PhoneHistory(NamedTuple):

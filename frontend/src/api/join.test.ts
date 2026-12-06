@@ -125,6 +125,7 @@ describe('useJoinRequests', () => {
         rejectionNote: '',
         onboardedAt: null,
         userHasJoinedWhatsapp: false,
+        alreadyInWhatsapp: false,
         rsvpBreakdown: {
           attendedOfficial: 0,
           attendedClub: 0,

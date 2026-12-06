@@ -5603,6 +5603,11 @@ export interface components {
         /** JoinRequestOut */
         JoinRequestOut: {
             /**
+             * Already In Whatsapp
+             * @default false
+             */
+            already_in_whatsapp: boolean;
+            /**
              * Answers
              * @default []
              */

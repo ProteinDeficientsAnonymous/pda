@@ -173,6 +173,7 @@ export interface JoinRequestSummary {
   rejectionNote: string;
   onboardedAt: string | null;
   userHasJoinedWhatsapp: boolean;
+  alreadyInWhatsapp: boolean;
   rsvpBreakdown: RsvpBreakdown;
   rsvpEvents: JoinRequestRsvpEvent[];
   attendedEvents: AttendedEvent[];
@@ -246,6 +247,7 @@ interface WireJoinRequest {
   rejection_note?: string;
   onboarded_at?: string | null;
   user_has_joined_whatsapp?: boolean;
+  already_in_whatsapp?: boolean;
   attended_official_count?: number;
   attended_club_count?: number;
   upcoming_official_count?: number;
@@ -286,6 +288,7 @@ function mapJoinRequest(w: WireJoinRequest): JoinRequestSummary {
     rejectionNote: w.rejection_note ?? '',
     onboardedAt: w.onboarded_at ?? null,
     userHasJoinedWhatsapp: w.user_has_joined_whatsapp ?? false,
+    alreadyInWhatsapp: w.already_in_whatsapp ?? false,
     rsvpBreakdown: {
       attendedOfficial: w.attended_official_count ?? 0,
       attendedClub: w.attended_club_count ?? 0,
