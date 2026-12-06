@@ -91,6 +91,11 @@ class UserManager(BaseUserManager):
         """Everyone on the admin members screen: members and tentative people."""
         return self.get_queryset().filter(membership_status__in=MANAGED_STATUSES)
 
+    def managed_or_archived(self):
+        """Members, tentative people and archived accounts."""
+        statuses = (*MANAGED_STATUSES, MembershipStatus.ARCHIVED)
+        return self.get_queryset().filter(membership_status__in=statuses)
+
     def active_members(self):
         """Members for member-facing surfaces; the directory also drops onboarding-pending ones."""
         # is_active is only ever cleared from the Django admin; kept as defense in depth.

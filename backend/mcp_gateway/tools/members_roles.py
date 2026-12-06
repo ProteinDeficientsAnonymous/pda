@@ -59,7 +59,7 @@ async def set_member_roles(
     user = await current_user()
     add_role_ids, remove_role_ids = add_role_ids or [], remove_role_ids or []
     try:
-        member = await User.objects.members_or_archived().aget(pk=member_id)
+        member = await User.objects.managed_or_archived().aget(pk=member_id)
     except User.DoesNotExist:
         raise ToolError(f"no member with id {member_id}") from None
     if member.membership_status != MembershipStatus.ACTIVE_MEMBER:
