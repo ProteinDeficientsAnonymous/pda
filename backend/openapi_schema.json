@@ -789,6 +789,7 @@
           "tentative_approval_message",
           "user",
           "welcome_template",
+          "whatsapp_group_number",
           "whatsapp_link"
         ],
         "title": "AuditTargetType",
