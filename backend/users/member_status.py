@@ -5,7 +5,7 @@ from django.db import models
 from django.db.models import Case, CharField, Count, F, OuterRef, Q, QuerySet, Subquery, Value, When
 from django.db.models.functions import Coalesce, Greatest
 
-from users.models import PAUSED_STATUSES, User
+from users.models import PAUSED_STATUSES, MembershipStatus, User
 
 # Members created before onboarded_at existed never got it set, so their resets re-flag needs_onboarding.
 _ONBOARDED_AT_TRACKED_SINCE = datetime(2026, 4, 26, tzinfo=UTC)
@@ -19,6 +19,7 @@ class MemberStatus(models.TextChoices):
     STILL_ONBOARDING = "still_onboarding"
     PAUSED = "paused"
     ARCHIVED = "archived"
+    TENTATIVE = "tentative"
 
 
 def with_status(qs: QuerySet[User]) -> QuerySet[User]:
@@ -31,6 +32,7 @@ def with_status(qs: QuerySet[User]) -> QuerySet[User]:
         When(archived_at__isnull=False, then=Value(MemberStatus.ARCHIVED)),
         When(membership_status__in=PAUSED_STATUSES, then=Value(MemberStatus.PAUSED)),
         When(is_active=False, then=Value(None)),
+        When(membership_status=MembershipStatus.TENTATIVE, then=Value(MemberStatus.TENTATIVE)),
         When(NOT_SET_UP, then=Value(MemberStatus.STILL_ONBOARDING)),
         default=Value(MemberStatus.ACTIVE),
         output_field=CharField(null=True),
@@ -70,6 +72,6 @@ def count_members_by_status(since: datetime) -> dict[str, int]:
     counts = {row["status"]: row["n"] for row in grouped}
     return {
         "total": members.count(),
-        **{status.value: counts.get(status, 0) for status in MemberStatus},
+        **{s.value: counts.get(s, 0) for s in MemberStatus if s != MemberStatus.TENTATIVE},
         "new_in_period": with_member_since(members).filter(member_since__gte=since).count(),
     }

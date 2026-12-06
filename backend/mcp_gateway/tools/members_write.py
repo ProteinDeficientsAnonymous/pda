@@ -9,7 +9,7 @@ from users.api import (
     guidelines_pause_preview,
     update_user,
 )
-from users.models import User
+from users.models import MembershipStatus, User
 from users.permissions import PermissionKey
 from users.schemas import UserPatchIn
 
@@ -20,7 +20,7 @@ from mcp_gateway.view_calls import call_view
 
 async def _member(member_id: UUID) -> User:
     try:
-        return await User.objects.members_or_archived().aget(pk=member_id)
+        return await User.objects.managed_or_archived().aget(pk=member_id)
     except User.DoesNotExist:
         raise ToolError(f"no member with id {member_id}") from None
 
@@ -50,6 +50,8 @@ async def set_attendance_pause(
     user = await current_user()
     member = await _member(member_id)
     summary = {"id": str(member.pk), "name": member.full_name}
+    if member.membership_status == MembershipStatus.TENTATIVE:
+        raise ToolError(f"{member.full_name} is tentative; only members can be attendance-paused")
     if paused and member.is_attendance_paused:
         raise ToolError(f"{member.full_name} is already attendance-paused; nothing to do")
     if not paused:
@@ -90,11 +92,12 @@ async def set_attendance_pause(
 @pda_tool(
     PermissionKey.MANAGE_USERS,
     description=(
-        "archive a member, like the admin members screen's archive action. they lose access "
+        "archive a member or a tentative person, like the admin members screen's archive action. they lose access "
         "at once; restoring them takes a new approved join request. archiving drops all their "
         "upcoming rsvps (official and club too), takes them off as co-host where others host, "
         "moves events they host alone back to draft (guests are told), rescinds their pending "
-        "co-host invites, and strips their roles. the first call changes nothing and returns "
+        "co-host invites, and strips their roles. archiving a tentative person also closes their "
+        "join request. the first call changes nothing and returns "
         "the member, the events affected (each with a role and outcome), the roles stripped "
         "and a confirm_token: show that, get an explicit yes, then call again with the same "
         "member_id and the token."

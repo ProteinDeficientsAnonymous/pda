@@ -10,7 +10,7 @@ from users._archive_user import archive_user
 from users._management import require_manage_users
 from users._management import router as management_router
 from users.helpers import is_last_admin
-from users.models import MANAGED_STATUSES, MembershipEvent, MembershipStatus, User
+from users.models import MembershipEvent, MembershipStatus, User
 from users.schemas import ErrorOut
 
 # Ninja resolves paths before methods, so a second router here would shadow
@@ -41,8 +41,7 @@ def delete_user(request, user_id: str):
     require_manage_users(request, "delete_user", user_id)
     try:
         # Archived users are found too, so they get ALREADY_ARCHIVED rather than a 404.
-        statuses = (*MANAGED_STATUSES, MembershipStatus.ARCHIVED)
-        user = User.objects.filter(membership_status__in=statuses).get(pk=user_id)
+        user = User.objects.managed_or_archived().get(pk=user_id)
     except User.DoesNotExist:
         raise_validation(Code.User.NOT_FOUND, status_code=404)
     if str(user.pk) == str(request.auth.pk):
