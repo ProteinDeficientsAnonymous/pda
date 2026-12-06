@@ -36,7 +36,8 @@ class MemberFilters(BaseModel):
         (MemberStatus.ACTIVE, MemberStatus.STILL_ONBOARDING),
         min_length=1,
         description="statuses to include; default active and still_onboarding (everyone who can "
-        "sign in); add paused for everyone not archived",
+        "sign in); add paused for every member not archived. tentative = tentatively approved, not "
+        "yet a member; their member_since is when the account was created",
     )
     name: str | None = Field(
         None,
@@ -159,12 +160,12 @@ _ORDERING = {
 def members_matching(
     filters: MemberFilters, now: datetime, sort: MemberSort = MemberSort.NEWEST_MEMBER
 ) -> QuerySet[User]:
-    """Members matching every filter, in sort order with id as the final tiebreak.
+    """Members and tentative people matching every filter, in sort order with id as the final tiebreak.
 
     param(filters): conditions to AND together
     param(now): reference time for the day-count filters
     param(sort): newest membership first, or longest since last qualifying event or joining
     return(QuerySet[User]): annotated with status, member_since and last_qualifying_at
     """
-    qs = with_last_qualifying_at(with_member_since(with_status(User.objects.members_or_archived())))
+    qs = with_last_qualifying_at(with_member_since(with_status(User.objects.managed_or_archived())))
     return qs.filter(*_conditions(filters, now)).order_by(*_ORDERING[sort])

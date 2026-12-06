@@ -86,8 +86,14 @@ def guidelines_pause_preview(request, user_id: UUID):
 
 def _pause_preview(request, user_id: UUID, pause: MembershipStatus):
     require_manage_users(request, f"{pause}_preview", str(user_id))
+    # The guidelines preview doubles as the archive preview, and tentative people can be archived.
+    previewable = (
+        User.objects.managed_or_archived()
+        if pause == MembershipStatus.GUIDELINES_PAUSED
+        else User.objects.members_or_archived()
+    )
     try:
-        user = User.objects.members_or_archived().get(pk=user_id)
+        user = previewable.get(pk=user_id)
     except User.DoesNotExist:
         raise_validation(Code.User.NOT_FOUND, status_code=404)
 
