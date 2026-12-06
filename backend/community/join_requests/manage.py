@@ -367,6 +367,19 @@ def _audit_reactivated(request, user: User, join_request: JoinRequest) -> None:
     )
 
 
+def _reject_tentative_if_in_whatsapp(join_request: JoinRequest, payload: JoinRequestStatusIn):
+    if payload.event == JoinRequestEvent.MARK_TENTATIVE and whatsapp_group_phones(
+        {join_request.phone_number}
+    ):
+        raise_validation(Code.JoinRequest.ALREADY_IN_WHATSAPP, status_code=409)
+
+
+def _consume_group_number(join_request: JoinRequest) -> None:
+    deleted, _ = WhatsAppGroupNumber.objects.filter(phone_number=join_request.phone_number).delete()
+    if deleted and (member := applicant_user(join_request)):
+        User.objects.filter(pk=member.pk).update(has_joined_whatsapp=True)
+
+
 def _apply_status_transition(
     request, id: UUID, payload: JoinRequestStatusIn
 ) -> tuple[JoinRequest, str | None, bool, str]:
@@ -382,10 +395,7 @@ def _apply_status_transition(
         except JoinRequest.DoesNotExist:
             raise_validation(Code.JoinRequest.NOT_FOUND, status_code=404)
 
-        if payload.event == JoinRequestEvent.MARK_TENTATIVE and whatsapp_group_phones(
-            {join_request.phone_number}
-        ):
-            raise_validation(Code.JoinRequest.ALREADY_IN_WHATSAPP, status_code=409)
+        _reject_tentative_if_in_whatsapp(join_request, payload)
 
         before_status = str(join_request.status)
         was_tentative = before_status == JoinRequestStatus.TENTATIVE
@@ -397,11 +407,7 @@ def _apply_status_transition(
             return join_request, magic_token, False, before_status
         if payload.event == JoinRequestEvent.APPROVE:
             provisioned = provision_approved_user(join_request, actor, was_tentative=was_tentative)
-            deleted, _ = WhatsAppGroupNumber.objects.filter(
-                phone_number=join_request.phone_number
-            ).delete()
-            if deleted and (member := applicant_user(join_request)):
-                User.objects.filter(pk=member.pk).update(has_joined_whatsapp=True)
+            _consume_group_number(join_request)
             if provisioned.reactivated_user is not None:
                 _audit_reactivated(request, provisioned.reactivated_user, join_request)
             return (
