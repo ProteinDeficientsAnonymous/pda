@@ -1,3 +1,10 @@
+# [0.316.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.315.0...v0.316.0) (2026-12-06)
+
+
+### Features
+
+* **join-requests:** command to apply a whatsapp removal csv ([#2800](https://github.com/ProteinDeficientsAnonymous/pda/issues/2800)) ([433f1ae](https://github.com/ProteinDeficientsAnonymous/pda/commit/433f1ae893137e3a57c8fec7913d0a8bdd2806e4))
+
 # [0.315.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.314.1...v0.315.0) (2026-12-06)
 
 
