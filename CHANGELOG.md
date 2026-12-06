@@ -1,3 +1,10 @@
+# [0.317.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.316.0...v0.317.0) (2026-12-06)
+
+
+### Features
+
+* **mcp:** remove from whatsapp-only list tool ([#2801](https://github.com/ProteinDeficientsAnonymous/pda/issues/2801)) ([5ac6ee7](https://github.com/ProteinDeficientsAnonymous/pda/commit/5ac6ee7abe6e83545c29f3db9fd6a4f8cfa75780))
+
 # [0.316.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.315.0...v0.316.0) (2026-12-06)
 
 
