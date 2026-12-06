@@ -1,3 +1,10 @@
+## [0.314.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.314.0...v0.314.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **events:** label host-verified guests as payment verified ([#2804](https://github.com/ProteinDeficientsAnonymous/pda/issues/2804)) ([e3fb1c5](https://github.com/ProteinDeficientsAnonymous/pda/commit/e3fb1c566083b2cd48f0b10d4b9aef4af5a28e18))
+
 # [0.314.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.313.0...v0.314.0) (2026-12-06)
 
 
