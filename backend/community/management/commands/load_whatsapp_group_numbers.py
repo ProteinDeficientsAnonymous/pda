@@ -1,4 +1,5 @@
 import csv
+import re
 from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
@@ -6,6 +7,8 @@ from users.models import User
 from users.phone import normalize_phone_number
 
 from community.models import WhatsAppGroupNumber
+
+E164 = re.compile(r"\+[1-9]\d{6,14}")
 
 
 class Command(BaseCommand):
@@ -20,11 +23,12 @@ class Command(BaseCommand):
             raise CommandError("csv file not found")
         with csv_path.open(newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
-        phones = {
-            normalize_phone_number(phone): (r.get("name") or "").strip()
+        normalized = {
+            normalize_phone_number(phone): (r.get("name") or "").strip()[:150]
             for r in rows
             if (phone := (r.get("phone") or "").strip())
         }
+        phones = {p: n for p, n in normalized.items() if E164.fullmatch(p)}
         has_account = set(
             User.objects.filter(phone_number__in=phones).values_list("phone_number", flat=True)
         )
@@ -41,5 +45,6 @@ class Command(BaseCommand):
         prefix = "dry run: " if dry_run else ""
         self.stdout.write(
             f"{prefix}rows={len(rows)} created={len(new)} "
-            f"already_loaded={len(existing)} skipped_has_account={len(has_account - existing)}"
+            f"already_loaded={len(existing)} skipped_has_account={len(has_account - existing)} "
+            f"skipped_invalid={len(normalized) - len(phones)}"
         )
