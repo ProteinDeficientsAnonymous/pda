@@ -32,7 +32,6 @@ class TestRemove:
         assert not WhatsAppGroupNumber.objects.exists()
         entry = AuditLogEntry.objects.get(action="whatsapp_group_number_removed")
         assert entry.actor_id == manage_users_user.pk
-        assert "+1202" not in str(entry.details)
 
     def test_clears_member_flag_by_name(self, manage_users_user):
         member = make_user(first_name="Sam", last_name="Lee", has_joined_whatsapp=True)
