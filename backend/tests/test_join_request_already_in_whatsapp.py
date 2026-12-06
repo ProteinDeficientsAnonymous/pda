@@ -24,9 +24,9 @@ class TestAlreadyInWhatsapp:
         WhatsAppGroupNumber.objects.create(phone_number=PHONE)
         assert _listed(api_client, vettor_headers)["already_in_whatsapp"] is True
 
-    def test_flagged_from_user_flag(self, api_client, vettor_headers, sample_join_request):
+    def test_user_flag_alone_does_not_flag(self, api_client, vettor_headers, sample_join_request):
         User.objects.create_user(phone_number=PHONE, password="x", has_joined_whatsapp=True)
-        assert _listed(api_client, vettor_headers)["already_in_whatsapp"] is True
+        assert _listed(api_client, vettor_headers)["already_in_whatsapp"] is False
 
     def test_not_flagged_otherwise(self, api_client, vettor_headers, sample_join_request):
         assert _listed(api_client, vettor_headers)["already_in_whatsapp"] is False
