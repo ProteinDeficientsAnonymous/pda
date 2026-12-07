@@ -62,6 +62,14 @@ def test_groups_failures_by_action(auditor):
     assert (body["clusters"], body["truncated"]) == ([], False)
 
 
+def test_cross_user_magic_link_block_is_the_link_owners_trouble(auditor):
+    _entry("magic_login_cross_user_blocked", 1, target=(AuditTargetType.USER, "owner"))
+
+    [action] = _report(auditor)["actions"]
+
+    assert (action["action"], action["members"]) == ("magic_login_cross_user_blocked", ["owner"])
+
+
 def test_cluster_recovers_after_a_later_success(auditor):
     for minute in (0, 1, 2):
         _entry("login_failed", minute, ip="203.0.113.5")

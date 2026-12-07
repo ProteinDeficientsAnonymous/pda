@@ -15,6 +15,7 @@ FAILURE_ACTIONS = (
     "join_request_transition_rejected",
     "login_failed",
     "magic_link_email_failed",
+    "magic_login_cross_user_blocked",
     "magic_login_failed",
     "mcp_connection_denied",
     "member_rsvp_email_failed",
