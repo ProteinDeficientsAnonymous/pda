@@ -13,9 +13,10 @@ from ninja import Router
 from ninja.responses import Status
 from notifications.service import create_join_request_notifications
 from pydantic import BaseModel, EmailStr, Field, field_validator
-from users.models import User, can_sign_in_q
+from users.models import SIGN_IN_STATUSES, User
 from users.phone import PUBLIC_FORM_PHONE_REGION, validate_phone
 
+from community._phone_check_audit import PhoneCheck, audit_phone_check
 from community._question_answers import (
     AnswerCodes,
     ChoiceAnswer,
@@ -341,15 +342,22 @@ def check_phone(request, payload: CheckPhoneIn):
     try:
         normalized = validate_phone(payload.phone_number, PUBLIC_FORM_PHONE_REGION)
     except ValidationException:
-        return Status(200, CheckPhoneOut(status=CheckPhoneStatus.UNKNOWN))
-    if (
-        User.objects.filter(phone_number=normalized, archived_at__isnull=True)
-        .filter(can_sign_in_q())
-        .exists()
-    ):
-        return Status(200, CheckPhoneOut(status=CheckPhoneStatus.MEMBER))
+        normalized = None
+    status, user = _classify_login_phone(normalized)
+    audit_phone_check(
+        request, "login_phone_checked", PhoneCheck(status, payload.phone_number, normalized, user)
+    )
+    return Status(200, CheckPhoneOut(status=status))
+
+
+def _classify_login_phone(normalized: str | None) -> tuple[CheckPhoneStatus, User | None]:
+    if normalized is None:
+        return CheckPhoneStatus.UNKNOWN, None
+    user = User.objects.filter(phone_number=normalized, archived_at__isnull=True).first()
+    if user is not None and user.membership_status in SIGN_IN_STATUSES:
+        return CheckPhoneStatus.MEMBER, user
     if JoinRequest.objects.filter(
         phone_number=normalized, status=JoinRequestStatus.PENDING
     ).exists():
-        return Status(200, CheckPhoneOut(status=CheckPhoneStatus.PENDING))
-    return Status(200, CheckPhoneOut(status=CheckPhoneStatus.UNKNOWN))
+        return CheckPhoneStatus.PENDING, user
+    return CheckPhoneStatus.UNKNOWN, user

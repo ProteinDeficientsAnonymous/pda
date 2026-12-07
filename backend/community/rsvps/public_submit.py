@@ -14,6 +14,7 @@ from pydantic import BaseModel, EmailStr, Field
 from users.models import SIGN_IN_STATUSES, PublicRsvpToken, User, status_change_stamp
 from users.phone import PUBLIC_FORM_PHONE_REGION, validate_phone
 
+from community._phone_check_audit import PhoneCheck, audit_phone_check
 from community.events.helpers import broadcast_capacity_change, event_out
 from community.events.rsvp_question_schemas import RsvpAnswer
 from community.field_limits import FieldLimit
@@ -221,17 +222,31 @@ def check_public_rsvp_phone(request, event_id, payload: PublicRsvpPhoneCheckIn):
     try:
         phone = validate_phone(payload.phone_number, PUBLIC_FORM_PHONE_REGION)
     except ValidationException:
-        return Status(200, PublicRsvpPhoneCheckOut(status=PublicRsvpPhoneStatus.NEW))
+        phone = None
+    status, user = _classify_public_rsvp_phone(request, phone)
+    audit_phone_check(
+        request,
+        "public_rsvp_phone_checked",
+        PhoneCheck(status, payload.phone_number, phone, user),
+        event_id=event_id,
+    )
+    return Status(200, PublicRsvpPhoneCheckOut(status=status))
 
+
+def _classify_public_rsvp_phone(
+    request, phone: str | None
+) -> tuple[PublicRsvpPhoneStatus, User | None]:
+    if phone is None:
+        return PublicRsvpPhoneStatus.NEW, None
     user = User.objects.filter(phone_number=phone, archived_at__isnull=True).first()
     if user is None:
-        return Status(200, PublicRsvpPhoneCheckOut(status=PublicRsvpPhoneStatus.NEW))
+        return PublicRsvpPhoneStatus.NEW, None
     # Anyone who can sign in goes to login; login only reveals a guidelines pause after the right password.
     if user.membership_status in SIGN_IN_STATUSES:
-        return Status(200, PublicRsvpPhoneCheckOut(status=PublicRsvpPhoneStatus.MEMBER))
+        return PublicRsvpPhoneStatus.MEMBER, user
     if user.email:
         _send_recognized_login_link(request, user)
-    return Status(200, PublicRsvpPhoneCheckOut(status=PublicRsvpPhoneStatus.NON_MEMBER))
+    return PublicRsvpPhoneStatus.NON_MEMBER, user
 
 
 @router.post(
