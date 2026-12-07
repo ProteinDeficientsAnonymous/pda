@@ -216,6 +216,7 @@ def _send_recognized_login_link(request, user: User) -> None:
     auth=None,
 )
 @rate_limit(key_func=client_ip, rate="20/h")
+@audit_rsvp_failure
 def check_public_rsvp_phone(request, event_id, payload: PublicRsvpPhoneCheckIn):
     """Resolve a phone number to member/non-member/new; non-members always get an emailed manage link so the response never reveals whether they attended."""
     load_public_rsvp_event(event_id)  # raises 404/400 if the event isn't open to public rsvp

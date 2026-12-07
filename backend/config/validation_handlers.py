@@ -9,15 +9,24 @@ Two cases:
      ``ValidationException``, pull its code out of ``ctx.error``.
 """
 
+import logging
 from typing import Any
 
 from community.validation import InvalidStateTransition, ValidationException
+from django.core.cache import caches
+from django.db import DatabaseError
 from django.http import HttpRequest, HttpResponse
 from ninja import NinjaAPI
 from ninja.errors import ValidationError as NinjaValidationError
 from users.refresh_cookie import clear_refresh_cookie
 
-from config.audit import audit_rejected_transition
+from config.audit import (
+    AuditTarget,
+    AuditTargetType,
+    audit_log_before_raise,
+    audit_rejected_transition,
+)
+from config.ratelimit import client_ip
 
 _GENERIC_FIELD_INVALID = "field_invalid"
 _GENERIC_FIELD_REQUIRED = "field_required"
@@ -43,11 +52,43 @@ def register_validation_handlers(api: NinjaAPI) -> None:
     def _handle_ninja_validation_error(
         request: HttpRequest, exc: NinjaValidationError
     ) -> HttpResponse:
-        return api.create_response(
-            request,
-            {"detail": [serialize_pydantic_error(e) for e in exc.errors]},
-            status=422,
-        )
+        detail = [serialize_pydantic_error(e) for e in exc.errors]
+        _audit_request_validation_failed(request, detail)
+        return api.create_response(request, {"detail": detail}, status=422)
+
+
+_AUDIT_CAP_PER_WINDOW = 5
+_AUDIT_WINDOW_SECONDS = 3600
+
+
+def _under_audit_cap(request: HttpRequest, route: str) -> bool:
+    # 422s fail before any view-level rate_limit runs, so cap the rows per client+route here.
+    key = f"audit-422:{client_ip(request)}:{route}"
+    cache = caches["ratelimit"]
+    try:
+        if cache.add(key, 1, _AUDIT_WINDOW_SECONDS):
+            return True
+        return cache.incr(key) <= _AUDIT_CAP_PER_WINDOW
+    except ValueError:
+        return True
+    except DatabaseError:
+        return False
+
+
+def _audit_request_validation_failed(request: HttpRequest, detail: list[dict[str, Any]]) -> None:
+    # The route pattern, never request.path: a path param can be a secret (magic-login/{token}).
+    match = getattr(request, "resolver_match", None)
+    route = getattr(match, "route", "")
+    if not _under_audit_cap(request, route):
+        return
+    details = {"route": route, "errors": detail}
+    event_id = (getattr(match, "kwargs", None) or {}).get("event_id")
+    target = (
+        AuditTarget(type=AuditTargetType.EVENT, id=str(event_id), details=details)
+        if event_id
+        else AuditTarget(details=details)
+    )
+    audit_log_before_raise(logging.WARNING, "request_validation_failed", request, target=target)
 
 
 def serialize_validation_exception(exc: ValidationException) -> dict[str, Any]:

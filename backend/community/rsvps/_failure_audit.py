@@ -3,6 +3,7 @@ from functools import wraps
 
 from config.audit import AuditTarget, AuditTargetType, audit_log_before_raise
 
+from community._phone_check_audit import lookup_phone_details
 from community.validation import ValidationException
 
 
@@ -14,10 +15,7 @@ def audit_rsvp_failure(view_func):
         try:
             return view_func(request, event_id, *args, **kwargs)
         except ValidationException as exc:
-            user = getattr(request, "auth", None)
-            details = {"code": exc.code}
-            if getattr(user, "pk", None):
-                details["user_id"] = str(user.pk)
+            details = {"code": exc.code, **_who(request, kwargs.get("payload"))}
             audit_log_before_raise(
                 logging.WARNING,
                 "rsvp_failed",
@@ -27,3 +25,11 @@ def audit_rsvp_failure(view_func):
             raise
 
     return wrapper
+
+
+def _who(request, payload) -> dict:
+    user_pk = getattr(getattr(request, "auth", None), "pk", None)
+    if user_pk:
+        return {"user_id": str(user_pk)}
+    phone = getattr(payload, "phone_number", None)
+    return lookup_phone_details(phone) if phone else {}

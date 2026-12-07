@@ -6,7 +6,7 @@ from django.utils import timezone
 
 from tests._auth import auth_headers_for
 from tests._events import make_event
-from tests._public_rsvp_helpers import make_official_event, post
+from tests._public_rsvp_helpers import make_official_event, payload, post
 from tests._users import make_user
 
 pytestmark = pytest.mark.django_db
@@ -46,12 +46,15 @@ def test_cancelling_a_missing_rsvp_is_audited(api_client, test_user):
     assert _failure()[1]["code"] == Code.Event.RSVP_NOT_FOUND
 
 
-def test_public_rsvp_failure_has_no_member(api_client):
+def test_public_rsvp_failure_from_unknown_number_records_last4_only(api_client):
     event = make_official_event(rsvps_closed_at=timezone.now())
 
     assert post(api_client, event).status_code == 400
 
-    assert _failure() == (str(event.id), {"code": Code.Event.RSVPS_CLOSED_BY_HOST})
+    assert _failure() == (
+        str(event.id),
+        {"code": Code.Event.RSVPS_CLOSED_BY_HOST, "phone_last4": payload()["phone_number"][-4:]},
+    )
 
 
 def test_successful_rsvp_is_not_a_failure(api_client, test_user):
