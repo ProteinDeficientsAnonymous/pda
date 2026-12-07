@@ -99,7 +99,9 @@ def rate_limit(*, key_func, rate: str):
             cache_key = f"rl:{view_func.__name__}:{key}"
             current = cache.get(cache_key, 0)
             if current >= count:
-                _audit_rate_limited(request, view_func.__name__, kwargs)
+                # One row per window: a flood past the limit must not turn into a flood of writes.
+                if cache.add(f"{cache_key}:audited", True, period):
+                    _audit_rate_limited(request, view_func.__name__, kwargs)
                 raise_validation(Code.Rate.LIMITED, status_code=429)
             cache.set(cache_key, current + 1, period)
             return view_func(request, *args, **kwargs)

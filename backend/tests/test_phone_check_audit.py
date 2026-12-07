@@ -93,6 +93,7 @@ def test_rate_limited_request_is_audited_against_the_event(post, official_event)
         post(url, "+14155550123")
 
     response = post(url, "+14155550123")
+    post(url, "+14155550123")
 
     assert response.status_code == 429
     entry = AuditLogEntry.objects.get(action="rate_limited")
