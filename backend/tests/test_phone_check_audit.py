@@ -34,7 +34,7 @@ class TestPublicRsvpPhoneCheckAudit:
         entry = AuditLogEntry.objects.get(action="public_rsvp_phone_checked")
         assert entry.target_id == str(official_event.id)
         assert entry.details["result"] == "member"
-        assert entry.details["user_id"] == str(test_user.pk)
+        assert entry.details["matched_user_id"] == str(test_user.pk)
         assert entry.details["membership_status"] == test_user.membership_status
         assert entry.details["phone_last4"] == test_user.phone_number[-4:]
 
@@ -45,7 +45,7 @@ class TestPublicRsvpPhoneCheckAudit:
 
         entry = AuditLogEntry.objects.get(action="public_rsvp_phone_checked")
         assert entry.details["result"] == "non_member"
-        assert entry.details["user_id"] == str(guest.pk)
+        assert entry.details["matched_user_id"] == str(guest.pk)
 
     def test_unknown_number_records_last4_only(self, post, official_event):
         post(rsvp_check_url(official_event), "+14155550123")
@@ -68,7 +68,7 @@ class TestLoginPhoneCheckAudit:
 
         entry = AuditLogEntry.objects.get(action="login_phone_checked")
         assert entry.details["result"] == "member"
-        assert entry.details["user_id"] == str(test_user.pk)
+        assert entry.details["matched_user_id"] == str(test_user.pk)
 
     def test_non_member_match_is_unknown_but_names_user(self, post):
         guest = make_public_rsvper("+14155550199", "guest@example.com")
@@ -77,7 +77,7 @@ class TestLoginPhoneCheckAudit:
 
         entry = AuditLogEntry.objects.get(action="login_phone_checked")
         assert entry.details["result"] == "unknown"
-        assert entry.details["user_id"] == str(guest.pk)
+        assert entry.details["matched_user_id"] == str(guest.pk)
 
     def test_unknown_number_records_last4_only(self, post):
         post(LOGIN_CHECK_URL, "+14155550123")

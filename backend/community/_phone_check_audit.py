@@ -22,7 +22,8 @@ def phone_details(raw_phone: str, normalized: str | None, user: User | None) -> 
     if normalized is None:
         details["invalid_phone"] = True
     if user is not None:
-        details["user_id"] = str(user.pk)
+        # Not user_id: anyone can type a member's number, so this is a claim, not their action.
+        details["matched_user_id"] = str(user.pk)
         details["membership_status"] = user.membership_status
     return details
 

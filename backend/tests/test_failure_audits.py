@@ -27,6 +27,12 @@ class TestRequestValidationFailed:
         assert "rsvp" in route
         assert str(official_event.id) not in route
 
+    def test_rows_are_capped_per_client_and_route(self, api_client, official_event):
+        for _ in range(8):
+            post(api_client, official_event, email="not-an-email")
+
+        assert AuditLogEntry.objects.filter(action="request_validation_failed").count() == 5
+
     def test_typed_values_are_not_stored(self, api_client, official_event):
         post(api_client, official_event, email="secret-typo@@example")
 
@@ -42,7 +48,8 @@ class TestPublicRsvpFailedIdentity:
         assert response.status_code == 409
         entry = AuditLogEntry.objects.get(action="rsvp_failed")
         assert entry.details["code"] == "event.member_contact_must_sign_in"
-        assert entry.details["user_id"] == str(test_user.pk)
+        assert entry.details["matched_user_id"] == str(test_user.pk)
+        assert "user_id" not in entry.details
         assert entry.details["phone_last4"] == test_user.phone_number[-4:]
 
     def test_phone_check_on_closed_event_is_audited(self, api_client):
@@ -58,7 +65,7 @@ class TestPublicRsvpFailedIdentity:
         entry = AuditLogEntry.objects.get(action="rsvp_failed")
         assert entry.target_id == str(past_event.id)
         assert entry.details["phone_last4"] == payload()["phone_number"][-4:]
-        assert "user_id" not in entry.details
+        assert "matched_user_id" not in entry.details
 
 
 @pytest.mark.django_db
