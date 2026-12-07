@@ -1,3 +1,10 @@
+# [0.320.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.319.0...v0.320.0) (2026-12-07)
+
+
+### Features
+
+* **audit:** count cross-user magic-link blocks in trouble_report ([#2809](https://github.com/ProteinDeficientsAnonymous/pda/issues/2809)) ([4edbd54](https://github.com/ProteinDeficientsAnonymous/pda/commit/4edbd547d37af8b4c0920ac4136b19ef0fcc422f))
+
 # [0.319.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.318.0...v0.319.0) (2026-12-07)
 
 
