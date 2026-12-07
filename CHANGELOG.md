@@ -1,3 +1,10 @@
+# [0.319.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.318.0...v0.319.0) (2026-12-07)
+
+
+### Features
+
+* **audit:** log malformed requests, public rsvp identity, onboarding failures ([#2808](https://github.com/ProteinDeficientsAnonymous/pda/issues/2808)) ([2365c7d](https://github.com/ProteinDeficientsAnonymous/pda/commit/2365c7d68fd73d75712bb6ff662ac8cae57bbbdf))
+
 # [0.318.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.317.0...v0.318.0) (2026-12-07)
 
 
