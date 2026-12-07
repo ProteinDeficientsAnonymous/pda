@@ -1,3 +1,10 @@
+# [0.318.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.317.0...v0.318.0) (2026-12-07)
+
+
+### Features
+
+* **audit:** log phone-check outcomes and rate-limit hits ([#2807](https://github.com/ProteinDeficientsAnonymous/pda/issues/2807)) ([a23fac5](https://github.com/ProteinDeficientsAnonymous/pda/commit/a23fac5d932470c985cba9d5699c79258d54bdf6))
+
 # [0.317.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.316.0...v0.317.0) (2026-12-06)
 
 
