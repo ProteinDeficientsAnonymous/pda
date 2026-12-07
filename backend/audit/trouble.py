@@ -18,6 +18,7 @@ FAILURE_ACTIONS = (
     "magic_login_failed",
     "mcp_connection_denied",
     "member_rsvp_email_failed",
+    "onboarding_failed",
     "password_change_failed",
     "permission_denied",
     "public_rsvp_cooldown_cache_error",
@@ -27,6 +28,7 @@ FAILURE_ACTIONS = (
     "public_rsvp_rejected_applicant_blocked",
     "public_rsvp_resend_email_failed",
     "rate_limited",
+    "request_validation_failed",
     "rsvp_failed",
     "user_transition_rejected",
 )

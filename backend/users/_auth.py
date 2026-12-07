@@ -19,6 +19,7 @@ from ninja_jwt.tokens import RefreshToken
 
 from users._consents import ConsentType, stamp_consents
 from users._login_blocks import reject_blocked_login
+from users._onboarding_audit import audit_onboarding_failure
 from users._password_validation import validate_password
 from users.helpers import (
     check_and_set_email,
@@ -308,6 +309,7 @@ def delete_photo(request):
     response={200: UserOut, 400: ErrorOut, 409: ErrorOut, 422: ErrorOut},
     auth=gated_jwt,
 )
+@audit_onboarding_failure
 def complete_onboarding(request, payload: OnboardingIn):
     pw_errors = validate_password(payload.new_password)
     if pw_errors:
