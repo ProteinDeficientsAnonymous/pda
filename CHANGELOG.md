@@ -1,3 +1,10 @@
+# [0.322.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.321.0...v0.322.0) (2026-12-08)
+
+
+### Features
+
+* **suggestions:** add copy suggestion box link button to admin page ([#2811](https://github.com/ProteinDeficientsAnonymous/pda/issues/2811)) ([104e39a](https://github.com/ProteinDeficientsAnonymous/pda/commit/104e39a76e9759e301ac4e60bb88008317a13d99))
+
 # [0.321.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.320.0...v0.321.0) (2026-12-08)
 
 
