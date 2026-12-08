@@ -42,6 +42,14 @@ describe('SuggestionsAdminScreen', () => {
     });
   });
 
+  it('copies the public suggestion box link', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<SuggestionsAdminScreen />);
+    await userEvent.click(screen.getByRole('button', { name: 'copy suggestion box link' }));
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/suggestions`);
+  });
+
   it('shows anonymous rows with a day only and named rows with a time', () => {
     render(<SuggestionsAdminScreen />);
     expect(screen.getByText('anonymous', { exact: false })).toHaveTextContent(

@@ -2,13 +2,12 @@ import { format } from 'date-fns';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { type SurveySummary, useAdminSurveys, useDeleteSurvey } from '@/api/surveyAdmin';
+import { CopyLinkButton } from '@/components/CopyLinkButton';
 import { Button } from '@/components/ui/Button';
 import { useConfirm } from '@/components/ui/useConfirm';
 import { type SurveyStatus, surveyStatus, surveyVisibilityLabel } from '@/models/survey';
 import { ContentContainer, ContentError, ContentLoading } from '@/screens/public/ContentContainer';
 import { cn } from '@/utils/cn';
-
-import { SurveyCopyLinkButton } from './SurveyCopyLinkButton';
 
 export default function SurveyAdminListScreen() {
   const { data = [], isPending, isError } = useAdminSurveys();
@@ -107,7 +106,7 @@ function SurveyRow({
         >
           {STATUS_LABEL[surveyStatus(survey)]}
         </span>
-        <SurveyCopyLinkButton slug={survey.slug} className="h-9 px-3" />
+        <CopyLinkButton path={`/surveys/${survey.slug}`} className="h-9 px-3" />
         <Link
           to={`/admin/surveys/${survey.id}/responses`}
           className="text-foreground-secondary hover:bg-surface-dim inline-flex h-9 items-center rounded-md px-3 text-sm"
