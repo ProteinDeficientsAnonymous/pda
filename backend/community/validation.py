@@ -189,6 +189,16 @@ class Code:
         BODY_TOO_LONG = "suggestion.body_too_long"
         RECAP_TARGET_OPEN = "suggestion.recap_target_open"
 
+    class IdeaWall:
+        NOT_FOUND = "idea_wall.not_found"
+        NOTE_NOT_FOUND = "idea_wall.note_not_found"
+        CLOSED = "idea_wall.closed"
+        NOTE_BODY_REQUIRED = "idea_wall.note_body_required"
+        NOTE_BODY_TOO_LONG = "idea_wall.note_body_too_long"
+        INVITEE_NOT_ELIGIBLE = "idea_wall.invitee_not_eligible"
+        ROLE_NOT_FOUND = "idea_wall.role_not_found"
+        RECAP_WALL_OPEN = "idea_wall.recap_wall_open"
+
     class Survey:
         NOT_FOUND = "survey.not_found"
         CLOSED = "survey.closed"
