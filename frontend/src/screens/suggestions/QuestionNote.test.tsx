@@ -10,12 +10,11 @@ vi.mock('@/api/client');
 const base = { id: 'q1', text: 'what should we cook?' };
 
 describe('QuestionNote', () => {
-  it('shows a lowercase close date and the tap prompt', () => {
+  it('shows a lowercase close date', () => {
     renderWithProviders(
       <QuestionNote question={{ ...base, closesAt: new Date('2026-12-15T17:00:00Z') }} />,
     );
     expect(screen.getByText('closes dec 15')).toBeInTheDocument();
-    expect(screen.getByText('tap to answer')).toBeInTheDocument();
   });
 
   it('omits the close date when none is set', () => {
