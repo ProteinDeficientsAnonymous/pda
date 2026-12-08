@@ -19,27 +19,34 @@ beforeEach(() => {
 });
 
 describe('SuggestionBoxScreen', () => {
-  it('shows a heading and plain composer when there are no questions', async () => {
+  it('shows the heading and composer without a question section when there are no questions', async () => {
     box([]);
     renderWithProviders(<SuggestionBoxScreen />);
     expect(
-      await screen.findByRole('heading', { level: 1, name: "what's on your mind?" }),
+      await screen.findByRole('heading', { level: 1, name: 'suggestion box' }),
     ).toBeInTheDocument();
-    expect(screen.queryByText('or tell us anything')).not.toBeInTheDocument();
-    expect(screen.queryByText('we have a couple questions for you')).not.toBeInTheDocument();
+    expect(screen.getByText('your suggestions make us better')).toBeInTheDocument();
+    expect(
+      screen.queryByText('we would love specific feedback on these questions'),
+    ).not.toBeInTheDocument();
     expect(screen.getByPlaceholderText('a suggestion, a worry, a thank you…')).toBeInTheDocument();
   });
 
-  it('shows question notes, the divider and the plain composer', async () => {
+  it('shows the composer and a question list when there are questions', async () => {
     box([
       { id: 'q1', text: 'first?', closes_at: '2026-12-15T17:00:00Z' },
       { id: 'q2', text: 'second?', closes_at: null },
     ]);
     renderWithProviders(<SuggestionBoxScreen />);
-    expect(await screen.findByText('we have a couple questions for you')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', {
+        level: 2,
+        name: 'we would love specific feedback on these questions',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'suggestion box' })).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
     expect(screen.getByText('closes dec 15')).toBeInTheDocument();
-    expect(screen.getByText('or tell us anything')).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: "what's on your mind?" })).not.toBeInTheDocument();
     expect(screen.getByPlaceholderText('a suggestion, a worry, a thank you…')).toBeInTheDocument();
   });
 

@@ -22,9 +22,6 @@
      sage-green dark-mode brand tokens. */
   --color-brand-on: #ffffff;
 
-  --color-paper: #fff8e7;
-  --color-paper-line: #e8dcb8;
-  --color-tape: rgb(110 190 120 / 0.5);
   --color-background: #f7fbf1;
   --color-foreground: #191d17;
   --color-foreground-secondary: #404040;
@@ -91,9 +88,6 @@
 }
 
 .dark {
-  --color-paper: #2b2a22;
-  --color-paper-line: #4a4634;
-  --color-tape: rgb(90 154 85 / 0.45);
   --color-background: #10140f;
   --color-foreground: #e0e4db;
   --color-foreground-secondary: #d4d4d4;

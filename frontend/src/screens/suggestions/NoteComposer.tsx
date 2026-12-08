@@ -69,21 +69,22 @@ export function NoteComposer({ questionId, placeholder, onSent }: Props) {
               onChange={(e) => {
                 setBody(e.target.value);
               }}
-              className="bg-paper border-paper-line bg-[linear-gradient(transparent_27px,var(--color-paper-line)_27px)] bg-size-[100%_28px] bg-local bg-position-[0_8px] leading-7"
             />
-            <AnonymousToggle checked={anonymous} onChange={setAnonymous} />
+            <div className="mt-2 flex items-start justify-between gap-4">
+              <AnonymousToggle checked={anonymous} onChange={setAnonymous} />
+              <Button
+                className="shrink-0 rounded-full"
+                onClick={send}
+                disabled={submit.isPending || sent}
+              >
+                send note
+              </Button>
+            </div>
             {error ? (
               <p role="alert" className="text-destructive mt-1 text-sm">
                 {error}
               </p>
             ) : null}
-            <Button
-              className="mt-2 rounded-full"
-              onClick={send}
-              disabled={submit.isPending || sent}
-            >
-              send note
-            </Button>
           </div>
         </div>
       </div>
