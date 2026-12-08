@@ -1,3 +1,10 @@
+# [0.321.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.320.0...v0.321.0) (2026-12-08)
+
+
+### Features
+
+* **suggestions:** redesign suggestion box as a quiet list ([#2810](https://github.com/ProteinDeficientsAnonymous/pda/issues/2810)) ([47ba4cc](https://github.com/ProteinDeficientsAnonymous/pda/commit/47ba4ccae92fe45e1b5de4cf465e570d7fb4ceca))
+
 # [0.320.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.319.0...v0.320.0) (2026-12-07)
 
 
