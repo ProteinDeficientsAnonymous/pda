@@ -24,12 +24,12 @@ def _club_event(title, days, club):
 @pytest.mark.parametrize(
     ("today", "expected"),
     [
-        (date(2026, 11, 14), True),
-        (date(2026, 11, 30), True),
-        (date(2026, 12, 31), True),
-        (date(2027, 2, 28), True),
-        (date(2026, 11, 15), False),
-        (date(2026, 11, 29), False),
+        (date(2026, 11, 15), True),
+        (date(2026, 12, 1), True),
+        (date(2027, 2, 1), True),
+        (date(2026, 11, 14), False),
+        (date(2026, 11, 30), False),
+        (date(2026, 12, 31), False),
     ],
 )
 def test_is_event_update_day(today, expected):

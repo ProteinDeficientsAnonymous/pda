@@ -28,8 +28,8 @@ class EventUpdate:
 
 
 def is_event_update_day(today: date) -> bool:
-    """The 14th and the last day of the month."""
-    return today.day == 14 or (today + timedelta(days=1)).day == 1
+    """The 1st and the 15th of the month."""
+    return today.day in (1, 15)
 
 
 def _entry(event: Event) -> str:

@@ -13,7 +13,7 @@ from tests._users import make_user
 
 pytestmark = pytest.mark.django_db
 
-NOW = timezone.make_aware(datetime(2026, 11, 14, 12, 0))
+NOW = timezone.make_aware(datetime(2026, 11, 15, 12, 0))
 
 
 def test_command_emails_permission_holders_on_update_days(fake_email_sender, monkeypatch):
@@ -31,7 +31,7 @@ def test_command_emails_permission_holders_on_update_days(fake_email_sender, mon
     fake_email_sender.send.assert_called_once()
     kwargs = fake_email_sender.send.call_args.kwargs
     assert kwargs["to"] == poster.email
-    assert "- Book Club" in kwargs["text"] and "11/17 Holiday Party" in kwargs["text"]
+    assert "- Book Club" in kwargs["text"] and "11/18 Holiday Party" in kwargs["text"]
     assert "Book Club" in kwargs["html"]
 
 
