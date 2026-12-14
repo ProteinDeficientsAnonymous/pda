@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 class Command(BaseCommand):
     help = (
-        "On the 14th and the last day of the month, email members whose role lists send_event_updates "
+        "On the 1st and 15th of the month, email members whose role lists send_event_updates "
         "the official and club event update to copy and paste, plus clubs with no events."
     )
 
