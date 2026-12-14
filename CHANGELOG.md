@@ -1,3 +1,10 @@
+## [0.322.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.322.0...v0.322.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **events:** 2814 - send event update on the 1st and 15th ([#2815](https://github.com/ProteinDeficientsAnonymous/pda/issues/2815)) ([6e16150](https://github.com/ProteinDeficientsAnonymous/pda/commit/6e16150aa1b8d8f328588e45a0c219af8874b0aa))
+
 # [0.322.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.321.0...v0.322.0) (2026-12-08)
 
 
