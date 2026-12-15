@@ -61,12 +61,11 @@ def test_build_event_update_lists_official_then_clubs_by_date():
     assert update.clubs_without_events == ["Doggie Meetup Club"]
 
 
-def test_build_event_update_skips_hidden_and_out_of_window_events():
+def test_build_event_update_skips_hidden_events():
     _event("community picnic", 2, event_type=EventType.COMMUNITY)
     _event("secret", 2, visibility=PageVisibility.INVITE_ONLY)
     _event("draft", 2, status=EventStatus.DRAFT)
     _event("past", -1)
-    _event("far", 40)
     update = build_event_update(NOW)
     assert update.text.startswith("EVENT UPDATE\n\nYou're also welcome")
 
@@ -84,3 +83,8 @@ def test_build_event_update_shows_club_requirements():
         f"{BASE}/events/{walk.slug}"
     ) in update.text
     assert "Book Club\n11/17 December Book Club" in update.text
+
+
+def test_build_event_update_includes_far_future_events():
+    far = _event("far", 80)
+    assert f"{BASE}/events/{far.slug}" in build_event_update(NOW).text

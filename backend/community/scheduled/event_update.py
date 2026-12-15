@@ -1,11 +1,9 @@
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 
 from django.conf import settings
 
 from community.models import Club, Event, EventStatus, EventType, PageVisibility
-
-WINDOW = timedelta(weeks=5)
 
 FUNDING_NOTE = (
     "Note: money shouldn't be a barrier to come hang out with us! We have a small fund to "
@@ -54,7 +52,6 @@ def _upcoming(now: datetime) -> list[Event]:
             event_type__in=(EventType.OFFICIAL, EventType.CLUB),
             datetime_tbd=False,
             start_datetime__gte=now,
-            start_datetime__lt=now + WINDOW,
         )
         .exclude(visibility=PageVisibility.INVITE_ONLY)
         .select_related("club")
