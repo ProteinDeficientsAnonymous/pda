@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -74,6 +74,16 @@ export function RsvpBox({
     ...initialAnswers,
   }));
   const [questionErrors, setQuestionErrors] = useState<Record<string, string | undefined>>({});
+  const detailsRef = useRef<HTMLDivElement>(null);
+  const scrollToErrorRef = useRef(false);
+
+  useEffect(() => {
+    if (!scrollToErrorRef.current) return;
+    scrollToErrorRef.current = false;
+    detailsRef.current
+      ?.querySelector<HTMLElement>('[aria-invalid="true"], [role="alert"]')
+      ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [questionErrors]);
   const needsPaymentFor = usePaymentGate(event);
 
   const showComment = allowComment ?? mode === 'create';
@@ -115,6 +125,7 @@ export function RsvpBox({
         const next: Record<string, string | undefined> = {};
         for (const id of missing) next[id] = 'required';
         setQuestionErrors(next);
+        scrollToErrorRef.current = true;
         return;
       }
     }
@@ -175,6 +186,7 @@ export function RsvpBox({
 
           {showQuestions || showComment ? (
             <div
+              ref={detailsRef}
               data-testid="rsvp-details-scroll"
               className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pe-1"
             >
@@ -197,6 +209,12 @@ export function RsvpBox({
 
               {showComment ? <RsvpCommentField value={comment} onChange={setComment} /> : null}
             </div>
+          ) : null}
+
+          {Object.keys(questionErrors).length > 0 ? (
+            <p role="alert" className="text-destructive shrink-0 text-sm">
+              please answer the required questions above to continue
+            </p>
           ) : null}
 
           {error ? (
