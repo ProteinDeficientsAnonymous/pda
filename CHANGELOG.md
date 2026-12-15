@@ -1,3 +1,10 @@
+## [0.322.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.322.1...v0.322.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **rsvp:** show error and scroll to missing required question ([#2817](https://github.com/ProteinDeficientsAnonymous/pda/issues/2817)) ([80462f4](https://github.com/ProteinDeficientsAnonymous/pda/commit/80462f4c0517b479ad27f816d578f8aa03f1b1bb))
+
 ## [0.322.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.322.0...v0.322.1) (2026-12-14)
 
 
