@@ -1,3 +1,10 @@
+# [0.323.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.322.3...v0.323.0) (2026-12-15)
+
+
+### Features
+
+* **calendar:** audit calendar feed fetches per member ([#2819](https://github.com/ProteinDeficientsAnonymous/pda/issues/2819)) ([eabf9a7](https://github.com/ProteinDeficientsAnonymous/pda/commit/eabf9a73fe36dbe7a1c0f878f56d8546e08e81fa))
+
 ## [0.322.3](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.322.2...v0.322.3) (2026-12-15)
 
 
