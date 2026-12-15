@@ -10,6 +10,7 @@ from audit.models import AuditLogEntry, AuditTargetType
 
 # Persisted audit actions that mean someone hit a wall. Logger-only failures live in app logs.
 FAILURE_ACTIONS = (
+    "calendar_feed_blocked",
     "check_in_promotion_failed",
     "event_invite_email_failed",
     "join_request_transition_rejected",
