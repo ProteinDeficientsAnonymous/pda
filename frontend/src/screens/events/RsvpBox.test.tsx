@@ -263,6 +263,16 @@ describe('RsvpBox', () => {
     ).toHaveAttribute('aria-invalid', 'true');
   });
 
+  it('should show a message by the buttons and scroll to the missing question on confirm', () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
+    render(<RsvpBox {...base} mode="create" questions={[requiredSelect]} onConfirm={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: /confirm/i }));
+    expect(
+      screen.getByText('please answer the required questions above to continue'),
+    ).toBeInTheDocument();
+    expect(scrollIntoView).toHaveBeenCalled();
+  });
+
   it('should confirm after answering required questions', () => {
     const onConfirm = vi.fn();
     render(<RsvpBox {...base} mode="create" questions={[requiredSelect]} onConfirm={onConfirm} />);
