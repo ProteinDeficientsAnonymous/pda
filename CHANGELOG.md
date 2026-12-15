@@ -1,3 +1,10 @@
+## [0.322.3](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.322.2...v0.322.3) (2026-12-15)
+
+
+### Bug Fixes
+
+* **events:** drop 5-week window from event update email ([#2818](https://github.com/ProteinDeficientsAnonymous/pda/issues/2818)) ([3005f1a](https://github.com/ProteinDeficientsAnonymous/pda/commit/3005f1a437575e5f3b93a0c55622aab42d7a3128))
+
 ## [0.322.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.322.1...v0.322.2) (2026-12-15)
 
 
