@@ -102,6 +102,8 @@ def test_calendar_feed_does_not_scale_with_invite_only_events(
             )
 
     add_invite_only(1)
+    # The first fetch writes the daily audit-throttle key; later fetches only read it.
+    api_client.get(url)
     small = _capture(api_client, url, {})
     add_invite_only(5)
     with django_assert_num_queries(len(small.captured_queries)):

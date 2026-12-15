@@ -1,18 +1,22 @@
 """Calendar feed and token endpoints."""
 
+import logging
 import secrets
 from datetime import timedelta
 
 import icalendar
+from config.audit import AuditTarget, AuditTargetType, audit_log
 from config.auth import gated_jwt
 from django.conf import settings
+from django.core.cache import caches
+from django.db import DatabaseError
 from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
 from django.utils import timezone
 from ninja import Router
 from ninja.responses import Status
 from pydantic import BaseModel
-from users.models import CalendarFeedScope
+from users.models import CalendarFeedScope, MembershipStatus
 from users.models import User as UserModel
 
 from community.events.limited_access import event_viewer_for, is_limited, limited_access_event_q
@@ -120,15 +124,48 @@ def _feed_events(user: UserModel):
     return filter_invite_only(events, user, EventStatus.ACTIVE)
 
 
+_feed_audit_cache = caches["ratelimit"]
+_FEED_AUDIT_INTERVAL_SECONDS = 24 * 60 * 60
+_USER_AGENT_MAX_LEN = 200
+
+
 def _feed_user(token: str):
     user = UserModel.objects.filter(calendar_token=token).first()
     # Ignore tokens that are empty strings (not yet generated)
     if user is None or not user.calendar_token:
         return None
-    # The feed carries member-only data, so it must stop when site access does.
-    if user.archived_at is not None or user.is_guidelines_paused:
-        return None
     return user
+
+
+def _feed_block_reason(user: UserModel) -> MembershipStatus | None:
+    # The feed carries member-only data, so it must stop when site access does.
+    if user.archived_at is not None:
+        return MembershipStatus.ARCHIVED
+    if user.is_guidelines_paused:
+        return MembershipStatus.GUIDELINES_PAUSED
+    return None
+
+
+def _audit_feed_fetch(request, user: UserModel, action: str, level: int, **details) -> None:
+    """Audit a member's feed fetch at most once per action per day; calendar apps poll often."""
+    try:
+        if not _feed_audit_cache.add(
+            f"calendar_feed_audit:{action}:{user.pk}", True, timeout=_FEED_AUDIT_INTERVAL_SECONDS
+        ):
+            return
+    except DatabaseError:
+        return
+    user_agent = request.headers.get("User-Agent", "")[:_USER_AGENT_MAX_LEN]
+    audit_log(
+        level,
+        action,
+        request,
+        target=AuditTarget(
+            type=AuditTargetType.USER,
+            id=str(user.pk),
+            details={"user_id": str(user.pk), "user_agent": user_agent, **details},
+        ),
+    )
 
 
 @router.get("/calendar/feed/", auth=None)
@@ -139,6 +176,11 @@ def calendar_feed(request, token: str = ""):
     user = _feed_user(token)
     if user is None:
         return HttpResponse("Invalid token.", status=403, content_type="text/plain")
+
+    if reason := _feed_block_reason(user):
+        _audit_feed_fetch(request, user, "calendar_feed_blocked", logging.WARNING, reason=reason)
+        return HttpResponse("Invalid token.", status=403, content_type="text/plain")
+    _audit_feed_fetch(request, user, "calendar_feed_fetched", logging.INFO)
 
     cal = _new_calendar()
     cal.add("x-wr-calname", "PDA Events")
