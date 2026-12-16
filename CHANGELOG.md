@@ -1,3 +1,10 @@
+# [0.327.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.326.1...v0.327.0) (2026-12-16)
+
+
+### Features
+
+* **planning:** name teammates in planning emails ([#2826](https://github.com/ProteinDeficientsAnonymous/pda/issues/2826)) ([64d4f70](https://github.com/ProteinDeficientsAnonymous/pda/commit/64d4f70bb43bd1bc1c9686ffb53c226e9d5df6b5))
+
 ## [0.326.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.326.0...v0.326.1) (2026-12-16)
 
 
