@@ -75,6 +75,24 @@ class TestUpcomingStages:
             "february still needs an event — it's due dec 31"
         )
 
+    def test_names_committed_teammates_but_not_withdrawn_ones(
+        self, committed, february, fake_email_sender
+    ):
+        for status, first_name in (
+            (AssignmentStatus.COMMITTED, "Mia"),
+            (AssignmentStatus.WITHDRAWN, "Wes"),
+        ):
+            SlotAssignment.objects.create(
+                slot=february,
+                user=make_user(first_name=first_name, last_name="T"),
+                status=status,
+                proposed_at=PROPOSED_AT,
+            )
+        send_upcoming_notices(_at(12, 15))
+        text = fake_email_sender.send.call_args.kwargs["text"]
+        assert "you're on a team with: mia t" in text
+        assert "wes" not in text
+
     def test_missed_runs_send_only_the_latest_stage(self, committed, fake_email_sender):
         assert send_upcoming_notices(_at(12, 22)) == 1
         assert send_upcoming_notices(_at(12, 27)) == 0

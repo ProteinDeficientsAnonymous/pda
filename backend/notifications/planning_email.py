@@ -43,6 +43,7 @@ class PlanningEmailDetails:
     variant: PlanningEmailVariant
     due_label: str = ""
     announce_label: str = ""
+    teammates: tuple[str, ...] = ()
 
 
 def send_planning_email(

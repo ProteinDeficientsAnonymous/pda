@@ -50,8 +50,23 @@ def _day_label(day: date) -> str:
     return f"{day:%b} {day.day}".lower()
 
 
+def teammate_names(assignment: SlotAssignment) -> tuple[str, ...]:
+    """return(tuple[str]): display names of the other committed planners on the same slot"""
+    others = (
+        SlotAssignment.objects.filter(slot_id=assignment.slot_id, status=AssignmentStatus.COMMITTED)
+        .exclude(user_id=assignment.user_id)
+        .select_related("user")
+    )
+    return tuple(visible_display_name(a.user, None).lower() for a in others)
+
+
 def email_planner(
-    user: User, slots: list[PlanningSlot], variant: PlanningEmailVariant, *, due: date | None = None
+    user: User,
+    slots: list[PlanningSlot],
+    variant: PlanningEmailVariant,
+    *,
+    due: date | None = None,
+    teammates: tuple[str, ...] = (),
 ) -> bool:
     if not user.email:
         return False
@@ -63,6 +78,7 @@ def email_planner(
         variant=variant,
         due_label=_day_label(due) if due else "",
         announce_label=_day_label(due + timedelta(days=1)) if due else "",
+        teammates=teammates,
     )
     return send_best_effort(
         lambda: send_planning_email(sender=get_email_sender(), details=details),
@@ -124,7 +140,10 @@ def notify_confirmed(assignment: SlotAssignment, by: User) -> None:
         by,
     )
     user, slot = assignment.user, assignment.slot
-    transaction.on_commit(lambda: email_planner(user, [slot], PlanningEmailVariant.CONFIRMED))
+    teammates = teammate_names(assignment)
+    transaction.on_commit(
+        lambda: email_planner(user, [slot], PlanningEmailVariant.CONFIRMED, teammates=teammates)
+    )
 
 
 def notify_upcoming(assignment: SlotAssignment, *, first: bool = True) -> None:
@@ -140,7 +159,13 @@ def notify_upcoming(assignment: SlotAssignment, *, first: bool = True) -> None:
         f"{message} {_day_label(due)}",
         assignment.proposed_by,
     )
-    email_planner(assignment.user, [assignment.slot], variant, due=due)
+    email_planner(
+        assignment.user,
+        [assignment.slot],
+        variant,
+        due=due,
+        teammates=teammate_names(assignment),
+    )
 
 
 def notify_withdrawn(assignment: SlotAssignment, by: User) -> None:
