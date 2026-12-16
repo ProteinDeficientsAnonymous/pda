@@ -5,7 +5,12 @@ from uuid import UUID
 
 from asgiref.sync import sync_to_async
 from community.cashapp.import_types import MatchConfidence, PaymentProposal
-from community.events.schemas import MAX_BULK_PAYMENT_VERIFY, BulkPaymentVerifyIn
+from community.events.schemas import (
+    MAX_BULK_PAYMENT_VERIFY,
+    BulkPaymentVerifyIn,
+    HostRSVPFundCoveredIn,
+)
+from community.rsvps.host import set_guest_fund_covered as set_guest_fund_covered_view
 from community.rsvps.host import verify_guest_payments as verify_guest_payments_view
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
@@ -141,13 +146,26 @@ def _just_verified(after: LoadedReview, user_id: str) -> dict[str, Any]:
     return person
 
 
-async def _apply(
-    user: Any, event_id: str, user_ids: list[str], loaded: LoadedReview | None
-) -> dict[str, Any]:
-    payload = BulkPaymentVerifyIn(user_ids=[UUID(uid) for uid in user_ids])
-    result = await call_view(
-        verify_guest_payments_view, user, event_id=UUID(event_id), payload=payload
-    )
+async def _apply(user: Any, event_id: str, plan: "_Plan") -> dict[str, Any]:
+    loaded = plan.loaded
+    result: dict[str, Any] = {
+        "verified_user_ids": [],
+        "already_verified_user_ids": [],
+        "event_verified_total": 0,
+    }
+    if plan.user_ids:
+        payload = BulkPaymentVerifyIn(user_ids=[UUID(uid) for uid in plan.user_ids])
+        result = await call_view(
+            verify_guest_payments_view, user, event_id=UUID(event_id), payload=payload
+        )
+    for uid in plan.fund_user_ids:
+        await call_view(
+            set_guest_fund_covered_view,
+            user,
+            event_id=UUID(event_id),
+            user_id=UUID(uid),
+            payload=HostRSVPFundCoveredIn(covered=True),
+        )
     if loaded is None:
         return {"event_id": event_id, **result}
     after = await rerun_review(user, loaded)
@@ -175,6 +193,10 @@ class _Plan:
         return [r for r in self.rows if not r["already_verified"]]
 
     @property
+    def fund_user_ids(self) -> list[str]:
+        return [r["user_id"] for r in self.rows if r["fund_covered"]]
+
+    @property
     def user_ids(self) -> list[str]:
         return [*self.pending, *(r["user_id"] for r in self.by_hand)]
 
@@ -187,6 +209,7 @@ class _Plan:
             changes={
                 "payments": self.pending,
                 "manual": [(r["user_id"], r["reference"]) for r in self.by_hand],
+                "fund": self.fund_user_ids,
             },
             state=[
                 loaded.review_id if loaded else None,
@@ -234,7 +257,7 @@ async def _plan(
     plan = _Plan(loaded.event_id if loaded else event_id, loaded, selection, pending, rows)
     if set(selection) & {r["user_id"] for r in rows}:
         raise ToolError("list each guest once, either under a payment or in manual")
-    total = len(pending) + len(plan.by_hand)
+    total = len(pending) + len(plan.by_hand) + len(plan.fund_user_ids)
     if not total:
         raise ToolError("everyone listed is already verified; nothing to do")
     if total > MAX_BULK_PAYMENT_VERIFY:
@@ -250,7 +273,9 @@ async def _plan(
         "the user_ids it pays for, picked from that payment's guests or candidates (plus-ones "
         "count toward what a payment covers). for a guest whose payment the host saw but isn't in the "
         "csv, pass manual (user_id plus a reference like 'cash app screenshot, sun dec 13'), alone "
-        "or with assignments, only for guests the user named. unplaced payments, amount mismatch leads and "
+        "or with assignments, only for guests the user named; add fund_covered: true when the "
+        "financial barriers fund covered that guest (needs manage_users; they still read as payment "
+        "verified to everyone else). unplaced payments, amount mismatch leads and "
         "unreadable rows can't be applied: a host verifies those guests by hand in the app. the "
         "first call saves nothing and returns to_verify (each guest with the payment covering "
         "them) and a confirm_token: show that list, get an explicit yes, then call again with the "
@@ -279,4 +304,4 @@ async def verify_cashapp_payments(
     if confirm_token is None:
         return plan.preview(issue_confirm_token(bound))
     await use_confirm_token(confirm_token, bound)
-    return await _apply(user, plan.event_id, plan.user_ids, plan.loaded)
+    return await _apply(user, plan.event_id, plan)
