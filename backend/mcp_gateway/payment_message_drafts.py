@@ -8,9 +8,8 @@ CASHAPP_HANDLE = "$pdanyc"
 
 NO_PAYMENT_TEXT = (
     "hi {name}! i'm going through payments for {event} and i don't see a cash app payment "
-    "that matches you yet. could you send the name on your cash app account (or a screenshot "
-    "of the payment)? it may have come through under a different name. if you haven't paid "
-    "yet, it's {price} to {handle}. thanks!"
+    "that matches you yet. could you please send {price} to {handle}? or if you think we got "
+    "it wrong, send us a screenshot of the payment. thanks!"
 )
 
 PAID_NOT_RSVPD_TEXT = (
