@@ -1,3 +1,10 @@
+# [0.326.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.325.0...v0.326.0) (2026-12-16)
+
+
+### Features
+
+* **mcp:** draft follow-up messages in cash app review ([#2821](https://github.com/ProteinDeficientsAnonymous/pda/issues/2821)) ([6c6079a](https://github.com/ProteinDeficientsAnonymous/pda/commit/6c6079aada54fdf3cfe62b2dd1f7d7f66e4564b0))
+
 # [0.325.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.324.0...v0.325.0) (2026-12-16)
 
 
