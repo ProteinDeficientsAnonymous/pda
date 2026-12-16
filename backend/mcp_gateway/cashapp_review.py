@@ -32,6 +32,7 @@ from django.core.cache import caches
 from mcp.server.mcpserver.exceptions import ToolError
 from users.models import User
 
+from mcp_gateway.payment_message_drafts import message_drafts
 from mcp_gateway.server import BASE_URL
 from mcp_gateway.view_calls import validation_tool_error
 
@@ -253,6 +254,12 @@ def review_out(loaded: LoadedReview) -> dict[str, Any]:
         "unplaced_payments": grouped[MatchConfidence.UNMATCHED],
         "amount_mismatch_leads": [_lead_out(lead, loaded) for lead in review.amount_mismatch_leads],
         "unreadable_rows": [_unreadable_out(row) for row in review.unreadable_rows],
+        "message_drafts": message_drafts(
+            loaded.event,
+            loaded.record.start_datetime,
+            review.gap_guests,
+            grouped[MatchConfidence.UNMATCHED],
+        ),
         "filtered_out": review.filtered,
         "price": _price_out(review.price, loaded.event["price"]),
     }
