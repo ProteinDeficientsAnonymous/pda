@@ -151,7 +151,7 @@ async def _apply(user: Any, event_id: str, plan: "_Plan") -> dict[str, Any]:
     result: dict[str, Any] = {
         "verified_user_ids": [],
         "already_verified_user_ids": [],
-        "event_verified_total": 0,
+        "event_verified_total": None,
     }
     if plan.user_ids:
         payload = BulkPaymentVerifyIn(user_ids=[UUID(uid) for uid in plan.user_ids])
@@ -166,11 +166,14 @@ async def _apply(user: Any, event_id: str, plan: "_Plan") -> dict[str, Any]:
             user_id=UUID(uid),
             payload=HostRSVPFundCoveredIn(covered=True),
         )
+    fund = [{"user_id": g["user_id"], "name": g["name"]} for g in plan.fund_guests]
+    extra = {"fund_covered": fund} if fund else {}
     if loaded is None:
-        return {"event_id": event_id, **result}
+        return {"event_id": event_id, **result, **extra}
     after = await rerun_review(user, loaded)
     grouped = proposals_by_confidence(after)
     return {
+        **extra,
         "event": after.event,
         "verified": [_just_verified(after, uid) for uid in result["verified_user_ids"]],
         "already_verified": [after.person(uid) for uid in result["already_verified_user_ids"]],
@@ -195,6 +198,10 @@ class _Plan:
     @property
     def fund_user_ids(self) -> list[str]:
         return [r["user_id"] for r in self.rows if r["fund_covered"]]
+
+    @property
+    def fund_guests(self) -> list[Any]:
+        return [r for r in self.rows if r["fund_covered"]]
 
     @property
     def user_ids(self) -> list[str]:
@@ -228,7 +235,15 @@ class _Plan:
                 "already_verified": [],
                 "confirm_token": token,
             }
-        return {**preview, **({"manual_to_verify": self.by_hand} if self.by_hand else {})}
+        fund = [
+            {"user_id": g["user_id"], "name": g["name"], "already_verified": g["already_verified"]}
+            for g in self.fund_guests
+        ]
+        return {
+            **preview,
+            **({"manual_to_verify": self.by_hand} if self.by_hand else {}),
+            **({"fund_covered_guests": fund} if fund else {}),
+        }
 
 
 def _check_inputs(
