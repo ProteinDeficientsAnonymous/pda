@@ -1,3 +1,10 @@
+# [0.325.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.324.0...v0.325.0) (2026-12-16)
+
+
+### Features
+
+* **mcp:** mark manual guests as fund covered ([#2824](https://github.com/ProteinDeficientsAnonymous/pda/issues/2824)) ([8ecd85f](https://github.com/ProteinDeficientsAnonymous/pda/commit/8ecd85f27a11c876f06cf027e2746db1a8a191e3))
+
 # [0.324.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.323.0...v0.324.0) (2026-12-16)
 
 
