@@ -191,6 +191,10 @@ class HostRSVPPaymentIn(BaseModel):
     paid_confirmed: bool
 
 
+class HostRSVPFundCoveredIn(BaseModel):
+    covered: bool
+
+
 MAX_BULK_PAYMENT_VERIFY = 500
 
 

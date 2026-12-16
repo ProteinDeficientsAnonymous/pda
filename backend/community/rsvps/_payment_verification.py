@@ -43,6 +43,8 @@ _VERIFICATION_FIELDS = [
     "paid_confirmed_at",
     "payment_verified_at",
     "payment_verified_by",
+    "fund_covered_at",
+    "fund_covered_by",
     "updated_at",
 ]
 
@@ -76,6 +78,8 @@ def _set_payment_verification(
             rsvp.paid_confirmed_at = None
         rsvp.payment_verified_at = None
         rsvp.payment_verified_by = None
+        rsvp.fund_covered_at = None
+        rsvp.fund_covered_by = None
     return change
 
 
@@ -84,6 +88,26 @@ def apply_payment_verification(
 ) -> PaymentVerificationChange:
     """Set or clear the host-verified mark on a caller-locked rsvp; clearing keeps a guest's own attestation."""
     change = _set_payment_verification(rsvp, verified=verified, actor=actor, now=timezone.now())
+    rsvp.save(update_fields=_VERIFICATION_FIELDS)
+    return change
+
+
+def apply_fund_cover(rsvp: EventRSVP, *, covered: bool, actor: User) -> PaymentVerificationChange:
+    """Mark a caller-locked rsvp covered by the fund (which also host-verifies it) or clear only the fund mark."""
+    now = timezone.now()
+    if covered:
+        change = _set_payment_verification(rsvp, verified=True, actor=actor, now=now)
+        rsvp.fund_covered_at = rsvp.fund_covered_at or now
+        rsvp.fund_covered_by = rsvp.fund_covered_by or actor
+    else:
+        change = PaymentVerificationChange(
+            user_id=str(rsvp.user_id),
+            was_paid=rsvp.paid_confirmed_at is not None,
+            was_verified=rsvp.payment_verified_at is not None,
+            verified=rsvp.payment_verified_at is not None,
+        )
+        rsvp.fund_covered_at = None
+        rsvp.fund_covered_by = None
     rsvp.save(update_fields=_VERIFICATION_FIELDS)
     return change
 

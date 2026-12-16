@@ -6,6 +6,7 @@ from community.events.helpers import can_edit_event
 from community.validation import Code, ValidationException, raise_validation
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
+from users.permissions import PermissionKey
 
 from mcp_gateway.cashapp_review import visible_event
 from mcp_gateway.view_calls import validation_tool_error
@@ -18,6 +19,10 @@ class ManualVerification(BaseModel):
         max_length=200,
         description="where the host saw the payment, e.g. cash app screenshot, handle, date",
     )
+    fund_covered: bool = Field(
+        default=False,
+        description="the financial barriers fund covered this guest; needs manage_users",
+    )
 
 
 def manual_rows(
@@ -27,6 +32,10 @@ def manual_rows(
         event = visible_event(user, event_ref)
         if not can_edit_event(user, event):
             raise_validation(Code.Perm.DENIED, status_code=403, action="verify_guests_by_hand")
+        if any(e.fund_covered for e in entries) and not user.has_permission(
+            PermissionKey.MANAGE_USERS
+        ):
+            raise_validation(Code.Perm.DENIED, status_code=403, action="fund_covered")
         guests, verified = load_guests_and_verified(event)
     except ValidationException as exc:
         raise validation_tool_error(exc) from exc
@@ -44,6 +53,7 @@ def manual_rows(
             "said_paid": by_id[str(e.user_id)].said_paid,
             "reference": e.reference,
             "already_verified": str(e.user_id) in verified,
+            "fund_covered": e.fund_covered,
         }
         for e in entries
     ]

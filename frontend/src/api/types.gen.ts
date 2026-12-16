@@ -1490,6 +1490,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/community/events/{event_id}/rsvps/{user_id}/fund-covered/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Set Guest Fund Covered
+         * @description Mark a guest as covered by the financial barriers fund; they read as plain payment verified.
+         */
+        patch: operations["community_rsvps_host_set_guest_fund_covered"];
+        trace?: never;
+    };
     "/api/community/events/{event_id}/rsvps/{user_id}/payment/": {
         parameters: {
             query?: never;
@@ -5401,6 +5421,11 @@ export interface components {
              * Format: date
              */
             submitted_on: string;
+        };
+        /** HostRSVPFundCoveredIn */
+        HostRSVPFundCoveredIn: {
+            /** Covered */
+            covered: boolean;
         };
         /** HostRSVPIn */
         HostRSVPIn: {
@@ -12059,6 +12084,60 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_rsvps_host_set_guest_fund_covered: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HostRSVPFundCoveredIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
                 };
             };
             /** @description Forbidden */

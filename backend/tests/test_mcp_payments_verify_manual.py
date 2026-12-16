@@ -110,3 +110,28 @@ def test_unknown_event_is_404(importer):
         manual=[{"user_id": str(uuid.uuid4()), "reference": "x"}],
     )
     assert "404" in error
+
+
+def _fund_args(event, guest, **extra):
+    entry = {"user_id": str(guest.pk), "reference": "fund", "fund_covered": True}
+    return {"event": str(event.pk), "manual": [entry], **extra}
+
+
+def test_fund_covered_verifies_and_marks_the_guest(test_user):
+    admin = make_user(PermissionKey.IMPORT_PAYMENTS, PermissionKey.MANAGE_USERS)
+    event = make_event(test_user, co_host=admin)
+    anva = add_guest(event, "Anva Kondakciu")
+    token = run_tool(admin, "verify_cashapp_payments", **_fund_args(event, anva))["confirm_token"]
+
+    run_tool(admin, "verify_cashapp_payments", **_fund_args(event, anva, confirm_token=token))
+
+    rsvp = EventRSVP.objects.get(event=event, user=anva)
+    assert rsvp.payment_verified_at is not None
+    assert rsvp.fund_covered_at is not None
+
+
+def test_fund_covered_needs_manage_users(importer, event):
+    anva = add_guest(event, "Anva Kondakciu")
+    error = tool_error(importer, "verify_cashapp_payments", **_fund_args(event, anva))
+    assert "perm" in error.lower()
+    assert not verified_ids(event)

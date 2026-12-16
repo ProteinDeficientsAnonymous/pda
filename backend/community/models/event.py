@@ -284,6 +284,15 @@ class EventRSVP(models.Model):
         on_delete=models.SET_NULL,
         related_name="payment_verified_rsvps",
     )
+    # Never serialized: a fund-covered guest must read as plain payment verified.
+    fund_covered_at = models.DateTimeField(null=True, blank=True)
+    fund_covered_by = models.ForeignKey(
+        "users.User",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="fund_covered_rsvps",
+    )
     # Set on joining the waitlist, cleared on leaving; hosts can renumber via the reorder endpoint.
     waitlist_position = models.PositiveIntegerField(null=True, blank=True)
     # Stamped on create and on any status change (see save()); bulk .update() callers must set it.
