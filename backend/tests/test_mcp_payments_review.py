@@ -141,3 +141,19 @@ def test_review_loads_the_event_and_guest_list_once(
         again = async_to_sync(rerun_review)(importer, loaded)
     assert _rsvp_loads(captured) == 1
     assert again.review == loaded.review
+
+
+def test_review_drafts_messages_for_missing_payments_and_unplaced_payers(
+    importer, event, guests, csv_text
+):
+    drafts = review(importer, event, csv_text)["message_drafts"]
+
+    missing = next(d for d in drafts if d["kind"] == "no_payment_found")
+    assert missing["to"] == "Casey Wu"
+    assert missing["text"].startswith("hi casey!")
+    assert "$15" in missing["text"] and "$pdanyc" in missing["text"]
+    unplaced = next(d for d in drafts if d["kind"] == "paid_not_rsvpd")
+    assert (unplaced["payment_id"], unplaced["to"]) == ("tx3", "Nobody Here")
+    assert "hi nobody!" in unplaced["text"] and str(event.slug) in unplaced["text"]
+    assert all("phone" not in d for d in drafts)
+    assert len(drafts) == 2
