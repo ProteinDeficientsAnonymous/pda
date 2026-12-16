@@ -70,7 +70,7 @@ class LoadedReview:
         }
 
 
-def _visible_event(user: User, event_ref: str) -> Event:
+def visible_event(user: User, event_ref: str) -> Event:
     """The website's event read rules, without serializing the event."""
     event = (
         Event.objects.prefetch_related("co_hosts").filter(parse_event_ref(event_ref).as_q()).first()
@@ -114,13 +114,13 @@ async def _review(user: User, event: Event, csv_text: str) -> LoadedReview:
 
 async def load_review(user: User, event_ref: str, csv_text: str) -> LoadedReview:
     """Resolve the event through the website's read rules, then review the csv against it."""
-    event = await sync_to_async(_visible_event)(user, event_ref)
+    event = await sync_to_async(visible_event)(user, event_ref)
     return await _review(user, event, csv_text)
 
 
 async def load_cached_review(user: User, event_ref: str, review_id: str) -> LoadedReview:
     """Re-run a review on the csv this user cached for this event; refuse once it's gone."""
-    event = await sync_to_async(_visible_event)(user, event_ref)
+    event = await sync_to_async(visible_event)(user, event_ref)
     key = review_cache_key(user.pk, str(event.id), review_id)
     csv_text = await caches["ratelimit"].aget(key)
     if csv_text is None:
