@@ -135,3 +135,25 @@ def test_fund_covered_needs_manage_users(importer, event):
     error = tool_error(importer, "verify_cashapp_payments", **_fund_args(event, anva))
     assert "perm" in error.lower()
     assert not verified_ids(event)
+
+
+def test_fund_only_guest_who_is_already_verified_is_listed_and_marked(test_user):
+    admin = make_user(PermissionKey.IMPORT_PAYMENTS, PermissionKey.MANAGE_USERS)
+    event = make_event(test_user, co_host=admin)
+    anva = add_guest(event, "Anva Kondakciu")
+    token = _preview(admin, event, anva)["confirm_token"]
+    run_tool(admin, "verify_cashapp_payments", **_args(event, anva, confirm_token=token))
+
+    preview = run_tool(admin, "verify_cashapp_payments", **_fund_args(event, anva))
+    assert preview["fund_covered_guests"] == [
+        {"user_id": str(anva.pk), "name": "Anva Kondakciu", "already_verified": True}
+    ]
+    result = run_tool(
+        admin,
+        "verify_cashapp_payments",
+        **_fund_args(event, anva, confirm_token=preview["confirm_token"]),
+    )
+
+    assert result["fund_covered"] == [{"user_id": str(anva.pk), "name": "Anva Kondakciu"}]
+    assert result["event_verified_total"] is None
+    assert EventRSVP.objects.get(event=event, user=anva).fund_covered_at is not None
