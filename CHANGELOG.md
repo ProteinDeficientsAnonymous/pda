@@ -1,3 +1,10 @@
+# [0.324.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.323.0...v0.324.0) (2026-12-16)
+
+
+### Features
+
+* **mcp:** verify guests by hand in verify_cashapp_payments ([#2822](https://github.com/ProteinDeficientsAnonymous/pda/issues/2822)) ([babba32](https://github.com/ProteinDeficientsAnonymous/pda/commit/babba320b1623b5e11218303e2f500764ced6afb))
+
 # [0.323.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.322.3...v0.323.0) (2026-12-15)
 
 
