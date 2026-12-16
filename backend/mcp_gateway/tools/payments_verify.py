@@ -2,6 +2,7 @@ from collections import defaultdict
 from typing import Annotated, Any
 from uuid import UUID
 
+from asgiref.sync import sync_to_async
 from community.cashapp.import_types import MatchConfidence, PaymentProposal
 from community.events.schemas import MAX_BULK_PAYMENT_VERIFY, BulkPaymentVerifyIn
 from community.rsvps.host import verify_guest_payments as verify_guest_payments_view
@@ -18,6 +19,7 @@ from mcp_gateway.cashapp_review import (
     rerun_review,
 )
 from mcp_gateway.confirm import Confirmed, ConfirmToken, issue_confirm_token, use_confirm_token
+from mcp_gateway.manual_verify import ManualVerification, manual_rows
 from mcp_gateway.server import current_user, pda_tool
 from mcp_gateway.tools.events_write import EventRef
 from mcp_gateway.view_calls import call_view
@@ -107,10 +109,6 @@ def _selection(assignments: list[PaymentAssignment], loaded: LoadedReview) -> di
 
 def _to_verify(selection: dict[str, list[str]], loaded: LoadedReview) -> dict[str, list[str]]:
     pending = {uid: pids for uid, pids in selection.items() if uid not in loaded.verified}
-    if not pending:
-        raise ToolError("everyone in these assignments is already verified; nothing to do")
-    if len(pending) > MAX_BULK_PAYMENT_VERIFY:
-        raise ToolError(f"verify at most {MAX_BULK_PAYMENT_VERIFY} guests at a time")
     return pending
 
 
@@ -136,28 +134,21 @@ def _preview(
     }
 
 
-def _bound(
-    user_pk: Any, loaded: LoadedReview, selection: dict[str, list[str]], pending: dict
-) -> Confirmed:
-    # Only the selected guests' verified state matters; unrelated verifications don't stale it.
-    selected_verified = sorted(uid for uid in selection if uid in loaded.verified)
-    state = [loaded.review_id, selected_verified]
-    return Confirmed(
-        user_pk, target_id=loaded.event_id, action="verify_payments", changes=pending, state=state
-    )
-
-
 def _just_verified(after: LoadedReview, user_id: str) -> dict[str, Any]:
     person = after.person(user_id)
     del person["already_verified"]
     return person
 
 
-async def _apply(user: Any, loaded: LoadedReview, pending: dict[str, list[str]]) -> dict[str, Any]:
-    payload = BulkPaymentVerifyIn(user_ids=[UUID(uid) for uid in pending])
+async def _apply(
+    user: Any, event_id: str, user_ids: list[str], loaded: LoadedReview | None
+) -> dict[str, Any]:
+    payload = BulkPaymentVerifyIn(user_ids=[UUID(uid) for uid in user_ids])
     result = await call_view(
-        verify_guest_payments_view, user, event_id=UUID(loaded.event_id), payload=payload
+        verify_guest_payments_view, user, event_id=UUID(event_id), payload=payload
     )
+    if loaded is None:
+        return {"event_id": event_id, **result}
     after = await rerun_review(user, loaded)
     grouped = proposals_by_confidence(after)
     return {
@@ -176,7 +167,9 @@ async def _apply(user: Any, loaded: LoadedReview, pending: dict[str, list[str]])
         "mark guests' payments host-verified, after review_cashapp_payments. send the event, the "
         "review_id, and assignments: each confident or unsure payment_id the user approved with "
         "the user_ids it pays for, picked from that payment's guests or candidates (plus-ones "
-        "count toward what a payment covers). unplaced payments, amount mismatch leads and "
+        "count toward what a payment covers). for a guest whose payment the host saw but isn't in the "
+        "csv, pass manual (user_id plus a reference like 'cash app screenshot, sun dec 13'), alone "
+        "or with assignments, only for guests the user named. unplaced payments, amount mismatch leads and "
         "unreadable rows can't be applied: a host verifies those guests by hand in the app. the "
         "first call saves nothing and returns to_verify (each guest with the payment covering "
         "them) and a confirm_token: show that list, get an explicit yes, then call again with the "
@@ -185,16 +178,62 @@ async def _apply(user: Any, loaded: LoadedReview, pending: dict[str, list[str]])
 )
 async def verify_cashapp_payments(
     event: EventRef,
-    review_id: ReviewId,
-    assignments: Annotated[list[PaymentAssignment], Field(min_length=1, max_length=500)],
+    review_id: ReviewId | None = None,
+    assignments: Annotated[list[PaymentAssignment] | None, Field(max_length=500)] = None,
+    manual: Annotated[
+        list[ManualVerification] | None,
+        Field(
+            max_length=50,
+            description=(
+                "guests whose payment the host saw but isn't in the csv (another name, or after "
+                "the export): each user_id with a short reference. only guests the user named"
+            ),
+        ),
+    ] = None,
     confirm_token: ConfirmToken = None,
 ) -> dict[str, Any]:
     user = await current_user()
-    loaded = await load_cached_review(user, event, review_id)
-    selection = _selection(assignments, loaded)
-    pending = _to_verify(selection, loaded)
-    bound = _bound(user.pk, loaded, selection, pending)
+    if not assignments and not manual:
+        raise ToolError("send assignments from a review, manual guests, or both")
+    if assignments and not review_id:
+        raise ToolError("assignments need the review_id from review_cashapp_payments")
+    loaded = await load_cached_review(user, event, review_id) if assignments and review_id else None
+    selection = _selection(assignments, loaded) if assignments and loaded else {}
+    pending = _to_verify(selection, loaded) if loaded else {}
+    event_id, rows = await sync_to_async(manual_rows)(user, event, manual) if manual else ("", [])
+    event_id = loaded.event_id if loaded else event_id
+    clash = set(selection) & {r["user_id"] for r in rows}
+    if clash:
+        raise ToolError("list each guest once, either under a payment or in manual")
+    by_hand = [r for r in rows if not r["already_verified"]]
+    total = len(pending) + len(by_hand)
+    if not total:
+        raise ToolError("everyone listed is already verified; nothing to do")
+    if total > MAX_BULK_PAYMENT_VERIFY:
+        raise ToolError(f"verify at most {MAX_BULK_PAYMENT_VERIFY} guests at a time")
+    bound = Confirmed(
+        user.pk,
+        target_id=event_id,
+        action="verify_payments",
+        changes={"payments": pending, "manual": [(r["user_id"], r["reference"]) for r in by_hand]},
+        state=[
+            loaded.review_id if loaded else None,
+            sorted(uid for uid in selection if loaded and uid in loaded.verified),
+            sorted(r["user_id"] for r in rows if r["already_verified"]),
+        ],
+    )
     if confirm_token is None:
-        return _preview(loaded, selection, pending, issue_confirm_token(bound))
+        token = issue_confirm_token(bound)
+        preview = (
+            _preview(loaded, selection, pending, token)
+            if loaded
+            else {
+                "event_id": event_id,
+                "to_verify": [],
+                "already_verified": [],
+                "confirm_token": token,
+            }
+        )
+        return {**preview, **({"manual_to_verify": by_hand} if by_hand else {})}
     await use_confirm_token(confirm_token, bound)
-    return await _apply(user, loaded, pending)
+    return await _apply(user, event_id, [*pending, *(r["user_id"] for r in by_hand)], loaded)
