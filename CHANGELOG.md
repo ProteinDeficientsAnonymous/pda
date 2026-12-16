@@ -1,3 +1,10 @@
+## [0.326.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.326.0...v0.326.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **mcp:** list fund-covered guests in the verify output ([#2825](https://github.com/ProteinDeficientsAnonymous/pda/issues/2825)) ([0133d13](https://github.com/ProteinDeficientsAnonymous/pda/commit/0133d13a9191135a5505061703736e54d453ddee))
+
 # [0.326.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.325.0...v0.326.0) (2026-12-16)
 
 
