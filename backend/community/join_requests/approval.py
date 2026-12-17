@@ -139,7 +139,9 @@ def promote_tentative_member(user, join_request, by: User) -> None:
     grant_membership(user)
 
 
-_DEFAULT_MEMBER_PROMOTION_EMAIL = "you now have full member access."
+_DEFAULT_MEMBER_PROMOTION_EMAIL = (
+    "you now have full member access.\n\njoin the whatsapp here: ${WHATSAPP_LINK}"
+)
 
 
 def send_join_approval(*, to: str, display_name: str, first_name: str) -> None:
