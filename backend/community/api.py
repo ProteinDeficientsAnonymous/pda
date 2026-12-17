@@ -13,6 +13,7 @@ from community.content.docs import router as docs_router
 from community.content.documents import router as docs_documents_router
 from community.content.guidelines import router as guidelines_router
 from community.content.home import router as home_router
+from community.content.in_person_policy import router as in_person_policy_router
 from community.content.pages import router as pages_router
 from community.dev_tools.api import router as dev_tools_router
 from community.event_feedback.host import router as event_feedback_host_router
@@ -83,6 +84,7 @@ from community.surveys.responses import router as surveys_responses_router
 
 router = Router()
 router.add_router("", guidelines_router)
+router.add_router("", in_person_policy_router)
 router.add_router("", home_router)
 router.add_router("", pages_router)
 router.add_router("", reserve_read_router)

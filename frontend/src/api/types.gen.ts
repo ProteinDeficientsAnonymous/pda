@@ -1740,6 +1740,24 @@ export interface paths {
         patch: operations["community_content_home_update_home"];
         trace?: never;
     };
+    "/api/community/in-person-policy/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get In Person Policy */
+        get: operations["community_content_in_person_policy_get_in_person_policy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update In Person Policy */
+        patch: operations["community_content_in_person_policy_update_in_person_policy"];
+        trace?: never;
+    };
     "/api/community/join-form/": {
         parameters: {
             query?: never;
@@ -3502,7 +3520,7 @@ export interface components {
          * AuditTargetType
          * @enum {string}
          */
-        AuditTargetType: "club" | "doc_folder" | "document" | "editable_page" | "event" | "event_poll" | "event_tag" | "faq" | "feature_flag" | "guidelines" | "homepage" | "join_form_question" | "join_request" | "mcp_connection" | "member_email_blast" | "member_promotion_email" | "member_promotion_message" | "member_restored_email" | "rejection_email" | "reserve_entry" | "role" | "slot_assignment" | "speech_template" | "suggestion_question" | "survey" | "survey_question" | "tentative_approval_message" | "user" | "welcome_template" | "whatsapp_group_number" | "whatsapp_link";
+        AuditTargetType: "club" | "doc_folder" | "document" | "editable_page" | "event" | "event_poll" | "event_tag" | "faq" | "feature_flag" | "guidelines" | "homepage" | "in_person_policy" | "join_form_question" | "join_request" | "mcp_connection" | "member_email_blast" | "member_promotion_email" | "member_promotion_message" | "member_restored_email" | "rejection_email" | "reserve_entry" | "role" | "slot_assignment" | "speech_template" | "suggestion_question" | "survey" | "survey_question" | "tentative_approval_message" | "user" | "welcome_template" | "whatsapp_group_number" | "whatsapp_link";
         /** AvailabilityIn */
         AvailabilityIn: {
             biannual_interest: components["schemas"]["BiannualInterest"];
@@ -12830,6 +12848,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HomePageOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_content_in_person_policy_get_in_person_policy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuidelinesOut"];
+                };
+            };
+        };
+    };
+    community_content_in_person_policy_update_in_person_policy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuidelinesPatchIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuidelinesOut"];
                 };
             };
             /** @description Forbidden */

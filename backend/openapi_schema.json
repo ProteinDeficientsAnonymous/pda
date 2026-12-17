@@ -771,6 +771,7 @@
           "feature_flag",
           "guidelines",
           "homepage",
+          "in_person_policy",
           "join_form_question",
           "join_request",
           "mcp_connection",
@@ -18299,6 +18300,73 @@
           }
         ],
         "summary": "Update Home",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/in-person-policy/": {
+      "get": {
+        "operationId": "community_content_in_person_policy_get_in_person_policy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuidelinesOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get In Person Policy",
+        "tags": [
+          "community"
+        ]
+      },
+      "patch": {
+        "operationId": "community_content_in_person_policy_update_in_person_policy",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuidelinesPatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuidelinesOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Update In Person Policy",
         "tags": [
           "community"
         ]

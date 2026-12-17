@@ -29,6 +29,7 @@ _STATIC_PAGES = {
     "donate": ("donate · pda", "support pda"),
     "faq": ("faq · pda", "frequently asked questions"),
     "sms-policy": ("sms policy · pda", "how pda uses text messaging"),
+    "in-person-policy": ("in-person policy · pda", "what we ask of members"),
     "guidelines": ("community guidelines · pda", "how we show up for each other"),
 }
 

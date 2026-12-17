@@ -67,7 +67,7 @@ Granted through roles; only members can hold roles. The admin role has every per
 | `approve_join_requests` | vet join requests: tentative, approve, reject, un-reject |
 | `manage_events` | edit any event, see every guest list and questionnaire response, comment anywhere |
 | `tag_official_event` / `tag_club_event` | create or retag official / club events |
-| `edit_guidelines`, `edit_faq`, `edit_homepage`, `edit_join_questions`, `edit_speech_template` | edit that content |
+| `edit_guidelines`, `edit_faq`, `edit_in_person_policy`, `edit_homepage`, `edit_join_questions`, `edit_speech_template` | edit that content |
 | `manage_surveys` | create and edit surveys |
 | `manage_suggestions` | read the suggestion box inbox, add and close box questions, publish recaps |
 | `manage_event_planning` | set up planning years and slots, see the planning grid, propose and withdraw planners; includes `view_event_planning` |
