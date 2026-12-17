@@ -8,7 +8,7 @@ import { ContentContainer, ContentError, ContentLoading } from './ContentContain
 export default function InPersonPolicyScreen() {
   const { data, isPending, isError } = useInPersonPolicy();
   const user = useAuthStore((s) => s.user);
-  const canEdit = hasPermission(user, Permission.EditInPersonPolicy);
+  const canEdit = hasPermission(user, Permission.EditGuidelines);
   const update = useUpdateInPersonPolicy();
 
   if (isPending) return <ContentLoading />;

@@ -21,7 +21,6 @@ const PERMISSION_LABELS: Record<string, string> = {
   [Permission.ManageEvents]: 'manage events',
   [Permission.EditGuidelines]: 'edit guidelines',
   [Permission.EditFaq]: 'edit faq',
-  [Permission.EditInPersonPolicy]: 'edit in-person policy',
   [Permission.EditHomepage]: 'edit homepage',
   [Permission.EditJoinQuestions]: 'edit join questions',
   [Permission.EditSpeechTemplate]: 'edit event speech template',

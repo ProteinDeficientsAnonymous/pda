@@ -51,7 +51,7 @@ describe('InPersonPolicyScreen', () => {
     expect(screen.getByText('loading…')).toBeInTheDocument();
   });
 
-  it('hides edit button for member without edit_in_person_policy permission', () => {
+  it('hides edit button for member without edit_guidelines permission', () => {
     const memberUser = {
       ...baseUser,
       roles: [{ id: 'role-1', name: 'member', isDefault: true, permissions: [] }],
@@ -68,7 +68,7 @@ describe('InPersonPolicyScreen', () => {
     expect(screen.queryByRole('button', { name: /edit/i })).not.toBeInTheDocument();
   });
 
-  it('shows edit button for user with edit_in_person_policy permission', () => {
+  it('shows edit button for user with edit_guidelines permission', () => {
     const editorUser = {
       ...baseUser,
       roles: [
@@ -76,7 +76,7 @@ describe('InPersonPolicyScreen', () => {
           id: 'role-1',
           name: 'policy-editor',
           isDefault: true,
-          permissions: ['edit_in_person_policy'],
+          permissions: ['edit_guidelines'],
         },
       ],
     };
