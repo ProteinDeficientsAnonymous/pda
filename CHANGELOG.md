@@ -1,3 +1,11 @@
+# [0.329.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.328.0...v0.329.0) (2026-12-17)
+
+
+### Features
+
+* **content:** in-person policy page (3/3) ([#2832](https://github.com/ProteinDeficientsAnonymous/pda/issues/2832)) ([1b7b264](https://github.com/ProteinDeficientsAnonymous/pda/commit/1b7b26448a2a6aab881b25002e9b71bfbba2684d))
+* **content:** seed in-person policy copy (2/3) ([#2831](https://github.com/ProteinDeficientsAnonymous/pda/issues/2831)) ([496137e](https://github.com/ProteinDeficientsAnonymous/pda/commit/496137e38c2f74a03f8ca3b444c1f7f66fe70f57))
+
 # [0.328.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.327.0...v0.328.0) (2026-12-17)
 
 
