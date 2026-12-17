@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 
-import type { ConsentTypeValue } from '@/models/consent';
+import type { ConsentScreenEventValue, ConsentTypeValue } from '@/models/consent';
 import type { EventTypeValue } from '@/models/event';
 import { normalizePermissions } from '@/models/permissions';
 import type { Birthday, Role, User, Veganniversary } from '@/models/user';
@@ -251,6 +251,13 @@ export async function completeOnboarding(payload: {
     consent_types: payload.consentTypes ?? [],
   });
   return mapUser(data);
+}
+
+export async function recordConsentScreenEvent(
+  event: ConsentScreenEventValue,
+  consentTypes: ConsentTypeValue[],
+): Promise<void> {
+  await apiClient.post('/api/auth/consent-events/', { event, consent_types: consentTypes });
 }
 
 export async function acceptConsents(consentTypes: ConsentTypeValue[]): Promise<User> {

@@ -6,6 +6,9 @@ export const ConsentType = {
   ContactPrivacy: 'contact_privacy',
   AttendancePolicy: 'attendance_policy',
 } as const;
+export const ConsentScreenEvent = { Viewed: 'viewed', Declined: 'declined' } as const;
+export type ConsentScreenEventValue = (typeof ConsentScreenEvent)[keyof typeof ConsentScreenEvent];
+
 export type ConsentTypeValue = (typeof ConsentType)[keyof typeof ConsentType];
 
 export interface ConsentDescriptor {

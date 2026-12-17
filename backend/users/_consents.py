@@ -11,6 +11,11 @@ class ConsentType(models.TextChoices):
     ATTENDANCE_POLICY = "attendance_policy", "Attendance policy"
 
 
+class ConsentScreenEvent(models.TextChoices):
+    VIEWED = "viewed", "Viewed"
+    DECLINED = "declined", "Declined"
+
+
 CONSENT_FIELDS: dict[ConsentType, str] = {
     ConsentType.GUIDELINES: "guidelines_consent_at",
     ConsentType.SMS: "sms_consent_at",

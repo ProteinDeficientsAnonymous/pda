@@ -7,7 +7,7 @@ from community.validation import Code, raise_validation
 from config.media_proxy import media_path
 from pydantic import BaseModel, BeforeValidator, EmailStr, Field, field_validator, model_validator
 
-from users._consents import ConsentType
+from users._consents import ConsentScreenEvent, ConsentType
 from users.models import MembershipStatus, User
 from users.permissions import PermissionKey
 
@@ -371,6 +371,11 @@ class ErrorOut(BaseModel):
 
 
 class AcceptConsentsIn(BaseModel):
+    consent_types: list[ConsentType] = Field(default_factory=list)
+
+
+class ConsentScreenEventIn(BaseModel):
+    event: ConsentScreenEvent
     consent_types: list[ConsentType] = Field(default_factory=list)
 
 

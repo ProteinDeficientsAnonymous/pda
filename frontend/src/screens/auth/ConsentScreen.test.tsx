@@ -4,7 +4,7 @@ import type * as RouterDom from 'react-router-dom';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { updateProfile } from '@/api/auth';
+import { recordConsentScreenEvent, updateProfile } from '@/api/auth';
 import { useAuthStore } from '@/auth/store';
 
 import ConsentScreen from './ConsentScreen';
@@ -22,6 +22,7 @@ vi.mock('@/auth/store', () => ({
 vi.mock('@/api/auth', async (importActual) => ({
   ...(await importActual<object>()),
   updateProfile: vi.fn(),
+  recordConsentScreenEvent: vi.fn(),
 }));
 
 vi.mock('@/api/client');
@@ -59,6 +60,7 @@ describe('ConsentScreen', () => {
     acceptConsents.mockReset();
     logout.mockReset();
     vi.mocked(updateProfile).mockReset();
+    vi.mocked(recordConsentScreenEvent).mockReset().mockResolvedValue(undefined);
     navigate.mockReset();
     mockStore();
   });
@@ -169,6 +171,50 @@ describe('ConsentScreen', () => {
     await userEvent.click(screen.getByRole('checkbox'));
     await userEvent.click(screen.getByRole('button', { name: /continue/i }));
     expect(await screen.findByRole('alert')).toBeInTheDocument();
+  });
+
+  it('records that the screen was viewed once, with the consents it asks for', () => {
+    mockStore({ needsSmsConsent: true });
+    const { rerender } = render(
+      <MemoryRouter>
+        <ConsentScreen />
+      </MemoryRouter>,
+    );
+    rerender(
+      <MemoryRouter>
+        <ConsentScreen />
+      </MemoryRouter>,
+    );
+    expect(recordConsentScreenEvent).toHaveBeenCalledExactlyOnceWith('viewed', [
+      'guidelines',
+      'sms',
+    ]);
+  });
+
+  it('records a decline before logging out on "not now"', async () => {
+    logout.mockResolvedValue(undefined);
+    render(
+      <MemoryRouter>
+        <ConsentScreen />
+      </MemoryRouter>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: /not now/i }));
+    expect(recordConsentScreenEvent).toHaveBeenCalledWith('declined', ['guidelines']);
+    expect(vi.mocked(recordConsentScreenEvent).mock.invocationCallOrder[1]).toBeLessThan(
+      logout.mock.invocationCallOrder[0] ?? 0,
+    );
+  });
+
+  it('still logs out when recording the decline fails', async () => {
+    vi.mocked(recordConsentScreenEvent).mockRejectedValue(new Error('offline'));
+    logout.mockResolvedValue(undefined);
+    render(
+      <MemoryRouter>
+        <ConsentScreen />
+      </MemoryRouter>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: /not now/i }));
+    await waitFor(() => expect(logout).toHaveBeenCalledOnce());
   });
 
   it('logs out and returns to the landing page on "not now"', async () => {

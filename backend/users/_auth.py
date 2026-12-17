@@ -17,7 +17,7 @@ from ninja.responses import Status
 from ninja_jwt.exceptions import TokenError
 from ninja_jwt.tokens import RefreshToken
 
-from users._consents import ConsentType, stamp_consents
+from users._consents import ConsentScreenEvent, ConsentType, stamp_consents
 from users._login_blocks import reject_blocked_login
 from users._onboarding_audit import audit_onboarding_failure
 from users._password_validation import validate_password
@@ -38,6 +38,7 @@ from users.schemas import (
     AccessOut,
     BirthdayIn,
     ChangePasswordIn,
+    ConsentScreenEventIn,
     ErrorOut,
     LoginIn,
     LogoutOut,
@@ -368,6 +369,28 @@ def accept_consents(request, payload: AcceptConsentsIn):
         ),
     )
     return Status(200, UserOut.for_self(user))
+
+
+@router.post("/consent-events/", response={204: None}, auth=gated_jwt)
+@rate_limit(key_func=lambda r: str(r.auth.pk), rate="30/h")
+def record_consent_screen_event(request, payload: ConsentScreenEventIn):
+    """Audit that the consent screen was viewed or declined, with the consents it was asking for."""
+    user = request.auth
+    action = {
+        ConsentScreenEvent.VIEWED: "consent_screen_viewed",
+        ConsentScreenEvent.DECLINED: "consent_screen_declined",
+    }[payload.event]
+    audit_log(
+        logging.INFO,
+        action,
+        request,
+        target=AuditTarget(
+            type=AuditTargetType.USER,
+            id=str(user.pk),
+            details={"consent_types": [str(c) for c in payload.consent_types]},
+        ),
+    )
+    return Status(204, None)
 
 
 @router.post("/change-password/", response={200: ErrorOut, 400: ErrorOut}, auth=gated_jwt)
