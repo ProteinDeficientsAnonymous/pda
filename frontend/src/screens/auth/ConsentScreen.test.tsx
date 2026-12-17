@@ -147,13 +147,14 @@ describe('ConsentScreen', () => {
     expect(
       screen.getByText(/i understand that to remain a pda member i have to attend at least/i),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /2 official or club events a year/i })).toHaveAttribute(
-      'href',
-      '/in-person-policy',
-    );
+    expect(
+      screen.getByRole('link', { name: /2 official events or club meetups a year/i }),
+    ).toHaveAttribute('href', '/in-person-policy');
     const continueBtn = screen.getByRole('button', { name: /continue/i });
     expect(continueBtn).toBeDisabled();
-    await userEvent.click(screen.getByRole('checkbox', { name: /official or club events/i }));
+    await userEvent.click(
+      screen.getByRole('checkbox', { name: /official events or club meetups/i }),
+    );
     await userEvent.click(continueBtn);
     expect(acceptConsents).toHaveBeenCalledExactlyOnceWith(['attendance_policy']);
   });

@@ -19,7 +19,7 @@ async function loginAsMember(page: Page, phone: string, password: string) {
     await page.getByRole('checkbox', { name: 'i agree to the sms policy' }).check();
     await page
       .getByRole('checkbox', {
-        name: 'i understand that to remain a pda member i have to attend at least 2 official or club events a year',
+        name: 'i understand that to remain a pda member i have to attend at least 2 official events or club meetups a year',
       })
       .check();
     await page.getByRole('button', { name: 'continue' }).click();

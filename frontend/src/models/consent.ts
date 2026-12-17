@@ -37,7 +37,7 @@ export const CONSENT_REGISTRY: readonly ConsentDescriptor[] = [
     type: ConsentType.AttendancePolicy,
     needsConsent: (u) => u.needsAttendancePolicyConsent,
     before: 'i understand that to remain a pda member i have to attend at least ',
-    linkLabel: `${String(ATTENDANCE_RULE.minEvents)} official or club events a year`,
+    linkLabel: `${String(ATTENDANCE_RULE.minEvents)} official events or club meetups a year`,
     linkTo: '/in-person-policy',
   },
 ];
