@@ -140,7 +140,14 @@ def promote_tentative_member(user, join_request, by: User) -> None:
 
 
 _DEFAULT_MEMBER_PROMOTION_EMAIL = (
-    "you now have full member access.\n\njoin the whatsapp here: ${WHATSAPP_LINK}"
+    "you now have full member access.\n\n"
+    "join the whatsapp here: ${WHATSAPP_LINK}\n\n"
+    "to stay a member, we ask everyone to come to at least 2 official or club events a year. "
+    "our whatsapp community is a great way to stay connected between events, but it's meant to "
+    "supplement the in-person community, not replace it. we're not trying to be the biggest vegan "
+    "group, we want real community within a liberation-focused framework. since members can see "
+    "each other's contact info, it also keeps that network made up of people who are still active "
+    "in it. if getting to an event is a challenge, reach out — we want to work with you."
 )
 
 

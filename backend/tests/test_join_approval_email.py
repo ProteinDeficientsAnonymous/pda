@@ -72,23 +72,6 @@ class TestSendJoinApprovalEmail:
         )
         sender.send.assert_called_once()
 
-    def test_includes_fixed_attendance_rule_and_policy_link(self, settings):
-        settings.FRONTEND_BASE_URL = "https://pda.test"
-        sender = MagicMock()
-        sender.send.return_value = SendResult(success=True)
-
-        send_join_approval_email(
-            sender=sender,
-            to="user@example.com",
-            display_name="Sam",
-            message_body="custom body with no rule",
-            login_url="https://pda.test/login",
-        )
-        kwargs = sender.send.call_args.kwargs
-        for body in (kwargs["text"], kwargs["html"]):
-            assert "at least 2 official or club events a year" in body
-            assert "https://pda.test/in-person-policy" in body
-
 
 @pytest.mark.django_db
 def test_blank_template_falls_back_to_body_with_whatsapp_link():
@@ -100,4 +83,6 @@ def test_blank_template_falls_back_to_body_with_whatsapp_link():
     config.save()
     with patch("community.join_requests.approval.send_join_approval_email") as send:
         send_join_approval(to="user@example.com", display_name="Sam", first_name="Sam")
-    assert "https://chat.whatsapp.com/fallback123" in send.call_args.kwargs["message_body"]
+    body = send.call_args.kwargs["message_body"]
+    assert "https://chat.whatsapp.com/fallback123" in body
+    assert "at least 2 official or club events a year" in body

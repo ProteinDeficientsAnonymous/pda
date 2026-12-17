@@ -238,14 +238,10 @@ def send_join_approval_email(
     recipient already has an account by this point, so this links to the
     normal login page rather than carrying a one-time token.
     """
-    from community.attendance.analytics import COMPLIANCE_MIN_COUNT
-
     context = {
         "display_name": display_name or "",
         "message_body": message_body,
         "login_url": login_url,
-        "min_events": COMPLIANCE_MIN_COUNT,
-        "policy_url": f"{settings.FRONTEND_BASE_URL}/in-person-policy",
     }
     html = render_to_string("emails/join_approval.html", context)
     text = render_to_string("emails/join_approval.txt", context)
