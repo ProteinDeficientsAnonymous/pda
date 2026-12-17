@@ -1,3 +1,10 @@
+# [0.328.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.327.0...v0.328.0) (2026-12-17)
+
+
+### Features
+
+* **content:** in-person policy endpoint and permission (1/3) ([#2830](https://github.com/ProteinDeficientsAnonymous/pda/issues/2830)) ([a0424e2](https://github.com/ProteinDeficientsAnonymous/pda/commit/a0424e2624c866b65ee6d441ac1489a81e8794a2))
+
 # [0.327.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.326.1...v0.327.0) (2026-12-16)
 
 
