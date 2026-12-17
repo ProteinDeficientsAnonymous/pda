@@ -22,6 +22,7 @@ const Consent = lazyWithRetry(() => import('@/screens/auth/ConsentScreen'));
 const MagicLogin = lazyWithRetry(() => import('@/screens/auth/MagicLoginScreen'));
 const Home = lazyWithRetry(() => import('@/screens/public/HomeScreen'));
 const Faq = lazyWithRetry(() => import('@/screens/public/FaqScreen'));
+const InPersonPolicy = lazyWithRetry(() => import('@/screens/public/InPersonPolicyScreen'));
 const Donate = lazyWithRetry(() => import('@/screens/public/DonateScreen'));
 const Install = lazyWithRetry(() => import('@/screens/public/InstallAppScreen'));
 const SmsPolicy = lazyWithRetry(() => import('@/screens/public/SmsPolicyScreen'));
@@ -123,6 +124,7 @@ export const router = createBrowserRouter([
               { path: '/donate', element: el(<Donate />) },
               { path: '/install', element: el(<Install />) },
               { path: '/faq', element: el(<Faq />) },
+              { path: '/in-person-policy', element: el(<InPersonPolicy />) },
               { path: '/sms-policy', element: el(<SmsPolicy />) },
               // Public so join-form applicants can read what they agree to.
               { path: '/guidelines', element: el(<Guidelines />) },
