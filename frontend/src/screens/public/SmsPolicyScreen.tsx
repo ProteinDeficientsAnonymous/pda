@@ -24,8 +24,8 @@ export default function SmsPolicyScreen() {
             everyone in the thread can see each other's phone numbers.
           </li>
           <li>
-            event invitations, confirmations, and updates (e.g. location changes, reminders,
-            cancellations) sent by hosts in those group texts
+            event confirmations, updates (e.g. location changes, cancellations), and reminders sent
+            by hosts in those group texts
           </li>
         </ul>
       </Section>
