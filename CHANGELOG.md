@@ -1,3 +1,10 @@
+# [0.331.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.330.0...v0.331.0) (2026-12-17)
+
+
+### Features
+
+* **consent:** ask members to agree to the 2 events a year rule ([#2829](https://github.com/ProteinDeficientsAnonymous/pda/issues/2829)) ([a097183](https://github.com/ProteinDeficientsAnonymous/pda/commit/a097183be26145e2b774b9c43d73f6395a575258))
+
 # [0.330.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.329.0...v0.330.0) (2026-12-17)
 
 
