@@ -103,10 +103,10 @@ _DOC = {
         _heading("safety and your contact info"),
         _p(
             _text(
-                "members can see each other's phone numbers and emails, so we want everyone in "
-                "that network to be someone the community actually knows and who's still active "
-                "in it. you can hide your phone number and email from other members any time in "
-                "your profile settings."
+                "you choose whether other members can see your phone number and email, and you "
+                "can change that any time in your profile settings. for members who do share, "
+                "we want everyone in that network to be someone the community actually knows "
+                "and who's still active in it."
             )
         ),
     ],
