@@ -1,3 +1,10 @@
+# [0.332.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.331.0...v0.332.0) (2026-12-17)
+
+
+### Features
+
+* **consent:** re-ask for sms consent after the policy update ([#2835](https://github.com/ProteinDeficientsAnonymous/pda/issues/2835)) ([ee467a8](https://github.com/ProteinDeficientsAnonymous/pda/commit/ee467a87360dae061d0f5b1a08c716a2ec74f9d5))
+
 # [0.331.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.330.0...v0.331.0) (2026-12-17)
 
 
