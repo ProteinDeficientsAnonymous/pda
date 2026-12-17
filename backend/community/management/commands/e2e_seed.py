@@ -158,7 +158,7 @@ _RECORD_AT = datetime(2026, 6, 1, 18, 0, tzinfo=UTC)
 _WAITLIST_PHONES = ("+17025550010", "+17025550011", "+17025550012")
 _WAITLIST_AT = datetime(2030, 6, 14, 22, 0, tzinfo=UTC)
 _SCREEN_SLUGS = ("potluck", "hike", "picnic")
-_CONSENT_AT = datetime(2020, 1, 1, tzinfo=UTC)
+_CONSENT_AT = datetime.now(UTC)
 
 
 def month_end(now: datetime, *, months_ago: int = 0) -> datetime:

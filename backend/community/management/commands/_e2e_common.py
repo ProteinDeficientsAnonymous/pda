@@ -9,7 +9,7 @@ from users.roles import Role
 from community.models import Event, EventStatus, EventType, PageVisibility
 
 E2E_PASSWORD = "e2e-test-pass-123"
-_CONSENT_AT = datetime(2020, 1, 1, tzinfo=UTC)
+_CONSENT_AT = datetime.now(UTC)
 
 
 def random_phone() -> str:
