@@ -27,10 +27,6 @@ export default function SmsPolicyScreen() {
             event invitations, confirmations, and updates (e.g. location changes, reminders,
             cancellations) sent by hosts in those group texts
           </li>
-          <li>
-            one-time login links and welcome messages that an admin may text you personally (for
-            password resets or initial onboarding)
-          </li>
         </ul>
       </Section>
 
