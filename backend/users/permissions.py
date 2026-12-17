@@ -9,6 +9,7 @@ class PermissionKey(models.TextChoices):
     MANAGE_EVENTS = "manage_events", "Manage events"
     EDIT_GUIDELINES = "edit_guidelines", "Edit community guidelines"
     EDIT_FAQ = "edit_faq", "Edit FAQ"
+    EDIT_IN_PERSON_POLICY = "edit_in_person_policy", "Edit in-person policy"
     EDIT_HOMEPAGE = "edit_homepage", "Edit homepage"
     EDIT_JOIN_QUESTIONS = "edit_join_questions", "Edit join form questions"
     EDIT_SPEECH_TEMPLATE = "edit_speech_template", "Edit event speech template"

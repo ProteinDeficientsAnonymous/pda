@@ -21,6 +21,7 @@ Source of truth: `frontend/src/router/routes.tsx`. All lazy-loaded screens sit u
 | `/donate` | Donate |
 | `/install` | Install / PWA |
 | `/faq` | FAQ |
+| `/in-person-policy` | In-person attendance policy (public, editable with `edit_in_person_policy`) |
 
 ## Auth-only (no `AppShell` chrome grouping — still top-level routes)
 
