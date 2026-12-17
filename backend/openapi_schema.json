@@ -1789,7 +1789,8 @@
         "enum": [
           "guidelines",
           "sms",
-          "contact_privacy"
+          "contact_privacy",
+          "attendance_policy"
         ],
         "title": "ConsentType",
         "type": "string"
@@ -10113,6 +10114,11 @@
           "monthly_digest_opt_out": {
             "default": false,
             "title": "Monthly Digest Opt Out",
+            "type": "boolean"
+          },
+          "needs_attendance_policy_consent": {
+            "default": false,
+            "title": "Needs Attendance Policy Consent",
             "type": "boolean"
           },
           "needs_contact_privacy_consent": {

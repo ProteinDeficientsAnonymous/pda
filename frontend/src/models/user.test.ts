@@ -60,6 +60,10 @@ describe('consentRedirect', () => {
     expect(consentRedirect(makeUser({ needsSmsConsent: true }))).toBe('/consent');
   });
 
+  it('returns /consent when only the attendance policy is pending', () => {
+    expect(consentRedirect(makeUser({ needsAttendancePolicyConsent: true }))).toBe('/consent');
+  });
+
   it('returns /consent when both consents are pending', () => {
     expect(consentRedirect(makeUser({ needsGuidelinesConsent: true, needsSmsConsent: true }))).toBe(
       '/consent',

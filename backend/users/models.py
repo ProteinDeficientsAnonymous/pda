@@ -157,6 +157,7 @@ class User(AbstractUser):
     guidelines_consent_at = models.DateTimeField(null=True, blank=True)
     sms_consent_at = models.DateTimeField(null=True, blank=True)
     contact_privacy_consent_at = models.DateTimeField(null=True, blank=True)
+    attendance_policy_consent_at = models.DateTimeField(null=True, blank=True)
     calendar_token = models.CharField(max_length=64, blank=True, default="", db_index=True)
     bio = models.CharField(max_length=500, blank=True, default="")
     pronouns = models.CharField(max_length=100, blank=True, default="")

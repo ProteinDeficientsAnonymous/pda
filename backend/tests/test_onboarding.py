@@ -188,6 +188,32 @@ class TestSmsConsentSerialized:
 
 
 @pytest.mark.django_db
+class TestAttendancePolicyConsentSerialized:
+    def test_me_reports_needs_attendance_policy_consent_when_null(
+        self, api_client, needs_onboarding_user
+    ):
+        needs_onboarding_user.attendance_policy_consent_at = None
+        needs_onboarding_user.save(update_fields=["attendance_policy_consent_at"])
+        resp = api_client.get("/api/auth/me/", **auth_headers_for(needs_onboarding_user))
+        assert resp.status_code == 200, resp.content
+        assert resp.json()["needs_attendance_policy_consent"] is True
+
+    def test_accept_consents_stamps_it(self, api_client, needs_onboarding_user):
+        needs_onboarding_user.attendance_policy_consent_at = None
+        needs_onboarding_user.save(update_fields=["attendance_policy_consent_at"])
+        resp = api_client.post(
+            "/api/auth/accept-consents/",
+            {"consent_types": ["attendance_policy"]},
+            content_type="application/json",
+            **auth_headers_for(needs_onboarding_user),
+        )
+        assert resp.status_code == 200, resp.content
+        assert resp.json()["needs_attendance_policy_consent"] is False
+        needs_onboarding_user.refresh_from_db()
+        assert needs_onboarding_user.attendance_policy_consent_at is not None
+
+
+@pytest.mark.django_db
 class TestOnboardingConsent:
     def test_accept_flags_stamp_both_consents(
         self, api_client, needs_onboarding_user, needs_onboarding_auth_headers

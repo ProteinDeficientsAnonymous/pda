@@ -33,17 +33,24 @@ describe('ConsentScreen', () => {
   function mockStore({
     needsGuidelinesConsent = true,
     needsSmsConsent = false,
+    needsAttendancePolicyConsent = false,
     needsContactPrivacyConsent = false,
   }: {
     needsGuidelinesConsent?: boolean;
     needsSmsConsent?: boolean;
+    needsAttendancePolicyConsent?: boolean;
     needsContactPrivacyConsent?: boolean;
   } = {}) {
     vi.mocked(useAuthStore).mockImplementation((selector) =>
       selector({
         acceptConsents,
         logout,
-        user: { needsGuidelinesConsent, needsSmsConsent, needsContactPrivacyConsent },
+        user: {
+          needsGuidelinesConsent,
+          needsSmsConsent,
+          needsAttendancePolicyConsent,
+          needsContactPrivacyConsent,
+        },
       } as never),
     );
   }
@@ -127,6 +134,28 @@ describe('ConsentScreen', () => {
     await userEvent.click(screen.getByRole('button', { name: /continue/i }));
     expect(acceptConsents).toHaveBeenCalledExactlyOnceWith(['guidelines', 'sms']);
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/calendar', { replace: true }));
+  });
+
+  it('shows the attendance checkbox linking to the in-person policy and submits it', async () => {
+    acceptConsents.mockResolvedValue(undefined);
+    mockStore({ needsGuidelinesConsent: false, needsAttendancePolicyConsent: true });
+    render(
+      <MemoryRouter>
+        <ConsentScreen />
+      </MemoryRouter>,
+    );
+    expect(
+      screen.getByText(/i understand that to remain a pda member i have to attend at least/i),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /2 official or club events a year/i })).toHaveAttribute(
+      'href',
+      '/in-person-policy',
+    );
+    const continueBtn = screen.getByRole('button', { name: /continue/i });
+    expect(continueBtn).toBeDisabled();
+    await userEvent.click(screen.getByRole('checkbox', { name: /official or club events/i }));
+    await userEvent.click(continueBtn);
+    expect(acceptConsents).toHaveBeenCalledExactlyOnceWith(['attendance_policy']);
   });
 
   it('shows a server error on failure', async () => {

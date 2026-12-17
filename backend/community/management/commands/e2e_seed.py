@@ -175,11 +175,13 @@ def _screen_user(**fields) -> User:
     user.guidelines_consent_at = _CONSENT_AT
     user.sms_consent_at = _CONSENT_AT
     user.contact_privacy_consent_at = _CONSENT_AT
+    user.attendance_policy_consent_at = _CONSENT_AT
     user.save(
         update_fields=[
             "guidelines_consent_at",
             "sms_consent_at",
             "contact_privacy_consent_at",
+            "attendance_policy_consent_at",
         ]
     )
     return user

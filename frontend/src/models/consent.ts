@@ -1,9 +1,10 @@
-import type { User } from './user';
+import { ATTENDANCE_RULE, type User } from './user';
 
 export const ConsentType = {
   Guidelines: 'guidelines',
   Sms: 'sms',
   ContactPrivacy: 'contact_privacy',
+  AttendancePolicy: 'attendance_policy',
 } as const;
 export type ConsentTypeValue = (typeof ConsentType)[keyof typeof ConsentType];
 
@@ -31,6 +32,13 @@ export const CONSENT_REGISTRY: readonly ConsentDescriptor[] = [
     before: 'i agree to the ',
     linkLabel: 'sms policy',
     linkTo: '/sms-policy',
+  },
+  {
+    type: ConsentType.AttendancePolicy,
+    needsConsent: (u) => u.needsAttendancePolicyConsent,
+    before: 'i understand that to remain a pda member i have to attend at least ',
+    linkLabel: `${ATTENDANCE_RULE.minEvents} official or club events a year`,
+    linkTo: '/in-person-policy',
   },
 ];
 
