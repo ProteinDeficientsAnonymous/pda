@@ -328,11 +328,24 @@ SEED_HOME_PAGE = {
 }
 
 SEED_GUIDELINES = {
-    "content_html": "<p>This is seed text for the guidelines page.</p>",
+    "content_html": (
+        "<p>This is seed text for the guidelines page.</p>"
+        "<h2>attending events</h2>"
+        "<p>i agree to come to at least 2 official or club events a year. this keeps our community "
+        "connected and our member network made up of people who are still active. see the "
+        '<a href="/in-person-policy">in-person policy</a>.</p>'
+    ),
 }
 
 SEED_FAQ = {
-    "content_html": "<p>This is seed text for the FAQ page.</p>",
+    "content_html": (
+        "<p>This is seed text for the FAQ page.</p>"
+        "<h2>do i have to come to events?</h2>"
+        "<p>yes — we ask every member to come to at least 2 official or club events a year. it keeps "
+        "the community connected, and it keeps our member network (members can see each other's phone "
+        "numbers and emails unless they hide them) made up of people who are still active. details are "
+        'in the <a href="/in-person-policy">in-person policy</a>.</p>'
+    ),
 }
 
 SEED_JOIN_REQUESTS = [
