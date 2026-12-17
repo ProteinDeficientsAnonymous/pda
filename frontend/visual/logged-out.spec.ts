@@ -6,6 +6,7 @@ import { prepare, screen, shootAll } from './session';
 const loggedOutScreens = [
   screen('home', '/', { readyUrl: '/api/community/home/' }),
   screen('faq', '/faq', { heading: 'faq' }),
+  screen('in-person-policy', '/in-person-policy', { heading: 'in-person policy' }),
   screen('donate', '/donate', { heading: 'donate' }),
   screen('guidelines', '/guidelines', { heading: 'community guidelines' }),
   screen('install', '/install', { heading: 'install the app' }),
