@@ -32,6 +32,7 @@ from users.models import SIGN_IN_STATUSES, MembershipStatus, User
 #   - POST /complete-onboarding/ — the only way to set a password / clear the flags
 #   - POST /change-password/   — alternate password-set path (also clears the flag)
 #   - POST /accept-consents/   — the only way to clear needs_guidelines_consent
+#   - POST /consent-events/    — audit the consent screen being viewed or declined
 # /refresh/ and /logout/ are auth=None, so they bypass this gate already.
 _PENDING_ALLOWLIST = frozenset(
     {
@@ -39,6 +40,7 @@ _PENDING_ALLOWLIST = frozenset(
         "/api/auth/complete-onboarding/",
         "/api/auth/change-password/",
         "/api/auth/accept-consents/",
+        "/api/auth/consent-events/",
     }
 )
 

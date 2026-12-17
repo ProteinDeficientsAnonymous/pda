@@ -75,6 +75,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/consent-events/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Consent Screen Event
+         * @description Audit that the consent screen was viewed or declined, with the consents it was asking for.
+         */
+        post: operations["users__auth_record_consent_screen_event"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/login/": {
         parameters: {
             query?: never;
@@ -3918,6 +3938,17 @@ export interface components {
             last_used_at: string | null;
         };
         /**
+         * ConsentScreenEvent
+         * @enum {string}
+         */
+        ConsentScreenEvent: "viewed" | "declined";
+        /** ConsentScreenEventIn */
+        ConsentScreenEventIn: {
+            /** Consent Types */
+            consent_types?: components["schemas"]["ConsentType"][];
+            event: components["schemas"]["ConsentScreenEvent"];
+        };
+        /**
          * ConsentType
          * @enum {string}
          */
@@ -7759,6 +7790,28 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
+            };
+        };
+    };
+    users__auth_record_consent_screen_event: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentScreenEventIn"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

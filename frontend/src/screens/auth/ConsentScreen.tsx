@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { updateProfile } from '@/api/auth';
+import { recordConsentScreenEvent, updateProfile } from '@/api/auth';
 import { useAuthStore } from '@/auth/store';
 import { Button } from '@/components/ui/Button';
-import { ConsentType } from '@/models/consent';
+import { ConsentScreenEvent, ConsentType, type ConsentTypeValue } from '@/models/consent';
 import { extractApiError } from '@/utils/errors';
 
 import { AuthLayout } from './AuthLayout';
@@ -24,6 +24,17 @@ export default function ConsentScreen() {
   const needsContactPrivacyStep = user?.needsContactPrivacyConsent ?? false;
   const [showPhone, setShowPhone] = useState(user?.showPhone ?? true);
   const [showEmail, setShowEmail] = useState(user?.showEmail ?? true);
+
+  const pendingTypes: ConsentTypeValue[] = [
+    ...consents.map((c) => c.type),
+    ...(needsContactPrivacyStep ? [ConsentType.ContactPrivacy] : []),
+  ];
+  const viewedLogged = useRef(false);
+  useEffect(() => {
+    if (viewedLogged.current || !user) return;
+    viewedLogged.current = true;
+    recordConsentScreenEvent(ConsentScreenEvent.Viewed, pendingTypes).catch(() => undefined);
+  });
 
   async function onAccept() {
     if (!allChecked) return;
@@ -48,6 +59,9 @@ export default function ConsentScreen() {
   async function onSkip() {
     // decline: drop the session and return to the landing page logged out
     setSubmitting(true);
+    await recordConsentScreenEvent(ConsentScreenEvent.Declined, pendingTypes).catch(
+      () => undefined,
+    );
     await logout();
     void navigate('/', { replace: true });
   }

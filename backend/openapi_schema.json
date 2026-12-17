@@ -1786,6 +1786,33 @@
         "title": "ConnectedAppOut",
         "type": "object"
       },
+      "ConsentScreenEvent": {
+        "enum": [
+          "viewed",
+          "declined"
+        ],
+        "title": "ConsentScreenEvent",
+        "type": "string"
+      },
+      "ConsentScreenEventIn": {
+        "properties": {
+          "consent_types": {
+            "items": {
+              "$ref": "#/components/schemas/ConsentType"
+            },
+            "title": "Consent Types",
+            "type": "array"
+          },
+          "event": {
+            "$ref": "#/components/schemas/ConsentScreenEvent"
+          }
+        },
+        "required": [
+          "event"
+        ],
+        "title": "ConsentScreenEventIn",
+        "type": "object"
+      },
       "ConsentType": {
         "enum": [
           "guidelines",
@@ -10974,6 +11001,37 @@
           }
         ],
         "summary": "Complete Onboarding",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/consent-events/": {
+      "post": {
+        "description": "Audit that the consent screen was viewed or declined, with the consents it was asking for.",
+        "operationId": "users__auth_record_consent_screen_event",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentScreenEventIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Record Consent Screen Event",
         "tags": [
           "auth"
         ]
