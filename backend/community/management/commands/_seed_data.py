@@ -2,6 +2,10 @@
 
 from dataclasses import dataclass, field
 
+from community.content.in_person_policy_default import (
+    IN_PERSON_POLICY_PM,
+    in_person_policy_html,
+)
 from community.models import JoinRequestStatus
 from community.models.choices import (
     AttendanceStatus,
@@ -333,6 +337,11 @@ SEED_GUIDELINES = {
 
 SEED_FAQ = {
     "content_html": "<p>This is seed text for the FAQ page.</p>",
+}
+
+SEED_IN_PERSON_POLICY = {
+    "content_pm": IN_PERSON_POLICY_PM,
+    "content_html": in_person_policy_html(),
 }
 
 SEED_JOIN_REQUESTS = [

@@ -6,7 +6,7 @@ from users.models import MembershipStatus, User
 from users.roles import Role
 
 from community.models import Event, EventRSVP, EventTag, JoinRequest
-from community.models.content import FAQ, CommunityGuidelines, HomePage
+from community.models.content import FAQ, CommunityGuidelines, HomePage, InPersonPolicy
 from community.models.join_form import JoinFormQuestion
 
 from ._seed_clubs import seed_clubs
@@ -17,6 +17,7 @@ from ._seed_data import (
     SEED_FAQ,
     SEED_GUIDELINES,
     SEED_HOME_PAGE,
+    SEED_IN_PERSON_POLICY,
     SEED_JOIN_REQUESTS,
     SEED_NON_MEMBERS,
     SEED_RSVPS,
@@ -223,6 +224,7 @@ class Command(BaseCommand):
         _seed_singleton(HomePage, SEED_HOME_PAGE, ("content_html",), self)
         _seed_singleton(CommunityGuidelines, SEED_GUIDELINES, ("content_html",), self)
         _seed_singleton(FAQ, SEED_FAQ, ("content_html",), self)
+        _seed_singleton(InPersonPolicy, SEED_IN_PERSON_POLICY, ("content_html",), self)
 
     def _print_summary(self) -> None:
         self.stdout.write("")

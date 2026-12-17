@@ -385,10 +385,13 @@ class TestFAQ:
 class TestInPersonPolicy:
     url = "/api/community/in-person-policy/"
 
-    def test_get_unauthenticated(self, api_client):
+    def test_get_unauthenticated_has_seeded_content(self, api_client):
         response = api_client.get(self.url)
         assert response.status_code == 200
-        assert "content_html" in response.json()
+        body = response.json()
+        assert "why we ask" in body["content_html"]
+        assert '<a href="/calendar">' in body["content_html"]
+        assert "why we ask" in body["content_pm"]
 
     def test_update_with_permission(self, api_client):
         headers = auth_headers_for(make_user(PermissionKey.EDIT_GUIDELINES))
