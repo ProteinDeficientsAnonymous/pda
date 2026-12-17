@@ -58,7 +58,7 @@ class JoinRequestIn(BaseModel):
     phone_number: str = Field(max_length=FieldLimit.PHONE)
     email: EmailStr
     answers: dict[str, ChoiceAnswer] = {}
-    # Consent timestamps are recorded on the join request for TCPA/Twilio proof (see #501).
+    # Consent timestamps are recorded on the join request as proof of sms consent (TCPA).
     sms_consent: bool = False
     guidelines_consent: bool = False
     # Honeypot: a non-empty value (bots auto-fill it) flags spam.
