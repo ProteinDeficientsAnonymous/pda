@@ -49,15 +49,11 @@ export default function SmsPolicyScreen() {
         </p>
       </Section>
 
-      <Section heading="how to opt out">
-        <ul className="text-foreground list-disc pl-5 text-sm leading-relaxed">
-          <li>leave or mute a group text any time using your phone's messaging app.</li>
-          <li>
-            ask a host or community organizer to stop including you in group texts — you can still
-            rsvp and see event details on the site.
-          </li>
-          <li>contact a community organizer to remove your phone number entirely.</li>
-        </ul>
+      <Section heading="opting out">
+        <p className="text-foreground text-sm leading-relaxed">
+          pda doesn't run the group texts, so there's no automated opt-out — hosts text from their
+          own phones. you can leave or mute any group text in your phone's messaging app.
+        </p>
       </Section>
 
       <Section heading="frequency">
