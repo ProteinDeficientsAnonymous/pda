@@ -86,11 +86,18 @@ _DOC = {
         _heading("why we ask"),
         _p(
             _text(
-                "the whatsapp is a great way to stay connected between events, but it's meant to "
+                "our whatsapp community is a great way to stay connected between events, but it's meant to "
                 "supplement the in-person community, not replace it. when connection only happens "
                 "online, we risk becoming an online-first community, and that isn't what we set "
                 "out to build. we're not trying to be the biggest vegan group. we want real "
                 "community within a liberation-focused framework."
+            )
+        ),
+        _p(
+            _text(
+                "not on the whatsapp? same deal. the website is meant to support in-person "
+                "community too, so members-only pages, sidequests and adding events to the "
+                "calendar also go with showing up."
             )
         ),
         _heading("safety and your contact info"),
