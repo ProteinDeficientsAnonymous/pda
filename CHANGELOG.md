@@ -1,3 +1,10 @@
+# [0.330.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.329.0...v0.330.0) (2026-12-17)
+
+
+### Features
+
+* **email:** add the attendance rule to the promotion email fallback ([#2827](https://github.com/ProteinDeficientsAnonymous/pda/issues/2827)) ([b20a194](https://github.com/ProteinDeficientsAnonymous/pda/commit/b20a194e46fa889efda036fd97ea26b2aa864daf))
+
 # [0.329.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.328.0...v0.329.0) (2026-12-17)
 
 
