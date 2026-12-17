@@ -4,6 +4,7 @@ from datetime import timedelta
 
 import pytest
 from django.utils import timezone
+from users._consents import SMS_POLICY_UPDATED_AT, stamp_consents
 from users.models import User
 
 from tests._auth import auth_headers_for
@@ -301,3 +302,27 @@ class TestOnboardingConsent:
         assert resp.status_code == 200, resp.content
         needs_onboarding_user.refresh_from_db()
         assert needs_onboarding_user.guidelines_consent_at == earlier
+
+
+@pytest.mark.django_db
+class TestSmsPolicyReconsent:
+    def test_consent_before_policy_update_needs_reconsent(self, api_client, needs_onboarding_user):
+        needs_onboarding_user.sms_consent_at = SMS_POLICY_UPDATED_AT - timedelta(seconds=1)
+        needs_onboarding_user.save(update_fields=["sms_consent_at"])
+        resp = api_client.get("/api/auth/me/", **auth_headers_for(needs_onboarding_user))
+        assert resp.json()["needs_sms_consent"] is True
+
+    def test_consent_after_policy_update_is_current(self, api_client, needs_onboarding_user):
+        needs_onboarding_user.sms_consent_at = SMS_POLICY_UPDATED_AT
+        needs_onboarding_user.save(update_fields=["sms_consent_at"])
+        resp = api_client.get("/api/auth/me/", **auth_headers_for(needs_onboarding_user))
+        assert resp.json()["needs_sms_consent"] is False
+
+    def test_stamp_overwrites_stale_sms_consent_only(self, needs_onboarding_user):
+        stale = SMS_POLICY_UPDATED_AT - timedelta(days=30)
+        needs_onboarding_user.sms_consent_at = stale
+        needs_onboarding_user.guidelines_consent_at = stale
+        changed = stamp_consents(needs_onboarding_user, ["sms", "guidelines"])
+        assert changed == ["sms_consent_at"]
+        assert needs_onboarding_user.sms_consent_at > stale
+        assert needs_onboarding_user.guidelines_consent_at == stale

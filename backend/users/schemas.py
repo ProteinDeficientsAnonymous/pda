@@ -7,7 +7,7 @@ from community.validation import Code, raise_validation
 from config.media_proxy import media_path
 from pydantic import BaseModel, BeforeValidator, EmailStr, Field, field_validator, model_validator
 
-from users._consents import ConsentType
+from users._consents import ConsentType, sms_consent_is_current
 from users.models import MembershipStatus, User
 from users.permissions import PermissionKey
 
@@ -211,7 +211,7 @@ class UserOut(BaseModel):
             needs_onboarding=user.needs_onboarding,
             needs_password_reset=user.needs_password_reset,
             needs_guidelines_consent=user.guidelines_consent_at is None,
-            needs_sms_consent=user.sms_consent_at is None,
+            needs_sms_consent=not sms_consent_is_current(user.sms_consent_at),
             needs_contact_privacy_consent=user.needs_contact_privacy_consent,
             needs_attendance_policy_consent=user.attendance_policy_consent_at is None,
             profile_photo_url=media_path(user.profile_photo),
