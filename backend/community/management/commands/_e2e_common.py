@@ -52,8 +52,14 @@ def browser_user(permissions: list[str] | None = None) -> User:
     user.guidelines_consent_at = _CONSENT_AT
     user.sms_consent_at = _CONSENT_AT
     user.contact_privacy_consent_at = _CONSENT_AT
+    user.attendance_policy_consent_at = _CONSENT_AT
     user.save(
-        update_fields=["guidelines_consent_at", "sms_consent_at", "contact_privacy_consent_at"]
+        update_fields=[
+            "guidelines_consent_at",
+            "sms_consent_at",
+            "contact_privacy_consent_at",
+            "attendance_policy_consent_at",
+        ]
     )
     if permissions:
         role = Role.objects.create(name=f"e2e-role-{secrets.token_hex(4)}", permissions=permissions)

@@ -75,6 +75,7 @@ def onboarded_member_defaults(first_name: str, email: str, now: datetime) -> dic
         "onboarded_at": now,
         "guidelines_consent_at": now,
         "sms_consent_at": now,
+        "attendance_policy_consent_at": now,
     }
 
 

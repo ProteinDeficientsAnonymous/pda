@@ -77,6 +77,8 @@ class Command(BaseCommand):
             updates["sms_consent_at"] = timezone.now()
         if user.contact_privacy_consent_at is None:
             updates["contact_privacy_consent_at"] = timezone.now()
+        if user.attendance_policy_consent_at is None:
+            updates["attendance_policy_consent_at"] = timezone.now()
         if not updates:
             self.stdout.write(f"  Already exists: {user.full_name}")
             return
@@ -97,6 +99,7 @@ class Command(BaseCommand):
             "guidelines_consent_at": now,
             "sms_consent_at": now,
             "contact_privacy_consent_at": now,
+            "attendance_policy_consent_at": now,
         }
         if data.is_superuser:
             defaults["is_superuser"] = True

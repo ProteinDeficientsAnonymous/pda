@@ -3921,7 +3921,7 @@ export interface components {
          * ConsentType
          * @enum {string}
          */
-        ConsentType: "guidelines" | "sms" | "contact_privacy";
+        ConsentType: "guidelines" | "sms" | "contact_privacy" | "attendance_policy";
         /** DeleteAccountIn */
         DeleteAccountIn: {
             /** Password */
@@ -7384,6 +7384,11 @@ export interface components {
              * @default false
              */
             monthly_digest_opt_out: boolean;
+            /**
+             * Needs Attendance Policy Consent
+             * @default false
+             */
+            needs_attendance_policy_consent: boolean;
             /**
              * Needs Contact Privacy Consent
              * @default false
