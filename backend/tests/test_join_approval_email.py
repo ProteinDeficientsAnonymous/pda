@@ -71,3 +71,20 @@ class TestSendJoinApprovalEmail:
             login_url="https://pda.test/login",
         )
         sender.send.assert_called_once()
+
+    def test_includes_fixed_attendance_rule_and_policy_link(self, settings):
+        settings.FRONTEND_BASE_URL = "https://pda.test"
+        sender = MagicMock()
+        sender.send.return_value = SendResult(success=True)
+
+        send_join_approval_email(
+            sender=sender,
+            to="user@example.com",
+            display_name="Sam",
+            message_body="custom body with no rule",
+            login_url="https://pda.test/login",
+        )
+        kwargs = sender.send.call_args.kwargs
+        for body in (kwargs["text"], kwargs["html"]):
+            assert "at least 2 official or club events a year" in body
+            assert "https://pda.test/in-person-policy" in body
