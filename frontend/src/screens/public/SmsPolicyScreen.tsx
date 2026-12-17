@@ -2,10 +2,13 @@ import type { ReactNode } from 'react';
 
 import { ContentContainer } from './ContentContainer';
 
+const LAST_UPDATED = 'december 16, 2026';
+
 export default function SmsPolicyScreen() {
   return (
     <ContentContainer>
       <h1 className="mb-4 text-2xl font-medium tracking-tight">sms policy</h1>
+      <p className="text-muted mb-4 text-xs">last updated {LAST_UPDATED}</p>
 
       <p className="text-foreground mb-6 text-sm leading-relaxed">
         when you join pda and provide your phone number, you consent to receive text messages
