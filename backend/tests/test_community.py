@@ -391,7 +391,7 @@ class TestInPersonPolicy:
         assert "content_html" in response.json()
 
     def test_update_with_permission(self, api_client):
-        headers = auth_headers_for(make_user(PermissionKey.EDIT_IN_PERSON_POLICY))
+        headers = auth_headers_for(make_user(PermissionKey.EDIT_GUIDELINES))
         response = api_client.patch(
             self.url,
             {"content_pm": _pm("New policy")},
