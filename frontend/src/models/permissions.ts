@@ -6,6 +6,7 @@ export const Permission = {
   ManageEvents: 'manage_events',
   EditGuidelines: 'edit_guidelines',
   EditFaq: 'edit_faq',
+  EditInPersonPolicy: 'edit_in_person_policy',
   EditHomepage: 'edit_homepage',
   EditJoinQuestions: 'edit_join_questions',
   EditSpeechTemplate: 'edit_speech_template',
