@@ -33,7 +33,7 @@ def get_in_person_policy(request):
 
 @router.patch("/in-person-policy/", response={200: GuidelinesOut, 403: ErrorOut}, auth=gated_jwt)
 def update_in_person_policy(request, payload: GuidelinesPatchIn):
-    if not request.auth.has_permission(PermissionKey.EDIT_IN_PERSON_POLICY):
+    if not request.auth.has_permission(PermissionKey.EDIT_GUIDELINES):
         audit_log(
             logging.WARNING,
             "permission_denied",
@@ -42,11 +42,11 @@ def update_in_person_policy(request, payload: GuidelinesPatchIn):
             target=AuditTarget(
                 details={
                     "endpoint": "update_in_person_policy",
-                    "required_permission": PermissionKey.EDIT_IN_PERSON_POLICY,
+                    "required_permission": PermissionKey.EDIT_GUIDELINES,
                 }
             ),
         )
-        raise_validation(Code.Perm.DENIED, status_code=403, action="manage_in_person_policy")
+        raise_validation(Code.Perm.DENIED, status_code=403, action="manage_guidelines")
     policy = InPersonPolicy.get()
     rendered = render_content_payload(prosemirror=payload.content_pm)
     policy.content = rendered.content
