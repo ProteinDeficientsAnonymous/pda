@@ -27,28 +27,30 @@ _DOC = {
     "content": [
         _p(
             _text(
-                "membership here comes with an expectation of at least 2 official or club "
-                "events a year. membership works best when we see each other in person, "
-                "and it's what keeps this community connected."
+                "pda is built around in-person community and connection 💞🌱 so being a member "
+                "means showing up in person at least 2 official or club events a year. here's "
+                "how that works and why we ask."
             )
         ),
-        _heading("why we ask"),
-        _p(
-            _text(
-                "it keeps us a real community rather than a list of names. there's a safety "
-                "side too: members can see each other's phone numbers and emails (unless "
-                "someone hides them in their profile settings), so we want everyone in that "
-                "network to be someone the community actually knows and who's still active "
-                "in it."
-            )
-        ),
+        _heading("what membership gets you"),
+        {
+            "type": "bulletList",
+            "content": [
+                _li("access to the whatsapp community"),
+                _li("joining members-only sidequests and events"),
+                _li("adding events to the pda calendar"),
+            ],
+        },
+        _p(_text("you can rsvp to official events whether or not you're a member.")),
         _heading("what counts"),
         {
             "type": "bulletList",
             "content": [
-                _li("official and club events count. an organizer checks you in when you show up."),
+                _li("official pda events, like walks and restaurant meetups"),
+                _li("club events, including any future clubs"),
+                _li("an organizer checks you in when you show up. that's how we keep track."),
                 _li("community events are great, but they don't count toward the 2."),
-                _li("the count looks at the last 12 months."),
+                _li("we look at the last 12 months."),
             ],
         },
         _heading("if you're new"),
@@ -61,10 +63,18 @@ _DOC = {
         _heading("if you fall behind"),
         _p(
             _text(
-                "an admin may pause your membership. while paused you can still sign in, but "
-                "members-only pages are locked and you're out of the whatsapp until you're "
-                "back. your rsvps to community events are released and any hosting spots are "
-                "dropped."
+                "if you haven't made it to events, we'll check in first and want to hear what's "
+                "in the way. if getting to events in person is a challenge, please reach out. "
+                "we want to work with you. if it still doesn't happen, an admin may pause your "
+                "membership. while paused you can still sign in, but members-only pages are "
+                "locked and you're out of the whatsapp. your rsvps to community events are "
+                "released and any hosting spots are dropped."
+            )
+        ),
+        _p(
+            _text(
+                "being paused is not a punishment and it's not permanent. you're always welcome "
+                "at our official events. we want to meet you."
             )
         ),
         _heading("getting back in"),
@@ -73,10 +83,22 @@ _DOC = {
             _text("calendar", href="/calendar"),
             _text(". once you're at 2 in the last 12 months, full access comes back on its own."),
         ),
-        _heading("your contact info"),
+        _heading("why we ask"),
         _p(
             _text(
-                "you can hide your phone number and email from other members any time in "
+                "the whatsapp is a great way to stay connected between events, but it's meant to "
+                "supplement the in-person community, not replace it. when connection only happens "
+                "online, we risk becoming an online-first community, and that isn't what we set "
+                "out to build. we're not trying to be the biggest vegan group. we want real "
+                "community within a liberation-focused framework."
+            )
+        ),
+        _heading("safety and your contact info"),
+        _p(
+            _text(
+                "members can see each other's phone numbers and emails, so we want everyone in "
+                "that network to be someone the community actually knows and who's still active "
+                "in it. you can hide your phone number and email from other members any time in "
                 "your profile settings."
             )
         ),
