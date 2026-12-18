@@ -3,8 +3,14 @@ import json
 
 import pytest
 from community.models import SpeechTemplate
-from community.speech._render import render_speech_html
-from community.speech.seed import DEFAULT_OPEN_ROLES, default_template_docs, seed_default_template
+from community.speech._render import render_club_speech_html, render_speech_html
+from community.speech.seed import (
+    DEFAULT_OPEN_ROLES,
+    club_doc,
+    default_template_docs,
+    seed_club_template,
+    seed_default_template,
+)
 
 
 def _reset(**fields):
@@ -163,3 +169,19 @@ def test_migration_seeds_via_historical_model():
     migration = importlib.import_module("community.migrations.0128_seed_speech_template")
     migration._seed(apps, None)
     assert SpeechTemplate.get().open_roles == DEFAULT_OPEN_ROLES
+
+
+@pytest.mark.django_db
+def test_seed_club_template_fills_empty_club_pm():
+    _reset(club_pm="")
+    seed_club_template(SpeechTemplate)
+    club_pm = SpeechTemplate.get().club_pm
+    assert json.loads(club_pm) == club_doc()
+    assert "connection and community" in render_club_speech_html(SpeechTemplate.get())
+
+
+@pytest.mark.django_db
+def test_seed_club_template_keeps_existing_club_pm():
+    _reset(club_pm='{"type": "doc", "content": []}')
+    seed_club_template(SpeechTemplate)
+    assert SpeechTemplate.get().club_pm == '{"type": "doc", "content": []}'

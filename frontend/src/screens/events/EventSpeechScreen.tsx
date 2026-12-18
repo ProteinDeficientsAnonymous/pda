@@ -63,7 +63,7 @@ function useSpeechZoom() {
 }
 
 function SpeechBody({ eventId, speech }: { eventId: string; speech: EventSpeech }) {
-  const readable = speech.saved && speech.eventFormat !== null;
+  const readable = speech.isClub || (speech.saved && speech.eventFormat !== null);
   const [editing, setEditing] = useState(!readable);
   const save = useSaveEventSpeech(eventId);
   const reading = !editing && readable;
@@ -78,7 +78,9 @@ function SpeechBody({ eventId, speech }: { eventId: string; speech: EventSpeech 
         ← back to event
       </Link>
       <div className="mb-1 flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-medium tracking-tight">event speech</h1>
+        <h1 className="text-2xl font-medium tracking-tight">
+          {speech.isClub ? 'club meetup speech' : 'event speech'}
+        </h1>
         {reading ? (
           <div className="flex items-center gap-2">
             <Button
@@ -92,15 +94,17 @@ function SpeechBody({ eventId, speech }: { eventId: string; speech: EventSpeech 
             <Button variant="secondary" aria-label="zoom in" disabled={!canZoomIn} onClick={zoomIn}>
               +
             </Button>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                save.reset();
-                setEditing(true);
-              }}
-            >
-              edit
-            </Button>
+            {speech.isClub ? null : (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  save.reset();
+                  setEditing(true);
+                }}
+              >
+                edit
+              </Button>
+            )}
           </div>
         ) : null}
       </div>
@@ -110,7 +114,9 @@ function SpeechBody({ eventId, speech }: { eventId: string; speech: EventSpeech 
       ) : (
         <div className="mb-6" />
       )}
-      {reading ? (
+      {reading && speech.isClub && !speech.html ? (
+        <p className="text-muted">no club meetup speech has been written yet</p>
+      ) : reading ? (
         <div style={{ zoom }}>
           <HtmlContent html={speech.html} className={READING_CLASS} />
         </div>

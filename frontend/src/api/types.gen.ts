@@ -5201,6 +5201,8 @@ export interface components {
             event_format: string | null;
             /** Event Title */
             event_title: string;
+            /** Event Type */
+            event_type: string;
             /** Html */
             html: string;
             /** Saved */
@@ -6855,6 +6857,8 @@ export interface components {
         };
         /** SpeechTemplateOut */
         SpeechTemplateOut: {
+            /** Club Pm */
+            club_pm: string;
             /** Open Roles */
             open_roles: string[];
             /** Restaurant Pm */
@@ -6871,6 +6875,8 @@ export interface components {
         };
         /** SpeechTemplatePatchIn */
         SpeechTemplatePatchIn: {
+            /** Club Pm */
+            club_pm?: string | null;
             /** Open Roles */
             open_roles?: string[] | null;
             /** Restaurant Pm */

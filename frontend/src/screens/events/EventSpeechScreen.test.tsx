@@ -18,6 +18,7 @@ vi.mock('@/api/client', () => ({
 
 const UNSAVED_WALK = {
   event_title: 'Walk on the Hudson',
+  event_type: 'official',
   event_format: 'walk',
   saved: false,
   values: {
@@ -271,7 +272,9 @@ describe('EventSpeechScreen', () => {
     vi.mocked(apiClient.get).mockRejectedValue(httpError(404, Code.Speech.OfficialEventRequired));
     renderScreen();
 
-    expect(await screen.findByText('speeches are only for official events')).toBeInTheDocument();
+    expect(
+      await screen.findByText('speeches are only for official events and club meetups'),
+    ).toBeInTheDocument();
   });
 
   it('shows a load error for an uncoded failure', async () => {
@@ -292,5 +295,34 @@ describe('EventSpeechScreen', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent("couldn't save");
     expect(screen.getByLabelText('facilitators')).toBeInTheDocument();
+  });
+
+  describe('club meetup', () => {
+    const CLUB = {
+      ...UNSAVED_WALK,
+      event_title: 'Book Club',
+      event_type: 'club',
+      event_format: null,
+      values: {},
+      html: '<p>welcome to book club</p>',
+    };
+
+    it('shows the club speech read-only', async () => {
+      vi.mocked(apiClient.get).mockResolvedValue({ data: CLUB });
+      renderScreen();
+
+      expect(await screen.findByText('welcome to book club')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'club meetup speech' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'edit' })).not.toBeInTheDocument();
+    });
+
+    it('says when no club speech is written yet', async () => {
+      vi.mocked(apiClient.get).mockResolvedValue({ data: { ...CLUB, html: '' } });
+      renderScreen();
+
+      expect(
+        await screen.findByText('no club meetup speech has been written yet'),
+      ).toBeInTheDocument();
+    });
   });
 });

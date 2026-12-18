@@ -23,13 +23,14 @@ from community.models import (
     SpeechTemplate,
 )
 from community.shared import ErrorOut
-from community.speech._render import render_speech_html
+from community.speech._render import render_club_speech_html, render_speech_html
 from community.speech.blanks import SpeechValues, clean_values
 from community.validation import Code, raise_validation
 
 router = Router()
 
 _UPCOMING_LIMIT = 5
+_SPEECH_EVENT_TYPES = (EventType.OFFICIAL, EventType.CLUB)
 
 
 class EventSpeechIn(BaseModel):
@@ -39,6 +40,7 @@ class EventSpeechIn(BaseModel):
 
 class EventSpeechOut(BaseModel):
     event_title: str
+    event_type: str
     event_format: str | None
     saved: bool
     values: dict[str, str | list[str]]
@@ -47,13 +49,13 @@ class EventSpeechOut(BaseModel):
     updated_by_name: str | None
 
 
-def _load_event(event_id: UUID) -> Event:
+def _load_event(event_id: UUID, event_types: tuple[str, ...]) -> Event:
     event = (
         Event.objects.select_related("speech__updated_by")
         .prefetch_related(
             Prefetch("co_hosts", queryset=User.objects.order_by("created_at", "pk")),
         )
-        .filter(id=event_id, event_type=EventType.OFFICIAL)
+        .filter(id=event_id, event_type__in=event_types)
         .exclude(status=EventStatus.DELETED)
         .first()
     )
@@ -62,8 +64,10 @@ def _load_event(event_id: UUID) -> Event:
     return event
 
 
-def _load_editable_event(request, event_id: UUID) -> Event:
-    event = _load_event(event_id)
+def _load_editable_event(
+    request, event_id: UUID, event_types: tuple[str, ...] = _SPEECH_EVENT_TYPES
+) -> Event:
+    event = _load_event(event_id, event_types)
     if not can_edit_event(request.auth, event):
         raise_validation(Code.Speech.HOSTS_ONLY, status_code=403)
     return event
@@ -111,12 +115,28 @@ def _saved_speech(event: Event) -> EventSpeech | None:
     return getattr(event, "speech", None)
 
 
+def _club_out(event: Event, template: SpeechTemplate) -> EventSpeechOut:
+    return EventSpeechOut(
+        event_title=event.title,
+        event_type=event.event_type,
+        event_format=None,
+        saved=False,
+        values={},
+        html=render_club_speech_html(template),
+        updated_at=None,
+        updated_by_name=None,
+    )
+
+
 def _out(event: Event, template: SpeechTemplate, viewer) -> EventSpeechOut:
+    if event.event_type == EventType.CLUB:
+        return _club_out(event, template)
     speech = _saved_speech(event)
     event_format = event.event_format or None
     if speech is None:
         return EventSpeechOut(
             event_title=event.title,
+            event_type=event.event_type,
             event_format=event_format,
             saved=False,
             values=prefill_values(event, template),
@@ -128,6 +148,7 @@ def _out(event: Event, template: SpeechTemplate, viewer) -> EventSpeechOut:
     values = {**prefill_values(event, template), **speech.values}
     return EventSpeechOut(
         event_title=event.title,
+        event_type=event.event_type,
         event_format=event_format,
         saved=True,
         values=values,
@@ -153,7 +174,7 @@ def get_event_speech(request, event_id: UUID):
     auth=gated_jwt,
 )
 def put_event_speech(request, event_id: UUID, payload: EventSpeechIn):
-    event = _load_editable_event(request, event_id)
+    event = _load_editable_event(request, event_id, (EventType.OFFICIAL,))
     event_format = (
         validated_event_format(payload.event_format, event.event_type) or event.event_format
     )

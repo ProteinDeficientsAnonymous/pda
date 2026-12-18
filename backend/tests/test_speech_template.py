@@ -112,3 +112,12 @@ class TestUpdateSpeechTemplate:
         )
         assert response.status_code == 200
         assert response.json()["open_roles"] == ["mods"]
+
+    def test_updates_club_pm(self, api_client, editor_headers):
+        club = _pm("club")
+        response = api_client.patch(
+            URL, {"club_pm": club}, content_type="application/json", **editor_headers
+        )
+        assert response.status_code == 200
+        assert response.json()["club_pm"] == club
+        assert SpeechTemplate.get().club_pm == club

@@ -19,6 +19,7 @@ const WIRE = {
   shared_pm: '',
   walk_pm: '',
   restaurant_pm: '',
+  club_pm: '',
   open_roles: ['host'],
   updated_at: '2026-10-29T00:00:00Z',
 };
@@ -124,5 +125,16 @@ describe('SpeechTemplateScreen', () => {
 
     expect(await screen.findByText("couldn't save")).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('switches to the club meetup tab without blank tools', async () => {
+    renderScreen();
+    await screen.findByRole('heading', { name: 'walks only' });
+
+    await userEvent.click(screen.getByRole('tab', { name: 'club meetup speech' }));
+
+    expect(screen.getByRole('heading', { name: 'club meetup speech' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'walks only' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /blank/ })).not.toBeInTheDocument();
   });
 });

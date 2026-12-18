@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { EventFormat } from '@/models/event';
+import { EventFormat, EventType } from '@/models/event';
 
 import { apiClient } from './client';
 import { invalidateEventDetail } from './events';
@@ -9,6 +9,7 @@ export interface SpeechTemplate {
   sharedPm: string;
   walkPm: string;
   restaurantPm: string;
+  clubPm: string;
   openRoles: string[];
   updatedAt: string;
 }
@@ -17,6 +18,7 @@ export interface SpeechTemplateUpdate {
   sharedPm?: string;
   walkPm?: string;
   restaurantPm?: string;
+  clubPm?: string;
   openRoles?: string[];
 }
 
@@ -24,6 +26,7 @@ interface WireSpeechTemplate {
   shared_pm: string;
   walk_pm: string;
   restaurant_pm: string;
+  club_pm: string;
   open_roles: string[];
   updated_at: string;
 }
@@ -36,6 +39,7 @@ function mapTemplate(data: WireSpeechTemplate): SpeechTemplate {
     sharedPm: data.shared_pm,
     walkPm: data.walk_pm,
     restaurantPm: data.restaurant_pm,
+    clubPm: data.club_pm,
     openRoles: data.open_roles,
     updatedAt: data.updated_at,
   };
@@ -59,6 +63,7 @@ export function useUpdateSpeechTemplate() {
       if (patch.sharedPm !== undefined) body.shared_pm = patch.sharedPm;
       if (patch.walkPm !== undefined) body.walk_pm = patch.walkPm;
       if (patch.restaurantPm !== undefined) body.restaurant_pm = patch.restaurantPm;
+      if (patch.clubPm !== undefined) body.club_pm = patch.clubPm;
       if (patch.openRoles !== undefined) body.open_roles = patch.openRoles;
       const { data } = await apiClient.patch<WireSpeechTemplate>(TEMPLATE_URL, body);
       return mapTemplate(data);
@@ -73,6 +78,7 @@ export type SpeechValues = Record<string, string | string[]>;
 
 export interface EventSpeech {
   eventTitle: string;
+  isClub: boolean;
   eventFormat: EventFormat | null;
   saved: boolean;
   values: SpeechValues;
@@ -88,6 +94,7 @@ export interface EventSpeechSave {
 
 interface WireEventSpeech {
   event_title: string;
+  event_type: string;
   event_format: string | null;
   saved: boolean;
   values: SpeechValues;
@@ -103,6 +110,7 @@ function mapSpeech(data: WireEventSpeech): EventSpeech {
   const format = Object.values(EventFormat).find((f) => f === data.event_format) ?? null;
   return {
     eventTitle: data.event_title,
+    isClub: data.event_type === EventType.Club,
     eventFormat: format,
     saved: data.saved,
     values: data.values,
