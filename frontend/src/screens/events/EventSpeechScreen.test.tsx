@@ -272,7 +272,9 @@ describe('EventSpeechScreen', () => {
     vi.mocked(apiClient.get).mockRejectedValue(httpError(404, Code.Speech.OfficialEventRequired));
     renderScreen();
 
-    expect(await screen.findByText('speeches are only for official events and club meetups')).toBeInTheDocument();
+    expect(
+      await screen.findByText('speeches are only for official events and club meetups'),
+    ).toBeInTheDocument();
   });
 
   it('shows a load error for an uncoded failure', async () => {
