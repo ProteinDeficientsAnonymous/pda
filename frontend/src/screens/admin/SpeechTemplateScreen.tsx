@@ -1,3 +1,4 @@
+import type { Editor } from '@tiptap/react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -10,8 +11,19 @@ import { SpeechBlankMenu } from '@/components/RichEditor/SpeechBlankMenu';
 import { Textarea } from '@/components/ui/Textarea';
 import { useAutosave } from '@/hooks/useAutosave';
 import { ContentContainer, ContentError, ContentLoading } from '@/screens/public/ContentContainer';
+import { cn } from '@/utils/cn';
 
-const SPEECH_EXTENSIONS = [SpeechBlankExtension];
+const BLANK_EDITOR_PROPS = {
+  extraExtensions: [SpeechBlankExtension],
+  toolbarExtra: (editor: Editor) => <SpeechBlankMenu editor={editor} />,
+};
+
+type SpeechTab = 'official' | 'club';
+
+const TABS: { value: SpeechTab; label: string }[] = [
+  { value: 'official', label: 'official event speech' },
+  { value: 'club', label: 'club meetup speech' },
+];
 
 function parseRoles(text: string): string[] {
   return text
@@ -70,10 +82,12 @@ function PmSection({
   title,
   initial,
   onSave,
+  withBlanks = true,
 }: {
   title: string;
   initial: string;
   onSave: (pm: string) => Promise<void>;
+  withBlanks?: boolean;
 }) {
   const [draft, setDraft] = useState(initial);
   const autosave = useSectionAutosave(onSave);
@@ -94,8 +108,7 @@ function PmSection({
           autosave.schedule(next);
         }}
         placeholder={title}
-        extraExtensions={SPEECH_EXTENSIONS}
-        toolbarExtra={(editor) => <SpeechBlankMenu editor={editor} />}
+        {...(withBlanks ? BLANK_EDITOR_PROPS : {})}
       />
     </SectionShell>
   );
@@ -134,9 +147,39 @@ function OpenRolesSection({
   );
 }
 
+function SpeechTabs({ tab, onChange }: { tab: SpeechTab; onChange: (tab: SpeechTab) => void }) {
+  return (
+    <div role="tablist" aria-label="speech" className="mb-6 flex flex-wrap gap-1">
+      {TABS.map((t) => {
+        const active = tab === t.value;
+        return (
+          <button
+            key={t.value}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => {
+              onChange(t.value);
+            }}
+            className={cn(
+              'rounded-full px-3 py-1 text-xs transition-colors',
+              active
+                ? 'bg-brand-600 text-brand-on'
+                : 'bg-surface-dim text-foreground-secondary hover:bg-surface-raised',
+            )}
+          >
+            {t.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function SpeechTemplateScreen() {
   const { data, isPending, isError } = useSpeechTemplate();
   const update = useUpdateSpeechTemplate();
+  const [tab, setTab] = useState<SpeechTab>('official');
 
   if (isPending) return <ContentLoading />;
   if (isError) return <ContentError message="couldn't load the speech template — try refreshing" />;
@@ -146,40 +189,59 @@ export default function SpeechTemplateScreen() {
       <Link to="/admin" className="text-muted mb-4 inline-block text-sm hover:underline">
         ← back to admin
       </Link>
-      <h1 className="mb-2 text-2xl font-medium tracking-tight">event speech</h1>
-      <p className="text-foreground-tertiary mb-6 text-sm">
-        use a blockquote for speaker notes — they show as asides and aren&apos;t read aloud. insert
-        blanks with + blank; facilitators fill them in per event.
-      </p>
-      <div className="flex flex-col gap-8">
-        <PmSection
-          title="everyone hears this"
-          initial={data.sharedPm}
-          onSave={async (sharedPm) => {
-            await update.mutateAsync({ sharedPm });
-          }}
-        />
-        <PmSection
-          title="walks only"
-          initial={data.walkPm}
-          onSave={async (walkPm) => {
-            await update.mutateAsync({ walkPm });
-          }}
-        />
-        <PmSection
-          title="restaurants only"
-          initial={data.restaurantPm}
-          onSave={async (restaurantPm) => {
-            await update.mutateAsync({ restaurantPm });
-          }}
-        />
-        <OpenRolesSection
-          initial={data.openRoles}
-          onSave={async (openRoles) => {
-            await update.mutateAsync({ openRoles });
-          }}
-        />
-      </div>
+      <h1 className="mb-4 text-2xl font-medium tracking-tight">event speech</h1>
+      <SpeechTabs tab={tab} onChange={setTab} />
+      {tab === 'club' ? (
+        <>
+          <p className="text-foreground-tertiary mb-6 text-sm">
+            club hosts read this at every club meetup. use a blockquote for speaker notes.
+          </p>
+          <PmSection
+            title="club meetup speech"
+            initial={data.clubPm}
+            withBlanks={false}
+            onSave={async (clubPm) => {
+              await update.mutateAsync({ clubPm });
+            }}
+          />
+        </>
+      ) : (
+        <>
+          <p className="text-foreground-tertiary mb-6 text-sm">
+            use a blockquote for speaker notes — they show as asides and aren&apos;t read aloud.
+            insert blanks with + blank; facilitators fill them in per event.
+          </p>
+          <div className="flex flex-col gap-8">
+            <PmSection
+              title="everyone hears this"
+              initial={data.sharedPm}
+              onSave={async (sharedPm) => {
+                await update.mutateAsync({ sharedPm });
+              }}
+            />
+            <PmSection
+              title="walks only"
+              initial={data.walkPm}
+              onSave={async (walkPm) => {
+                await update.mutateAsync({ walkPm });
+              }}
+            />
+            <PmSection
+              title="restaurants only"
+              initial={data.restaurantPm}
+              onSave={async (restaurantPm) => {
+                await update.mutateAsync({ restaurantPm });
+              }}
+            />
+            <OpenRolesSection
+              initial={data.openRoles}
+              onSave={async (openRoles) => {
+                await update.mutateAsync({ openRoles });
+              }}
+            />
+          </div>
+        </>
+      )}
     </ContentContainer>
   );
 }

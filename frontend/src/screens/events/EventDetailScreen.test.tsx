@@ -489,6 +489,15 @@ describe('EventDetailScreen', () => {
       expect(screen.queryByRole('button', { name: /event settings/i })).not.toBeInTheDocument();
     });
 
+    it('shows for a host of a club meetup', async () => {
+      setAuthed(AUTHED_USER);
+      setEvent({ ...OFFICIAL, eventType: EventType.Club });
+      renderScreen();
+      await openKebab();
+
+      expect(screen.getByRole('menuitem', { name: 'event speech' })).toBeInTheDocument();
+    });
+
     it('is hidden on a community event', async () => {
       setAuthed(AUTHED_USER);
       setEvent({ ...OFFICIAL, eventType: EventType.Community });

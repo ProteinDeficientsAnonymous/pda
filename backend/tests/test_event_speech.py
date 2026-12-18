@@ -349,3 +349,43 @@ class TestPutSpeech:
     def test_unknown_keys_are_dropped(self, api_client, maya, walk):
         self._put(api_client, walk, maya, {"values": {"front_walker": "a", "bogus": "b"}})
         assert "bogus" not in EventSpeech.objects.get(event=walk).values
+
+
+@pytest.mark.django_db
+class TestClubSpeech:
+    @pytest.fixture
+    def club_meetup(self, maya, sam):
+        event = _event(maya, event_type=EventType.CLUB, event_format="", title="book club")
+        event.co_hosts.add(sam)
+        return event
+
+    def test_host_gets_club_template_html(self, api_client, sam, club_meetup):
+        template = SpeechTemplate.get()
+        template.club_pm = _pm("welcome to the club")
+        template.shared_pm = _pm("official only")
+        template.save()
+
+        response = api_client.get(_url(club_meetup), **auth_headers_for(sam))
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["event_type"] == "club"
+        assert data["event_title"] == "book club"
+        assert "welcome to the club" in data["html"]
+        assert "official only" not in data["html"]
+
+    def test_non_host_forbidden(self, api_client, club_meetup):
+        outsider = make_user(first_name="out", membership_status=MembershipStatus.ACTIVE_MEMBER)
+        response = api_client.get(_url(club_meetup), **auth_headers_for(outsider))
+        assert response.status_code == 403
+        assert_error_code(response, "speech.hosts_only")
+
+    def test_put_rejected(self, api_client, sam, club_meetup):
+        response = api_client.put(
+            _url(club_meetup),
+            {"values": {}},
+            content_type="application/json",
+            **auth_headers_for(sam),
+        )
+        assert response.status_code == 404
+        assert not EventSpeech.objects.filter(event=club_meetup).exists()

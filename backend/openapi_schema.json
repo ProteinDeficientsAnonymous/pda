@@ -4640,6 +4640,10 @@
             "title": "Event Title",
             "type": "string"
           },
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
           "html": {
             "title": "Html",
             "type": "string"
@@ -4691,6 +4695,7 @@
         },
         "required": [
           "event_title",
+          "event_type",
           "event_format",
           "saved",
           "values",
@@ -8800,6 +8805,10 @@
       },
       "SpeechTemplateOut": {
         "properties": {
+          "club_pm": {
+            "title": "Club Pm",
+            "type": "string"
+          },
           "open_roles": {
             "items": {
               "type": "string"
@@ -8829,6 +8838,7 @@
           "shared_pm",
           "walk_pm",
           "restaurant_pm",
+          "club_pm",
           "open_roles",
           "updated_at"
         ],
@@ -8837,6 +8847,18 @@
       },
       "SpeechTemplatePatchIn": {
         "properties": {
+          "club_pm": {
+            "anyOf": [
+              {
+                "maxLength": 50000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Club Pm"
+          },
           "open_roles": {
             "anyOf": [
               {

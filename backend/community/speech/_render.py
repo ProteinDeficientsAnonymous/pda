@@ -90,3 +90,7 @@ def render_speech_html(template: SpeechTemplate, event_format: str, values: Spee
     content = _doc_content(template.shared_pm) + _doc_content(format_pm)
     filled = [_fill_node(node, values) for node in content]
     return sanitize_content_html(render_nodes(filled))
+
+
+def render_club_speech_html(template: SpeechTemplate) -> str:
+    return sanitize_content_html(render_nodes(_doc_content(template.club_pm)))

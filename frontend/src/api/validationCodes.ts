@@ -742,7 +742,7 @@ function messageForKnownCode(code: KnownCode, err: FieldError): string {
     case Code.Speech.HostsOnly:
       return "only this event's hosts and event managers can see or edit its speech";
     case Code.Speech.OfficialEventRequired:
-      return 'speeches are only for official events';
+      return 'speeches are only for official events and club meetups';
 
     case Code.Connect.RequestNotFound:
       return 'this connection request was not found';
