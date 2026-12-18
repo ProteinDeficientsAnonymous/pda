@@ -1,3 +1,10 @@
+# [0.333.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.332.0...v0.333.0) (2026-12-18)
+
+
+### Features
+
+* **speech:** add a read-only club meetup speech ([#2837](https://github.com/ProteinDeficientsAnonymous/pda/issues/2837)) ([1070592](https://github.com/ProteinDeficientsAnonymous/pda/commit/1070592c87a52f6b99e904b0ac40e73475dffc64))
+
 # [0.332.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.331.0...v0.332.0) (2026-12-17)
 
 
