@@ -2,6 +2,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING
 
+from community.events.description_templates import HOW_TO_SHOW_UP_POINTS
 from django.conf import settings
 from django.template.loader import render_to_string
 from django.utils import timezone
@@ -38,6 +39,7 @@ class RsvpEmailDetails:
     event_links: list[str]
     manage_url: str
     join_url: str
+    include_how_to_show_up: bool = False
 
     def template_context(self) -> dict:
         return {
@@ -48,6 +50,8 @@ class RsvpEmailDetails:
             "event_links": self.event_links,
             "manage_url": self.manage_url,
             "join_url": self.join_url,
+            "include_how_to_show_up": self.include_how_to_show_up,
+            "how_to_show_up": HOW_TO_SHOW_UP_POINTS,
         }
 
 
@@ -129,6 +133,7 @@ class MemberRsvpEmailDetails:
     event_location: str
     event_links: list[str]
     event_url: str
+    include_how_to_show_up: bool = False
 
 
 _MEMBER_RSVP_SUBJECTS: dict[str, str] = {
@@ -148,7 +153,12 @@ def send_member_rsvp_status_email(
 
     param kind(str): attending | promoted
     """
-    context = {**asdict(details), "kind": kind, "payment_pending": payment_pending}
+    context = {
+        **asdict(details),
+        "kind": kind,
+        "payment_pending": payment_pending,
+        "how_to_show_up": HOW_TO_SHOW_UP_POINTS,
+    }
     html = render_to_string("emails/member_rsvp_status.html", context)
     text = render_to_string("emails/member_rsvp_status.txt", context)
     return sender.send(
