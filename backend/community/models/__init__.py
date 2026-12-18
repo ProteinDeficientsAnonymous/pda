@@ -81,7 +81,13 @@ from community.models.planning import (
 from community.models.poll import EventPoll, PollOption, PollVote
 from community.models.reserve import ReserveEntry
 from community.models.speech import EventSpeech, SpeechTemplate
-from community.models.suggestion import Recap, RecapItem, Suggestion, SuggestionQuestion
+from community.models.suggestion import (
+    IdeaWall,
+    Recap,
+    RecapItem,
+    Suggestion,
+    SuggestionQuestion,
+)
 from community.models.survey import (
     Survey,
     SurveyQuestion,
@@ -178,6 +184,7 @@ __all__ = [
     "PollVote",
     "EventSpeech",
     "SpeechTemplate",
+    "IdeaWall",
     "Suggestion",
     "SuggestionQuestion",
     "Survey",

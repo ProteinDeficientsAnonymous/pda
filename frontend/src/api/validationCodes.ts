@@ -411,6 +411,22 @@ function messageForKnownCode(code: KnownCode, err: FieldError): string {
       return 'keep it under 2000 characters';
     case Code.Suggestion.RecapTargetOpen:
       return 'close the question before posting a recap';
+    case Code.IdeaWall.NotFound:
+      return "there's nothing here";
+    case Code.IdeaWall.NoteNotFound:
+      return "that note isn't here anymore";
+    case Code.IdeaWall.Closed:
+      return 'this wall is closed';
+    case Code.IdeaWall.NoteBodyRequired:
+      return 'write a little something first';
+    case Code.IdeaWall.NoteBodyTooLong:
+      return 'keep it under 500 characters';
+    case Code.IdeaWall.InviteeNotEligible:
+      return 'only members can be invited';
+    case Code.IdeaWall.RoleNotFound:
+      return "that role doesn't exist";
+    case Code.IdeaWall.RecapWallOpen:
+      return 'close the wall before posting a recap';
 
     // Survey
     case Code.Survey.NotFound:

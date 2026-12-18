@@ -77,6 +77,44 @@ class Suggestion(models.Model):
         app_label = "community"
 
 
+class IdeaWallQuerySet(models.QuerySet["IdeaWall"]):
+    def open(self, now: datetime | None = None):
+        now = now or timezone.now()
+        return self.filter(Q(closes_at__isnull=True) | Q(closes_at__gt=now))
+
+
+class IdeaWall(models.Model):
+    if TYPE_CHECKING:
+        created_by_id: uuid.UUID | None
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    prompt = models.CharField(max_length=FieldLimit.SHORT_TEXT)
+    closes_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.ForeignKey(
+        "users.User",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    invited_users = models.ManyToManyField("users.User", blank=True, related_name="idea_walls")
+    invited_roles = models.ManyToManyField("users.Role", blank=True, related_name="idea_walls")
+
+    objects = IdeaWallQuerySet.as_manager()
+
+    class Meta:
+        app_label = "community"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.prompt
+
+    def is_open(self, now: datetime | None = None) -> bool:
+        now = now or timezone.now()
+        return self.closes_at is None or self.closes_at > now
+
+
 class Recap(models.Model):
     if TYPE_CHECKING:
         question_id: uuid.UUID | None
