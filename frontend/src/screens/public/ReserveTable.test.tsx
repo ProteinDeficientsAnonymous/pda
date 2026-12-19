@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type Reserve, useReserve } from '@/api/reserve';
@@ -14,9 +15,16 @@ function withData(data: Reserve | undefined) {
   mockUseReserve.mockReturnValue({ data } as ReturnType<typeof useReserve>);
 }
 
-const entry = (id: string, label: string, leftOver: number, facilitatorDrinks = 0) => ({
+const entry = (
+  id: string,
+  label: string,
+  leftOver: number,
+  facilitatorDrinks = 0,
+  year = 2026,
+) => ({
   id,
   label,
+  year,
   collected: 0,
   paidOut: 0,
   facilitatorDrinks,
@@ -43,6 +51,35 @@ describe('ReserveTable', () => {
     expect(within(total).getByText('$10.50')).toBeInTheDocument();
     expect(within(total).getByText('+$34.39')).toBeInTheDocument();
     expect(screen.getByText(/no-show or cancel late \(as of nov 15, 2026\)/)).toBeInTheDocument();
+  });
+
+  it('lists only years from 2026 with entries and defaults to the latest', async () => {
+    withData({
+      entries: [
+        entry('1', 'old walk', 5, 0, 2025),
+        entry('2', 'spring walk', 10, 0, 2026),
+        entry('3', 'new year brunch', 20, 0, 2027),
+      ],
+      updatedAt: null,
+    });
+
+    renderWithProviders(<ReserveTable />);
+
+    const picker = screen.getByLabelText('year');
+    expect(
+      within(picker)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['2026', '2027']);
+    expect(picker).toHaveValue('2027');
+    expect(screen.getByText('new year brunch')).toBeInTheDocument();
+    expect(screen.queryByText('spring walk')).not.toBeInTheDocument();
+
+    await userEvent.selectOptions(picker, '2026');
+
+    expect(screen.getByText('spring walk')).toBeInTheDocument();
+    expect(screen.queryByText('new year brunch')).not.toBeInTheDocument();
+    expect(screen.queryByText('old walk')).not.toBeInTheDocument();
   });
 
   it('renders nothing when there are no entries', () => {

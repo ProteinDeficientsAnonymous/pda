@@ -17,6 +17,7 @@ from community.models import (
     EventRSVP,
     JoinRequest,
     PlanningYear,
+    ReserveEntry,
     RSVPStatus,
     SuggestionQuestion,
     Survey,
@@ -86,6 +87,17 @@ def test_e2e_seed_live_updates(capsys):
     user_b = User.objects.get(phone_number=out["user_b_phone"])
     assert user_b.is_member is True
     assert EventRSVP.objects.filter(event_id=out["event_id"], user=user_b).exists()
+
+
+@pytest.mark.django_db
+def test_e2e_seed_member_screens_reserve_is_stable(capsys):
+    call_command("e2e_seed", "member-screens")
+    call_command("e2e_seed", "member-screens")
+
+    entries = ReserveEntry.objects.all()
+    assert entries.count() == 4
+    assert {e.updated_at for e in entries} == {datetime(2026, 6, 1, 18, 0, tzinfo=UTC)}
+    assert {e.occurred_on.year for e in entries} == {2025, 2026}
 
 
 @pytest.mark.django_db
