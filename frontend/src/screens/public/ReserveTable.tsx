@@ -1,6 +1,8 @@
 import { format } from 'date-fns';
+import { useState } from 'react';
 
 import { type ReserveEntry, useReserve } from '@/api/reserve';
+import { Select } from '@/components/ui/Select';
 
 function formatDollars(amount: number): string {
   return `$${Math.abs(amount).toLocaleString('en-US', {
@@ -21,21 +23,46 @@ function sum(entries: ReserveEntry[], pick: (e: ReserveEntry) => number): number
   return Math.round(entries.reduce((total, e) => total + pick(e), 0) * 100) / 100;
 }
 
+const FIRST_YEAR = 2026;
+
+function yearsWithEntries(entries: ReserveEntry[]): number[] {
+  return [...new Set(entries.map((e) => e.year))]
+    .filter((y) => y >= FIRST_YEAR)
+    .sort((a, b) => a - b);
+}
+
 const CELL = 'px-3 py-2';
 const NUM_CELL = `${CELL} text-right tabular-nums whitespace-nowrap`;
 
 export function ReserveTable() {
   const { data } = useReserve();
-  if (!data || data.entries.length === 0) return null;
+  const [pickedYear, setPickedYear] = useState<number | null>(null);
+  const years = data ? yearsWithEntries(data.entries) : [];
+  const latestYear = years.at(-1);
+  if (!data || latestYear === undefined) return null;
 
-  const { entries, updatedAt } = data;
+  const year = pickedYear !== null && years.includes(pickedYear) ? pickedYear : latestYear;
+  const entries = data.entries.filter((e) => e.year === year);
+  const { updatedAt } = data;
   const asOf = updatedAt ? ` (as of ${format(updatedAt, 'MMM d, yyyy').toLowerCase()})` : '';
 
   return (
     <section className="mt-10" aria-labelledby="reserve-heading">
-      <h2 id="reserve-heading" className="mb-2 text-lg font-medium">
-        financial breakdown
-      </h2>
+      <div className="mb-2 flex items-end justify-between gap-4">
+        <h2 id="reserve-heading" className="text-lg font-medium">
+          financial breakdown
+        </h2>
+        <Select
+          label="year"
+          hideLabel
+          className="w-28"
+          value={String(year)}
+          onChange={(e) => {
+            setPickedYear(Number(e.target.value));
+          }}
+          options={years.map((y) => ({ value: String(y), label: String(y) }))}
+        />
+      </div>
       <p className="text-muted mb-4 text-sm">
         events collect a per-person share for food and pay the restaurant — leftover mostly comes
         from folks who no-show or cancel late{asOf}

@@ -48,6 +48,7 @@ from ._e2e_common import (
     random_phone,
 )
 from ._e2e_planning import seed_view_planner
+from ._e2e_reserve import seed_reserve
 from ._e2e_suggestions import seed_suggestion_questions
 
 
@@ -192,6 +193,7 @@ def _seed_member_screens() -> dict:
     if "django_cache" in connection.introspection.table_names():
         caches["ratelimit"].clear()
     seed_suggestion_questions()
+    seed_reserve()
     Event.objects.filter(slug__in=_SCREEN_SLUGS).delete()
     now = timezone.now()
     potluck_at = month_end(now)

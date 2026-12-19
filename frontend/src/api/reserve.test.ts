@@ -33,6 +33,7 @@ describe('fetchReserve', () => {
       {
         id: 'r1',
         label: 'stickers',
+        year: 2026,
         collected: 0,
         paidOut: 103.65,
         facilitatorDrinks: 0,
