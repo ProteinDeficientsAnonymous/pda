@@ -82,6 +82,30 @@ describe('ReserveTable', () => {
     expect(screen.queryByText('old walk')).not.toBeInTheDocument();
   });
 
+  it('starts each year with the previous years left over, from 2026 on', async () => {
+    withData({
+      entries: [
+        entry('1', 'old walk', 5, 0, 2025),
+        entry('2', 'spring walk', 10, 0, 2026),
+        entry('3', 'fall walk', 2.5, 0, 2026),
+        entry('4', 'new year brunch', -20, 0, 2027),
+      ],
+      updatedAt: null,
+    });
+
+    renderWithProviders(<ReserveTable />);
+
+    const start = () => screen.getByText('start balance').closest('tr')!;
+    const total = () => screen.getByText('total').closest('tr')!;
+    expect(within(start()).getByText('+$12.50')).toBeInTheDocument();
+    expect(within(total()).getByText('−$7.50')).toBeInTheDocument();
+
+    await userEvent.selectOptions(screen.getByLabelText('year'), '2026');
+
+    expect(within(start()).getByText('+$0.00')).toBeInTheDocument();
+    expect(within(total()).getByText('+$12.50')).toBeInTheDocument();
+  });
+
   it('renders nothing when there are no entries', () => {
     withData({ entries: [], updatedAt: null });
 
