@@ -1,3 +1,10 @@
+# [0.334.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.333.0...v0.334.0) (2026-12-19)
+
+
+### Features
+
+* **attendance:** send no-show email to late self-cancels ([#2842](https://github.com/ProteinDeficientsAnonymous/pda/issues/2842)) ([5dc4c48](https://github.com/ProteinDeficientsAnonymous/pda/commit/5dc4c48f5aefdc6bbf82c08a9a939a5c3d34e228))
+
 # [0.333.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.332.0...v0.333.0) (2026-12-18)
 
 
