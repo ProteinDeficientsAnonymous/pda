@@ -1,3 +1,10 @@
+# [0.336.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.335.0...v0.336.0) (2026-12-19)
+
+
+### Features
+
+* **donate:** show a start balance for each year ([#2845](https://github.com/ProteinDeficientsAnonymous/pda/issues/2845)) ([2ea7874](https://github.com/ProteinDeficientsAnonymous/pda/commit/2ea7874c5f45e7255b025d756c6af35b40802b12))
+
 # [0.335.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.334.0...v0.335.0) (2026-12-19)
 
 
