@@ -1,3 +1,10 @@
+# [0.335.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.334.0...v0.335.0) (2026-12-19)
+
+
+### Features
+
+* **donate:** pick a year in the financial breakdown ([#2841](https://github.com/ProteinDeficientsAnonymous/pda/issues/2841)) ([e5679b5](https://github.com/ProteinDeficientsAnonymous/pda/commit/e5679b52fe0600b10ad2a490f802839f8dd335b8))
+
 # [0.334.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.333.0...v0.334.0) (2026-12-19)
 
 
