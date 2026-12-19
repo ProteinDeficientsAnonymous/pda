@@ -1,3 +1,10 @@
+## [0.336.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.336.0...v0.336.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deploy:** trim fixed memory overhead in the prod container ([#2844](https://github.com/ProteinDeficientsAnonymous/pda/issues/2844)) ([c048a56](https://github.com/ProteinDeficientsAnonymous/pda/commit/c048a5697eafa25eb6224813e20e156e34e473a1))
+
 # [0.336.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.335.0...v0.336.0) (2026-12-19)
 
 
