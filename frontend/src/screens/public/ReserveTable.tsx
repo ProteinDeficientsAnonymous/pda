@@ -43,6 +43,10 @@ export function ReserveTable() {
 
   const year = pickedYear !== null && years.includes(pickedYear) ? pickedYear : latestYear;
   const entries = data.entries.filter((e) => e.year === year);
+  const startBalance = sum(
+    data.entries.filter((e) => e.year >= FIRST_YEAR && e.year < year),
+    (e) => e.leftOver,
+  );
   const { updatedAt } = data;
   const asOf = updatedAt ? ` (as of ${format(updatedAt, 'MMM d, yyyy').toLowerCase()})` : '';
 
@@ -79,6 +83,13 @@ export function ReserveTable() {
             </tr>
           </thead>
           <tbody>
+            <tr className="border-border text-muted border-t">
+              <td className={CELL}>start balance</td>
+              <td className={NUM_CELL} />
+              <td className={NUM_CELL} />
+              <td className={NUM_CELL} />
+              <td className={NUM_CELL}>{formatSigned(startBalance)}</td>
+            </tr>
             {entries.map((entry) => (
               <tr key={entry.id} className="border-border border-t">
                 <td className={`${CELL} min-w-52`}>{entry.label}</td>
@@ -97,7 +108,9 @@ export function ReserveTable() {
               <td className={NUM_CELL}>
                 {formatDollars(sum(entries, (e) => e.facilitatorDrinks))}
               </td>
-              <td className={NUM_CELL}>{formatSigned(sum(entries, (e) => e.leftOver))}</td>
+              <td className={NUM_CELL}>
+                {formatSigned(startBalance + sum(entries, (e) => e.leftOver))}
+              </td>
             </tr>
           </tfoot>
         </table>
