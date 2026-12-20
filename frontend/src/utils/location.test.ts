@@ -37,6 +37,11 @@ describe('locationLabel', () => {
     expect(locationLabel(APPLE_SHARE)).toBe('open in apple maps');
   });
 
+  it('shows the real host for lookalike map domains', () => {
+    expect(locationLabel('https://maps.google.evil.com/x')).toBe('maps.google.evil.com');
+    expect(locationLabel('https://google.evil.com/maps')).toBe('google.evil.com');
+  });
+
   it('falls back to the host for other links', () => {
     expect(locationLabel('https://www.example.com/where')).toBe('example.com');
   });
