@@ -229,6 +229,7 @@ class Code:
         ONLY_REJECTED_CAN_BE_UN_REJECTED = "join_request.only_rejected_can_be_un_rejected"
         ALREADY_MEMBER = "join_request.already_member"
         ALREADY_IN_WHATSAPP = "join_request.already_in_whatsapp"
+        NOT_IN_WHATSAPP = "join_request.not_in_whatsapp"
         PHONE_ALREADY_INVITED = "join_request.phone_already_invited"
         PHONE_ALREADY_PENDING = "join_request.phone_already_pending"
         PHONE_ALREADY_TENTATIVE = "join_request.phone_already_tentative"

@@ -507,6 +507,8 @@ function messageForKnownCode(code: KnownCode, err: FieldError): string {
       return 'only rejected requests can be un-rejected';
     case Code.JoinRequest.AlreadyInWhatsapp:
       return "they're already in the whatsapp group — approve instead of tentative";
+    case Code.JoinRequest.NotInWhatsapp:
+      return "they're not on the whatsapp-only list — tentatively approve instead";
     case Code.JoinRequest.AlreadyMember:
       return "you're already a member — try logging in instead";
     case Code.JoinRequest.PhoneAlreadyInvited:

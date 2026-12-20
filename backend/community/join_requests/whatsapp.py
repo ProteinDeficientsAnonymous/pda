@@ -19,6 +19,11 @@ def reject_if_in_whatsapp(join_request: JoinRequest) -> None:
         raise_validation(Code.JoinRequest.ALREADY_IN_WHATSAPP, status_code=409)
 
 
+def require_in_whatsapp(join_request: JoinRequest) -> None:
+    if not whatsapp_group_phones({join_request.phone_number}):
+        raise_validation(Code.JoinRequest.NOT_IN_WHATSAPP, status_code=409)
+
+
 def consume_group_number(join_request: JoinRequest) -> None:
     """Drop the applicant from the list; their account now carries the whatsapp flag."""
     deleted, _ = WhatsAppGroupNumber.objects.filter(phone_number=join_request.phone_number).delete()
