@@ -72,29 +72,31 @@ def _collect_recipients(event: Event, statuses: list[str]) -> tuple[list, int]:
 
 
 def _send_blast(event: Event, subject: str, message: str, recipients: list) -> int:
-    """Send one message per recipient so addresses are never shared. Returns failed_count."""
+    """Batch-send so each recipient gets their own copy. Returns failed_count."""
     sender = get_email_sender(EmailStream.BULK)
     event_url = f"{settings.FRONTEND_BASE_URL}/events/{event.slug or event.id}"
-    failed = 0
-    for email, _display_name in recipients:
-        try:
-            result = send_event_blast_email(
-                sender=sender,
-                details=EventBlastEmailDetails(
-                    to=email,
-                    event_title=event.title,
-                    event_url=event_url,
-                    subject=subject,
-                    message=message,
-                ),
-            )
-        except Exception:
-            logger.warning("event_blast_send_exception", exc_info=True)
-            failed += 1
-            continue
-        if not result.success:
-            failed += 1
-    return failed
+    details = EventBlastEmailDetails(
+        recipients=[email for email, _display_name in recipients],
+        event_title=event.title,
+        event_url=event_url,
+        subject=subject,
+        message=message,
+    )
+    try:
+        result = send_event_blast_email(sender=sender, details=details)
+    except Exception:
+        logger.warning("event_blast_send_exception event_id=%s", event.id, exc_info=True)
+        return len(recipients)
+    if result.failed or result.unknown:
+        # Brevo can't say whether an "unknown" chunk was delivered, so it can't count as sent.
+        logger.warning(
+            "event_blast_send_incomplete event_id=%s accepted=%d failed=%d unknown=%d",
+            event.id,
+            result.accepted,
+            result.failed,
+            result.unknown,
+        )
+    return len(recipients) - result.accepted
 
 
 @router.post(
