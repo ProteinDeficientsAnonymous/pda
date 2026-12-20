@@ -1,3 +1,10 @@
+## [0.341.4](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.341.3...v0.341.4) (2026-12-20)
+
+
+### Bug Fixes
+
+* 2792 - tell members login links work once ([#2865](https://github.com/ProteinDeficientsAnonymous/pda/issues/2865)) ([bf412d4](https://github.com/ProteinDeficientsAnonymous/pda/commit/bf412d4d6812f99f47d18bf64b943f25546a1d24))
+
 ## [0.341.3](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.341.2...v0.341.3) (2026-12-20)
 
 
