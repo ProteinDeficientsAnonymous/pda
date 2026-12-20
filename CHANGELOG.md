@@ -1,3 +1,11 @@
+## [0.341.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.341.1...v0.341.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* 2791 - hide +1 in manage rsvps when plus-ones are off ([#2859](https://github.com/ProteinDeficientsAnonymous/pda/issues/2859)) ([53baf33](https://github.com/ProteinDeficientsAnonymous/pda/commit/53baf33bba632c09f7ed5859c6d97ecafaaa4125))
+* 2794 - make links clickable in event comments ([#2858](https://github.com/ProteinDeficientsAnonymous/pda/issues/2858)) ([0a023e8](https://github.com/ProteinDeficientsAnonymous/pda/commit/0a023e86fbcc1d07f682d2384e3673cf6b7008d7))
+
 ## [0.341.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.341.0...v0.341.1) (2026-12-20)
 
 
