@@ -1,3 +1,10 @@
+## [0.341.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.341.0...v0.341.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* 2803 - show a real error when the rsvp email already has an account ([#2855](https://github.com/ProteinDeficientsAnonymous/pda/issues/2855)) ([4e8f5f9](https://github.com/ProteinDeficientsAnonymous/pda/commit/4e8f5f9568773b6ae8be1ab91472fddd785ce6fc))
+
 # [0.341.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.340.0...v0.341.0) (2026-12-20)
 
 
