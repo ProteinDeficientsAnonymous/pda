@@ -24,7 +24,7 @@ const FILTER_OPTIONS: { value: TypeFilter; label: string }[] = [
   { value: 'all', label: 'all' },
   { value: EventType.Official, label: 'pda official' },
   { value: EventType.Club, label: 'pda club' },
-  { value: EventType.Community, label: 'community' },
+  { value: EventType.Community, label: 'side quest' },
 ];
 
 interface Props {
@@ -91,7 +91,7 @@ export function AgendaList({ events, onSelectEvent }: Props) {
 function emptyMessage(filter: TypeFilter): string {
   if (filter === EventType.Official) return 'no pda official events coming up';
   if (filter === EventType.Club) return 'no pda club events coming up';
-  if (filter === EventType.Community) return 'no community events coming up';
+  if (filter === EventType.Community) return 'no side quests coming up';
   return 'nothing on the horizon — pop back later';
 }
 

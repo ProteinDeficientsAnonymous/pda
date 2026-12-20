@@ -1,6 +1,7 @@
 import { format } from 'date-fns';
 
 import type { AttendedEvent } from '@/api/attendedEvents';
+import { eventTypeLabel } from '@/models/event';
 
 export function AttendedEventsNote({
   events,
@@ -20,7 +21,7 @@ export function AttendedEventsNote({
             {' — '}
             {e.startDatetime ? format(e.startDatetime, 'MMM d, yyyy').toLowerCase() : 'date tbd'}
             {' · '}
-            {e.eventType}
+            {eventTypeLabel(e.eventType)}
           </li>
         ))}
       </ul>

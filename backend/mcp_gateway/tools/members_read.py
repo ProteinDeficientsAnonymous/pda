@@ -85,7 +85,7 @@ def members_page(
         "(active and still_onboarding) are listed; tentative people are listed only when status "
         "includes tentative, and member_totals doesn't count them. joined_within_days uses the same membership "
         "start as new_in_period. attendance uses the members analytics screen's definition: a "
-        "qualifying event is an official or club event (community events don't count) that a "
+        "qualifying event is an official or club event (side quests, event_type community, don't count) that a "
         "host marked the member attended; cancelled, draft and deleted events and events with no "
         "start time never count. rows have id, name, status, member_since, last_login, the "
         "whatsapp flags, last_qualifying_at (start of their latest qualifying event, null if "

@@ -17,7 +17,7 @@ class PageVisibility(models.TextChoices):
 
 class EventType(models.TextChoices):
     OFFICIAL = "official", "Official"
-    COMMUNITY = "community", "Community"
+    COMMUNITY = "community", "Side quest"
     CLUB = "club", "Club"
 
 
