@@ -325,7 +325,7 @@ def list_join_requests(request):
             needs_onboarding=False,
             has_joined_whatsapp=True,
         )
-        # Archived people never get marked as joined, so their rows would linger forever.
+        # Archived people can't sign in to onboard, so their rows would never age out.
         | Q(archived_at__isnull=False)
     ).values_list("phone_number", flat=True)
     join_requests = (
