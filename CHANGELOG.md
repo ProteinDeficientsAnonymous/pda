@@ -1,3 +1,10 @@
+# [0.338.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.337.0...v0.338.0) (2026-12-20)
+
+
+### Features
+
+* 2820 - add an apt/unit line to event location ([#2851](https://github.com/ProteinDeficientsAnonymous/pda/issues/2851)) ([507ea78](https://github.com/ProteinDeficientsAnonymous/pda/commit/507ea78ef59f44baff58c0d039089c11a30f4a5b))
+
 # [0.337.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.336.2...v0.337.0) (2026-12-20)
 
 
