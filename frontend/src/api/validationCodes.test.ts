@@ -101,6 +101,12 @@ describe('messageForCode', () => {
     );
   });
 
+  it('says a reopened login link means you are already signed in', () => {
+    expect(messageForCode({ code: Code.Auth.MagicLinkAlreadySignedIn, field: null })).toBe(
+      "you're already signed in",
+    );
+  });
+
   it('says to lift a guidelines pause before an attendance pause', () => {
     expect(messageForCode({ code: Code.User.GuidelinesPaused, field: 'attendance_paused' })).toBe(
       'lift the guidelines pause before pausing for attendance',

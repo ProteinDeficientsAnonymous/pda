@@ -98,6 +98,18 @@ describe('MagicLoginScreen', () => {
     expect(await screen.findByText('enter a valid phone number')).toBeInTheDocument();
   });
 
+  it('sends a signed-in member who reopens their used link to the redirect target', async () => {
+    magicLoginMock.mockRejectedValueOnce(apiError(400, Code.Auth.MagicLinkAlreadySignedIn));
+    renderAt('tok-reused', '/events/picnic');
+    expect(await screen.findByText('event page')).toBeInTheDocument();
+  });
+
+  it('sends a signed-in member who reopens their used link to the calendar', async () => {
+    magicLoginMock.mockRejectedValueOnce(apiError(400, Code.Auth.MagicLinkAlreadySignedIn));
+    renderAt('tok-reused');
+    expect(await screen.findByText('calendar page')).toBeInTheDocument();
+  });
+
   it('tells a non-member they cannot sign in', async () => {
     magicLoginMock.mockRejectedValueOnce(apiError(403, Code.Auth.NotAMember));
     renderAt('tok-non-member');

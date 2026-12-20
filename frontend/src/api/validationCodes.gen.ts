@@ -139,6 +139,7 @@ export const Code = {
     MagicLinkInvalidOrExpired: 'auth.magic_link_invalid_or_expired',
     MagicLinkAlreadyUsed: 'auth.magic_link_already_used',
     MagicLinkExpiredHasPassword: 'auth.magic_link_expired_has_password',
+    MagicLinkAlreadySignedIn: 'auth.magic_link_already_signed_in',
     AlreadySignedInAsDifferentUser: 'auth.already_signed_in_as_different_user',
     RefreshTokenInvalid: 'auth.refresh_token_invalid',
     RefreshFailed: 'auth.refresh_failed',
@@ -475,6 +476,7 @@ export type ValidationCode =
   | 'auth.magic_link_invalid_or_expired'
   | 'auth.magic_link_already_used'
   | 'auth.magic_link_expired_has_password'
+  | 'auth.magic_link_already_signed_in'
   | 'auth.already_signed_in_as_different_user'
   | 'auth.refresh_token_invalid'
   | 'auth.refresh_failed'
@@ -749,6 +751,7 @@ export const CODE_PARAMS: Record<ValidationCode, readonly string[]> = {
   'auth.magic_link_invalid_or_expired': [],
   'auth.magic_link_already_used': [],
   'auth.magic_link_expired_has_password': [],
+  'auth.magic_link_already_signed_in': [],
   'auth.already_signed_in_as_different_user': [],
   'auth.refresh_token_invalid': [],
   'auth.refresh_failed': [],

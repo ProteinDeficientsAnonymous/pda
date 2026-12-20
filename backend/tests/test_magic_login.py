@@ -135,6 +135,18 @@ class TestMagicLogin:
         response = api_client.get(f"/api/auth/magic-login/{magic.token}/", **headers)
         assert response.status_code == 200
 
+    def test_reopening_own_used_link_while_signed_in_is_not_a_failure(self, api_client, test_user):
+        magic = MagicLoginToken.create_for_user(test_user)
+        magic.used = True
+        magic.save(update_fields=["used"])
+        headers = auth_headers_for(test_user)
+        response = api_client.get(f"/api/auth/magic-login/{magic.token}/", **headers)
+        assert response.status_code == 400
+        assert_error_code(response, Code.Auth.MAGIC_LINK_ALREADY_SIGNED_IN)
+        actions = set(AuditLogEntry.objects.values_list("action", flat=True))
+        assert "magic_login_reused_while_signed_in" in actions
+        assert "magic_login_failed" not in actions
+
     def test_self_service_token_forces_password_reset_on_consume(self, api_client, test_user):
         """A requires_password_reset token flags the user and disables the old password."""
         test_user.login_link_requested = True

@@ -48,6 +48,10 @@ export default function MagicLoginScreen() {
         void navigate(safeRedirect(params.get('redirect')), { replace: true });
       })
       .catch((err: unknown) => {
+        if (hasErrorCode(err, Code.Auth.MagicLinkAlreadySignedIn)) {
+          void navigate(safeRedirect(params.get('redirect')), { replace: true });
+          return;
+        }
         // the backend sends this code only when the link's account has no password
         if (hasErrorCode(err, Code.Auth.MagicLinkAlreadyUsed)) {
           setState('expired_no_password');
