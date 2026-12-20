@@ -79,8 +79,22 @@ class TestDatabaseConfig:
 
         db = reload_settings().DATABASES["default"]
 
-        assert db["OPTIONS"]["pool"] == {"min_size": 2, "max_size": 10}
+        assert db["OPTIONS"]["pool"] == {"min_size": 2, "max_size": 10, "max_lifetime": 600}
         assert db["CONN_MAX_AGE"] == 0
+
+    def test_pool_checks_connections_before_handing_them_out(self, monkeypatch, reload_settings):
+        from django.db import connections
+        from django.db.backends.postgresql.base import DatabaseWrapper
+        from psycopg_pool import ConnectionPool
+
+        monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@db:5432/pda")
+        db = reload_settings().DATABASES["default"]
+        wrapper = DatabaseWrapper({**connections.settings["default"], **db}, alias="pool-check")
+
+        try:
+            assert wrapper.pool._check is ConnectionPool.check_connection
+        finally:
+            DatabaseWrapper._connection_pools.pop("pool-check", None)
 
     def test_pool_max_size_reads_env(self, monkeypatch, reload_settings):
         monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@db:5432/pda")
