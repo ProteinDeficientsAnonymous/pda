@@ -1,3 +1,15 @@
+# [0.339.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.338.0...v0.339.0) (2026-12-20)
+
+
+### Bug Fixes
+
+* 2813 - health-check pooled db connections ([#2854](https://github.com/ProteinDeficientsAnonymous/pda/issues/2854)) ([142df86](https://github.com/ProteinDeficientsAnonymous/pda/commit/142df860a699a81704905f4e85b898d42075c95e))
+
+
+### Features
+
+* 2839 - option to split group texts into smaller batches ([#2849](https://github.com/ProteinDeficientsAnonymous/pda/issues/2849)) ([ba83721](https://github.com/ProteinDeficientsAnonymous/pda/commit/ba8372105db800b64958920b87748800837e3767))
+
 # [0.338.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.337.0...v0.338.0) (2026-12-20)
 
 
