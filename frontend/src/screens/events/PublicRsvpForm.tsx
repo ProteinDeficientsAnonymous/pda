@@ -54,13 +54,13 @@ interface SubmitError {
 function messageForStatus(status: number | null, err: unknown): SubmitError {
   if (hasErrorCode(err, Code.Event.EmailHasAccount)) {
     return {
-      text: 'looks like you already have an account with this email — check your phone number is right, or sign in',
-      showSignIn: true,
+      text: 'looks like you already have an account with this email — make sure your phone number is right',
+      showSignIn: false,
     };
   }
   if (hasErrorCode(err, Code.Event.EmailOnOtherRsvp)) {
     return {
-      text: 'this email is already on an rsvp with a different phone number — check your phone number is right',
+      text: 'this email is already on an rsvp with a different phone number — make sure your phone number is right',
       showSignIn: false,
     };
   }
