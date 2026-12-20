@@ -18,6 +18,7 @@ from users.models import User
 
 from tests._asserts import assert_error_code
 from tests._auth import auth_headers_for
+from tests._whatsapp import list_in_whatsapp
 
 
 @pytest.mark.django_db
@@ -63,6 +64,7 @@ class TestJoinRequestManagement:
         assert response.status_code == 200
 
     def test_approve_success(self, api_client, vettor_headers, sample_join_request):
+        list_in_whatsapp(sample_join_request)
         response = api_client.patch(
             f"/api/community/join-requests/{sample_join_request.id}/",
             {"event": JoinRequestEvent.APPROVE},
@@ -75,6 +77,7 @@ class TestJoinRequestManagement:
         assert data["id"] == str(sample_join_request.id)
 
     def test_approve_creates_user(self, api_client, vettor_headers, sample_join_request):
+        list_in_whatsapp(sample_join_request)
         response = api_client.patch(
             f"/api/community/join-requests/{sample_join_request.id}/",
             {"event": JoinRequestEvent.APPROVE},
@@ -101,6 +104,7 @@ class TestJoinRequestManagement:
         assert response.json()["status"] == JoinRequestStatus.REJECTED
 
     def test_approve_persists_status(self, api_client, vettor_headers, sample_join_request):
+        list_in_whatsapp(sample_join_request)
         api_client.patch(
             f"/api/community/join-requests/{sample_join_request.id}/",
             {"event": JoinRequestEvent.APPROVE},
@@ -121,6 +125,8 @@ class TestJoinRequestManagement:
     def test_legacy_status_payload_maps_to_event(
         self, api_client, vettor_headers, sample_join_request, legacy_status, expected
     ):
+        if expected == JoinRequestStatus.APPROVED:
+            list_in_whatsapp(sample_join_request)
         response = api_client.patch(
             f"/api/community/join-requests/{sample_join_request.id}/",
             {"status": legacy_status},
@@ -179,6 +185,7 @@ class TestJoinRequestManagement:
         assert response.status_code == 404
 
     def test_approve_already_approved_fails(self, api_client, vettor_headers, sample_join_request):
+        list_in_whatsapp(sample_join_request)
         api_client.patch(
             f"/api/community/join-requests/{sample_join_request.id}/",
             {"event": JoinRequestEvent.APPROVE},
@@ -209,6 +216,7 @@ class TestJoinRequestManagement:
             return original(*args, **kwargs)
 
         monkeypatch.setattr(manage.JoinRequest.objects, "select_for_update", spy)
+        list_in_whatsapp(sample_join_request)
         response = api_client.patch(
             f"/api/community/join-requests/{sample_join_request.id}/",
             {"event": JoinRequestEvent.APPROVE},
@@ -237,6 +245,7 @@ class TestJoinRequestManagement:
     def test_approve_records_actor_and_timestamp(
         self, api_client, vettor_headers, vettor_user, sample_join_request
     ):
+        list_in_whatsapp(sample_join_request)
         response = api_client.patch(
             f"/api/community/join-requests/{sample_join_request.id}/",
             {"event": JoinRequestEvent.APPROVE},
@@ -265,6 +274,7 @@ class TestJoinRequestManagement:
     def test_approve_creates_user_with_member_role(
         self, api_client, vettor_headers, sample_join_request, db
     ):
+        list_in_whatsapp(sample_join_request)
         response = api_client.patch(
             f"/api/community/join-requests/{sample_join_request.id}/",
             {"event": JoinRequestEvent.APPROVE},
@@ -281,6 +291,7 @@ class TestJoinRequestManagement:
     ):
         sample_join_request.phone_number = test_user.phone_number
         sample_join_request.save()
+        list_in_whatsapp(sample_join_request)
         response = api_client.patch(
             f"/api/community/join-requests/{sample_join_request.id}/",
             {"event": JoinRequestEvent.APPROVE},
@@ -321,6 +332,7 @@ class TestJoinRequestManagement:
             phone_number="+12025550151",
             status=JoinRequestStatus.PENDING,
         )
+        list_in_whatsapp(jr)
         response = api_client.patch(
             f"/api/community/join-requests/{jr.id}/",
             {"event": JoinRequestEvent.APPROVE},
@@ -343,6 +355,7 @@ class TestApprovalEmail:
             email="applicant@example.com",
             status=JoinRequestStatus.PENDING,
         )
+        list_in_whatsapp(jr)
         resp = api_client.patch(
             f"/api/community/join-requests/{jr.id}/",
             data={"event": JoinRequestEvent.APPROVE},
@@ -363,6 +376,7 @@ class TestApprovalEmail:
             email="taken@example.com",
             status=JoinRequestStatus.PENDING,
         )
+        list_in_whatsapp(jr)
         resp = api_client.patch(
             f"/api/community/join-requests/{jr.id}/",
             data={"event": JoinRequestEvent.APPROVE},
@@ -383,6 +397,7 @@ class TestApprovalCarriesConsent:
             sms_consent_at=timezone.now(),
             guidelines_consent_at=timezone.now(),
         )
+        list_in_whatsapp(jr)
         resp = api_client.patch(
             f"/api/community/join-requests/{jr.id}/",
             {"event": JoinRequestEvent.APPROVE},
@@ -413,6 +428,7 @@ class TestApprovalCarriesConsent:
             sms_consent_at=timezone.now(),
             guidelines_consent_at=timezone.now(),
         )
+        list_in_whatsapp(jr)
         resp = api_client.patch(
             f"/api/community/join-requests/{jr.id}/",
             {"event": JoinRequestEvent.APPROVE},

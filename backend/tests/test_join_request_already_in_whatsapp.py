@@ -53,3 +53,22 @@ class TestAlreadyInWhatsapp:
         assert not WhatsAppGroupNumber.objects.filter(phone_number=PHONE).exists()
         assert JoinRequest.objects.get(id=sample_join_request.id).status == "approved"
         assert User.objects.get(phone_number=PHONE).has_joined_whatsapp
+
+    def test_approve_refused_when_not_in_group(
+        self, api_client, vettor_headers, sample_join_request
+    ):
+        response = _decide(api_client, vettor_headers, sample_join_request, "approve")
+        assert_error_code(response, "join_request.not_in_whatsapp")
+        assert response.status_code == 409
+        sample_join_request.refresh_from_db()
+        assert sample_join_request.status == JoinRequestStatus.PENDING
+        assert not User.objects.filter(phone_number=PHONE).exists()
+
+    def test_tentative_still_approvable_by_hand(
+        self, api_client, vettor_headers, sample_join_request
+    ):
+        _decide(api_client, vettor_headers, sample_join_request, "mark_tentative")
+        response = _decide(api_client, vettor_headers, sample_join_request, "approve")
+        assert response.status_code == 200
+        sample_join_request.refresh_from_db()
+        assert sample_join_request.status == JoinRequestStatus.APPROVED

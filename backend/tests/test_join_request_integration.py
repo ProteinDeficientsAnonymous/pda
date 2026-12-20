@@ -14,6 +14,8 @@ from community.models import (
 from django.utils import timezone
 from users.models import MembershipStatus, PublicRsvpToken, User
 
+from tests._whatsapp import list_in_whatsapp
+
 
 def _public_rsvper(phone, email=""):
 
@@ -158,10 +160,10 @@ class TestSubmissionPublicRsvperAttach:
 
 @pytest.mark.django_db
 class TestApprovalPromotesPublicRsvper:
-    def _approve(self, api_client, vettor_headers, jr_id):
-
+    def _approve(self, api_client, vettor_headers, jr):
+        list_in_whatsapp(jr)
         return api_client.patch(
-            f"/api/community/join-requests/{jr_id}/",
+            f"/api/community/join-requests/{jr.id}/",
             {"event": JoinRequestEvent.APPROVE},
             content_type="application/json",
             **vettor_headers,
@@ -179,7 +181,7 @@ class TestApprovalPromotesPublicRsvper:
             status=JoinRequestStatus.PENDING,
         )
         before = User.objects.count()
-        resp = self._approve(api_client, vettor_headers, jr.id)
+        resp = self._approve(api_client, vettor_headers, jr)
         assert resp.status_code == 200
         assert User.objects.count() == before  # no new row
         existing.refresh_from_db()
@@ -201,7 +203,7 @@ class TestApprovalPromotesPublicRsvper:
             user=existing,
             status=JoinRequestStatus.PENDING,
         )
-        self._approve(api_client, vettor_headers, jr.id)
+        self._approve(api_client, vettor_headers, jr)
         token.refresh_from_db()
         assert token.revoked_at is not None
 
@@ -218,7 +220,7 @@ class TestApprovalPromotesPublicRsvper:
             user=existing,
             status=JoinRequestStatus.PENDING,
         )
-        self._approve(api_client, vettor_headers, jr.id)
+        self._approve(api_client, vettor_headers, jr)
         rsvp.refresh_from_db()
         assert rsvp.user_id == existing.id  # still attributed, now a member
 
@@ -233,7 +235,7 @@ class TestApprovalPromotesPublicRsvper:
             status=JoinRequestStatus.PENDING,
         )
         existing.delete()  # SET_NULL clears jr.user
-        resp = self._approve(api_client, vettor_headers, jr.id)
+        resp = self._approve(api_client, vettor_headers, jr)
         assert resp.status_code == 200
         assert resp.json()["magic_link_token"] is not None
         created = User.objects.get(phone_number="+12025551423")

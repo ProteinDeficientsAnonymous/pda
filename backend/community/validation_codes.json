@@ -982,6 +982,11 @@
         "params": []
       },
       {
+        "name": "NOT_IN_WHATSAPP",
+        "value": "join_request.not_in_whatsapp",
+        "params": []
+      },
+      {
         "name": "PHONE_ALREADY_INVITED",
         "value": "join_request.phone_already_invited",
         "params": []

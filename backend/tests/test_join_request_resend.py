@@ -9,9 +9,11 @@ from django.utils import timezone
 from users.models import MagicLoginToken, User
 
 from tests._asserts import assert_error_code
+from tests._whatsapp import list_in_whatsapp
 
 
 def _approve(api_client, vettor_headers, join_request):
+    list_in_whatsapp(join_request)
     return api_client.patch(
         f"/api/community/join-requests/{join_request.id}/",
         {"event": JoinRequestEvent.APPROVE},

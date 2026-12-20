@@ -108,7 +108,12 @@ export function JoinRequestCard({
             onClick={() => {
               onDecide(JoinRequestStatus.APPROVED);
             }}
-            disabled={busy}
+            disabled={busy || !request.alreadyInWhatsapp}
+            title={
+              request.alreadyInWhatsapp
+                ? undefined
+                : 'not on the whatsapp-only list — tentatively approve instead'
+            }
           >
             approve
           </Button>

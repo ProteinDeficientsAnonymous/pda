@@ -37,6 +37,7 @@ from community.join_requests.grace import WHATSAPP_GRACE_DAYS
 from community.join_requests.whatsapp import (
     consume_group_number,
     reject_if_in_whatsapp,
+    require_in_whatsapp,
 )
 from community.models import (
     AttendanceStatus,
@@ -389,6 +390,9 @@ def _apply_status_transition(
 
         before_status = str(join_request.status)
         was_tentative = before_status == JoinRequestStatus.TENTATIVE
+        # tentative people are never on the list; a vetter still approves them by hand
+        if payload.event == JoinRequestEvent.APPROVE and before_status == JoinRequestStatus.PENDING:
+            require_in_whatsapp(join_request)
         join_request.save(update_fields=_apply_decision_fields(join_request, payload, actor))
         if payload.event == JoinRequestEvent.MARK_TENTATIVE:
             user, magic_token, reactivated = provision_tentative_user(join_request, actor)

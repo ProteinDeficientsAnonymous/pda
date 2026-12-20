@@ -5,6 +5,8 @@ from community.models import JoinRequest, JoinRequestEvent, JoinRequestStatus
 from django.utils import timezone
 from users.models import User
 
+from tests._whatsapp import list_in_whatsapp
+
 _STATUS_TO_EVENT = {
     JoinRequestStatus.TENTATIVE: JoinRequestEvent.MARK_TENTATIVE,
     JoinRequestStatus.APPROVED: JoinRequestEvent.APPROVE,
@@ -17,6 +19,7 @@ class TestJoinRequestListRetention:
     def test_list_excludes_approved_onboarded_user_after_grace(
         self, api_client, vettor_headers, sample_join_request
     ):
+        list_in_whatsapp(sample_join_request)
         api_client.patch(
             f"/api/community/join-requests/{sample_join_request.id}/",
             {"event": JoinRequestEvent.APPROVE},
@@ -37,6 +40,7 @@ class TestJoinRequestListRetention:
     def test_list_includes_approved_onboarded_within_grace(
         self, api_client, vettor_headers, sample_join_request
     ):
+        list_in_whatsapp(sample_join_request)
         api_client.patch(
             f"/api/community/join-requests/{sample_join_request.id}/",
             {"event": JoinRequestEvent.APPROVE},
@@ -57,6 +61,7 @@ class TestJoinRequestListRetention:
     def test_list_excludes_legacy_onboarded_user_with_null_timestamp(
         self, api_client, vettor_headers, sample_join_request
     ):
+        list_in_whatsapp(sample_join_request)
         api_client.patch(
             f"/api/community/join-requests/{sample_join_request.id}/",
             {"event": JoinRequestEvent.APPROVE},
@@ -86,6 +91,7 @@ class TestJoinRequestListRetention:
         self, api_client, vettor_headers, sample_join_request, case
     ):
         status, joined_whatsapp, visible = case
+        list_in_whatsapp(sample_join_request, _STATUS_TO_EVENT[status])
         api_client.patch(
             f"/api/community/join-requests/{sample_join_request.id}/",
             {"event": _STATUS_TO_EVENT[status]},
@@ -105,6 +111,7 @@ class TestJoinRequestListRetention:
     def test_list_includes_whatsapp_joined_within_grace(
         self, api_client, vettor_headers, sample_join_request
     ):
+        list_in_whatsapp(sample_join_request)
         api_client.patch(
             f"/api/community/join-requests/{sample_join_request.id}/",
             {"event": JoinRequestEvent.APPROVE},
@@ -124,6 +131,7 @@ class TestJoinRequestListRetention:
     def test_list_includes_approved_not_yet_onboarded(
         self, api_client, vettor_headers, sample_join_request
     ):
+        list_in_whatsapp(sample_join_request)
         api_client.patch(
             f"/api/community/join-requests/{sample_join_request.id}/",
             {"event": JoinRequestEvent.APPROVE},
@@ -175,6 +183,7 @@ class TestJoinRequestListRetention:
     def test_list_drops_paused_or_restored_members_rows(
         self, api_client, vettor_headers, sample_join_request, status, stamp
     ):
+        list_in_whatsapp(sample_join_request, _STATUS_TO_EVENT[status])
         api_client.patch(
             f"/api/community/join-requests/{sample_join_request.id}/",
             {"event": _STATUS_TO_EVENT[status]},

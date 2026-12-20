@@ -154,10 +154,11 @@ describe('JoinRequestCard already in whatsapp', () => {
     expect(screen.getByRole('button', { name: 'approve' })).toBeEnabled();
   });
 
-  it('leaves tentative approval enabled otherwise', () => {
+  it('disables approve and leaves tentative enabled otherwise', () => {
     renderCard(makeRequest());
 
     expect(screen.queryByText('already in the whatsapp group')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'tentatively approve' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'approve' })).toBeDisabled();
   });
 });

@@ -221,6 +221,7 @@ export const Code = {
     OnlyRejectedCanBeUnRejected: 'join_request.only_rejected_can_be_un_rejected',
     AlreadyMember: 'join_request.already_member',
     AlreadyInWhatsapp: 'join_request.already_in_whatsapp',
+    NotInWhatsapp: 'join_request.not_in_whatsapp',
     PhoneAlreadyInvited: 'join_request.phone_already_invited',
     PhoneAlreadyPending: 'join_request.phone_already_pending',
     PhoneAlreadyTentative: 'join_request.phone_already_tentative',
@@ -540,6 +541,7 @@ export type ValidationCode =
   | 'join_request.only_rejected_can_be_un_rejected'
   | 'join_request.already_member'
   | 'join_request.already_in_whatsapp'
+  | 'join_request.not_in_whatsapp'
   | 'join_request.phone_already_invited'
   | 'join_request.phone_already_pending'
   | 'join_request.phone_already_tentative'
@@ -811,6 +813,7 @@ export const CODE_PARAMS: Record<ValidationCode, readonly string[]> = {
   'join_request.only_rejected_can_be_un_rejected': [],
   'join_request.already_member': [],
   'join_request.already_in_whatsapp': [],
+  'join_request.not_in_whatsapp': [],
   'join_request.phone_already_invited': [],
   'join_request.phone_already_pending': [],
   'join_request.phone_already_tentative': [],
