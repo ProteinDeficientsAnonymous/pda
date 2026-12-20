@@ -71,6 +71,7 @@ export function EventManageRsvpsPanel({ event }: { event: Event }) {
               key={group.status}
               label={group.label}
               guests={guests}
+              allowPlusOnes={event.allowPlusOnes}
               onChangeStatus={(userId, status, hasPlusOne) => {
                 setGuestRsvp.mutate(
                   { userId, status, hasPlusOne },
