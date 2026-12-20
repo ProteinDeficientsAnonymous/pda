@@ -38,7 +38,7 @@ class TestCalendarFeedExcludedTypes:
 
         content = api_client.get(f"/api/community/calendar/feed/?token={token}").content.decode()
         assert "Official Event" in content
-        assert "Community Event" in content
+        assert "Member-hosted Event" in content
         assert "Club Event" in content
 
     def test_excluded_type_is_dropped(self, api_client, auth_headers, test_user):
@@ -50,7 +50,7 @@ class TestCalendarFeedExcludedTypes:
         content = api_client.get(f"/api/community/calendar/feed/?token={token}").content.decode()
         assert "Club Event" not in content
         assert "Official Event" in content
-        assert "Community Event" in content
+        assert "Member-hosted Event" in content
 
     def test_excluding_every_type_yields_empty_feed(self, api_client, auth_headers, test_user):
         test_user.calendar_feed_excluded_types = [
