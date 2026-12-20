@@ -320,9 +320,13 @@ def list_join_requests(request):
     # Legacy users onboarded before onboarded_at existed have it as null;
     # treat them as past the grace window.
     expired_phones = User.objects.filter(
-        Q(onboarded_at__lt=cutoff) | Q(onboarded_at__isnull=True),
-        needs_onboarding=False,
-        has_joined_whatsapp=True,
+        Q(
+            Q(onboarded_at__lt=cutoff) | Q(onboarded_at__isnull=True),
+            needs_onboarding=False,
+            has_joined_whatsapp=True,
+        )
+        # Archived people never get marked as joined, so their rows would linger forever.
+        | Q(archived_at__isnull=False)
     ).values_list("phone_number", flat=True)
     join_requests = (
         JoinRequest.objects.exclude(
