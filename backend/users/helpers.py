@@ -150,6 +150,15 @@ def visible_display_name(target: User, viewer: User | None) -> str:
         name = target.first_name.strip()
     else:
         name = target.full_name
+    return _name_or_fallback(target, name)
+
+
+def full_display_name(target: User) -> str:
+    """Display name that ignores hide_last_name; only for viewers who manage the target's rsvp."""
+    return _name_or_fallback(target, target.full_name)
+
+
+def _name_or_fallback(target: User, name: str) -> str:
     if name:
         return name
     return target.phone_number if target.show_phone else "member"

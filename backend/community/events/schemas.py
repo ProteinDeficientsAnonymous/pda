@@ -65,6 +65,10 @@ class RSVPGuestOut(BaseModel):
         default=False, description="Guest says they paid, or a host verified it."
     )
     payment_verified: bool = Field(default=False, description="A host verified the payment.")
+    full_name: str | None = Field(
+        default=None,
+        description="Name with the last name even when hidden; only for viewers who manage the event.",
+    )
 
 
 class PendingCoHostInviteOut(BaseModel):

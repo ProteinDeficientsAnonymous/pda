@@ -7856,6 +7856,18 @@
             ],
             "title": "Checked In At"
           },
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Name with the last name even when hidden; only for viewers who manage the event.",
+            "title": "Full Name"
+          },
           "has_plus_one": {
             "default": false,
             "title": "Has Plus One",

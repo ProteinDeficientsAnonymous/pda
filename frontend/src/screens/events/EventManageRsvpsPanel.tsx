@@ -26,9 +26,10 @@ export function EventManageRsvpsPanel({ event }: { event: Event }) {
   const showPaymentStatus = eventRequiresPaymentConfirmation(event);
   const [query, setQuery] = useState('');
   const needle = query.trim().toLowerCase();
+  const allGuests = event.guests.map((g) => (g.fullName ? { ...g, name: g.fullName } : g));
   const visibleGuests = needle
-    ? event.guests.filter((g) => g.name.toLowerCase().includes(needle))
-    : event.guests;
+    ? allGuests.filter((g) => g.name.toLowerCase().includes(needle))
+    : allGuests;
 
   return (
     <div className="flex flex-col gap-8">
