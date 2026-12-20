@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { Event } from '@/models/event';
 import { eventPath, EventStatus, EventType } from '@/models/event';
 import { EVENT_TZ_LABEL, formatEventTime } from '@/utils/datetime';
+import { locationLabel } from '@/utils/location';
 
 import { EventCardBadges } from './EventCardBadges';
 
@@ -18,7 +19,7 @@ export function EventRow({ event }: { event: Event }) {
           {event.datetimeTbd || !event.startDatetime
             ? 'tbd'
             : `${formatEventTime(event.startDatetime, 'EEE MMM d, h:mm a')} ${EVENT_TZ_LABEL}`}
-          {event.location ? ` · ${event.location}` : ''}
+          {event.location ? ` · ${locationLabel(event.location)}` : ''}
         </p>
         <EventCardBadges event={event} variant="row" className="mt-1.5" />
       </div>

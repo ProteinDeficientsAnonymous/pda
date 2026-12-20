@@ -12,6 +12,7 @@ import { EventBadge } from '@/screens/events/EventBadge';
 import { EventCardBadges } from '@/screens/events/EventCardBadges';
 import { cn } from '@/utils/cn';
 import { EVENT_TZ_LABEL, formatEventTime, isSameEventDay } from '@/utils/datetime';
+import { locationLabel } from '@/utils/location';
 
 type TypeFilter =
   | 'all'
@@ -147,7 +148,7 @@ function AgendaCard({ event, onSelect }: CardProps) {
             <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0116 0z" />
             <circle cx="12" cy="10" r="3" />
           </svg>
-          <span className="truncate">{event.location}</span>
+          <span className="truncate">{locationLabel(event.location)}</span>
         </div>
       ) : null}
       <EventCardBadges event={event} variant="card" className="mt-1.5" />
