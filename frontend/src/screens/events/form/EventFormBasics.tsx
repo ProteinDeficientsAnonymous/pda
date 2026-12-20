@@ -184,7 +184,7 @@ export function EventFormBasics({
           onChange(patch);
         }}
         maxLength={300}
-        placeholder="search an address or place"
+        placeholder="search an address or paste a map link"
         error={errors.location}
       />
     </div>
