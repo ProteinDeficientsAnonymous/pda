@@ -28,6 +28,7 @@ export interface EventFormValues {
   slug: string;
   description: string;
   location: string;
+  locationDetail: string;
   latitude: number | null;
   longitude: number | null;
   startDatetime: string | null; // null when datetimeTbd
@@ -81,6 +82,7 @@ const FIELD_TO_WIRE: WireFieldMap = {
   eventFormat: ['event_format', (v) => v],
   visibility: ['visibility', (v) => v],
   location: ['location', (v) => v],
+  locationDetail: ['location_detail', (v) => v],
   latitude: ['latitude', (v) => v],
   longitude: ['longitude', (v) => v],
   startDatetime: ['start_datetime', (v) => v],
@@ -323,6 +325,7 @@ export function emptyEventFormValues(): EventFormValues {
     slug: '',
     description: '',
     location: '',
+    locationDetail: '',
     latitude: null,
     longitude: null,
     startDatetime: null,
@@ -387,6 +390,7 @@ export function eventToFormValues(e: Event): EventFormValues {
     slug: e.slug,
     description: e.description,
     location: e.location,
+    locationDetail: e.locationDetail,
     latitude: e.latitude,
     longitude: e.longitude,
     startDatetime: e.startDatetime ? e.startDatetime.toISOString() : null,

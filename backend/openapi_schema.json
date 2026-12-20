@@ -2958,6 +2958,12 @@
             "title": "Location",
             "type": "string"
           },
+          "location_detail": {
+            "default": "",
+            "maxLength": 100,
+            "title": "Location Detail",
+            "type": "string"
+          },
           "longitude": {
             "anyOf": [
               {
@@ -3554,6 +3560,11 @@
             "title": "Location",
             "type": "string"
           },
+          "location_detail": {
+            "default": "",
+            "title": "Location Detail",
+            "type": "string"
+          },
           "longitude": {
             "anyOf": [
               {
@@ -3934,6 +3945,18 @@
               }
             ],
             "title": "Location"
+          },
+          "location_detail": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Detail"
           },
           "longitude": {
             "anyOf": [

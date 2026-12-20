@@ -8,6 +8,7 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.utils import timezone
 
+from community.field_limits import FieldLimit
 from community.models.choices import (
     RSVP_QUESTION_TYPE_CHOICES,
     AttendanceStatus,
@@ -67,6 +68,7 @@ class Event(models.Model):
     start_datetime = models.DateTimeField(null=True, blank=True)
     end_datetime = models.DateTimeField(null=True, blank=True)
     location = models.CharField(max_length=300, blank=True)
+    location_detail = models.CharField(max_length=FieldLimit.LOCATION_DETAIL, blank=True)
     latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     whatsapp_link = models.URLField(blank=True)

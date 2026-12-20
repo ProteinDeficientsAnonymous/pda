@@ -174,6 +174,7 @@ export interface Event {
   endDatetime: Date | null;
 
   location: string;
+  locationDetail: string;
   latitude: number | null;
   longitude: number | null;
 

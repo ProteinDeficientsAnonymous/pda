@@ -4461,6 +4461,11 @@ export interface components {
              * @default
              */
             location: string;
+            /**
+             * Location Detail
+             * @default
+             */
+            location_detail: string;
             /** Longitude */
             longitude?: number | null;
             /** Max Attendees */
@@ -4799,6 +4804,11 @@ export interface components {
             latitude?: number | null;
             /** Location */
             location: string;
+            /**
+             * Location Detail
+             * @default
+             */
+            location_detail: string;
             /** Longitude */
             longitude?: number | null;
             /** Max Attendees */
@@ -4950,6 +4960,8 @@ export interface components {
             latitude?: number | null;
             /** Location */
             location?: string | null;
+            /** Location Detail */
+            location_detail?: string | null;
             /** Longitude */
             longitude?: number | null;
             /** Max Attendees */

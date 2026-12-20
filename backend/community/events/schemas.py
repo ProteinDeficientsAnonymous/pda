@@ -112,6 +112,7 @@ class EventOut(BaseModel):
     start_datetime: datetime | None = None
     end_datetime: datetime | None = None
     location: str
+    location_detail: str = ""
     latitude: float | None = None
     longitude: float | None = None
     whatsapp_link: str = ""
@@ -273,6 +274,7 @@ class EventIn(BaseModel):
     start_datetime: datetime | None = None
     end_datetime: datetime | None = None
     location: str = Field(default="", max_length=FieldLimit.SHORT_TEXT)
+    location_detail: str = Field(default="", max_length=FieldLimit.LOCATION_DETAIL)
     latitude: float | None = None
     longitude: float | None = None
     whatsapp_link: str = Field(default="", max_length=FieldLimit.URL)
@@ -363,6 +365,7 @@ class EventPatchIn(BaseModel):
     start_datetime: datetime | None = None
     end_datetime: datetime | None = None
     location: str | None = Field(default=None, max_length=FieldLimit.SHORT_TEXT)
+    location_detail: str | None = Field(default=None, max_length=FieldLimit.LOCATION_DETAIL)
     latitude: float | None = None
     longitude: float | None = None
     whatsapp_link: str | None = Field(default=None, max_length=FieldLimit.URL)

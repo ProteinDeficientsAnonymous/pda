@@ -17,6 +17,7 @@ class FieldLimit:
     CHOICE = 20
     PAYMENT_HANDLE = 100
     PRICE_NOTE = 100
+    LOCATION_DETAIL = 100
     BIO = 500
     PRONOUNS = 100
     NICKNAME = 64

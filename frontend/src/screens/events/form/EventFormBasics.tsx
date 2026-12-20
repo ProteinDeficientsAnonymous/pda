@@ -187,6 +187,15 @@ export function EventFormBasics({
         placeholder="search an address or place"
         error={errors.location}
       />
+      <TextField
+        label="apt, unit, or floor"
+        value={values.locationDetail}
+        onChange={(e) => {
+          onChange({ locationDetail: e.target.value });
+        }}
+        maxLength={100}
+        placeholder="apt 4b, buzz 12"
+      />
     </div>
   );
 }

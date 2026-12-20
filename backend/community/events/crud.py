@@ -271,6 +271,7 @@ def create_event(request, payload: EventIn):
         start_datetime=payload.start_datetime,
         end_datetime=payload.end_datetime,
         location=payload.location,
+        location_detail=payload.location_detail,
         latitude=payload.latitude,
         longitude=payload.longitude,
         whatsapp_link=payload.whatsapp_link,
