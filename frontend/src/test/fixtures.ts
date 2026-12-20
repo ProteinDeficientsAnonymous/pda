@@ -43,6 +43,7 @@ export function makeEvent(overrides: Partial<Event> = {}): Event {
     startDatetime: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     endDatetime: null,
     location: '',
+    locationDetail: '',
     latitude: null,
     longitude: null,
     whatsappLink: '',

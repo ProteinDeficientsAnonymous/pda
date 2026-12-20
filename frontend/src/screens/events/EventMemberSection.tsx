@@ -143,6 +143,11 @@ export function LocationSection({ event }: { event: Event }) {
       >
         {locationLabel(event.location)}
       </a>
+      {event.locationDetail && (
+        <p className="text-foreground-secondary text-sm [overflow-wrap:anywhere]">
+          {event.locationDetail}
+        </p>
+      )}
     </Card>
   );
 }

@@ -252,3 +252,13 @@ describe('EventFormBasics queued poll dates', () => {
     expect(items).toEqual(['fri jun 14 · 6:30 pm et', 'sat jun 15 · 7:00 pm et']);
   });
 });
+
+describe('EventFormBasics location detail', () => {
+  it('edits the apt/unit line', () => {
+    const { onChange } = renderBasics({ locationDetail: 'apt 4b' });
+    const input = screen.getByLabelText('apt, unit, or floor');
+    expect(input).toHaveValue('apt 4b');
+    fireEvent.change(input, { target: { value: '3rd floor' } });
+    expect(onChange).toHaveBeenCalledWith({ locationDetail: '3rd floor' });
+  });
+});

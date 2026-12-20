@@ -359,6 +359,7 @@ def event_out(event: Event, requesting_user=None) -> EventOut:
         start_datetime=event.start_datetime,
         end_datetime=event.end_datetime,
         location=gated(event.location, "", is_authed),
+        location_detail=gated(event.location_detail, "", is_authed),
         latitude=gated(_float_or_none(event.latitude), None, is_authed),
         longitude=gated(_float_or_none(event.longitude), None, is_authed),
         whatsapp_link=gated(event.whatsapp_link, "", is_authed),

@@ -11,6 +11,7 @@ function validValues(overrides: Partial<EventFormValues> = {}): EventFormValues 
     slug: 'vegan-potluck',
     description: '',
     location: '',
+    locationDetail: '',
     latitude: null,
     longitude: null,
     startDatetime: futureDate,

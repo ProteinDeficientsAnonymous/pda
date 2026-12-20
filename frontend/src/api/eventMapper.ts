@@ -34,6 +34,7 @@ export interface WireEvent {
   end_datetime?: string | null;
 
   location?: string;
+  location_detail?: string;
   latitude?: number | null;
   longitude?: number | null;
 
@@ -189,6 +190,7 @@ export function mapEvent(e: WireEvent): Event {
     endDatetime: e.end_datetime ? new Date(e.end_datetime) : null,
 
     location: e.location ?? '',
+    locationDetail: e.location_detail ?? '',
     latitude: e.latitude ?? null,
     longitude: e.longitude ?? null,
 
