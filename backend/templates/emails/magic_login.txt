@@ -6,7 +6,7 @@ hi{% if display_name %} {{ display_name|lower }}{% endif %} —
 
 be sure to save your password. we're on free tiers for emails, so every email counts. that said, if you ever need another password reset, please don't hesitate to do it!
 
-this link expires in 7 days. {% block note %}if you didn't request it, you can ignore this email.{% endblock %}
+this link works one time only and expires in 7 days. if you get a newer link, use that one — older links stop working. {% block note %}if you didn't request it, you can ignore this email.{% endblock %}
 
 — pda
 
