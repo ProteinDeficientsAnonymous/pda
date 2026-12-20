@@ -52,15 +52,15 @@ interface SubmitError {
 }
 
 function messageForStatus(status: number | null, err: unknown): SubmitError {
-  if (hasErrorCode(err, Code.Event.SignInLinkEmailed)) {
+  if (hasErrorCode(err, Code.Event.EmailHasAccount)) {
     return {
-      text: "looks like you already have an account with this email — we've emailed you a sign-in link",
+      text: 'looks like you already have an account with this email — check your phone number is right, or sign in',
       showSignIn: true,
     };
   }
-  if (hasErrorCode(err, Code.Event.RsvpLinkEmailed)) {
+  if (hasErrorCode(err, Code.Event.EmailOnOtherRsvp)) {
     return {
-      text: "this email is already on an rsvp with a different phone number — we've emailed you a link to rsvp from there",
+      text: 'this email is already on an rsvp with a different phone number — check your phone number is right',
       showSignIn: false,
     };
   }

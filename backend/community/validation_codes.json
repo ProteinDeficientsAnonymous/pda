@@ -174,13 +174,13 @@
         "params": []
       },
       {
-        "name": "SIGN_IN_LINK_EMAILED",
-        "value": "event.sign_in_link_emailed",
+        "name": "EMAIL_HAS_ACCOUNT",
+        "value": "event.email_has_account",
         "params": []
       },
       {
-        "name": "RSVP_LINK_EMAILED",
-        "value": "event.rsvp_link_emailed",
+        "name": "EMAIL_ON_OTHER_RSVP",
+        "value": "event.email_on_other_rsvp",
         "params": []
       },
       {

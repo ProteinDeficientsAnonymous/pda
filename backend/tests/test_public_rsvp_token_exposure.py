@@ -47,7 +47,7 @@ class TestSubmitTokenExposure:
         assert sent["to"] == "old@example.com"
         assert token.token in sent["text"]
 
-    def test_email_only_match_mails_the_owner_not_the_submitter(
+    def test_email_only_match_is_rejected_not_adopted(
         self, api_client, official_event, fake_email_sender
     ):
         victim = make_public_rsvper("+14155550999", "victim@example.com", name="Victim Person")
@@ -60,10 +60,8 @@ class TestSubmitTokenExposure:
         )
 
         assert response.status_code == 409
-        assert first_code(response) == Code.Event.RSVP_LINK_EMAILED
-        token = PublicRsvpToken.objects.get(user=victim).token
-        assert token not in response.content.decode()
-        assert fake_email_sender.send.call_args.kwargs["to"] == "victim@example.com"
+        assert first_code(response) == Code.Event.EMAIL_ON_OTHER_RSVP
+        fake_email_sender.send.assert_not_called()
         assert not EventRSVP.objects.filter(event=official_event, user=victim).exists()
 
     def test_returned_token_grants_manage_access(
