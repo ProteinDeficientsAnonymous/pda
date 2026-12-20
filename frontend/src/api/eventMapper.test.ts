@@ -70,6 +70,19 @@ describe('mapEvent', () => {
     expect(result.guests[1]!.paymentVerified).toBe(false);
   });
 
+  it('maps full_name on guests, omitting it when null', () => {
+    const result = mapEvent(
+      wireEvent({
+        guests: [
+          { user_id: 'u1', name: 'Ada', status: 'attending', full_name: 'Ada Lovelace' },
+          { user_id: 'u2', name: 'Bo', status: 'attending', full_name: null },
+        ],
+      }),
+    );
+    expect(result.guests[0]!.fullName).toBe('Ada Lovelace');
+    expect(result.guests[1]).not.toHaveProperty('fullName');
+  });
+
   it('should map rsvp_questions and my_questionnaire_responses', () => {
     const result = mapEvent(
       wireEvent({
