@@ -47,7 +47,7 @@ def test_emails_every_active_rep_of_uncovered_club(fake_email_sender):
     assert send_club_event_reminders(_now(2026, 11, 10)) == 2
     sent = _sent(fake_email_sender)
     assert {s["to"] for s in sent} == {"a@example.test", "b@example.test"}
-    assert {s["subject"] for s in sent} == {"december book club events get shared on the 15th"}
+    assert {s["subject"] for s in sent} == {"book club: post your december events by the 15th"}
     assert "book club" in sent[0]["text"]
     assert "/events/add" in sent[0]["html"]
 

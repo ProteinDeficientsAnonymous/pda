@@ -6,7 +6,7 @@ from django.template.loader import render_to_string
 from notifications.email_sender import EmailSender, SendResult
 
 _SUBJECTS = {
-    ClubReminderStage.EARLY: "{month} {club} events get shared on the 15th",
+    ClubReminderStage.EARLY: "{club}: post your {month} events by the 15th",
     ClubReminderStage.WEEK: "{club}: {month} events due by {deadline}",
     ClubReminderStage.FINAL: "{club}: {month} events due today",
 }
