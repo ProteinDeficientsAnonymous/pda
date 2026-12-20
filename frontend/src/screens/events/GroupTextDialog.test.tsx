@@ -154,6 +154,55 @@ describe('GroupTextDialog', () => {
     expect(screen.getByText(/no one has a number/i)).toBeInTheDocument();
   });
 
+  describe('splitting into smaller texts', () => {
+    const many = Array.from({ length: 25 }, (_, i) => `+1555100${String(i).padStart(4, '0')}`);
+
+    it('sends one text to everyone until split is turned on', () => {
+      mockLoaded(recipients({ attending: many, maybe: [] }));
+      render(<GroupTextDialog eventId="e1" open onClose={noop} />);
+      expect(screen.getByRole('switch', { name: /split into smaller texts/i })).toHaveAttribute(
+        'aria-checked',
+        'false',
+      );
+      expect(screen.getByRole('link', { name: /text them/i })).toHaveAttribute(
+        'href',
+        `sms:/open?addresses=${many.join(',')}`,
+      );
+    });
+
+    it('offers one link per batch of 20 by default once split is on', () => {
+      mockLoaded(recipients({ attending: many, maybe: [] }));
+      const onClose = vi.fn();
+      render(<GroupTextDialog eventId="e1" open onClose={onClose} />);
+      fireEvent.click(screen.getByRole('switch', { name: /split into smaller texts/i }));
+
+      expect(screen.queryByRole('link', { name: /text them/i })).toBeNull();
+      const first = screen.getByRole('link', { name: 'text 1–20' });
+      expect(first).toHaveAttribute('href', `sms:/open?addresses=${many.slice(0, 20).join(',')}`);
+      expect(screen.getByRole('link', { name: 'text 21–25' })).toHaveAttribute(
+        'href',
+        `sms:/open?addresses=${many.slice(20).join(',')}`,
+      );
+
+      fireEvent.click(first);
+      expect(onClose).not.toHaveBeenCalled();
+      expect(first).toHaveTextContent('1–20 ✓');
+    });
+
+    it('uses the people-per-text number you enter', () => {
+      mockLoaded(recipients({ attending: many, maybe: [] }));
+      render(<GroupTextDialog eventId="e1" open onClose={noop} />);
+      fireEvent.click(screen.getByRole('switch', { name: /split into smaller texts/i }));
+      fireEvent.change(screen.getByLabelText(/people per text/i), { target: { value: '10' } });
+
+      expect(
+        screen
+          .getAllByRole('link', { name: /^text \d/ })
+          .map((el) => el.getAttribute('aria-label')),
+      ).toEqual(['text 1–10', 'text 11–20', 'text 21–25']);
+    });
+  });
+
   it('resets the selection to defaults when reopened', () => {
     mockLoaded(recipients());
     const { rerender } = render(<GroupTextDialog eventId="e1" open onClose={noop} />);
