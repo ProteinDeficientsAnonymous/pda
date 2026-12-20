@@ -28,7 +28,7 @@ def _send(stage, share_passed=False):
             ClubReminderStage.EARLY,
             False,
             "book club: post your december events by the 15th",
-            ["shared in the whatsapp on the 15th", "due by nov 30"],
+            ["shared in the whatsapp on the 15th", "need them by nov 30 at the latest"],
         ),
         (
             ClubReminderStage.EARLY,
