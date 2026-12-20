@@ -320,7 +320,7 @@ function CalendarFeedTypeToggles({
   const options: { value: EventTypeValue; label: string }[] = [
     { value: EventType.Official, label: 'official events' },
     { value: EventType.Club, label: 'club events' },
-    { value: EventType.Community, label: 'community events' },
+    { value: EventType.Community, label: 'member-hosted events' },
   ];
 
   // avoid clobbering an in-flight save when toggles fire rapidly

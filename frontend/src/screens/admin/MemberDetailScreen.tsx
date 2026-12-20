@@ -20,6 +20,7 @@ import { buttonClass } from '@/components/ui/buttonClass';
 import { TextField } from '@/components/ui/TextField';
 import { Toggle } from '@/components/ui/Toggle';
 import { useConfirm } from '@/components/ui/useConfirm';
+import { eventTypeLabel } from '@/models/event';
 import { ADMIN_ROLE_NAME, isAdmin } from '@/models/permissions';
 import { ContentContainer, ContentError, ContentLoading } from '@/screens/public/ContentContainer';
 import { formatPhone } from '@/utils/formatPhone';
@@ -333,7 +334,7 @@ function MemberAttendedEventsSection({ memberId }: { memberId: string }) {
             <span className="text-foreground-tertiary text-xs">
               {e.startDatetime ? format(e.startDatetime, 'MMM d, yyyy').toLowerCase() : 'date tbd'}
               {' · '}
-              {e.eventType}
+              {eventTypeLabel(e.eventType)}
             </span>
           </li>
         ))}

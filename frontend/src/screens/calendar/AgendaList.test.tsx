@@ -27,10 +27,10 @@ describe('AgendaList type filter', () => {
     expect(screen.queryByRole('button', { name: 'community picnic' })).not.toBeInTheDocument();
   });
 
-  it('filters to community only', async () => {
+  it('filters to member-hosted only', async () => {
     const user = userEvent.setup();
     render(<AgendaList events={events} onSelectEvent={vi.fn()} />);
-    await user.click(screen.getByRole('radio', { name: 'community' }));
+    await user.click(screen.getByRole('radio', { name: 'member-hosted' }));
     expect(screen.queryByRole('button', { name: 'official meeting' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'community picnic' })).toBeInTheDocument();
   });

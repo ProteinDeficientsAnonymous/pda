@@ -361,7 +361,7 @@ describe('MemberDetailScreen events attended', () => {
       'href',
       '/events/e2',
     );
-    expect(screen.getByText(/mar 15, 2026 · community/)).toBeInTheDocument();
+    expect(screen.getByText(/mar 15, 2026 · member-hosted/)).toBeInTheDocument();
   });
 
   it('shows an empty state when the member never attended', () => {

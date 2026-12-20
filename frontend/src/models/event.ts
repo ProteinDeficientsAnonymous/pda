@@ -30,6 +30,10 @@ export const EventFormat = {
 
 export type EventFormat = (typeof EventFormat)[keyof typeof EventFormat];
 
+export function eventTypeLabel(type: string): string {
+  return type === EventType.Community ? 'member-hosted' : type;
+}
+
 export function isOfficialOrClub(type: string): boolean {
   return type === EventType.Official || type === EventType.Club;
 }
