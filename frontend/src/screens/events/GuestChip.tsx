@@ -38,11 +38,21 @@ export function GuestChip({ guest, row = false }: { guest: EventGuest; row?: boo
   if (!guest.isMember) {
     return (
       <span
-        className={cn('bg-surface-dim/60 text-foreground-secondary opacity-60 grayscale', shape)}
-        title={`${guest.name} (not a member)`}
-        aria-label={`${guest.name} (not a member)`}
+        className={cn('bg-surface-dim/60 text-foreground-secondary', shape)}
+        title={`${guest.name} (new — not a member yet)`}
+        aria-label={`${guest.name} (new — not a member yet)`}
       >
-        {content}
+        <span
+          className={cn(
+            'flex min-w-0 items-center opacity-60 grayscale',
+            row ? 'flex-1 gap-3' : 'gap-1.5',
+          )}
+        >
+          {content}
+        </span>
+        <span className="bg-brand-50 text-brand-700 shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium">
+          new
+        </span>
       </span>
     );
   }

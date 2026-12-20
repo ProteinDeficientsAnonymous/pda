@@ -188,6 +188,23 @@ describe('RsvpGuestList dialog', () => {
     expect(within(dialog).getByText('Sam')).toBeInTheDocument();
   });
 
+  it('tags non-member guests as new and leaves members untagged', async () => {
+    const user = userEvent.setup();
+    const event = makeEvent({
+      guests: [
+        makeGuest({ userId: 'guest-1', name: 'Sam', isMember: false }),
+        makeGuest({ userId: 'user-1', name: 'Alex', isMember: true }),
+      ],
+    });
+    renderList(event);
+    await user.click(screen.getByRole('button', { name: 'view all' }));
+
+    const dialog = screen.getByRole('dialog', { name: /guest list/i });
+    expect(within(dialog).getAllByText('new')).toHaveLength(1);
+    expect(within(dialog).getByTitle('Sam (new — not a member yet)')).toHaveTextContent('new');
+    expect(within(dialog).getByRole('link', { name: /alex/i })).not.toHaveTextContent('new');
+  });
+
   it('loads guest photos from the guests endpoint when opened', async () => {
     const user = userEvent.setup();
     vi.mocked(apiClient.get).mockResolvedValue({
