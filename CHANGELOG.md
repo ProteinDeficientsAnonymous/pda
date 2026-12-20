@@ -1,3 +1,16 @@
+# [0.342.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.341.4...v0.342.0) (2026-12-20)
+
+
+### Bug Fixes
+
+* 2642 - leave the sender out of group-text recipients ([#2866](https://github.com/ProteinDeficientsAnonymous/pda/issues/2866)) ([ef624d2](https://github.com/ProteinDeficientsAnonymous/pda/commit/ef624d221d89814c5e72cecf291d94613491ff4d))
+* 2792 - send signed-in members home when they reopen a used login link ([#2864](https://github.com/ProteinDeficientsAnonymous/pda/issues/2864)) ([f956d0e](https://github.com/ProteinDeficientsAnonymous/pda/commit/f956d0e6a5415c0d4ecd8ee4a01cc283d49183a0))
+
+
+### Features
+
+* 2788 - tag grayed-out rsvp guests as new ([#2867](https://github.com/ProteinDeficientsAnonymous/pda/issues/2867)) ([62427e4](https://github.com/ProteinDeficientsAnonymous/pda/commit/62427e4bd65317756a5badb68ba680fc57d6a937))
+
 ## [0.341.4](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.341.3...v0.341.4) (2026-12-20)
 
 
