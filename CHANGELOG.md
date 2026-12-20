@@ -1,3 +1,12 @@
+## [0.341.3](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.341.2...v0.341.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* 2792 - say why a magic link failed in the audit log ([#2861](https://github.com/ProteinDeficientsAnonymous/pda/issues/2861)) ([a2b6018](https://github.com/ProteinDeficientsAnonymous/pda/commit/a2b6018d444d29d83848692a5c8417a1831332eb))
+* 2793 - notify hosts when a public rsvp lands ([#2863](https://github.com/ProteinDeficientsAnonymous/pda/issues/2863)) ([7e75a41](https://github.com/ProteinDeficientsAnonymous/pda/commit/7e75a416d5e9d27c0ba7e5a9dc25b04dcdfd143e))
+* 2802 - log fund cover changes in the audit trail ([#2860](https://github.com/ProteinDeficientsAnonymous/pda/issues/2860)) ([9f5e09c](https://github.com/ProteinDeficientsAnonymous/pda/commit/9f5e09c463c8d23233a67f3ecabdacebcafbc376))
+
 ## [0.341.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.341.1...v0.341.2) (2026-12-20)
 
 
