@@ -6,6 +6,7 @@ from config.audit import AuditTarget, AuditTargetType, audit_log, audit_log_befo
 from config.ratelimit import client_ip, rate_limit
 from django.core.cache import caches
 from django.db import DatabaseError, IntegrityError, transaction
+from django.utils import timezone
 from ninja import Router
 from ninja.responses import Status
 from notifications.email_helpers import send_rsvp_confirmation_email, send_rsvp_manage_link_email
@@ -14,6 +15,7 @@ from pydantic import BaseModel, EmailStr, Field
 from users.models import SIGN_IN_STATUSES, PublicRsvpToken, User, status_change_stamp
 from users.phone import PUBLIC_FORM_PHONE_REGION, validate_phone
 
+from community._login_link import email_fresh_login_link, recent_self_service_token
 from community._phone_check_audit import PhoneCheck, audit_phone_check
 from community.events.helpers import broadcast_capacity_change, event_out
 from community.events.rsvp_question_schemas import RsvpAnswer
@@ -112,8 +114,18 @@ def _email_collision_reveal_allowed(owner: User) -> bool:
     return count <= _EMAIL_COLLISION_REVEALS_PER_HOUR
 
 
+def _email_sign_in_link(request, owner: User) -> NoReturn:
+    """Login is phone-only, so a member whose account has another phone gets a link instead of a dead-end "sign in"."""
+    sent = recent_self_service_token(owner, timezone.now()) is not None or email_fresh_login_link(
+        request, owner
+    )
+    if not sent:
+        raise_validation(Code.Event.RSVP_COULD_NOT_BE_CREATED, status_code=409)
+    raise_validation(Code.Event.SIGN_IN_LINK_EMAILED, status_code=409)
+
+
 def _redirect_email_collision(request, email: str, phone: str) -> None:
-    """A new phone with an email already on file: send members to sign in and email a non-member their manage link.
+    """A new phone with an email already on file: email the owner a sign-in link (member) or manage link (non-member).
 
     Runs before the RSVP transaction so the emailed token and the per-account count survive the 409.
     """
@@ -124,7 +136,7 @@ def _redirect_email_collision(request, email: str, phone: str) -> None:
         return
     _audit_email_collision(request, email)
     if owner.membership_status in SIGN_IN_STATUSES:
-        raise_validation(Code.Event.EMAIL_MUST_SIGN_IN, status_code=409)
+        _email_sign_in_link(request, owner)
     _send_recognized_login_link(request, owner)
     raise_validation(Code.Event.RSVP_LINK_EMAILED, status_code=409)
 

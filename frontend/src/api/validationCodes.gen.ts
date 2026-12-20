@@ -41,7 +41,7 @@ export const Code = {
     WaitlistOrderStale: 'event.waitlist_order_stale',
     MemberContactMustSignIn: 'event.member_contact_must_sign_in',
     RsvpCouldNotBeCreated: 'event.rsvp_could_not_be_created',
-    EmailMustSignIn: 'event.email_must_sign_in',
+    SignInLinkEmailed: 'event.sign_in_link_emailed',
     RsvpLinkEmailed: 'event.rsvp_link_emailed',
     AttendanceOpensLater: 'event.attendance_opens_later',
     NoPlusOneToCheckIn: 'event.no_plus_one_to_check_in',
@@ -398,7 +398,7 @@ export type ValidationCode =
   | 'event.waitlist_order_stale'
   | 'event.member_contact_must_sign_in'
   | 'event.rsvp_could_not_be_created'
-  | 'event.email_must_sign_in'
+  | 'event.sign_in_link_emailed'
   | 'event.rsvp_link_emailed'
   | 'event.attendance_opens_later'
   | 'event.no_plus_one_to_check_in'
@@ -671,7 +671,7 @@ export const CODE_PARAMS: Record<ValidationCode, readonly string[]> = {
   'event.waitlist_order_stale': [],
   'event.member_contact_must_sign_in': [],
   'event.rsvp_could_not_be_created': [],
-  'event.email_must_sign_in': [],
+  'event.sign_in_link_emailed': [],
   'event.rsvp_link_emailed': [],
   'event.attendance_opens_later': [],
   'event.no_plus_one_to_check_in': [],

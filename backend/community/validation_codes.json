@@ -174,8 +174,8 @@
         "params": []
       },
       {
-        "name": "EMAIL_MUST_SIGN_IN",
-        "value": "event.email_must_sign_in",
+        "name": "SIGN_IN_LINK_EMAILED",
+        "value": "event.sign_in_link_emailed",
         "params": []
       },
       {

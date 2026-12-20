@@ -265,16 +265,16 @@ describe('PublicRsvpForm', () => {
     expect(screen.queryByRole('link', { name: 'sign in' })).not.toBeInTheDocument();
   });
 
-  it('tells someone whose email has an account to sign in', async () => {
+  it('tells someone whose email has an account that a sign-in link is on its way', async () => {
     submitMutate.mockRejectedValue({
       isAxiosError: true,
-      response: { status: 409, data: { detail: [{ code: 'event.email_must_sign_in' }] } },
+      response: { status: 409, data: { detail: [{ code: 'event.sign_in_link_emailed' }] } },
     });
     renderForm();
     await fillRequired();
     fireEvent.click(screen.getByRole('button', { name: 'rsvp' }));
     await screen.findByText(
-      'looks like you already have an account with this email — sign in to rsvp',
+      "looks like you already have an account with this email — we've emailed you a sign-in link",
     );
     expect(screen.getByRole('link', { name: 'sign in' })).toHaveAttribute(
       'href',

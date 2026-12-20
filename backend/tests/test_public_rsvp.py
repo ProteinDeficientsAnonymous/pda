@@ -214,7 +214,7 @@ class TestPublicRsvpMemberCollision:
         response = post(api_client, official_event)
 
         assert response.status_code == 409
-        assert first_code(response) == Code.Event.EMAIL_MUST_SIGN_IN
+        assert first_code(response) == Code.Event.SIGN_IN_LINK_EMAILED
         assert not EventRSVP.objects.exists()
 
     def test_member_email_match_is_case_insensitive(
@@ -232,7 +232,7 @@ class TestPublicRsvpMemberCollision:
         response = post(api_client, official_event, email="sam@example.com")
 
         assert response.status_code == 409
-        assert first_code(response) == Code.Event.EMAIL_MUST_SIGN_IN
+        assert first_code(response) == Code.Event.SIGN_IN_LINK_EMAILED
         assert not EventRSVP.objects.exists()
 
     def test_member_created_with_non_canonical_phone_still_trips_gate(

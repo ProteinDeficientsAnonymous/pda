@@ -52,9 +52,9 @@ interface SubmitError {
 }
 
 function messageForStatus(status: number | null, err: unknown): SubmitError {
-  if (hasErrorCode(err, Code.Event.EmailMustSignIn)) {
+  if (hasErrorCode(err, Code.Event.SignInLinkEmailed)) {
     return {
-      text: 'looks like you already have an account with this email — sign in to rsvp',
+      text: "looks like you already have an account with this email — we've emailed you a sign-in link",
       showSignIn: true,
     };
   }
