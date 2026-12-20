@@ -1,3 +1,10 @@
+## [0.343.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.343.0...v0.343.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* 2737 - hide archived people on the join request page ([#2870](https://github.com/ProteinDeficientsAnonymous/pda/issues/2870)) ([b691017](https://github.com/ProteinDeficientsAnonymous/pda/commit/b691017b4e707d5c7ff8895de2a5358960416eac))
+
 # [0.343.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.342.0...v0.343.0) (2026-12-20)
 
 
