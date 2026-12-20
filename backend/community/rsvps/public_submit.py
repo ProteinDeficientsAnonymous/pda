@@ -10,6 +10,7 @@ from ninja import Router
 from ninja.responses import Status
 from notifications.email_helpers import send_rsvp_confirmation_email, send_rsvp_manage_link_email
 from notifications.email_sender import get_email_sender
+from notifications.service import notify_rsvp_status_changed
 from pydantic import BaseModel, EmailStr, Field
 from users.models import SIGN_IN_STATUSES, PublicRsvpToken, User, status_change_stamp
 from users.phone import PUBLIC_FORM_PHONE_REGION, validate_phone
@@ -357,7 +358,7 @@ def submit_public_rsvp(request, event_id, payload: PublicRsvpIn):
         ),
     )
 
-    post_rsvp_comment(event.id, user, final_status, payload.comment)
+    sent_decline_note = post_rsvp_comment(event.id, user, final_status, payload.comment)
 
     waitlisted = final_status == RSVPStatus.WAITLISTED
     _send_confirmation_email(request, event, user, token.token, waitlisted)
@@ -368,6 +369,8 @@ def submit_public_rsvp(request, event_id, payload: PublicRsvpIn):
         .prefetch_related("co_hosts", "invited_users", "rsvps__user")
         .get(id=event.id)
     )
+    if not sent_decline_note:
+        notify_rsvp_status_changed(fresh_event, user, final_status)
     broadcast_capacity_change(event.id)
     final_rsvp = user.event_rsvps.get(event=fresh_event)
     # Withhold token for a pre-existing row; the confirmation email carries it instead.
