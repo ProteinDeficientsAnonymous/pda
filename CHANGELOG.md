@@ -1,3 +1,10 @@
+# [0.344.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.343.1...v0.344.0) (2026-12-20)
+
+
+### Features
+
+* show full last names in manage rsvps ([#2862](https://github.com/ProteinDeficientsAnonymous/pda/issues/2862)) ([89baed8](https://github.com/ProteinDeficientsAnonymous/pda/commit/89baed8ca226b5ad7493e1928de146a945d619f0))
+
 ## [0.343.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.343.0...v0.343.1) (2026-12-20)
 
 
