@@ -1,3 +1,10 @@
+## [0.336.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.336.1...v0.336.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **clubs:** say what to do in the early reminder subject ([#2847](https://github.com/ProteinDeficientsAnonymous/pda/issues/2847)) ([16d5819](https://github.com/ProteinDeficientsAnonymous/pda/commit/16d58196bf8bb9e6bf81d3505e928052a740d8c9))
+
 ## [0.336.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.336.0...v0.336.1) (2026-12-19)
 
 
