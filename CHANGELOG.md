@@ -1,3 +1,10 @@
+# [0.340.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.339.0...v0.340.0) (2026-12-20)
+
+
+### Features
+
+* **join-requests:** only approve pending applicants on the whatsapp-only list ([#2852](https://github.com/ProteinDeficientsAnonymous/pda/issues/2852)) ([499cb62](https://github.com/ProteinDeficientsAnonymous/pda/commit/499cb62c9a45e0cbe57a73f44e425322c168320b))
+
 # [0.339.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.338.0...v0.339.0) (2026-12-20)
 
 
