@@ -1,4 +1,5 @@
 import pytest
+from audit.models import AuditLogEntry
 from community.models import EventRSVP, RSVPStatus
 from users.permissions import PermissionKey
 
@@ -112,3 +113,72 @@ class TestFundCovered:
         rsvp.refresh_from_db()
         assert rsvp.payment_verified_at is None
         assert rsvp.fund_covered_at is None
+
+
+def _payment_audits(event, guest) -> list[dict]:
+    rows = AuditLogEntry.objects.filter(
+        target_id=str(event.id),
+        action__in=["guest_payment_changed", "guest_payment_revoked"],
+        details__user_id=str(guest.id),
+    ).order_by("created_at")
+    return [row.details for row in rows]
+
+
+@pytest.mark.django_db
+class TestFundCoveredAudit:
+    def test_cover_and_uncover_are_audited(self, api_client, django_capture_on_commit_callbacks):
+        _, event, guest, _ = _setup()
+        admin = make_user(PermissionKey.MANAGE_USERS)
+        url = FUND_URL.format(event_id=event.id, user_id=guest.id)
+        with django_capture_on_commit_callbacks(execute=True):
+            _patch(api_client, url, {"covered": True}, admin)
+            _patch(api_client, url, {"covered": False}, admin)
+        covered, uncovered = _payment_audits(event, guest)
+        assert covered["was_fund_covered"] is False
+        assert covered["fund_covered"] is True
+        assert uncovered["was_fund_covered"] is True
+        assert uncovered["fund_covered"] is False
+
+    def test_uncover_of_uncovered_guest_logs_nothing(
+        self, api_client, django_capture_on_commit_callbacks
+    ):
+        _, event, guest, _ = _setup()
+        admin = make_user(PermissionKey.MANAGE_USERS)
+        url = FUND_URL.format(event_id=event.id, user_id=guest.id)
+        with django_capture_on_commit_callbacks(execute=True):
+            _patch(api_client, url, {"covered": False}, admin)
+        assert _payment_audits(event, guest) == []
+
+    def test_unverify_logs_cleared_fund_mark(self, api_client, django_capture_on_commit_callbacks):
+        host, event, guest, _ = _setup()
+        admin = make_user(PermissionKey.MANAGE_USERS)
+        with django_capture_on_commit_callbacks(execute=True):
+            _patch(
+                api_client,
+                FUND_URL.format(event_id=event.id, user_id=guest.id),
+                {"covered": True},
+                admin,
+            )
+            _patch(
+                api_client,
+                PAYMENT_URL.format(event_id=event.id, user_id=guest.id),
+                {"paid_confirmed": False},
+                host,
+            )
+        revoked = _payment_audits(event, guest)[-1]
+        assert revoked["was_fund_covered"] is True
+        assert revoked["fund_covered"] is False
+
+    def test_plain_verification_has_no_fund_fields(
+        self, api_client, django_capture_on_commit_callbacks
+    ):
+        host, event, guest, _ = _setup()
+        with django_capture_on_commit_callbacks(execute=True):
+            _patch(
+                api_client,
+                PAYMENT_URL.format(event_id=event.id, user_id=guest.id),
+                {"paid_confirmed": True},
+                host,
+            )
+        (verified,) = _payment_audits(event, guest)
+        assert "fund_covered" not in verified

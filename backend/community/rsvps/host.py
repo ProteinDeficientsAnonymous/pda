@@ -224,7 +224,7 @@ def set_guest_fund_covered(request, event_id: UUID, user_id: UUID, payload: Host
             raise_validation(Code.Event.RSVP_NOT_FOUND, status_code=404)
         change = apply_fund_cover(rsvp, covered=payload.covered, actor=request.auth)
 
-    if payload.covered:
+    if change.was_fund_covered or change.fund_covered:
         record_payment_verification(request, event, change, rsvp=rsvp)
     event = load_event_with_stats_prefetch(event_id)
     if event is None:

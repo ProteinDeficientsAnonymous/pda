@@ -1,5 +1,5 @@
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 
 from config.audit import AuditTarget, AuditTargetType, audit_log
@@ -23,6 +23,8 @@ class PaymentVerificationChange:
     host_stamped: bool = False
     # A host-stamped verification undone soon after it was made, i.e. a mis-click.
     quick_undo: bool = False
+    was_fund_covered: bool = False
+    fund_covered: bool = False
 
     @property
     def revoked(self) -> bool:
@@ -54,6 +56,7 @@ def _set_payment_verification(
 ) -> PaymentVerificationChange:
     host_stamped = _host_stamped(rsvp)
     verified_at = rsvp.payment_verified_at
+    was_fund_covered = rsvp.fund_covered_at is not None
     change = PaymentVerificationChange(
         user_id=str(rsvp.user_id),
         was_paid=rsvp.paid_confirmed_at is not None,
@@ -66,6 +69,8 @@ def _set_payment_verification(
             and verified_at is not None
             and now - verified_at <= MISCLICK_WINDOW
         ),
+        was_fund_covered=was_fund_covered,
+        fund_covered=was_fund_covered and verified,
     )
     if verified:
         # A host-verified guest must never be payment-gated.
@@ -96,7 +101,10 @@ def apply_fund_cover(rsvp: EventRSVP, *, covered: bool, actor: User) -> PaymentV
     """Mark a caller-locked rsvp covered by the fund (which also host-verifies it) or clear only the fund mark."""
     now = timezone.now()
     if covered:
-        change = _set_payment_verification(rsvp, verified=True, actor=actor, now=now)
+        change = replace(
+            _set_payment_verification(rsvp, verified=True, actor=actor, now=now),
+            fund_covered=True,
+        )
         rsvp.fund_covered_at = rsvp.fund_covered_at or now
         rsvp.fund_covered_by = rsvp.fund_covered_by or actor
     else:
@@ -105,6 +113,7 @@ def apply_fund_cover(rsvp: EventRSVP, *, covered: bool, actor: User) -> PaymentV
             was_paid=rsvp.paid_confirmed_at is not None,
             was_verified=rsvp.payment_verified_at is not None,
             verified=rsvp.payment_verified_at is not None,
+            was_fund_covered=rsvp.fund_covered_at is not None,
         )
         rsvp.fund_covered_at = None
         rsvp.fund_covered_by = None
@@ -126,6 +135,13 @@ def _rsvp_audit_details(rsvp: EventRSVP) -> dict:
     return payment_audit_fields(
         rsvp.paid_confirmed_at, rsvp.payment_verified_at, rsvp.payment_verified_by_id
     )
+
+
+def _fund_audit_details(change: PaymentVerificationChange) -> dict:
+    # Only audit readers (view_audit_log) see these, so the fund stays hidden from hosts.
+    if not (change.was_fund_covered or change.fund_covered):
+        return {}
+    return {"was_fund_covered": change.was_fund_covered, "fund_covered": change.fund_covered}
 
 
 def record_payment_verification(
@@ -154,6 +170,7 @@ def record_payment_verification(
                 "was_verified": change.was_verified,
                 "host_stamped": change.host_stamped,
                 **stored,
+                **_fund_audit_details(change),
                 **({"source": source} if source else {}),
             },
         ),
