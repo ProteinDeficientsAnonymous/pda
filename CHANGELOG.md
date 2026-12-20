@@ -1,3 +1,15 @@
+# [0.337.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.336.2...v0.337.0) (2026-12-20)
+
+
+### Bug Fixes
+
+* 2838 - open pasted map links as the event location ([#2850](https://github.com/ProteinDeficientsAnonymous/pda/issues/2850)) ([dd7ac59](https://github.com/ProteinDeficientsAnonymous/pda/commit/dd7ac59be5988e25304311df11f177f5d06a1c9a))
+
+
+### Features
+
+* 2840 - search guests on manage rsvps ([#2848](https://github.com/ProteinDeficientsAnonymous/pda/issues/2848)) ([4d1d35b](https://github.com/ProteinDeficientsAnonymous/pda/commit/4d1d35b9b4f8d6e5ffa90584ff2d58575c5ca73a))
+
 ## [0.336.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.336.1...v0.336.2) (2026-12-20)
 
 
