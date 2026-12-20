@@ -10,11 +10,13 @@ import {
   batchPhones,
   buildSmsUri,
   collectPhones,
-  GROUP_TEXT_MAX_RECIPIENTS,
-  type PhoneBatch,
+  DEFAULT_BATCH_SIZE,
+  parseBatchSize,
   RecipientGroup,
   type RecipientGroupValue,
 } from '@/utils/groupText';
+
+import { BatchLinks, SplitOptions } from './GroupTextBatches';
 
 const DEFAULT_GROUPS: RecipientGroupValue[] = [RecipientGroup.Going, RecipientGroup.Maybe];
 
@@ -50,6 +52,8 @@ function RecipientPicker({
   onClose: () => void;
 }) {
   const [selected, setSelected] = useState<Set<RecipientGroupValue>>(() => new Set(DEFAULT_GROUPS));
+  const [splitOn, setSplitOn] = useState(false);
+  const [sizeInput, setSizeInput] = useState(String(DEFAULT_BATCH_SIZE));
 
   function onToggle(value: RecipientGroupValue) {
     setSelected((prev) => {
@@ -64,8 +68,8 @@ function RecipientPicker({
   const phones = collectPhones(recipients, selected);
   const smsUri = buildSmsUri(phones);
   const disabled = phones.length === 0;
-  const batches = batchPhones(phones);
-  const split = batches.length > 1;
+  const batches = batchPhones(phones, parseBatchSize(sizeInput));
+  const split = splitOn && batches.length > 1;
 
   function handleCopy() {
     if (disabled) return;
@@ -106,7 +110,17 @@ function RecipientPicker({
           : `${String(phones.length)} ${phones.length === 1 ? 'number' : 'numbers'} selected`}
         {recipients.coHosts.length > 0 && ' · co-hosts are always included'}
       </p>
-      {split && <BatchLinks key={phones.join(',')} batches={batches} />}
+      {phones.length > 1 && (
+        <SplitOptions
+          split={splitOn}
+          onSplitChange={setSplitOn}
+          sizeInput={sizeInput}
+          onSizeInputChange={setSizeInput}
+        />
+      )}
+      {split && (
+        <BatchLinks key={batches.map((b) => b.phones.join(',')).join('|')} batches={batches} />
+      )}
       <div className="mt-4 flex items-center justify-between gap-2">
         <button
           type="button"
@@ -136,36 +150,6 @@ function RecipientPicker({
         </div>
       </div>
     </>
-  );
-}
-
-function BatchLinks({ batches }: { batches: PhoneBatch[] }) {
-  const [sent, setSent] = useState<Set<number>>(() => new Set());
-
-  return (
-    <div className="mt-3">
-      <p className="text-foreground-secondary text-xs">
-        {`group texts max out at ${String(GROUP_TEXT_MAX_RECIPIENTS)} people — send one per batch`}
-      </p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {batches.map((b) => {
-          const range = `${String(b.start)}–${String(b.end)}`;
-          return (
-            <a
-              key={b.start}
-              href={buildSmsUri(b.phones) ?? undefined}
-              onClick={() => {
-                setSent((prev) => new Set(prev).add(b.start));
-              }}
-              aria-label={`text ${range}`}
-              className={buttonClass(sent.has(b.start) ? 'secondary' : 'primary')}
-            >
-              {sent.has(b.start) ? `${range} ✓` : `text ${range}`}
-            </a>
-          );
-        })}
-      </div>
-    </div>
   );
 }
 

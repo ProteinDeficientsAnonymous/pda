@@ -59,8 +59,13 @@ export function buildSmsUri(phones: string[]): string | null {
   return isApplePlatform() ? `sms:/open?addresses=${list}` : `sms:${list}`;
 }
 
-// most phones refuse to send a group text to more than 20 people
-export const GROUP_TEXT_MAX_RECIPIENTS = 20;
+// carriers cap sms group texts, commonly at 20 recipients and some at 10
+export const DEFAULT_BATCH_SIZE = 20;
+
+export function parseBatchSize(input: string): number {
+  const n = Number(input.replace(/\D/g, ''));
+  return n >= 1 ? n : DEFAULT_BATCH_SIZE;
+}
 
 export interface PhoneBatch {
   start: number;
@@ -68,7 +73,7 @@ export interface PhoneBatch {
   phones: string[];
 }
 
-export function batchPhones(phones: string[], size = GROUP_TEXT_MAX_RECIPIENTS): PhoneBatch[] {
+export function batchPhones(phones: string[], size = DEFAULT_BATCH_SIZE): PhoneBatch[] {
   const batches: PhoneBatch[] = [];
   for (let i = 0; i < phones.length; i += size) {
     const slice = phones.slice(i, i + size);

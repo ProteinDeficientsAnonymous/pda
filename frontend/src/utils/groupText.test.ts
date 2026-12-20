@@ -7,7 +7,8 @@ import {
   batchPhones,
   buildSmsUri,
   collectPhones,
-  GROUP_TEXT_MAX_RECIPIENTS,
+  DEFAULT_BATCH_SIZE,
+  parseBatchSize,
   RecipientGroup,
 } from './groupText';
 
@@ -126,8 +127,16 @@ describe('batchPhones', () => {
   const phones = (n: number) =>
     Array.from({ length: n }, (_, i) => `+1555000${String(i).padStart(4, '0')}`);
 
-  it('caps batches at the group-text limit of 20', () => {
-    expect(GROUP_TEXT_MAX_RECIPIENTS).toBe(20);
+  it('defaults to batches of 20', () => {
+    expect(DEFAULT_BATCH_SIZE).toBe(20);
+  });
+
+  it('splits by a custom batch size', () => {
+    expect(batchPhones(phones(25), 10).map((b) => [b.start, b.end])).toEqual([
+      [1, 10],
+      [11, 20],
+      [21, 25],
+    ]);
   });
 
   it('keeps 20 or fewer numbers in one batch', () => {
@@ -149,5 +158,17 @@ describe('batchPhones', () => {
 
   it('returns no batches for no numbers', () => {
     expect(batchPhones([])).toEqual([]);
+  });
+});
+
+describe('parseBatchSize', () => {
+  it('reads a positive number', () => {
+    expect(parseBatchSize('10')).toBe(10);
+  });
+
+  it('falls back to the default for empty, zero or non-numeric input', () => {
+    expect(parseBatchSize('')).toBe(DEFAULT_BATCH_SIZE);
+    expect(parseBatchSize('0')).toBe(DEFAULT_BATCH_SIZE);
+    expect(parseBatchSize('abc')).toBe(DEFAULT_BATCH_SIZE);
   });
 });
