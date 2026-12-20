@@ -309,4 +309,48 @@ describe('EventManageRsvpsPanel', () => {
       expect(screen.getByText('Alex')).toBeInTheDocument();
     });
   });
+
+  describe('search', () => {
+    const searchEvent = () =>
+      makeEvent({
+        guests: [
+          makeGuest({ userId: 'u1', name: 'Alex Rivera', status: RsvpServerStatus.Attending }),
+          makeGuest({ userId: 'u2', name: 'Sam Lee', status: RsvpServerStatus.Maybe }),
+          makeGuest({ userId: 'w1', name: 'Jo Alexander', status: RsvpServerStatus.Waitlisted }),
+          makeGuest({ userId: 'w2', name: 'Pat Kim', status: RsvpServerStatus.Waitlisted }),
+        ],
+      });
+    const search = (value: string) => {
+      fireEvent.change(screen.getByRole('searchbox', { name: 'search guests' }), {
+        target: { value },
+      });
+    };
+
+    it('filters guests by name, case-insensitively, across groups', () => {
+      renderPanel(searchEvent());
+      search('  ALEX ');
+      expect(screen.getByText('Alex Rivera')).toBeInTheDocument();
+      expect(screen.getByText('Jo Alexander')).toBeInTheDocument();
+      expect(screen.queryByText('Sam Lee')).not.toBeInTheDocument();
+      expect(screen.queryByText('Pat Kim')).not.toBeInTheDocument();
+    });
+
+    it('shows an empty state when no one matches', () => {
+      renderPanel(searchEvent());
+      search('zzz');
+      expect(screen.getByText('no one matches')).toBeInTheDocument();
+    });
+
+    it('turns off waitlist reordering while filtered', () => {
+      renderPanel(searchEvent());
+      expect(screen.getByRole('list', { name: 'waitlisted order' })).toBeInTheDocument();
+      search('jo');
+      expect(screen.queryByRole('list', { name: 'waitlisted order' })).not.toBeInTheDocument();
+    });
+
+    it('hides the search box when there are no guests', () => {
+      renderPanel(makeEvent({ guests: [] }));
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    });
+  });
 });
