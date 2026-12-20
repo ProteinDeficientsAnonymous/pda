@@ -101,15 +101,7 @@ def request_login_link(request, payload: RequestLoginLinkIn):
     # is allowed (no permanent block), but we throttle to one fresh link per window
     # and tell the user to check their inbox or wait.
     now = timezone.now()
-    recent_token = (
-        MagicLoginToken.objects.filter(
-            user=user,
-            source=MagicLoginTokenSource.SELF_SERVICE,
-            created_at__gte=now - _COOLDOWN,
-        )
-        .order_by("-created_at")
-        .first()
-    )
+    recent_token = recent_self_service_token(user, now)
     if recent_token is not None:
         audit_log(
             logging.INFO,
@@ -128,17 +120,7 @@ def request_login_link(request, payload: RequestLoginLinkIn):
             ),
         )
 
-    # Invalidate any prior unused links so only the newest one works — avoids
-    # multiple valid links floating around the user's inbox.
-    MagicLoginToken.objects.filter(user=user, used=False).update(used=True)
-    magic_token = create_magic_token(
-        user,
-        requires_password_reset=True,
-        source=MagicLoginTokenSource.SELF_SERVICE,
-    )
-
-    email_success = _try_email_delivery(request=request, user=user, magic_token=magic_token)
-    if email_success:
+    if email_fresh_login_link(request, user):
         # Email path: do NOT set login_link_requested — re-requests stay unblocked
         # (the 5-minute cooldown above is the only throttle).
         return Status(
@@ -162,6 +144,31 @@ def request_login_link(request, payload: RequestLoginLinkIn):
     )
 
     return Status(200, RequestLoginLinkOut(detail=_ADMIN_RESPONSE, delivery=_DELIVERY_ADMIN))
+
+
+def recent_self_service_token(user: User, now) -> MagicLoginToken | None:
+    return (
+        MagicLoginToken.objects.filter(
+            user=user,
+            source=MagicLoginTokenSource.SELF_SERVICE,
+            created_at__gte=now - _COOLDOWN,
+        )
+        .order_by("-created_at")
+        .first()
+    )
+
+
+def email_fresh_login_link(request, user: User) -> bool:
+    """Mint a self-service login link and email it; False when there's no email or the send failed."""
+    # Invalidate any prior unused links so only the newest one works — avoids
+    # multiple valid links floating around the user's inbox.
+    MagicLoginToken.objects.filter(user=user, used=False).update(used=True)
+    magic_token = create_magic_token(
+        user,
+        requires_password_reset=True,
+        source=MagicLoginTokenSource.SELF_SERVICE,
+    )
+    return _try_email_delivery(request=request, user=user, magic_token=magic_token)
 
 
 def _try_email_delivery(*, request, user, magic_token) -> bool:
