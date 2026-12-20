@@ -4,7 +4,10 @@
 from __future__ import annotations
 
 import argparse
+import ast
+import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -45,6 +48,20 @@ if connection.vendor == "postgresql":
     connection.creation.create_test_db(verbosity=0, autoclobber=True, serialize=False)
     print("built")
 """
+# runs inside backend/ after the config is written: mutmut reads it to name mutants
+LIST_MUTANTS = """
+import json, sys
+from pathlib import Path
+from mutmut.mutation.file_mutation import mutate_file_contents
+from mutmut.utils.format_utils import get_mutant_name
+print(json.dumps({
+    p: [get_mutant_name(Path(p), n) for n in mutate_file_contents(p, Path(p).read_text()).mutant_names]
+    for p in sys.argv[1:]
+}))
+"""
+HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@")
+# mutmut's mangled names: module.x_func__mutmut_N, module.xǁClassǁmethod__mutmut_N
+CLASS_SEP = "ǁ"
 SCOPE_NOTE = "mutmut 3 skips decorated functions (ninja endpoints, `@property`, validators); those are not covered."
 
 
@@ -71,6 +88,85 @@ def _is_mutation_target(path: str) -> bool:
     return path.endswith(".py") and not any(
         part in path for part in ("/tests/", "/migrations/", "/management/commands/")
     )
+
+
+def changed_lines(base: str, paths: list[str]) -> dict[str, set[int]]:
+    """return(dict): new-side line numbers each backend-relative path adds or changes."""
+    diff = ["git", "diff", "-U0", "--no-color", f"{base}...HEAD", "--"]
+    out = subprocess.check_output(
+        [*diff, *(f"backend/{p}" for p in paths)], cwd=REPO_ROOT, text=True
+    )
+    lines: dict[str, set[int]] = {}
+    current = ""
+    for raw in out.splitlines():
+        if raw.startswith("+++ "):
+            current = raw.removeprefix("+++ b/backend/")
+        elif match := HUNK.match(raw):
+            start, count = int(match[1]), int(match[2] or 1)
+            # a pure deletion (count 0) sits after `start`; blame the line it follows
+            span = range(start, start + count) if count else [max(start, 1)]
+            lines.setdefault(current, set()).update(span)
+    return lines
+
+
+def _span(node: ast.stmt) -> range:
+    first = min([node.lineno, *(d.lineno for d in getattr(node, "decorator_list", []))])
+    return range(first, (node.end_lineno or node.lineno) + 1)
+
+
+def mutation_units(tree: ast.Module) -> list[tuple[str, range]]:
+    """return(list): (mangled name, lines) for each top-level function and direct method, as mutmut groups mutants."""
+    funcs = (ast.FunctionDef, ast.AsyncFunctionDef)
+    units = [(f"x_{node.name}", _span(node)) for node in tree.body if isinstance(node, funcs)]
+    for cls in (node for node in tree.body if isinstance(node, ast.ClassDef)):
+        units += [
+            (f"x{CLASS_SEP}{cls.name}{CLASS_SEP}{node.name}", _span(node))
+            for node in cls.body
+            if isinstance(node, funcs)
+        ]
+    return units
+
+
+def _is_inert(node: ast.stmt) -> bool:
+    is_docstring = isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
+    return is_docstring or isinstance(node, (ast.Import, ast.ImportFrom))
+
+
+def changed_units(source: str, lines: set[int]) -> set[str] | None:
+    """return(set | None): mangled names of the functions holding the changed lines; None when other code changed."""
+    tree = ast.parse(source)
+    units = mutation_units(tree)
+    code = {n for stmt in tree.body if not _is_inert(stmt) for n in _span(stmt)}
+    text = source.splitlines()
+    hit: set[str] = set()
+    for line in lines:
+        if line > len(text) or text[line - 1].strip().startswith("#") or not text[line - 1].strip():
+            continue
+        owners = {name for name, span in units if line in span}
+        if not owners and line in code:
+            return None
+        hit |= owners
+    return hit
+
+
+def diff_scope(base: str, targets: list[str]) -> dict[str, set[str] | None]:
+    """return(dict): per target, the changed functions to mutate; None mutates the whole file."""
+    lines = changed_lines(base, targets)
+    return {
+        path: changed_units((BACKEND / path).read_text(encoding="utf-8"), lines.get(path, set()))
+        for path in targets
+    }
+
+
+def scoped_mutants(listed: dict[str, list[str]], scope: dict[str, set[str] | None]) -> list[str]:
+    """param(dict): mutmut's mutant names per file. return(list): those inside the scoped functions."""
+    return [
+        name
+        for path, names in listed.items()
+        for name in names
+        if (funcs := scope.get(path)) is None
+        or name.partition("__mutmut_")[0].rpartition(".")[2] in funcs
+    ]
 
 
 def affected_tests(base: str) -> list[str] | None:
@@ -177,17 +273,41 @@ def report(survivors: list[str], diffs: dict[str, str]) -> str:
     return "\n".join(lines)
 
 
-def run_mutmut(targets: list[str], tests: list[str]) -> tuple[list[str], dict[str, str]]:
-    """return(tuple): (surviving mutant names, diffs of the first MAX_SHOWN of them)."""
+def list_mutants(paths: list[str]) -> dict[str, list[str]]:
+    proc = subprocess.run(
+        [*UV_WITH_MUTMUT, "python", "-c", LIST_MUTANTS, *paths],
+        cwd=BACKEND,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        tail = "\n".join((proc.stderr or "").splitlines()[-BASELINE_TAIL:])
+        raise MutmutFailed("listing mutants failed", tail, "Its stderr")
+    return json.loads(proc.stdout)
+
+
+def run_mutmut(
+    targets: list[str], tests: list[str], scope: dict[str, set[str] | None] | None = None
+) -> tuple[list[str], dict[str, str]] | None:
+    """return(tuple | None): (surviving mutant names, diffs of the first MAX_SHOWN); None when the scope has no mutants."""
     if CONFIG.exists() and not CONFIG.read_text().startswith(CONFIG_MARKER):
         raise SystemExit(f"{CONFIG} exists and was not generated by this script; not overwriting")
     # a previous run's mutants/ would report survivors for other files
     shutil.rmtree(BACKEND / "mutants", ignore_errors=True)
     CONFIG.write_text(render_config(BACKEND, targets, tests))
     try:
+        names: list[str] = []
+        if scope and any(funcs is not None for funcs in scope.values()):
+            listed = list_mutants(targets)
+            names = scoped_mutants(listed, scope)
+            total = sum(len(v) for v in listed.values())
+            print(f"Scoped to {len(names)} of {total} mutants (changed functions only)", flush=True)
+            if not names:
+                return None
         env = mutation_env()
         # mutmut exits 0 with survivors; non-zero means its clean baseline run or setup broke
-        run = subprocess.run([*MUTMUT, "run"], cwd=BACKEND, env=env, check=False)
+        run = subprocess.run([*MUTMUT, "run", *names], cwd=BACKEND, env=env, check=False)
         if run.returncode != 0:
             raise MutmutFailed(f"mutmut run exited {run.returncode}", baseline_tail(tests, env))
         survivors = survivor_ids(_mutmut("results").stdout)
@@ -213,6 +333,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     targets = args.paths or changed_backend_files(args.base)
+    scope = None if args.paths else diff_scope(args.base, targets)
+    if scope is not None:
+        targets = [path for path in targets if scope[path] != set()]
     if not targets:
         print("No changed backend domain files to mutate.")
         return 0
@@ -222,7 +345,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     print("Mutating:", ", ".join(targets), "| tests:", " ".join(tests), flush=True)
     try:
-        survivors, diffs = run_mutmut(targets, tests)
+        result = run_mutmut(targets, tests, scope)
     except MutmutFailed as exc:
         text = f"### Mutation testing: could not run\n{exc}. No mutants were tested."
         if exc.output:
@@ -231,6 +354,10 @@ def main(argv: list[str] | None = None) -> int:
         if os.environ.get("GITHUB_ACTIONS") == "true":
             print(f"::error::mutation testing could not run: {exc}")
         return 1
+    if result is None:
+        _write(f"### Mutation testing: no mutants in the changed functions\n{SCOPE_NOTE}")
+        return 0
+    survivors, diffs = result
     _write(
         report(survivors, diffs)
         if survivors

@@ -1,5 +1,6 @@
 import configparser
 import importlib.util
+import json
 import subprocess
 import sys
 
@@ -101,6 +102,7 @@ def test_survivor_ids_parses_mutmut_results(mod):
 @pytest.mark.unit
 def test_no_changed_files_skips_mutation(mod, monkeypatch, capsys):
     monkeypatch.setattr(mod, "changed_backend_files", lambda base: [])
+    monkeypatch.setattr(mod, "changed_lines", lambda base, paths: {})
     assert mod.main([]) == 0
     assert "No changed backend domain files" in capsys.readouterr().out
 
@@ -149,6 +151,7 @@ def test_failed_mutmut_run_fails_the_step_instead_of_passing(mod, monkeypatch, b
 @pytest.mark.unit
 def test_full_suite_diff_skips_mutation_with_a_notice(mod, monkeypatch, capsys):
     monkeypatch.setattr(mod, "changed_backend_files", lambda base: ["community/views.py"])
+    monkeypatch.setattr(mod, "diff_scope", lambda base, targets: {"community/views.py": None})
     monkeypatch.setattr(mod, "affected_tests", lambda base: None)
     monkeypatch.setattr(mod, "run_mutmut", lambda *a: pytest.fail("must not mutate"))
     assert mod.main(["--enforce"]) == 0
@@ -200,7 +203,9 @@ def test_run_mutmut_refuses_to_overwrite_a_hand_written_config(mod, monkeypatch,
 @pytest.mark.unit
 def test_survivors_are_reported_and_fail_only_when_enforced(mod, monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(
-        mod, "run_mutmut", lambda targets, tests: (["m3", "m7"], {"m3": "-a\n+b", "m7": "-c\n+d"})
+        mod,
+        "run_mutmut",
+        lambda targets, tests, scope: (["m3", "m7"], {"m3": "-a\n+b", "m7": "-c\n+d"}),
     )
     summary = tmp_path / "summary.md"
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
@@ -223,7 +228,7 @@ def test_report_truncates_long_survivor_lists(mod):
 
 @pytest.mark.unit
 def test_no_survivors_passes_when_enforced(mod, monkeypatch, capsys):
-    monkeypatch.setattr(mod, "run_mutmut", lambda targets, tests: ([], {}))
+    monkeypatch.setattr(mod, "run_mutmut", lambda targets, tests, scope: ([], {}))
     assert mod.main(["community/views.py", "--tests", "tests/", "--enforce"]) == 0
     out = capsys.readouterr().out
     assert "no surviving mutants" in out
@@ -271,4 +276,182 @@ def test_failed_template_build_reports_instead_of_mutating(mod, monkeypatch, bac
     out = capsys.readouterr().out
     assert "migrating the template test database failed" in out
     assert "migration 0042 broke" in out
+    assert not (backend / "setup.cfg").exists()
+
+
+SOURCE = """\
+import os
+
+LIMIT = 3
+
+
+def plain(x):
+    return x + 1
+
+
+@decorated
+def endpoint(request):
+    return 1
+
+
+class Thing:
+    size = 2
+
+    def method(self):
+        # a comment
+        return self.size
+
+    async def other(self):
+        return 0
+"""
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("lines", "expected"),
+    [
+        ({7}, {"x_plain"}),
+        ({10, 12}, {"x_endpoint"}),
+        ({19, 20, 23}, {"xǁThingǁmethod", "xǁThingǁother"}),
+        ({1, 2, 5, 21}, set()),
+        ({3}, None),
+        ({16}, None),
+        ({99}, set()),
+    ],
+)
+def test_changed_units_maps_lines_to_their_function(mod, lines, expected):
+    assert mod.changed_units(SOURCE, lines) == expected
+
+
+@pytest.mark.unit
+def test_changed_lines_reads_new_side_hunks_and_deletions(mod, monkeypatch):
+    out = (
+        "diff --git a/backend/users/a.py b/backend/users/a.py\n"
+        "--- a/backend/users/a.py\n"
+        "+++ b/backend/users/a.py\n"
+        "@@ -12 +12 @@ x\n"
+        "-old\n"
+        "+new\n"
+        "@@ -20,3 +20,0 @@\n"
+        "@@ -30,0 +31,2 @@\n"
+        "--- /dev/null\n"
+        "+++ b/backend/users/b.py\n"
+        "@@ -0,0 +1,2 @@\n"
+    )
+    seen: list[list[str]] = []
+    monkeypatch.setattr(mod.subprocess, "check_output", lambda cmd, **k: seen.append(cmd) or out)
+    assert mod.changed_lines("base", ["users/a.py", "users/b.py"]) == {
+        "users/a.py": {12, 20, 31, 32},
+        "users/b.py": {1, 2},
+    }
+    assert seen[0][-2:] == ["backend/users/a.py", "backend/users/b.py"]
+    assert "-U0" in seen[0]
+
+
+@pytest.mark.unit
+def test_diff_scope_keeps_whole_files_for_module_level_changes(mod, monkeypatch, tmp_path):
+    (tmp_path / "users").mkdir()
+    (tmp_path / "users" / "a.py").write_text(SOURCE)
+    (tmp_path / "users" / "b.py").write_text(SOURCE)
+    monkeypatch.setattr(mod, "BACKEND", tmp_path)
+    monkeypatch.setattr(
+        mod, "changed_lines", lambda base, paths: {"users/a.py": {7}, "users/b.py": {3, 7}}
+    )
+    assert mod.diff_scope("base", ["users/a.py", "users/b.py"]) == {
+        "users/a.py": {"x_plain"},
+        "users/b.py": None,
+    }
+
+
+@pytest.mark.unit
+def test_scoped_mutants_keeps_changed_functions_and_whole_files(mod):
+    listed = {
+        "users/a.py": [
+            "users.a.x_plain__mutmut_1",
+            "users.a.x_plainer__mutmut_1",
+            "users.a.xǁTǁ__init____mutmut_2",
+        ],
+        "users/b.py": ["users.b.x_f__mutmut_1"],
+    }
+    scope = {"users/a.py": {"x_plain", "xǁTǁ__init__"}, "users/b.py": None}
+    assert mod.scoped_mutants(listed, scope) == [
+        "users.a.x_plain__mutmut_1",
+        "users.a.xǁTǁ__init____mutmut_2",
+        "users.b.x_f__mutmut_1",
+    ]
+
+
+@pytest.mark.unit
+def test_main_drops_files_whose_changes_hold_no_code(mod, monkeypatch, capsys):
+    monkeypatch.setattr(mod, "changed_backend_files", lambda base: ["users/a.py"])
+    monkeypatch.setattr(mod, "diff_scope", lambda base, targets: {"users/a.py": set()})
+    monkeypatch.setattr(mod, "affected_tests", lambda base: pytest.fail("must not select tests"))
+    assert mod.main([]) == 0
+    assert "No changed backend domain files" in capsys.readouterr().out
+
+
+@pytest.mark.unit
+def test_explicit_paths_mutate_whole_files(mod, monkeypatch):
+    monkeypatch.setattr(mod, "diff_scope", lambda *a: pytest.fail("explicit paths are not scoped"))
+    seen: list = []
+    monkeypatch.setattr(
+        mod, "run_mutmut", lambda targets, tests, scope: seen.append(scope) or ([], {})
+    )
+    assert mod.main(["users/a.py", "--tests", "tests/"]) == 0
+    assert seen == [None]
+
+
+def _scoped_run(mod, monkeypatch, backend, listed: dict) -> list[list[str]]:
+    monkeypatch.setattr(mod, "BACKEND", backend)
+    monkeypatch.setattr(mod, "CONFIG", backend / "setup.cfg")
+    monkeypatch.setattr(mod, "_mutmut", lambda *a: _done(""))
+    calls: list[list[str]] = []
+
+    def fake_run(cmd, **kwargs):
+        calls.append(cmd)
+        if mod.LIST_MUTANTS in cmd:
+            return _done(json.dumps(listed))
+        return _done("")
+
+    monkeypatch.setattr(mod.subprocess, "run", fake_run)
+    return calls
+
+
+@pytest.mark.unit
+def test_run_mutmut_runs_only_the_scoped_mutants(mod, monkeypatch, backend):
+    listed = {"users/a.py": ["users.a.x_f__mutmut_1", "users.a.x_g__mutmut_1"]}
+    calls = _scoped_run(mod, monkeypatch, backend, listed)
+    assert mod.run_mutmut(["users/a.py"], ["tests/"], {"users/a.py": {"x_f"}}) == ([], {})
+    run = next(c for c in calls if c[: len(mod.MUTMUT) + 1] == [*mod.MUTMUT, "run"])
+    assert run[len(mod.MUTMUT) + 1 :] == ["users.a.x_f__mutmut_1"]
+    assert not (backend / "setup.cfg").exists()
+
+
+@pytest.mark.unit
+def test_scope_without_mutants_skips_mutmut(mod, monkeypatch, backend, capsys):
+    listed = {"users/a.py": ["users.a.x_g__mutmut_1"]}
+    calls = _scoped_run(mod, monkeypatch, backend, listed)
+    monkeypatch.setattr(mod, "changed_backend_files", lambda base: ["users/a.py"])
+    monkeypatch.setattr(mod, "diff_scope", lambda base, targets: {"users/a.py": {"x_endpoint"}})
+    assert mod.main(["--tests", "tests/", "--enforce"]) == 0
+    assert "no mutants in the changed functions" in capsys.readouterr().out
+    assert len(calls) == 1
+    assert not (backend / "setup.cfg").exists()
+
+
+@pytest.mark.unit
+def test_failed_mutant_listing_reports_instead_of_mutating(mod, monkeypatch, backend, capsys):
+    monkeypatch.setattr(mod, "BACKEND", backend)
+    monkeypatch.setattr(mod, "CONFIG", backend / "setup.cfg")
+    monkeypatch.setattr(
+        mod.subprocess,
+        "run",
+        lambda cmd, **k: subprocess.CompletedProcess(cmd, 1, stdout="", stderr="libcst broke\n"),
+    )
+    monkeypatch.setattr(mod, "changed_backend_files", lambda base: ["users/a.py"])
+    monkeypatch.setattr(mod, "diff_scope", lambda base, targets: {"users/a.py": {"x_f"}})
+    assert mod.main(["--tests", "tests/"]) == 1
+    out = capsys.readouterr().out
+    assert "listing mutants failed" in out
+    assert "libcst broke" in out
     assert not (backend / "setup.cfg").exists()
