@@ -43,7 +43,7 @@ export function BatchLinks({ batches }: { batches: PhoneBatch[] }) {
   const [sent, setSent] = useState<Set<number>>(() => new Set());
 
   return (
-    <div className="mt-3 flex flex-wrap gap-2">
+    <div className="mt-3 flex flex-col gap-2">
       {batches.map((b) => {
         const range = `${String(b.start)}–${String(b.end)}`;
         return (
