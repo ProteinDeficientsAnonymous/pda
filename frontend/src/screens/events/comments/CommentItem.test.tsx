@@ -48,7 +48,38 @@ describe('CommentItem', () => {
     renderWithProviders(
       <CommentItem comment={{ ...baseComment, body: longToken }} eventId="evt" />,
     );
-    expect(screen.getByText(longToken)).toHaveClass('break-words', '[overflow-wrap:anywhere]');
+    expect(screen.getByText(longToken).closest('p')).toHaveClass(
+      'break-words',
+      '[overflow-wrap:anywhere]',
+    );
+  });
+
+  it('renders urls in the body as links that open in a new tab', () => {
+    renderWithProviders(
+      <CommentItem
+        comment={{
+          ...baseComment,
+          body: 'tickets at https://example.com/tix. <img src=x onerror=alert(1)>',
+        }}
+        eventId="evt"
+      />,
+    );
+    const link = screen.getByRole('link', { name: 'https://example.com/tix' });
+    expect(link).toHaveAttribute('href', 'https://example.com/tix');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(document.querySelector('img[src="x"]')).toBeNull();
+  });
+
+  it('renders urls in replies as links', () => {
+    const reply = { ...baseComment, id: 'r1', body: 'see www.example.org' };
+    renderWithProviders(
+      <CommentItem comment={{ ...baseComment, replies: [reply] }} eventId="evt" />,
+    );
+    expect(screen.getByRole('link', { name: 'www.example.org' })).toHaveAttribute(
+      'href',
+      'https://www.example.org',
+    );
   });
 
   it('renders [deleted] placeholder when isDeleted', () => {
