@@ -74,18 +74,16 @@ ASGI_APPLICATION = "config.asgi.application"
 AUTH_USER_MODEL = "users.User"
 
 # Django only passes psycopg's pool `check` when CONN_HEALTH_CHECKS is on; without it a
-# connection the server closed while idle is handed to a request and 500s (#2813).
+# connection killed by a Postgres restart is handed to a request and 500s (#2813).
 DATABASES = {
     "default": dj_database_url.config(default="sqlite:///db.sqlite3", conn_health_checks=True)
 }
 
 # ASGI runs each request on a fresh thread, so CONN_MAX_AGE never reuses a connection; pool instead.
-# max_lifetime recycles the min_size connections, which max_idle never closes.
 if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
     DATABASES["default"].setdefault("OPTIONS", {})["pool"] = {
         "min_size": 2,
         "max_size": int(os.environ.get("PDA_DB_POOL_MAX_SIZE", "10")),
-        "max_lifetime": 600,
     }
 
 # "ratelimit" is DB-backed so rate limits/cooldowns survive worker recycling; "default" stays in-process.

@@ -79,7 +79,7 @@ class TestDatabaseConfig:
 
         db = reload_settings().DATABASES["default"]
 
-        assert db["OPTIONS"]["pool"] == {"min_size": 2, "max_size": 10, "max_lifetime": 600}
+        assert db["OPTIONS"]["pool"] == {"min_size": 2, "max_size": 10}
         assert db["CONN_MAX_AGE"] == 0
 
     def test_pool_checks_connections_before_handing_them_out(self, monkeypatch, reload_settings):
