@@ -1,14 +1,13 @@
 import logging
 from collections.abc import Iterable
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Any, NamedTuple
 from uuid import UUID
 
 from config.audit import AuditTarget, AuditTargetType, audit_log
 from config.auth import gated_jwt
 from django.db import transaction
-from django.db.models import Prefetch, Q
-from django.utils import timezone
+from django.db.models import Prefetch
 from ninja import Router
 from ninja.responses import Status
 from pydantic import BaseModel, Field, model_validator
@@ -25,6 +24,11 @@ from community.join_requests._history import (
     phone_lookups,
     previous_rejection_out,
 )
+from community.join_requests._list_retention import (
+    ADMITTED_STATUSES,
+    aged_out_phones,
+    superseded_by_pause,
+)
 from community.join_requests._rejection import send_join_rejection
 from community.join_requests.answer_order import in_form_order, question_order
 from community.join_requests.approval import (
@@ -33,7 +37,6 @@ from community.join_requests.approval import (
     provision_tentative_user,
     send_join_approval,
 )
-from community.join_requests.grace import WHATSAPP_GRACE_DAYS
 from community.join_requests.whatsapp import (
     consume_group_number,
     reject_if_in_whatsapp,
@@ -286,19 +289,6 @@ def join_request_out(
     )
 
 
-_ADMITTED_STATUSES = (JoinRequestStatus.APPROVED, JoinRequestStatus.TENTATIVE)
-
-
-def _superseded_by_pause(jr: JoinRequest, lookups: PhoneLookups) -> bool:
-    """A pause clears has_joined_whatsapp, so rows decided before it would otherwise reappear."""
-    user = lookups.users_by_phone.get(jr.phone_number)
-    if user is None or jr.status not in _ADMITTED_STATUSES:
-        return False
-    decided_at = jr.status_changed_at or jr.submitted_at
-    stamps = (user.attendance_paused_at, user.restored_at)
-    return any(stamp is not None and stamp > decided_at for stamp in stamps)
-
-
 @router.get("/join-requests/", response={200: list[JoinRequestOut], 403: ErrorOut}, auth=gated_jwt)
 def list_join_requests(request):
     if not request.auth.has_permission(PermissionKey.APPROVE_JOIN_REQUESTS):
@@ -316,22 +306,10 @@ def list_join_requests(request):
         )
         raise_validation(Code.Perm.DENIED, status_code=403, action="list_join_requests")
 
-    cutoff = timezone.now() - timedelta(days=WHATSAPP_GRACE_DAYS)
-    # Legacy users onboarded before onboarded_at existed have it as null;
-    # treat them as past the grace window.
-    expired_phones = User.objects.filter(
-        Q(
-            Q(onboarded_at__lt=cutoff) | Q(onboarded_at__isnull=True),
-            needs_onboarding=False,
-            has_joined_whatsapp=True,
-        )
-        # Archived people can't sign in to onboard, so their rows would never age out.
-        | Q(archived_at__isnull=False)
-    ).values_list("phone_number", flat=True)
     join_requests = (
         JoinRequest.objects.exclude(
-            status__in=_ADMITTED_STATUSES,
-            phone_number__in=expired_phones,
+            status__in=ADMITTED_STATUSES,
+            phone_number__in=aged_out_phones(),
         )
         .select_related("user", "status_changed_by", "approved_via_event")
         .prefetch_related(
@@ -340,7 +318,7 @@ def list_join_requests(request):
     )
     join_requests = list(join_requests)
     lookups = phone_lookups(join_requests)
-    rows = [jr for jr in join_requests if not _superseded_by_pause(jr, lookups)]
+    rows = [jr for jr in join_requests if not superseded_by_pause(jr, lookups)]
     order = question_order()
     return Status(200, [join_request_out(jr, lookups, order) for jr in rows])
 
