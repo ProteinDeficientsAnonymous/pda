@@ -27,6 +27,7 @@ class EmailBlastIn(Schema):
     subject: str = Field(..., min_length=1, max_length=150)
     message: str = Field(..., min_length=1, max_length=5000)
     audience: list[str] | None = None
+    include_signoff: bool = True
 
 
 class EmailBlastOut(Schema):
@@ -69,6 +70,10 @@ def _collect_recipients(event: Event, statuses: list[str]) -> tuple[list, int]:
             continue
         recipients.append((email, user.full_name or ""))
     return recipients, skipped_no_email
+
+
+def _with_signoff(message: str, name: str) -> str:
+    return f"{message}\n\n— {name.lower()}" if name else message
 
 
 def _send_blast(event: Event, subject: str, message: str, recipients: list) -> int:
@@ -135,7 +140,9 @@ def send_email_blast(request, event_id: UUID, payload: EmailBlastIn):
             skipped_no_email_count=skipped_no_email,
         )
 
-    failed_count = _send_blast(event, payload.subject, payload.message, recipients)
+    signoff_name = request.auth.full_name if payload.include_signoff else ""
+    message = _with_signoff(payload.message, signoff_name)
+    failed_count = _send_blast(event, payload.subject, message, recipients)
     sent_count = len(recipients) - failed_count
 
     EventEmailBlast.objects.create(

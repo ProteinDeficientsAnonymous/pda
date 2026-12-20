@@ -2278,6 +2278,11 @@
             ],
             "title": "Audience"
           },
+          "include_signoff": {
+            "default": true,
+            "title": "Include Signoff",
+            "type": "boolean"
+          },
           "message": {
             "maxLength": 5000,
             "minLength": 1,

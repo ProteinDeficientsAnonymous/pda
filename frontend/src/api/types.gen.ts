@@ -4157,6 +4157,11 @@ export interface components {
         EmailBlastIn: {
             /** Audience */
             audience?: string[] | null;
+            /**
+             * Include Signoff
+             * @default true
+             */
+            include_signoff: boolean;
             /** Message */
             message: string;
             /** Subject */

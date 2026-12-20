@@ -314,6 +314,33 @@ class TestEmailBlastSending:
         # The HTML part, by contrast, must escape it.
         assert "tom &amp; jerry" in html
 
+    def test_signoff_appends_sender_name_by_default(
+        self, api_client, event_with_attendees, host_headers, sender
+    ):
+        api_client.post(
+            BLAST_URL.format(event_id=event_with_attendees.id),
+            _payload(),
+            content_type="application/json",
+            **host_headers,
+        )
+        _recipients, _subject, html, text = sender.send_batch.call_args.args
+        assert "we moved to 6pm\n\n— event host" in text
+        assert "— event host" in html
+        assert EventEmailBlast.objects.get().body == "we moved to 6pm"
+
+    def test_signoff_omitted_when_unchecked(
+        self, api_client, event_with_attendees, host_headers, sender
+    ):
+        api_client.post(
+            BLAST_URL.format(event_id=event_with_attendees.id),
+            _payload(include_signoff=False),
+            content_type="application/json",
+            **host_headers,
+        )
+        _recipients, _subject, html, text = sender.send_batch.call_args.args
+        assert "event host" not in text
+        assert "event host" not in html
+
     def test_no_recipients_400(self, api_client, host_user, host_headers, sender):
         event = Event.objects.create(
             title="Empty Event",
