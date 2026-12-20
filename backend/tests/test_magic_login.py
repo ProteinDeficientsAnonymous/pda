@@ -3,10 +3,11 @@
 from datetime import timedelta
 
 import pytest
+from audit.models import AuditLogEntry
 from community.validation import Code
 from django.core.cache import caches
 from django.utils import timezone
-from users.models import MagicLoginToken, User
+from users.models import MagicLoginToken, MagicLoginTokenSource, User
 
 from tests._asserts import assert_error_code
 from tests._auth import auth_headers_for
@@ -45,6 +46,31 @@ class TestMagicLogin:
         magic.save(update_fields=["used"])
         response = api_client.get(f"/api/auth/magic-login/{magic.token}/")
         assert response.status_code == 400
+
+    def test_used_link_failure_audit_says_whether_superseded(self, api_client, test_user):
+        consumed = MagicLoginToken.create_for_user(test_user)
+        assert api_client.get(f"/api/auth/magic-login/{consumed.token}/").status_code == 200
+        api_client.get(f"/api/auth/magic-login/{consumed.token}/")
+        old = MagicLoginToken.create_for_user(test_user, source=MagicLoginTokenSource.ADMIN)
+        old.used = True
+        old.save(update_fields=["used"])
+        MagicLoginToken.create_for_user(test_user, source=MagicLoginTokenSource.SELF_SERVICE)
+        api_client.get(f"/api/auth/magic-login/{old.token}/")
+
+        first, second = (
+            e.details
+            for e in AuditLogEntry.objects.filter(action="magic_login_failed").order_by(
+                "created_at"
+            )
+        )
+        assert first["superseded"] is False
+        assert second == {
+            "reason": "used_or_expired",
+            "source": MagicLoginTokenSource.ADMIN,
+            "issued_at": old.created_at.isoformat(),
+            "expired": False,
+            "superseded": True,
+        }
 
     def test_magic_login_expired_token(self, api_client, test_user):
         magic = MagicLoginToken.objects.create(
