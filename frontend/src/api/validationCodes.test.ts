@@ -102,7 +102,7 @@ describe('messageForCode', () => {
   });
 
   it('says a reopened login link means you are already signed in', () => {
-    expect(messageForCode({ code: Code.Auth.MagicLinkAlreadySignedIn })).toBe(
+    expect(messageForCode({ code: Code.Auth.MagicLinkAlreadySignedIn, field: null })).toBe(
       "you're already signed in",
     );
   });
