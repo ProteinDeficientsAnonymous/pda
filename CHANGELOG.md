@@ -1,3 +1,10 @@
+# [0.341.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.340.0...v0.341.0) (2026-12-20)
+
+
+### Features
+
+* 2805 - rename community events to side quests ([#2853](https://github.com/ProteinDeficientsAnonymous/pda/issues/2853)) ([01cc43c](https://github.com/ProteinDeficientsAnonymous/pda/commit/01cc43c12823b3288050d9504c85dbcbd8808f9d))
+
 # [0.340.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.339.0...v0.340.0) (2026-12-20)
 
 
