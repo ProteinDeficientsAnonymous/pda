@@ -224,3 +224,32 @@ class TestJoinRequestListRetention:
 
         assert str(old.id) not in ids
         assert str(new.id) in ids
+
+
+@pytest.mark.django_db
+def test_list_drops_admitted_rows_of_archived_people_but_keeps_their_reapplication(
+    api_client, vettor_headers, manage_users_headers, sample_join_request
+):
+    list_in_whatsapp(sample_join_request)
+    api_client.patch(
+        f"/api/community/join-requests/{sample_join_request.id}/",
+        {"event": JoinRequestEvent.APPROVE},
+        content_type="application/json",
+        **vettor_headers,
+    )
+    user = User.objects.get(phone_number=sample_join_request.phone_number)
+    assert (
+        api_client.delete(f"/api/auth/users/{user.id}/", **manage_users_headers).status_code == 204
+    )
+    reapplication = JoinRequest.objects.create(
+        first_name="Back",
+        phone_number=sample_join_request.phone_number,
+        status=JoinRequestStatus.PENDING,
+    )
+
+    ids = [
+        r["id"] for r in api_client.get("/api/community/join-requests/", **vettor_headers).json()
+    ]
+
+    assert str(sample_join_request.id) not in ids
+    assert str(reapplication.id) in ids
