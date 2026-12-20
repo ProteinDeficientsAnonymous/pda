@@ -124,6 +124,10 @@ function messageForKnownCode(code: KnownCode, err: FieldError): string {
       return 'looks like you already have an account — sign in to rsvp';
     case Code.Event.RsvpCouldNotBeCreated:
       return "we couldn't set up your rsvp with those details — reach out and we'll help";
+    case Code.Event.EmailHasAccount:
+      return 'looks like you already have an account with this email — make sure your phone number is right';
+    case Code.Event.EmailOnOtherRsvp:
+      return 'this email is already on an rsvp with a different phone number — make sure your phone number is right';
     case Code.Event.AttendanceOpensLater:
       return 'check-in opens an hour before the event starts';
     case Code.Event.NoPlusOneToCheckIn:
