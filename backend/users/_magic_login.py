@@ -59,6 +59,19 @@ def _validate_magic_user(request, magic: MagicLoginToken) -> None:
     reject_blocked_login(request, magic.user, "magic_login")
 
 
+def _used_or_expired_details(magic: MagicLoginToken) -> dict:
+    # used=True also covers links superseded by a newer request, not just consumed ones.
+    return {
+        "reason": "used_or_expired",
+        "source": magic.source,
+        "issued_at": magic.created_at.isoformat(),
+        "expired": magic.is_expired,
+        "superseded": MagicLoginToken.objects.filter(
+            user=magic.user, created_at__gt=magic.created_at
+        ).exists(),
+    }
+
+
 def _consume_magic_token(request, token: str) -> MagicLoginToken:
     """Atomically fetch, validate, and mark a magic token used.
 
@@ -87,7 +100,7 @@ def _consume_magic_token(request, token: str) -> MagicLoginToken:
                 target=AuditTarget(
                     type=AuditTargetType.USER,
                     id=str(magic.user.pk),
-                    details={"reason": "used_or_expired"},
+                    details=_used_or_expired_details(magic),
                 ),
             )
             raise_validation(
