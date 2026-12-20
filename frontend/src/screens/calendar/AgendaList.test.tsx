@@ -27,10 +27,10 @@ describe('AgendaList type filter', () => {
     expect(screen.queryByRole('button', { name: 'community picnic' })).not.toBeInTheDocument();
   });
 
-  it('filters to community only', async () => {
+  it('filters to side quests only', async () => {
     const user = userEvent.setup();
     render(<AgendaList events={events} onSelectEvent={vi.fn()} />);
-    await user.click(screen.getByRole('radio', { name: 'community' }));
+    await user.click(screen.getByRole('radio', { name: 'side quest' }));
     expect(screen.queryByRole('button', { name: 'official meeting' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'community picnic' })).toBeInTheDocument();
   });

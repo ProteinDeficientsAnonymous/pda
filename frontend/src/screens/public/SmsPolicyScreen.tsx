@@ -12,8 +12,8 @@ export default function SmsPolicyScreen() {
 
       <p className="text-foreground mb-6 text-sm leading-relaxed">
         when you join pda and provide your phone number, you consent to receive text messages
-        related to community events. pda doesn't send automated or bulk sms — messages come from
-        real people in the community, sent from their own phones.
+        related to pda events and side quests. pda doesn't send automated or bulk sms — messages
+        come from real people in the community, sent from their own phones.
       </p>
 
       <Section heading="what we send">
