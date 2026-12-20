@@ -93,9 +93,11 @@ def _build_text_recipients(event: Event, requester: User) -> TextRecipientsOut:
     }
     for rsvp in event.rsvps.all():
         phone = rsvp.user.phone_number
-        if phone and rsvp.status in by_status:
+        if phone and rsvp.status in by_status and rsvp.user_id != requester.pk:
             by_status[rsvp.status].append(phone)
-    invited = [u.phone_number for u in event.invited_users.all() if u.phone_number]
+    invited = [
+        u.phone_number for u in event.invited_users.all() if u.phone_number and u.pk != requester.pk
+    ]
     co_hosts = sorted(
         h.phone_number for h in event.co_hosts.all() if h.phone_number and h.pk != requester.pk
     )

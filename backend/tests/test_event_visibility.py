@@ -338,6 +338,22 @@ class TestTextRecipients:
         assert body["cant_go"] == []
         assert body["invited"] == [invited.phone_number]
 
+    def test_requester_excluded_from_every_group(self, api_client):
+        creator = self._make_user("+12025550256", "Creator56")
+        co_host = self._make_user("+12025550257", "CoHost57")
+        going = self._make_user("+12025550258", "Going58")
+        event = self._make_event(creator, co_host=co_host, invited_user=co_host)
+        EventRSVP.objects.create(event=event, user=co_host, status=RSVPStatus.ATTENDING)
+        EventRSVP.objects.create(event=event, user=going, status=RSVPStatus.ATTENDING)
+
+        body = api_client.get(
+            f"/api/community/events/{event.id}/text-recipients/",
+            **auth_headers_for(co_host),
+        ).json()
+        assert body["attending"] == [going.phone_number]
+        assert body["invited"] == []
+        assert body["co_hosts"] == [creator.phone_number]
+
     def test_co_host_can_fetch(self, api_client):
         creator = self._make_user("+12025550244", "Creator44")
         co_host = self._make_user("+12025550245", "CoHost44")
