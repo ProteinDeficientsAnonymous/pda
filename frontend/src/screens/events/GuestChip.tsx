@@ -31,27 +31,23 @@ export function GuestChip({ guest, row = false }: { guest: EventGuest; row?: boo
     </>
   );
 
+  const gap = row ? 'gap-3' : 'gap-1.5';
   const shape = row
-    ? 'flex w-full items-center gap-3 rounded-lg px-2 py-2 text-sm'
-    : 'inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs';
+    ? 'flex w-full items-center rounded-lg px-2 py-2 text-sm'
+    : 'inline-flex items-center rounded-full px-2 py-1 text-xs';
 
   if (!guest.isMember) {
     return (
       <span
-        className={cn('bg-surface-dim/60 text-foreground-secondary', shape)}
-        title={`${guest.name} (new — not a member yet)`}
-        aria-label={`${guest.name} (new — not a member yet)`}
+        className={cn('bg-surface-dim/60 text-foreground-secondary', shape, gap)}
+        title={`${guest.name} (new member)`}
+        aria-label={`${guest.name} (new member)`}
       >
-        <span
-          className={cn(
-            'flex min-w-0 items-center opacity-60 grayscale',
-            row ? 'flex-1 gap-3' : 'gap-1.5',
-          )}
-        >
+        <span className={cn('flex min-w-0 flex-1 items-center opacity-60 grayscale', gap)}>
           {content}
         </span>
-        <span className="bg-brand-50 text-brand-700 shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium">
-          new
+        <span className="bg-brand-50 text-brand-700 shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap">
+          new member 🎉
         </span>
       </span>
     );
@@ -60,7 +56,7 @@ export function GuestChip({ guest, row = false }: { guest: EventGuest; row?: boo
   return (
     <Link
       to={`/members/${guest.userId}`}
-      className={cn('bg-surface-dim hover:bg-surface-dim/70', shape)}
+      className={cn('bg-surface-dim hover:bg-surface-dim/70', shape, gap)}
       title={guest.name}
     >
       {content}

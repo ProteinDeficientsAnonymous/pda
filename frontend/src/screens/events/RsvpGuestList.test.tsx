@@ -188,7 +188,7 @@ describe('RsvpGuestList dialog', () => {
     expect(within(dialog).getByText('Sam')).toBeInTheDocument();
   });
 
-  it('tags non-member guests as new and leaves members untagged', async () => {
+  it('tags non-member guests as new members and leaves members untagged', async () => {
     const user = userEvent.setup();
     const event = makeEvent({
       guests: [
@@ -200,9 +200,9 @@ describe('RsvpGuestList dialog', () => {
     await user.click(screen.getByRole('button', { name: 'view all' }));
 
     const dialog = screen.getByRole('dialog', { name: /guest list/i });
-    expect(within(dialog).getAllByText('new')).toHaveLength(1);
-    expect(within(dialog).getByTitle('Sam (new — not a member yet)')).toHaveTextContent('new');
-    expect(within(dialog).getByRole('link', { name: /alex/i })).not.toHaveTextContent('new');
+    expect(within(dialog).getAllByText('new member 🎉')).toHaveLength(1);
+    expect(within(dialog).getByTitle('Sam (new member)')).toHaveTextContent('new member 🎉');
+    expect(within(dialog).getByRole('link', { name: /alex/i })).not.toHaveTextContent('new member');
   });
 
   it('loads guest photos from the guests endpoint when opened', async () => {
