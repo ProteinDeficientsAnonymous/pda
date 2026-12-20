@@ -52,9 +52,21 @@ interface SubmitError {
 }
 
 function messageForStatus(status: number | null, err: unknown): SubmitError {
+  if (hasErrorCode(err, Code.Event.EmailMustSignIn)) {
+    return {
+      text: 'looks like you already have an account with this email — sign in to rsvp',
+      showSignIn: true,
+    };
+  }
+  if (hasErrorCode(err, Code.Event.RsvpLinkEmailed)) {
+    return {
+      text: "this email is already on an rsvp with a different phone number — we've emailed you a link to rsvp from there",
+      showSignIn: false,
+    };
+  }
   if (hasErrorCode(err, Code.Event.RsvpCouldNotBeCreated)) {
     return {
-      text: "we couldn't set up your rsvp with those details — reach out and we'll help",
+      text: "we couldn't set up your rsvp with those details — double-check your email and phone, or reach out and we'll help",
       showSignIn: false,
     };
   }

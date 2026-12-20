@@ -83,15 +83,50 @@ def _public_rsvp_decoy(event: Event, status: str, has_plus_one: bool) -> PublicR
     )
 
 
-def _reject_email_collision(request, email: str) -> NoReturn:
-    """Generic rejection — a distinct code here would be an account-existence oracle (Issue 1001)."""
+def _audit_email_collision(request, email: str) -> None:
     audit_log_before_raise(
         logging.WARNING,
         "public_rsvp_email_collision",
         request,
         target=AuditTarget(details={"email": email}),
     )
+
+
+def _reject_email_collision(request, email: str) -> NoReturn:
+    """Generic rejection — a distinct code here would be an account-existence oracle (Issue 1001)."""
+    _audit_email_collision(request, email)
     raise_validation(Code.Event.RSVP_COULD_NOT_BE_CREATED, status_code=409)
+
+
+_EMAIL_COLLISION_REVEALS_PER_HOUR = 3
+
+
+def _email_collision_reveal_allowed(owner: User) -> bool:
+    """Per-account cap on the specific collision codes, so the form can't sweep a list of emails."""
+    key = f"rsvp-email-collision:{owner.pk}"
+    try:
+        count = _ratelimit_cache.get(key, 0) + 1
+        _ratelimit_cache.set(key, count, timeout=3600)
+    except DatabaseError:
+        return False
+    return count <= _EMAIL_COLLISION_REVEALS_PER_HOUR
+
+
+def _redirect_email_collision(request, email: str, phone: str) -> None:
+    """A new phone with an email already on file: send members to sign in and email a non-member their manage link.
+
+    Runs before the RSVP transaction so the emailed token and the per-account count survive the 409.
+    """
+    if User.objects.filter(phone_number=phone).exists():
+        return
+    owner = User.objects.filter(email__iexact=email, archived_at__isnull=True).first()
+    if owner is None or not _email_collision_reveal_allowed(owner):
+        return
+    _audit_email_collision(request, email)
+    if owner.membership_status in SIGN_IN_STATUSES:
+        raise_validation(Code.Event.EMAIL_MUST_SIGN_IN, status_code=409)
+    _send_recognized_login_link(request, owner)
+    raise_validation(Code.Event.RSVP_LINK_EMAILED, status_code=409)
 
 
 def _create_public_rsvper(
@@ -287,6 +322,7 @@ def submit_public_rsvp(request, event_id, payload: PublicRsvpIn):
     normalized_email = payload.email.strip().lower()
     validate_rsvp_status(payload.status)
     reject_if_rejected_applicant(request, validated_phone, event.id)
+    _redirect_email_collision(request, normalized_email, validated_phone)
 
     with transaction.atomic():
         user, created = _resolve_public_rsvper(

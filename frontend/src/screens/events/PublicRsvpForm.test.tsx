@@ -260,7 +260,38 @@ describe('PublicRsvpForm', () => {
     await fillRequired();
     fireEvent.click(screen.getByRole('button', { name: 'rsvp' }));
     await screen.findByText(
-      "we couldn't set up your rsvp with those details — reach out and we'll help",
+      "we couldn't set up your rsvp with those details — double-check your email and phone, or reach out and we'll help",
+    );
+    expect(screen.queryByRole('link', { name: 'sign in' })).not.toBeInTheDocument();
+  });
+
+  it('tells someone whose email has an account to sign in', async () => {
+    submitMutate.mockRejectedValue({
+      isAxiosError: true,
+      response: { status: 409, data: { detail: [{ code: 'event.email_must_sign_in' }] } },
+    });
+    renderForm();
+    await fillRequired();
+    fireEvent.click(screen.getByRole('button', { name: 'rsvp' }));
+    await screen.findByText(
+      'looks like you already have an account with this email — sign in to rsvp',
+    );
+    expect(screen.getByRole('link', { name: 'sign in' })).toHaveAttribute(
+      'href',
+      '/login?redirect=%2Fevents%2Ftest-event',
+    );
+  });
+
+  it('points a returning rsvper with a new phone at the emailed link', async () => {
+    submitMutate.mockRejectedValue({
+      isAxiosError: true,
+      response: { status: 409, data: { detail: [{ code: 'event.rsvp_link_emailed' }] } },
+    });
+    renderForm();
+    await fillRequired();
+    fireEvent.click(screen.getByRole('button', { name: 'rsvp' }));
+    await screen.findByText(
+      "this email is already on an rsvp with a different phone number — we've emailed you a link to rsvp from there",
     );
     expect(screen.queryByRole('link', { name: 'sign in' })).not.toBeInTheDocument();
   });

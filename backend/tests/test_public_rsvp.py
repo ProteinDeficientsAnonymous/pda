@@ -123,7 +123,7 @@ class TestPublicRsvpDedup:
         response = post(api_client, official_event, phone_number="+14155550123")
 
         assert response.status_code == 409
-        assert first_code(response) == Code.Event.RSVP_COULD_NOT_BE_CREATED
+        assert first_code(response) == Code.Event.RSVP_LINK_EMAILED
         assert not User.objects.filter(phone_number="+14155550123").exists()
         assert not EventRSVP.objects.filter(user=existing).exists()
 
@@ -214,10 +214,10 @@ class TestPublicRsvpMemberCollision:
         response = post(api_client, official_event)
 
         assert response.status_code == 409
-        assert first_code(response) == Code.Event.RSVP_COULD_NOT_BE_CREATED
+        assert first_code(response) == Code.Event.EMAIL_MUST_SIGN_IN
         assert not EventRSVP.objects.exists()
 
-    def test_member_email_match_alone_is_email_collision_not_signin_gate(
+    def test_member_email_match_is_case_insensitive(
         self, api_client, official_event, fake_email_sender
     ):
         # Mixed-case stored email still collides case-insensitively.
@@ -232,7 +232,7 @@ class TestPublicRsvpMemberCollision:
         response = post(api_client, official_event, email="sam@example.com")
 
         assert response.status_code == 409
-        assert first_code(response) == Code.Event.RSVP_COULD_NOT_BE_CREATED
+        assert first_code(response) == Code.Event.EMAIL_MUST_SIGN_IN
         assert not EventRSVP.objects.exists()
 
     def test_member_created_with_non_canonical_phone_still_trips_gate(

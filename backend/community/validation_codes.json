@@ -174,6 +174,16 @@
         "params": []
       },
       {
+        "name": "EMAIL_MUST_SIGN_IN",
+        "value": "event.email_must_sign_in",
+        "params": []
+      },
+      {
+        "name": "RSVP_LINK_EMAILED",
+        "value": "event.rsvp_link_emailed",
+        "params": []
+      },
+      {
         "name": "ATTENDANCE_OPENS_LATER",
         "value": "event.attendance_opens_later",
         "params": []

@@ -41,6 +41,8 @@ class Code:
         WAITLIST_ORDER_STALE = "event.waitlist_order_stale"
         MEMBER_CONTACT_MUST_SIGN_IN = "event.member_contact_must_sign_in"
         RSVP_COULD_NOT_BE_CREATED = "event.rsvp_could_not_be_created"  # generic, no-oracle
+        EMAIL_MUST_SIGN_IN = "event.email_must_sign_in"
+        RSVP_LINK_EMAILED = "event.rsvp_link_emailed"
         ATTENDANCE_OPENS_LATER = "event.attendance_opens_later"
         NO_PLUS_ONE_TO_CHECK_IN = "event.no_plus_one_to_check_in"
         DIDNT_GO_REQUIRES_GOING = "event.didnt_go_requires_going"
