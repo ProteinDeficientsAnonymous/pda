@@ -597,6 +597,11 @@
         "params": []
       },
       {
+        "name": "MAGIC_LINK_ALREADY_SIGNED_IN",
+        "value": "auth.magic_link_already_signed_in",
+        "params": []
+      },
+      {
         "name": "ALREADY_SIGNED_IN_AS_DIFFERENT_USER",
         "value": "auth.already_signed_in_as_different_user",
         "params": []

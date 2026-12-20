@@ -38,8 +38,8 @@ def _current_jwt_user(request) -> User | None:
     return None
 
 
-def _validate_magic_user(request, magic: MagicLoginToken) -> None:
-    """Run the non-consuming guards for a magic token. Raises on failure."""
+def _validate_magic_user(request, magic: MagicLoginToken) -> User | None:
+    """Run the non-consuming guards for a magic token; return the signed-in caller, if any."""
     # Reject cross-user magic links: if the caller is already authenticated as a
     # different user, a silent session swap would let them complete onboarding /
     # password-set on behalf of the link's target. Force explicit logout first.
@@ -57,6 +57,17 @@ def _validate_magic_user(request, magic: MagicLoginToken) -> None:
         )
         raise_validation(Code.Auth.ALREADY_SIGNED_IN_AS_DIFFERENT_USER, status_code=403)
     reject_blocked_login(request, magic.user, "magic_login")
+    return current_user
+
+
+def _reject_reuse_while_signed_in(request, magic: MagicLoginToken) -> None:
+    audit_log_before_raise(
+        logging.INFO,
+        "magic_login_reused_while_signed_in",
+        request,
+        target=AuditTarget(type=AuditTargetType.USER, id=str(magic.user.pk)),
+    )
+    raise_validation(Code.Auth.MAGIC_LINK_ALREADY_SIGNED_IN, status_code=400)
 
 
 def _consume_magic_token(request, token: str) -> MagicLoginToken:
@@ -78,7 +89,10 @@ def _consume_magic_token(request, token: str) -> MagicLoginToken:
                 target=AuditTarget(details={"reason": "invalid_token"}),
             )
             raise_validation(Code.Auth.MAGIC_LINK_INVALID_OR_EXPIRED, status_code=400)
-        _validate_magic_user(request, magic)
+        current_user = _validate_magic_user(request, magic)
+        # The cross-user guard already ran, so a signed-in caller here owns the link.
+        if current_user is not None and (magic.used or magic.is_expired):
+            _reject_reuse_while_signed_in(request, magic)
         if magic.used or magic.is_expired:
             audit_log_before_raise(
                 logging.WARNING,
