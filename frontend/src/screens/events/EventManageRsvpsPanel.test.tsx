@@ -99,6 +99,7 @@ describe('EventManageRsvpsPanel', () => {
   it('toggles a guest +1', () => {
     renderPanel(
       makeEvent({
+        allowPlusOnes: true,
         guests: [
           makeGuest({
             userId: 'u1',
@@ -112,6 +113,37 @@ describe('EventManageRsvpsPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: /add \+1/i }));
     expect(setGuestRsvpMutate).toHaveBeenCalledWith(
       { userId: 'u1', status: 'attending', hasPlusOne: true },
+      expect.objectContaining({ onError: expect.any(Function) }),
+    );
+  });
+
+  it('hides the +1 button when the event does not allow plus-ones', () => {
+    renderPanel(
+      makeEvent({
+        allowPlusOnes: false,
+        guests: [makeGuest({ userId: 'u1', name: 'Alex', status: RsvpServerStatus.Attending })],
+      }),
+    );
+    expect(screen.queryByRole('button', { name: /add \+1/i })).not.toBeInTheDocument();
+  });
+
+  it('still lets the host remove an existing +1 when plus-ones are off', () => {
+    renderPanel(
+      makeEvent({
+        allowPlusOnes: false,
+        guests: [
+          makeGuest({
+            userId: 'u1',
+            name: 'Alex',
+            status: RsvpServerStatus.Attending,
+            hasPlusOne: true,
+          }),
+        ],
+      }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: "remove Alex's +1" }));
+    expect(setGuestRsvpMutate).toHaveBeenCalledWith(
+      { userId: 'u1', status: 'attending', hasPlusOne: false },
       expect.objectContaining({ onError: expect.any(Function) }),
     );
   });
