@@ -58,3 +58,21 @@ export function buildSmsUri(phones: string[]): string | null {
   const list = phones.join(',');
   return isApplePlatform() ? `sms:/open?addresses=${list}` : `sms:${list}`;
 }
+
+// most phones refuse to send a group text to more than 20 people
+export const GROUP_TEXT_MAX_RECIPIENTS = 20;
+
+export interface PhoneBatch {
+  start: number;
+  end: number;
+  phones: string[];
+}
+
+export function batchPhones(phones: string[], size = GROUP_TEXT_MAX_RECIPIENTS): PhoneBatch[] {
+  const batches: PhoneBatch[] = [];
+  for (let i = 0; i < phones.length; i += size) {
+    const slice = phones.slice(i, i + size);
+    batches.push({ start: i + 1, end: i + slice.length, phones: slice });
+  }
+  return batches;
+}

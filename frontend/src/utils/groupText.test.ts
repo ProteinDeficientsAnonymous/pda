@@ -2,7 +2,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import type { TextRecipients } from '@/api/textRecipients';
 
-import { availableGroups, buildSmsUri, collectPhones, RecipientGroup } from './groupText';
+import {
+  availableGroups,
+  batchPhones,
+  buildSmsUri,
+  collectPhones,
+  GROUP_TEXT_MAX_RECIPIENTS,
+  RecipientGroup,
+} from './groupText';
 
 function recipients(overrides: Partial<TextRecipients> = {}): TextRecipients {
   return {
@@ -112,5 +119,35 @@ describe('buildSmsUri', () => {
 
   it('returns null when there are no numbers', () => {
     expect(buildSmsUri([])).toBeNull();
+  });
+});
+
+describe('batchPhones', () => {
+  const phones = (n: number) =>
+    Array.from({ length: n }, (_, i) => `+1555000${String(i).padStart(4, '0')}`);
+
+  it('caps batches at the group-text limit of 20', () => {
+    expect(GROUP_TEXT_MAX_RECIPIENTS).toBe(20);
+  });
+
+  it('keeps 20 or fewer numbers in one batch', () => {
+    const batches = batchPhones(phones(20));
+    expect(batches).toHaveLength(1);
+    expect(batches[0]).toMatchObject({ start: 1, end: 20 });
+  });
+
+  it('splits more than 20 numbers into batches of at most 20, in order', () => {
+    const all = phones(45);
+    const batches = batchPhones(all);
+    expect(batches.map((b) => [b.start, b.end])).toEqual([
+      [1, 20],
+      [21, 40],
+      [41, 45],
+    ]);
+    expect(batches.flatMap((b) => b.phones)).toEqual(all);
+  });
+
+  it('returns no batches for no numbers', () => {
+    expect(batchPhones([])).toEqual([]);
   });
 });

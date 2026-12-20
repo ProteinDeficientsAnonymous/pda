@@ -154,6 +154,23 @@ describe('GroupTextDialog', () => {
     expect(screen.getByText(/no one has a number/i)).toBeInTheDocument();
   });
 
+  it('splits more than 20 numbers into one group-text link per batch of 20', () => {
+    const many = Array.from({ length: 25 }, (_, i) => `+1555100${String(i).padStart(4, '0')}`);
+    mockLoaded(recipients({ attending: many, maybe: [] }));
+    const onClose = vi.fn();
+    render(<GroupTextDialog eventId="e1" open onClose={onClose} />);
+
+    expect(screen.queryByRole('link', { name: /text them/i })).toBeNull();
+    const first = screen.getByRole('link', { name: 'text 1–20' });
+    const second = screen.getByRole('link', { name: 'text 21–25' });
+    expect(first).toHaveAttribute('href', `sms:/open?addresses=${many.slice(0, 20).join(',')}`);
+    expect(second).toHaveAttribute('href', `sms:/open?addresses=${many.slice(20).join(',')}`);
+
+    fireEvent.click(first);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(first).toHaveTextContent('1–20 ✓');
+  });
+
   it('resets the selection to defaults when reopened', () => {
     mockLoaded(recipients());
     const { rerender } = render(<GroupTextDialog eventId="e1" open onClose={noop} />);

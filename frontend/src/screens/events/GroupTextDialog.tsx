@@ -7,8 +7,11 @@ import { buttonClass } from '@/components/ui/buttonClass';
 import { Dialog } from '@/components/ui/Dialog';
 import {
   availableGroups,
+  batchPhones,
   buildSmsUri,
   collectPhones,
+  GROUP_TEXT_MAX_RECIPIENTS,
+  type PhoneBatch,
   RecipientGroup,
   type RecipientGroupValue,
 } from '@/utils/groupText';
@@ -61,6 +64,8 @@ function RecipientPicker({
   const phones = collectPhones(recipients, selected);
   const smsUri = buildSmsUri(phones);
   const disabled = phones.length === 0;
+  const batches = batchPhones(phones);
+  const split = batches.length > 1;
 
   function handleCopy() {
     if (disabled) return;
@@ -101,6 +106,7 @@ function RecipientPicker({
           : `${String(phones.length)} ${phones.length === 1 ? 'number' : 'numbers'} selected`}
         {recipients.coHosts.length > 0 && ' · co-hosts are always included'}
       </p>
+      {split && <BatchLinks key={phones.join(',')} batches={batches} />}
       <div className="mt-4 flex items-center justify-between gap-2">
         <button
           type="button"
@@ -112,23 +118,54 @@ function RecipientPicker({
         </button>
         <div className="flex gap-2">
           <Button variant="secondary" onClick={onClose}>
-            cancel
+            {split ? 'done' : 'cancel'}
           </Button>
-          {disabled || !smsUri ? (
-            <span
-              aria-disabled="true"
-              className="bg-toggle-off text-brand-on inline-flex h-10 cursor-not-allowed items-center justify-center rounded-md px-4 text-sm font-medium"
-            >
-              text
-            </span>
-          ) : (
-            <a href={smsUri} onClick={onClose} aria-label="text them" className={buttonClass()}>
-              text {String(phones.length)}
-            </a>
-          )}
+          {!split &&
+            (disabled || !smsUri ? (
+              <span
+                aria-disabled="true"
+                className="bg-toggle-off text-brand-on inline-flex h-10 cursor-not-allowed items-center justify-center rounded-md px-4 text-sm font-medium"
+              >
+                text
+              </span>
+            ) : (
+              <a href={smsUri} onClick={onClose} aria-label="text them" className={buttonClass()}>
+                text {String(phones.length)}
+              </a>
+            ))}
         </div>
       </div>
     </>
+  );
+}
+
+function BatchLinks({ batches }: { batches: PhoneBatch[] }) {
+  const [sent, setSent] = useState<Set<number>>(() => new Set());
+
+  return (
+    <div className="mt-3">
+      <p className="text-foreground-secondary text-xs">
+        {`group texts max out at ${String(GROUP_TEXT_MAX_RECIPIENTS)} people — send one per batch`}
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {batches.map((b) => {
+          const range = `${String(b.start)}–${String(b.end)}`;
+          return (
+            <a
+              key={b.start}
+              href={buildSmsUri(b.phones) ?? undefined}
+              onClick={() => {
+                setSent((prev) => new Set(prev).add(b.start));
+              }}
+              aria-label={`text ${range}`}
+              className={buttonClass(sent.has(b.start) ? 'secondary' : 'primary')}
+            >
+              {sent.has(b.start) ? `${range} ✓` : `text ${range}`}
+            </a>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
