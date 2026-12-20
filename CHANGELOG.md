@@ -1,3 +1,10 @@
+# [0.343.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.342.0...v0.343.0) (2026-12-20)
+
+
+### Features
+
+* 2789 - sign event email blasts with the sender's name ([#2869](https://github.com/ProteinDeficientsAnonymous/pda/issues/2869)) ([826dde4](https://github.com/ProteinDeficientsAnonymous/pda/commit/826dde41b6e6d16c4157cb81f7109e9ffe941530))
+
 # [0.342.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.341.4...v0.342.0) (2026-12-20)
 
 
