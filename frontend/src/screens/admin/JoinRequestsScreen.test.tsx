@@ -472,7 +472,13 @@ describe('JoinRequestsScreen tentative section', () => {
       mutateAsync,
       isPending: false,
     } as unknown as ReturnType<typeof useDecideJoinRequest>);
-    mockResult([makeRequest({ id: 'jr-pending', status: JoinRequestStatus.PENDING })]);
+    mockResult([
+      makeRequest({
+        id: 'jr-pending',
+        status: JoinRequestStatus.PENDING,
+        alreadyInWhatsapp: true,
+      }),
+    ]);
 
     renderScreen();
     await userEvent.click(screen.getByRole('button', { name: 'approve' }));
