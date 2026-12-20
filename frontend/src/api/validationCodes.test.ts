@@ -250,6 +250,12 @@ describe('messageForCode', () => {
     ).toMatch(/archive them from the members screen/);
   });
 
+  it('points to tentative approval when the applicant is not on the whatsapp-only list', () => {
+    expect(messageForCode({ code: Code.JoinRequest.NotInWhatsapp, field: null })).toMatch(
+      /tentatively approve instead/,
+    );
+  });
+
   it('points to the existing open join request', () => {
     expect(
       messageForCode({ code: Code.JoinRequest.OpenRequestExists, field: 'phone_number' }),
