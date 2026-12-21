@@ -3,6 +3,11 @@ import json
 from django.db import migrations
 
 _NOTES_KEY = "restaurant_notes"
+_BUFFET_LINE = (
+    "A reminder that the buffet is included but any drinks you order will be extra and "
+    "you'll order and pay for those separately!"
+)
+_SHUFFLE_START = "About halfway through"
 
 
 def _has_blank(node, key):
@@ -34,9 +39,19 @@ def _insert_after_walk_details(nodes):
     nodes.append(_notes_paragraph())
 
 
-def _insert_before_thank_you(nodes):
-    matches = [i for i, node in enumerate(nodes) if _has_blank(node, "restaurant")]
-    nodes.insert(matches[-1] if matches else len(nodes), _notes_paragraph())
+def _text(node):
+    if not isinstance(node, dict):
+        return ""
+    return node.get("text", "") + "".join(_text(child) for child in node.get("content") or [])
+
+
+def _replace_buffet_line(nodes):
+    texts = [_text(node).strip() for node in nodes]
+    if _BUFFET_LINE in texts:
+        nodes[texts.index(_BUFFET_LINE)] = _notes_paragraph()
+        return
+    shuffle = [i for i, text in enumerate(texts) if text.startswith(_SHUFFLE_START)]
+    nodes.insert(shuffle[0] if shuffle else len(nodes), _notes_paragraph())
 
 
 def _with_notes(raw, insert):
@@ -56,7 +71,7 @@ def _add_notes_blank(apps, _schema_editor):
     for template in templates.all():
         templates.filter(pk=template.pk).update(
             walk_pm=_with_notes(template.walk_pm, _insert_after_walk_details),
-            restaurant_pm=_with_notes(template.restaurant_pm, _insert_before_thank_you),
+            restaurant_pm=_with_notes(template.restaurant_pm, _replace_buffet_line),
         )
 
 

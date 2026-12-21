@@ -142,16 +142,12 @@ def _walk_doc() -> dict:
 def _restaurant_doc() -> dict:
     return _doc(
         h("Restaurant stuff"),
-        p(
-            "A reminder that the buffet is included but any drinks you order will be extra and "
-            "you'll order and pay for those separately!"
-        ),
+        p(blank("restaurant_notes")),
         p(
             "About halfway through we'll prompt you to shuffle and mix up who you're talking "
             "to! It will be a little chaotic but i promise at the end you'll all have someone "
             "new to talk to and it'll work out!"
         ),
-        p(blank("restaurant_notes")),
         p(
             "Let's give a big thank you to ",
             blank("restaurant"),

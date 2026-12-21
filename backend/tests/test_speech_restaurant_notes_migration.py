@@ -37,10 +37,18 @@ def test_walk_notes_follow_walk_details_paragraph():
 
 
 @pytest.mark.django_db
-def test_restaurant_notes_come_before_thank_you():
-    template = _run(restaurant_pm=_doc(p("buffet"), p("thanks ", blank("restaurant"))))
+def test_restaurant_notes_replace_the_buffet_line():
+    shuffle = p("About halfway through we'll prompt you to shuffle")
+    template = _run(restaurant_pm=_doc(p("hi"), p(migration._BUFFET_LINE), shuffle))
+    assert template.restaurant_pm == _doc(p("hi"), p(blank("restaurant_notes")), shuffle)
+
+
+@pytest.mark.django_db
+def test_an_edited_buffet_line_is_kept_with_notes_before_the_shuffle():
+    shuffle = p("About halfway through we'll prompt you to shuffle")
+    template = _run(restaurant_pm=_doc(p("the buffet is $20"), shuffle))
     assert template.restaurant_pm == _doc(
-        p("buffet"), p(blank("restaurant_notes")), p("thanks ", blank("restaurant"))
+        p("the buffet is $20"), p(blank("restaurant_notes")), shuffle
     )
 
 

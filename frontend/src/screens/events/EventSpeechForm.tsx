@@ -24,7 +24,7 @@ const HINTS: Partial<Record<SpeechBlankKey, string>> = {
   front_walker: "who's the walk leader?",
   back_walker: "who's in the back of the group?",
   walk_details: 'route, distance, where we end up — anything else walkers should know',
-  restaurant_notes: 'optional — ordering, payment, seating, anything else about the restaurant',
+  restaurant_notes: 'optional — is the buffet included, are drinks extra, how to order and pay',
 };
 
 const MULTILINE_KEYS: SpeechBlankKey[] = ['restaurant_notes'];
