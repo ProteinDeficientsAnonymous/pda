@@ -8,19 +8,12 @@ from notifications.rsvp_deadline_email import (
     RsvpDeadlineReminderEmailDetails,
     send_rsvp_deadline_reminder_email,
 )
-from users.models import HAS_EMAIL, SIGN_IN_STATUSES, MembershipStatus, PublicRsvpToken, User
+from users.models import SIGN_IN_STATUSES, PublicRsvpToken
 
 from community.models import EventRSVP, EventStatus, RSVPStatus
-from community.rsvps.public_shared import event_page_url, manage_rsvp_url
+from community.rsvps.public_shared import event_page_url, manage_rsvp_url, remindable_rsvp_q
 
 REMINDER_LEAD = timedelta(hours=24)
-
-
-def _reachable_users() -> QuerySet[User]:
-    # Archived and guidelines-paused people keep rsvps on cancelled events, which can be uncancelled.
-    return User.objects.filter(HAS_EMAIL, is_active=True, archived_at__isnull=True).exclude(
-        membership_status=MembershipStatus.GUIDELINES_PAUSED
-    )
 
 
 def _not_reminded_for_current_deadline() -> Q:
@@ -34,12 +27,12 @@ def _not_reminded_for_current_deadline() -> Q:
 def due_deadline_reminders(now: datetime) -> QuerySet[EventRSVP]:
     return EventRSVP.objects.filter(
         _not_reminded_for_current_deadline(),
+        remindable_rsvp_q(),
         status=RSVPStatus.MAYBE,
         event__status=EventStatus.ACTIVE,
         event__rsvp_enabled=True,
         event__rsvp_deadline__gt=now,
         event__rsvp_deadline__lte=now + REMINDER_LEAD,
-        user__in=_reachable_users(),
     ).select_related("event", "user")
 
 

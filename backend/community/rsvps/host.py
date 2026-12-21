@@ -7,7 +7,6 @@ from config.ratelimit import rate_limit
 from django.db import transaction
 from ninja import Router
 from ninja.responses import Status
-from users.models import MembershipStatus
 from users.models import User as UserModel
 from users.permissions import PermissionKey
 
@@ -352,8 +351,10 @@ def _remove_guest_rsvp_in_transaction(event_id, target_user) -> list[str]:
 
 
 def _is_public_rsvper_guest(event: Event, user) -> bool:
-    """Hosts still manage a public rsvper who is already on the guest list."""
-    return (
-        user.membership_status == MembershipStatus.NONE
-        and EventRSVP.objects.filter(event=event, user=user).exists()
-    )
+    """Hosts still manage a public rsvper on the guest list; an archived one only since archiving."""
+    if not user.can_use_public_rsvp:
+        return False
+    rsvps = EventRSVP.objects.filter(event=event, user=user)
+    if user.is_archived:
+        rsvps = rsvps.filter(status_changed_at__gte=user.archived_at)
+    return rsvps.exists()

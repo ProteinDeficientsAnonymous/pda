@@ -1,7 +1,7 @@
 """Archived and guidelines-paused people in the public RSVP flow."""
 
 import pytest
-from community.models import EventRSVP, RSVPStatus
+from community.models import CancelReason, EventRSVP, RSVPStatus
 from community.validation import Code
 from django.utils import timezone
 from users.models import MembershipStatus, PublicRsvpToken, User
@@ -126,3 +126,45 @@ class TestMustSignIn:
         assert not EventRSVP.objects.exists()
         assert not PublicRsvpToken.objects.filter(user=user).exists()
         fake_email_sender.send.assert_not_called()
+
+
+@pytest.mark.django_db
+class TestGuidelinesPauseWhileArchived:
+    def _pause(self, api_client, headers, user, field="guidelines_paused"):
+        response = api_client.patch(
+            f"/api/auth/users/{user.pk}/",
+            {field: True},
+            content_type="application/json",
+            **headers,
+        )
+        assert response.status_code == 200
+
+    def test_releases_their_public_rsvps_and_kills_their_link(
+        self, api_client, official_event, manage_users_headers
+    ):
+        user = _archived()
+        rsvp = EventRSVP.objects.create(
+            event=official_event, user=user, status=RSVPStatus.ATTENDING
+        )
+        token = PublicRsvpToken.issue(user)
+        preview = api_client.get(
+            f"/api/auth/users/{user.pk}/guidelines-pause-preview/", **manage_users_headers
+        )
+        assert [e["id"] for e in preview.json()["events"]] == [str(official_event.id)]
+
+        self._pause(api_client, manage_users_headers, user)
+
+        rsvp.refresh_from_db()
+        assert (rsvp.status, rsvp.cancel_reason) == (RSVPStatus.CANT_GO, CancelReason.PAUSE)
+        assert PublicRsvpToken.resolve_user(token.token) is None
+
+    def test_attendance_pause_keeps_them(self, api_client, official_event, manage_users_headers):
+        user = _archived()
+        rsvp = EventRSVP.objects.create(
+            event=official_event, user=user, status=RSVPStatus.ATTENDING
+        )
+
+        self._pause(api_client, manage_users_headers, user, "attendance_paused")
+
+        rsvp.refresh_from_db()
+        assert rsvp.status == RSVPStatus.ATTENDING

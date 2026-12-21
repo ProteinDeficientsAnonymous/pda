@@ -1,9 +1,10 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 from community.models import EventStatus, EventType, RSVPStatus
 from community.rsvps.reminder import due_rsvp_reminder_events, send_due_rsvp_reminders
 from django.core.management import call_command
+from django.utils import timezone
 from users.models import MembershipStatus
 
 from tests._digest_helpers import make_tentative
@@ -93,3 +94,19 @@ class TestSendDueRsvpReminders:
 def test_command_reports_count(fake_email_sender, capsys):
     call_command("send_rsvp_reminders")
     assert "Sent 0 rsvp reminder(s)" in capsys.readouterr().out
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("before", "archived_ago", "sent"),
+    [
+        (MembershipStatus.ACTIVE_MEMBER, timedelta(days=1), 1),
+        (MembershipStatus.ACTIVE_MEMBER, -timedelta(days=1), 0),
+        (MembershipStatus.GUIDELINES_PAUSED, timedelta(days=1), 0),
+    ],
+    ids=["rsvpd-since-archiving", "rsvpd-before-archiving", "guidelines-paused"],
+)
+def test_archived_guests(fake_email_sender, before, archived_ago, sent):
+    guest = make_user(archived_at=timezone.now() - archived_ago, status_before_archive=before)
+    make_rsvp(_event(event_type=EventType.OFFICIAL), guest)
+    assert send_due_rsvp_reminders(NOW) == sent

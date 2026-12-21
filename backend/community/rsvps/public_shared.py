@@ -2,12 +2,13 @@ import logging
 
 from config.audit import AuditTarget, AuditTargetType, audit_log
 from django.conf import settings
+from django.db.models import F, Q
 from notifications.email_helpers import (
     RsvpEmailDetails,
     format_event_when,
 )
 from pydantic import BaseModel
-from users.models import User
+from users.models import MembershipStatus, User
 
 from community.events.schemas import EventOut
 from community.models import Event, EventRSVP, JoinRequest
@@ -60,6 +61,16 @@ def reject_if_rejected_applicant(request, phone_number: str, event_id) -> None:
 
 def collect_event_links(event: Event) -> list[str]:
     return [link for link in (event.whatsapp_link, event.partiful_link, event.other_link) if link]
+
+
+def remindable_rsvp_q() -> Q:
+    """RSVPs whose guest gets reminder emails; an archived guest only for ones made since archiving."""
+    paused = Q(user__membership_status=MembershipStatus.GUIDELINES_PAUSED) | Q(
+        user__status_before_archive=MembershipStatus.GUIDELINES_PAUSED
+    )
+    # Older ones survive on cancelled events, which can be uncancelled.
+    current = Q(user__archived_at__isnull=True) | Q(status_changed_at__gte=F("user__archived_at"))
+    return Q(user__is_active=True, user__email__gt="") & current & ~paused
 
 
 def manage_rsvp_url(token: str) -> str:
