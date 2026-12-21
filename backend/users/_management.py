@@ -274,6 +274,13 @@ def validate_pause_allowed(user: User, requester: User, event: MembershipEvent) 
     raise InvalidStateTransition(code, failure)
 
 
+def _validate_requested_pauses(user: User, payload: UserPatchIn, requester: User) -> None:
+    if payload.guidelines_paused:
+        validate_pause_allowed(user, requester, MembershipEvent.PAUSE_FOR_GUIDELINES)
+    if payload.attendance_paused:
+        validate_pause_allowed(user, requester, MembershipEvent.PAUSE_FOR_ATTENDANCE)
+
+
 def _apply_user_patch(user: User, user_id: str, payload: UserPatchIn, requester: User) -> None:
     """Apply UserPatchIn fields to user. Raises ValidationException on invalid input."""
     if payload.phone_number is not None:
@@ -281,10 +288,7 @@ def _apply_user_patch(user: User, user_id: str, payload: UserPatchIn, requester:
     resolve_name_fields(user, payload)
     if payload.email is not None:
         check_and_set_email(user, payload.email, exclude_pk=user_id)
-    if payload.guidelines_paused:
-        validate_pause_allowed(user, requester, MembershipEvent.PAUSE_FOR_GUIDELINES)
-    if payload.attendance_paused:
-        validate_pause_allowed(user, requester, MembershipEvent.PAUSE_FOR_ATTENDANCE)
+    _validate_requested_pauses(user, payload, requester)
     # WhatsApp before pause toggles so a pause in the same PATCH still clears it.
     if payload.has_joined_whatsapp is not None:
         user.has_joined_whatsapp = payload.has_joined_whatsapp
