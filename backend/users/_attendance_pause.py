@@ -16,7 +16,7 @@ from community.models import (
 )
 from config.audit import AuditTarget, AuditTargetType, audit_log
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q, QuerySet
 from django.utils import timezone
 from notifications.email_helpers import format_event_when
 from notifications.email_sender import get_email_sender, send_best_effort
@@ -69,11 +69,11 @@ def pause_impact(user: User, pause: MembershipStatus) -> PauseImpact:
 
     param(user): the member who would be paused
     param(pause): ATTENDANCE_PAUSED keeps official/club RSVPs; GUIDELINES_PAUSED and ARCHIVED release them too
-    return(PauseImpact): events per bucket, soonest first; empty for an archived user
+    return(PauseImpact): events per bucket, soonest first; an archived user only has public RSVPs left
     """
-    impact = PauseImpact()
     if user.is_archived:
-        return impact
+        return _archived_pause_impact(user, pause)
+    impact = PauseImpact()
     impact.stripped_roles = list(elevated_roles(user).values_list("name", flat=True))
     impact.clears_whatsapp = user.has_joined_whatsapp
     impact.rescinded_invites = list(
@@ -88,19 +88,23 @@ def pause_impact(user: User, pause: MembershipStatus) -> PauseImpact:
             impact.drafted_events.append(event)
 
     # Drafting settles every RSVP on the event, so the user's own isn't listed as removed too.
-    rsvped = (
-        Event.objects.filter(
-            upcoming_events_q(),
-            rsvps__user=user,
-            rsvps__status__in=HELD_RSVP_STATUSES,
-        )
-        .exclude(pk__in=[e.pk for e in impact.drafted_events])
-        .order_by("start_datetime")
-    )
+    rsvped = _held_rsvp_events(user).exclude(pk__in=[e.pk for e in impact.drafted_events])
     for event in rsvped:
         kept = _keeps_official_rsvps(pause) and event.event_type in KEPT_RSVP_EVENT_TYPES
         (impact.kept_rsvps if kept else impact.removed_rsvps).append(event)
     return impact
+
+
+def _archived_pause_impact(user: User, pause: MembershipStatus) -> PauseImpact:
+    if _keeps_official_rsvps(pause):
+        return PauseImpact()
+    return PauseImpact(removed_rsvps=list(_held_rsvp_events(user)))
+
+
+def _held_rsvp_events(user: User) -> QuerySet[Event]:
+    return Event.objects.filter(
+        upcoming_events_q(), rsvps__user=user, rsvps__status__in=HELD_RSVP_STATUSES
+    ).order_by("start_datetime")
 
 
 def apply_attendance_pause(request, user: User) -> PauseImpact:
@@ -148,8 +152,12 @@ def release_held_events(request, user: User, status: MembershipStatus) -> tuple[
     return(tuple[PauseImpact, dict]): the impact and its audit details
     """
     if user.is_archived:
-        # Archiving already released them; a pause now must not draft their solo-hosted events.
-        return PauseImpact(), {}
+        # Archiving released the rest; a pause now must not draft their solo-hosted events.
+        impact = pause_impact(user, status)
+        if not impact.removed_rsvps:
+            return impact, {}
+        release_upcoming_rsvps(request, user, CancelReason.PAUSE)
+        return impact, {"removed_rsvp_event_ids": [str(e.pk) for e in impact.removed_rsvps]}
     impact = pause_impact(user, status)
     drafted_ids = [e.pk for e in impact.drafted_events]
     for event in impact.drafted_events:
