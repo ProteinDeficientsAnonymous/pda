@@ -1,3 +1,10 @@
+## [0.348.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.348.0...v0.348.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* stop side quest hosts seeing hidden last names ([#2879](https://github.com/ProteinDeficientsAnonymous/pda/issues/2879)) ([61db02d](https://github.com/ProteinDeficientsAnonymous/pda/commit/61db02d209ceb69c7f6676f7ba6cdfbc59e6e720))
+
 # [0.348.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.347.2...v0.348.0) (2026-12-21)
 
 
