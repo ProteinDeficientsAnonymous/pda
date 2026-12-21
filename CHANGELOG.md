@@ -1,3 +1,10 @@
+# [0.346.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.345.0...v0.346.0) (2026-12-21)
+
+
+### Features
+
+* **speech:** add restaurant notes to the event speech ([#2876](https://github.com/ProteinDeficientsAnonymous/pda/issues/2876)) ([a234e9c](https://github.com/ProteinDeficientsAnonymous/pda/commit/a234e9c16f75729dd61dc60a7ded4b816fff6e6c))
+
 # [0.345.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.344.0...v0.345.0) (2026-12-21)
 
 
