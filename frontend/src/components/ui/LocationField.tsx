@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { type PhotonResult, searchLocations } from '@/api/geocode';
+import { isLocationUrl } from '@/utils/location';
 
 interface Props {
   label: string;
@@ -73,7 +74,7 @@ export function LocationField({
     setOpen(true);
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
-    if (text.trim().length < 3) {
+    if (text.trim().length < 3 || isLocationUrl(text)) {
       setResults([]);
       setSearching(false);
       onChange({ location: text, latitude: null, longitude: null });

@@ -45,6 +45,64 @@
         "title": "AddCoHostsIn",
         "type": "object"
       },
+      "AdminQuestionOut": {
+        "properties": {
+          "closes_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closes At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_open": {
+            "title": "Is Open",
+            "type": "boolean"
+          },
+          "recap": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecapOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suggestion_count": {
+            "title": "Suggestion Count",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "closes_at",
+          "is_open",
+          "created_at",
+          "suggestion_count"
+        ],
+        "title": "AdminQuestionOut",
+        "type": "object"
+      },
       "ApproveJoinRequestOut": {
         "properties": {
           "first_name": {
@@ -702,6 +760,7 @@
       },
       "AuditTargetType": {
         "enum": [
+          "club",
           "doc_folder",
           "document",
           "editable_page",
@@ -712,9 +771,11 @@
           "feature_flag",
           "guidelines",
           "homepage",
+          "in_person_policy",
           "join_form_question",
           "join_request",
           "mcp_connection",
+          "member_email_blast",
           "member_promotion_email",
           "member_promotion_message",
           "member_restored_email",
@@ -723,11 +784,13 @@
           "role",
           "slot_assignment",
           "speech_template",
+          "suggestion_question",
           "survey",
           "survey_question",
           "tentative_approval_message",
           "user",
           "welcome_template",
+          "whatsapp_group_number",
           "whatsapp_link"
         ],
         "title": "AuditTargetType",
@@ -883,6 +946,185 @@
           "day"
         ],
         "title": "BirthdayOut",
+        "type": "object"
+      },
+      "BlastIn": {
+        "properties": {
+          "body_html": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Body Html",
+            "type": "string"
+          },
+          "subject": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "body_html"
+        ],
+        "title": "BlastIn",
+        "type": "object"
+      },
+      "BlastOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "failed_count": {
+            "title": "Failed Count",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "sender_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sender Id"
+          },
+          "sent_count": {
+            "title": "Sent Count",
+            "type": "integer"
+          },
+          "skipped_count": {
+            "title": "Skipped Count",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MemberEmailBlastStatus"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "unknown_count": {
+            "title": "Unknown Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "sent_count",
+          "failed_count",
+          "unknown_count",
+          "skipped_count",
+          "subject",
+          "sender_id",
+          "created_at"
+        ],
+        "title": "BlastOut",
+        "type": "object"
+      },
+      "BlastPreviewOut": {
+        "properties": {
+          "html": {
+            "title": "Html",
+            "type": "string"
+          },
+          "recipient_count": {
+            "title": "Recipient Count",
+            "type": "integer"
+          },
+          "skipped_count": {
+            "title": "Skipped Count",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "html",
+          "text",
+          "recipient_count",
+          "skipped_count"
+        ],
+        "title": "BlastPreviewOut",
+        "type": "object"
+      },
+      "BlastTestOut": {
+        "properties": {
+          "sent": {
+            "title": "Sent",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sent"
+        ],
+        "title": "BlastTestOut",
+        "type": "object"
+      },
+      "BoxOut": {
+        "properties": {
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/BoxQuestionOut"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "recaps": {
+            "items": {
+              "$ref": "#/components/schemas/RecapOut"
+            },
+            "title": "Recaps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "questions",
+          "recaps"
+        ],
+        "title": "BoxOut",
+        "type": "object"
+      },
+      "BoxQuestionOut": {
+        "properties": {
+          "closes_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closes At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "closes_at"
+        ],
+        "title": "BoxQuestionOut",
         "type": "object"
       },
       "BulkPaymentVerifyIn": {
@@ -1320,6 +1562,110 @@
         "title": "ChecklistTickIn",
         "type": "object"
       },
+      "ClubIn": {
+        "properties": {
+          "name": {
+            "maxLength": 80,
+            "title": "Name",
+            "type": "string"
+          },
+          "requirements": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Requirements",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ClubIn",
+        "type": "object"
+      },
+      "ClubOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "requirements": {
+            "title": "Requirements",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "requirements"
+        ],
+        "title": "ClubOut",
+        "type": "object"
+      },
+      "ClubRepOut": {
+        "properties": {
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "phone_number": {
+            "title": "Phone Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "full_name",
+          "phone_number"
+        ],
+        "title": "ClubRepOut",
+        "type": "object"
+      },
+      "ClubRepsIn": {
+        "properties": {
+          "user_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "User Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "user_ids"
+        ],
+        "title": "ClubRepsIn",
+        "type": "object"
+      },
+      "ClubRepsOut": {
+        "properties": {
+          "club_id": {
+            "title": "Club Id",
+            "type": "string"
+          },
+          "reps": {
+            "items": {
+              "$ref": "#/components/schemas/ClubRepOut"
+            },
+            "title": "Reps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "club_id",
+          "reps"
+        ],
+        "title": "ClubRepsOut",
+        "type": "object"
+      },
       "CommentBodyIn": {
         "properties": {
           "body": {
@@ -1444,7 +1790,8 @@
         "enum": [
           "guidelines",
           "sms",
-          "contact_privacy"
+          "contact_privacy",
+          "attendance_policy"
         ],
         "title": "ConsentType",
         "type": "string"
@@ -1930,6 +2277,11 @@
               }
             ],
             "title": "Audience"
+          },
+          "include_signoff": {
+            "default": true,
+            "title": "Include Signoff",
+            "type": "boolean"
           },
           "message": {
             "maxLength": 5000,
@@ -2517,6 +2869,18 @@
             "title": "Cashapp Link",
             "type": "string"
           },
+          "club_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Club Id"
+          },
           "co_host_ids": {
             "default": [],
             "items": {
@@ -2572,6 +2936,16 @@
             "title": "Invite Permission",
             "type": "string"
           },
+          "is_legacy": {
+            "default": false,
+            "title": "Is Legacy",
+            "type": "boolean"
+          },
+          "is_partiful_import": {
+            "default": false,
+            "title": "Is Partiful Import",
+            "type": "boolean"
+          },
           "latitude": {
             "anyOf": [
               {
@@ -2587,6 +2961,12 @@
             "default": "",
             "maxLength": 300,
             "title": "Location",
+            "type": "string"
+          },
+          "location_detail": {
+            "default": "",
+            "maxLength": 100,
+            "title": "Location Detail",
             "type": "string"
           },
           "longitude": {
@@ -2733,6 +3113,16 @@
             "default": 0,
             "title": "Attending Count",
             "type": "integer"
+          },
+          "club": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClubOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "co_host_ids": {
             "default": [],
@@ -2991,6 +3381,16 @@
             "title": "Cashapp Link",
             "type": "string"
           },
+          "club": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClubOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "co_host_ids": {
             "default": [],
             "items": {
@@ -3163,6 +3563,11 @@
           },
           "location": {
             "title": "Location",
+            "type": "string"
+          },
+          "location_detail": {
+            "default": "",
+            "title": "Location Detail",
             "type": "string"
           },
           "longitude": {
@@ -3415,6 +3820,18 @@
             ],
             "title": "Cashapp Link"
           },
+          "club_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Club Id"
+          },
           "co_host_ids": {
             "anyOf": [
               {
@@ -3533,6 +3950,18 @@
               }
             ],
             "title": "Location"
+          },
+          "location_detail": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Detail"
           },
           "longitude": {
             "anyOf": [
@@ -4239,6 +4668,10 @@
             "title": "Event Title",
             "type": "string"
           },
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
           "html": {
             "title": "Html",
             "type": "string"
@@ -4290,6 +4723,7 @@
         },
         "required": [
           "event_title",
+          "event_type",
           "event_format",
           "saved",
           "values",
@@ -4786,6 +5220,19 @@
         "title": "HostFeedbackResponseOut",
         "type": "object"
       },
+      "HostRSVPFundCoveredIn": {
+        "properties": {
+          "covered": {
+            "title": "Covered",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "covered"
+        ],
+        "title": "HostRSVPFundCoveredIn",
+        "type": "object"
+      },
       "HostRSVPIn": {
         "properties": {
           "has_plus_one": {
@@ -4951,6 +5398,68 @@
         "title": "ImportRowResolutionIn",
         "type": "object"
       },
+      "InboxItemOut": {
+        "properties": {
+          "author_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Name"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "question_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Id"
+          },
+          "question_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Text"
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "question_id",
+          "question_text",
+          "author_name",
+          "created_at"
+        ],
+        "title": "InboxItemOut",
+        "type": "object"
+      },
       "InviteIn": {
         "properties": {
           "user_ids": {
@@ -5037,6 +5546,11 @@
           "label": {
             "title": "Label",
             "type": "string"
+          },
+          "managed": {
+            "default": false,
+            "title": "Managed",
+            "type": "boolean"
           },
           "options": {
             "default": [],
@@ -5173,6 +5687,11 @@
       },
       "JoinRequestOut": {
         "properties": {
+          "already_in_whatsapp": {
+            "default": false,
+            "title": "Already In Whatsapp",
+            "type": "boolean"
+          },
           "answers": {
             "default": [],
             "items": {
@@ -5951,6 +6470,16 @@
         ],
         "title": "MemberDirectoryOut",
         "type": "object"
+      },
+      "MemberEmailBlastStatus": {
+        "enum": [
+          "sending",
+          "sent",
+          "failed",
+          "unknown"
+        ],
+        "title": "MemberEmailBlastStatus",
+        "type": "string"
       },
       "MemberProfileOut": {
         "properties": {
@@ -7193,6 +7722,64 @@
         "title": "PublicRsvpStateOut",
         "type": "object"
       },
+      "QuestionIn": {
+        "properties": {
+          "closes_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closes At"
+          },
+          "text": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "QuestionIn",
+        "type": "object"
+      },
+      "QuestionPatchIn": {
+        "properties": {
+          "closes_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closes At"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "title": "QuestionPatchIn",
+        "type": "object"
+      },
       "QuestionSummaryOut": {
         "properties": {
           "answered": {
@@ -7273,6 +7860,18 @@
               }
             ],
             "title": "Checked In At"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Name with the last name even when hidden; only for viewers who manage the event.",
+            "title": "Full Name"
           },
           "has_plus_one": {
             "default": false,
@@ -7458,6 +8057,119 @@
           "photo_url"
         ],
         "title": "ReactorOut",
+        "type": "object"
+      },
+      "RecapIn": {
+        "properties": {
+          "intro": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Intro",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecapItemIn"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "items"
+        ],
+        "title": "RecapIn",
+        "type": "object"
+      },
+      "RecapItemIn": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/RecapItemStatus"
+          },
+          "text": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "status"
+        ],
+        "title": "RecapItemIn",
+        "type": "object"
+      },
+      "RecapItemOut": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/RecapItemStatus"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "status"
+        ],
+        "title": "RecapItemOut",
+        "type": "object"
+      },
+      "RecapItemStatus": {
+        "enum": [
+          "thinking",
+          "trying",
+          "done"
+        ],
+        "title": "RecapItemStatus",
+        "type": "string"
+      },
+      "RecapOut": {
+        "properties": {
+          "intro": {
+            "title": "Intro",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecapItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "posted_at": {
+            "format": "date-time",
+            "title": "Posted At",
+            "type": "string"
+          },
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "question_text": {
+            "title": "Question Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "question_text",
+          "intro",
+          "items",
+          "posted_at"
+        ],
+        "title": "RecapOut",
         "type": "object"
       },
       "RejectionEmailOut": {
@@ -8133,6 +8845,10 @@
       },
       "SpeechTemplateOut": {
         "properties": {
+          "club_pm": {
+            "title": "Club Pm",
+            "type": "string"
+          },
           "open_roles": {
             "items": {
               "type": "string"
@@ -8162,6 +8878,7 @@
           "shared_pm",
           "walk_pm",
           "restaurant_pm",
+          "club_pm",
           "open_roles",
           "updated_at"
         ],
@@ -8170,6 +8887,18 @@
       },
       "SpeechTemplatePatchIn": {
         "properties": {
+          "club_pm": {
+            "anyOf": [
+              {
+                "maxLength": 50000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Club Pm"
+          },
           "open_roles": {
             "anyOf": [
               {
@@ -8235,6 +8964,100 @@
           "ticket"
         ],
         "title": "SseTicketOut",
+        "type": "object"
+      },
+      "SuggestedEventOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "start_datetime": {
+            "format": "date-time",
+            "title": "Start Datetime",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "start_datetime"
+        ],
+        "title": "SuggestedEventOut",
+        "type": "object"
+      },
+      "SuggestedEventsOut": {
+        "properties": {
+          "club_event": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SuggestedEventOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "club_event_from_picked_club": {
+            "default": false,
+            "title": "Club Event From Picked Club",
+            "type": "boolean"
+          },
+          "next_official_event": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SuggestedEventOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "next_official_event",
+          "club_event"
+        ],
+        "title": "SuggestedEventsOut",
+        "type": "object"
+      },
+      "SuggestionIn": {
+        "properties": {
+          "anonymous": {
+            "default": true,
+            "title": "Anonymous",
+            "type": "boolean"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "question_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Id"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "SuggestionIn",
         "type": "object"
       },
       "SurveyAnswersIn": {
@@ -9356,6 +10179,11 @@
             "title": "Monthly Digest Opt Out",
             "type": "boolean"
           },
+          "needs_attendance_policy_consent": {
+            "default": false,
+            "title": "Needs Attendance Policy Consent",
+            "type": "boolean"
+          },
           "needs_contact_privacy_consent": {
             "default": false,
             "title": "Needs Contact Privacy Consent",
@@ -9410,6 +10238,14 @@
             "default": "",
             "title": "Pronouns",
             "type": "string"
+          },
+          "rep_club_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Rep Club Ids",
+            "type": "array"
           },
           "restored_at": {
             "anyOf": [
@@ -9839,6 +10675,10 @@
       }
     },
     "securitySchemes": {
+      "BoxSubmitAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      },
       "GatedJWTAuth": {
         "scheme": "bearer",
         "type": "http"
@@ -11732,6 +12572,333 @@
           }
         },
         "summary": "Check Phone",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/clubs/": {
+      "get": {
+        "operationId": "community_clubs_api_list_clubs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ClubOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Clubs",
+        "tags": [
+          "community"
+        ]
+      },
+      "post": {
+        "operationId": "community_clubs_api_create_club",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClubIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClubOut"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Create Club",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/clubs/reps/": {
+      "get": {
+        "operationId": "community_clubs_api_list_club_reps",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ClubRepsOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "List Club Reps",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/clubs/{club_id}/": {
+      "delete": {
+        "operationId": "community_clubs_api_delete_club",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "club_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Club Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Delete Club",
+        "tags": [
+          "community"
+        ]
+      },
+      "patch": {
+        "operationId": "community_clubs_api_update_club",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "club_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Club Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClubIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClubOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Update Club",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/clubs/{club_id}/reps/": {
+      "put": {
+        "operationId": "community_clubs_api_set_club_reps",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "club_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Club Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClubRepsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClubRepsOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Set Club Reps",
         "tags": [
           "community"
         ]
@@ -16128,6 +17295,95 @@
         ]
       }
     },
+    "/api/community/events/{event_id}/rsvps/{user_id}/fund-covered/": {
+      "patch": {
+        "description": "Mark a guest as covered by the financial barriers fund; they read as plain payment verified.",
+        "operationId": "community_rsvps_host_set_guest_fund_covered",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HostRSVPFundCoveredIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Set Guest Fund Covered",
+        "tags": [
+          "community"
+        ]
+      }
+    },
     "/api/community/events/{event_id}/rsvps/{user_id}/payment/": {
       "patch": {
         "description": "Let a host verify or un-verify a guest's payment without touching their rsvp status.",
@@ -17117,6 +18373,73 @@
         ]
       }
     },
+    "/api/community/in-person-policy/": {
+      "get": {
+        "operationId": "community_content_in_person_policy_get_in_person_policy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuidelinesOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get In Person Policy",
+        "tags": [
+          "community"
+        ]
+      },
+      "patch": {
+        "operationId": "community_content_in_person_policy_update_in_person_policy",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuidelinesPatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuidelinesOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Update In Person Policy",
+        "tags": [
+          "community"
+        ]
+      }
+    },
     "/api/community/join-form/": {
       "get": {
         "operationId": "community_join_requests_form_get_join_form",
@@ -17623,6 +18946,64 @@
           }
         ],
         "summary": "Resend Magic Link",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/join-requests/{id}/suggested-events/": {
+      "get": {
+        "operationId": "community_join_requests_suggested_events_join_request_suggested_events",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestedEventsOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Join Request Suggested Events",
         "tags": [
           "community"
         ]
@@ -20346,6 +21727,438 @@
         ]
       }
     },
+    "/api/community/suggestions/admin/inbox/": {
+      "get": {
+        "operationId": "community_suggestions_inbox_list_inbox",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "question_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Question Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InboxItemOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "List Inbox",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/suggestions/admin/questions/": {
+      "get": {
+        "operationId": "community_suggestions_questions_list_questions_admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminQuestionOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "List Questions Admin",
+        "tags": [
+          "community"
+        ]
+      },
+      "post": {
+        "operationId": "community_suggestions_questions_create_question",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminQuestionOut"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Create Question",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/suggestions/admin/questions/{question_id}/": {
+      "patch": {
+        "operationId": "community_suggestions_questions_update_question",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Question Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionPatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminQuestionOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Update Question",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/suggestions/admin/questions/{question_id}/close/": {
+      "post": {
+        "operationId": "community_suggestions_questions_close_question",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Question Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminQuestionOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Close Question",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/suggestions/admin/recaps/": {
+      "put": {
+        "operationId": "community_suggestions_recaps_upsert_recap",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecapIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecapOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Upsert Recap",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/community/suggestions/box/": {
+      "get": {
+        "operationId": "community_suggestions_box_get_box",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoxOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Get Box",
+        "tags": [
+          "community"
+        ]
+      },
+      "post": {
+        "operationId": "community_suggestions_box_submit_suggestion",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "BoxSubmitAuth": []
+          }
+        ],
+        "summary": "Submit Suggestion",
+        "tags": [
+          "community"
+        ]
+      }
+    },
     "/api/community/surveys/": {
       "post": {
         "operationId": "community_surveys_crud_create_survey",
@@ -22013,6 +23826,266 @@
           }
         ],
         "summary": "List Notifications",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/notifications/email-blasts/": {
+      "get": {
+        "operationId": "notifications_member_blasts_api_list_blasts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BlastOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "List Blasts",
+        "tags": [
+          "notifications"
+        ]
+      },
+      "post": {
+        "operationId": "notifications_member_blasts_api_send_blast",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlastIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlastOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Send Blast",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/notifications/email-blasts/preview/": {
+      "post": {
+        "operationId": "notifications_member_blasts_api_preview_blast",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlastIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlastPreviewOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Preview Blast",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/notifications/email-blasts/test/": {
+      "post": {
+        "operationId": "notifications_member_blasts_api_send_test",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlastIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlastTestOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "GatedJWTAuth": []
+          }
+        ],
+        "summary": "Send Test",
         "tags": [
           "notifications"
         ]

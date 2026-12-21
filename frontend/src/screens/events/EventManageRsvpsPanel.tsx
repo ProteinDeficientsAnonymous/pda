@@ -11,6 +11,7 @@ import {
 import type { MemberSearchResult } from '@/api/userSearch';
 import { MemberPicker } from '@/components/MemberPicker';
 import { Button } from '@/components/ui/Button';
+import { TextField } from '@/components/ui/TextField';
 import type { Event } from '@/models/event';
 import { RSVP_GROUP_LABELS, RsvpServerStatus } from '@/models/event';
 import { eventRequiresPaymentConfirmation } from '@/utils/eventCost';
@@ -23,6 +24,12 @@ export function EventManageRsvpsPanel({ event }: { event: Event }) {
   const setGuestPayment = useSetGuestPayment(event.id);
   const reorderWaitlist = useReorderWaitlist(event.id);
   const showPaymentStatus = eventRequiresPaymentConfirmation(event);
+  const [query, setQuery] = useState('');
+  const needle = query.trim().toLowerCase();
+  const allGuests = event.guests.map((g) => (g.fullName ? { ...g, name: g.fullName } : g));
+  const visibleGuests = needle
+    ? allGuests.filter((g) => g.name.toLowerCase().includes(needle))
+    : allGuests;
 
   return (
     <div className="flex flex-col gap-8">
@@ -40,17 +47,32 @@ export function EventManageRsvpsPanel({ event }: { event: Event }) {
           );
         }}
       />
+      {event.guests.length > 0 ? (
+        <TextField
+          label="search guests"
+          hideLabel
+          type="search"
+          placeholder="search guests"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+          }}
+        />
+      ) : null}
       {event.guests.length === 0 ? (
         <p className="text-muted text-sm">no one yet 🌿</p>
+      ) : visibleGuests.length === 0 ? (
+        <p className="text-muted text-sm">no one matches</p>
       ) : (
         RSVP_GROUP_LABELS.map((group) => {
-          const guests = event.guests.filter((g) => g.status === group.status);
+          const guests = visibleGuests.filter((g) => g.status === group.status);
           if (guests.length === 0) return null;
           return (
             <GuestGroup
               key={group.status}
               label={group.label}
               guests={guests}
+              allowPlusOnes={event.allowPlusOnes}
               onChangeStatus={(userId, status, hasPlusOne) => {
                 setGuestRsvp.mutate(
                   { userId, status, hasPlusOne },
@@ -88,7 +110,8 @@ export function EventManageRsvpsPanel({ event }: { event: Event }) {
                   : undefined
               }
               onReorder={
-                group.status === RsvpServerStatus.Waitlisted && !event.isPast
+                // Reordering a search-filtered subset would send the server an incomplete waitlist.
+                group.status === RsvpServerStatus.Waitlisted && !event.isPast && !needle
                   ? (userIds) => {
                       reorderWaitlist.mutate(
                         { userIds },

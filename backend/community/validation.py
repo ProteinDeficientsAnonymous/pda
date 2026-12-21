@@ -41,6 +41,8 @@ class Code:
         WAITLIST_ORDER_STALE = "event.waitlist_order_stale"
         MEMBER_CONTACT_MUST_SIGN_IN = "event.member_contact_must_sign_in"
         RSVP_COULD_NOT_BE_CREATED = "event.rsvp_could_not_be_created"  # generic, no-oracle
+        EMAIL_HAS_ACCOUNT = "event.email_has_account"
+        EMAIL_ON_OTHER_RSVP = "event.email_on_other_rsvp"
         ATTENDANCE_OPENS_LATER = "event.attendance_opens_later"
         NO_PLUS_ONE_TO_CHECK_IN = "event.no_plus_one_to_check_in"
         DIDNT_GO_REQUIRES_GOING = "event.didnt_go_requires_going"
@@ -65,6 +67,7 @@ class Code:
         SLUG_INVALID = "event.slug_invalid"
         SLUG_TAKEN = "event.slug_taken"
         INVALID_EVENT_FORMAT = "event.invalid_event_format"
+        CLUB_REQUIRED = "event.club_required"
         PAYPAL_OFFICIAL_ONLY = "event.paypal_official_only"
 
     class Poll:
@@ -85,6 +88,12 @@ class Code:
         NOT_FOUND = "tag.not_found"
         NAME_REQUIRED = "tag.name_required"
         NAME_ALREADY_EXISTS = "tag.name_already_exists"
+
+    class Club:
+        NOT_FOUND = "club.not_found"
+        NAME_REQUIRED = "club.name_required"
+        NAME_ALREADY_EXISTS = "club.name_already_exists"
+        REP_NOT_ELIGIBLE = "club.rep_not_eligible"
 
     class Reserve:
         NOT_FOUND = "reserve.not_found"
@@ -131,6 +140,8 @@ class Code:
         NOT_A_MEMBER = "auth.not_a_member"
         MAGIC_LINK_INVALID_OR_EXPIRED = "auth.magic_link_invalid_or_expired"
         MAGIC_LINK_ALREADY_USED = "auth.magic_link_already_used"
+        MAGIC_LINK_EXPIRED_HAS_PASSWORD = "auth.magic_link_expired_has_password"
+        MAGIC_LINK_ALREADY_SIGNED_IN = "auth.magic_link_already_signed_in"
         ALREADY_SIGNED_IN_AS_DIFFERENT_USER = "auth.already_signed_in_as_different_user"
         REFRESH_TOKEN_INVALID = "auth.refresh_token_invalid"
         REFRESH_FAILED = "auth.refresh_failed"
@@ -173,6 +184,14 @@ class Code:
         INVALID_BIRTHDAY = "user.invalid_birthday"
         INVALID_VEGANNIVERSARY = "user.invalid_veganniversary"
 
+    class Suggestion:
+        QUESTION_NOT_FOUND = "suggestion.question_not_found"
+        CLOSES_AT_PAST = "suggestion.closes_at_past"
+        QUESTION_CLOSED = "suggestion.question_closed"
+        BODY_REQUIRED = "suggestion.body_required"
+        BODY_TOO_LONG = "suggestion.body_too_long"
+        RECAP_TARGET_OPEN = "suggestion.recap_target_open"
+
     class Survey:
         NOT_FOUND = "survey.not_found"
         CLOSED = "survey.closed"
@@ -212,6 +231,8 @@ class Code:
         TENTATIVE_CANNOT_BE_REJECTED = "join_request.tentative_cannot_be_rejected"
         ONLY_REJECTED_CAN_BE_UN_REJECTED = "join_request.only_rejected_can_be_un_rejected"
         ALREADY_MEMBER = "join_request.already_member"
+        ALREADY_IN_WHATSAPP = "join_request.already_in_whatsapp"
+        NOT_IN_WHATSAPP = "join_request.not_in_whatsapp"
         PHONE_ALREADY_INVITED = "join_request.phone_already_invited"
         PHONE_ALREADY_PENDING = "join_request.phone_already_pending"
         PHONE_ALREADY_TENTATIVE = "join_request.phone_already_tentative"
@@ -280,6 +301,9 @@ class Code:
 
     class Notification:
         NOT_FOUND = "notification.not_found"
+        BLAST_NO_RECIPIENTS = "notification.blast_no_recipients"
+        BLAST_DUPLICATE = "notification.blast_duplicate"
+        BLAST_NO_OWN_EMAIL = "notification.blast_no_own_email"
 
     class CoHostInvite:
         NOT_FOUND = "cohost_invite.not_found"

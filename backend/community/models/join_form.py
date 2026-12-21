@@ -55,6 +55,9 @@ class JoinRequest(models.Model):
         related_name="join_requests",
     )
     custom_answers = models.JSONField(default=dict, blank=True)
+    interested_clubs = models.ManyToManyField(
+        "community.Club", blank=True, related_name="interested_join_requests"
+    )
     submitted_at = models.DateTimeField(auto_now_add=True)
     status = models.CharField(
         max_length=20,
@@ -85,8 +88,8 @@ class JoinRequest(models.Model):
     rejection_note = models.TextField(max_length=1000, blank=True, default="")
     # Set when the user checks the SMS-consent box on the join form. Required
     # at the API level, but stored as nullable so historical pre-consent rows
-    # remain queryable. Used as proof-of-consent for Twilio toll-free
-    # verification + ongoing TCPA defensibility. The automated SMS send path is
+    # remain queryable. Used as proof of sms consent and for ongoing
+    # TCPA defensibility. The automated SMS send path is
     # deferred (see #501); consent is kept for manual group-texting and possible
     # future automation.
     sms_consent_at = models.DateTimeField(null=True, blank=True)

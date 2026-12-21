@@ -50,6 +50,28 @@ class FAQ(models.Model):
         return obj
 
 
+class InPersonPolicy(models.Model):
+    """Singleton model — only one row ever exists (pk=1)."""
+
+    content = models.TextField(default="", max_length=50000)
+    content_pm = models.TextField(default="", max_length=50000)
+    content_html = models.TextField(default="", max_length=100000)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        app_label = "community"
+        verbose_name = "In-person policy"
+        verbose_name_plural = "In-person policy"
+
+    def __str__(self):
+        return "In-person policy"
+
+    @classmethod
+    def get(cls) -> "InPersonPolicy":
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+
 class HomePage(models.Model):
     """Singleton model — only one row ever exists (pk=1)."""
 

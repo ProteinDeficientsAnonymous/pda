@@ -23,6 +23,13 @@ describe('mapEvent', () => {
     expect(result.startDatetime!.getUTCHours()).toBe(18);
   });
 
+  it('maps the club, or null when unset', () => {
+    const club = { id: 'c1', name: 'book club', requirements: 'read the book' };
+    expect(mapEvent(wireEvent({ club })).club).toEqual(club);
+    expect(mapEvent(wireEvent({ club: null })).club).toBeNull();
+    expect(mapEvent(wireEvent()).club).toBeNull();
+  });
+
   it('maps rsvp_deadline to a date, or null when unset', () => {
     const deadline = mapEvent(wireEvent({ rsvp_deadline: '2026-04-14T18:00:00Z' })).rsvpDeadline;
     expect(deadline?.toISOString()).toBe('2026-04-14T18:00:00.000Z');
@@ -61,6 +68,19 @@ describe('mapEvent', () => {
     );
     expect(result.guests[0]!.paymentVerified).toBe(true);
     expect(result.guests[1]!.paymentVerified).toBe(false);
+  });
+
+  it('maps full_name on guests, omitting it when null', () => {
+    const result = mapEvent(
+      wireEvent({
+        guests: [
+          { user_id: 'u1', name: 'Ada', status: 'attending', full_name: 'Ada Lovelace' },
+          { user_id: 'u2', name: 'Bo', status: 'attending', full_name: null },
+        ],
+      }),
+    );
+    expect(result.guests[0]!.fullName).toBe('Ada Lovelace');
+    expect(result.guests[1]).not.toHaveProperty('fullName');
   });
 
   it('should map rsvp_questions and my_questionnaire_responses', () => {

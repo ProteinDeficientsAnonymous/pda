@@ -32,6 +32,7 @@ from django.core.cache import caches
 from mcp.server.mcpserver.exceptions import ToolError
 from users.models import User
 
+from mcp_gateway.payment_message_drafts import message_drafts
 from mcp_gateway.server import BASE_URL
 from mcp_gateway.view_calls import validation_tool_error
 
@@ -70,7 +71,7 @@ class LoadedReview:
         }
 
 
-def _visible_event(user: User, event_ref: str) -> Event:
+def visible_event(user: User, event_ref: str) -> Event:
     """The website's event read rules, without serializing the event."""
     event = (
         Event.objects.prefetch_related("co_hosts").filter(parse_event_ref(event_ref).as_q()).first()
@@ -114,13 +115,13 @@ async def _review(user: User, event: Event, csv_text: str) -> LoadedReview:
 
 async def load_review(user: User, event_ref: str, csv_text: str) -> LoadedReview:
     """Resolve the event through the website's read rules, then review the csv against it."""
-    event = await sync_to_async(_visible_event)(user, event_ref)
+    event = await sync_to_async(visible_event)(user, event_ref)
     return await _review(user, event, csv_text)
 
 
 async def load_cached_review(user: User, event_ref: str, review_id: str) -> LoadedReview:
     """Re-run a review on the csv this user cached for this event; refuse once it's gone."""
-    event = await sync_to_async(_visible_event)(user, event_ref)
+    event = await sync_to_async(visible_event)(user, event_ref)
     key = review_cache_key(user.pk, str(event.id), review_id)
     csv_text = await caches["ratelimit"].aget(key)
     if csv_text is None:
@@ -253,6 +254,12 @@ def review_out(loaded: LoadedReview) -> dict[str, Any]:
         "unplaced_payments": grouped[MatchConfidence.UNMATCHED],
         "amount_mismatch_leads": [_lead_out(lead, loaded) for lead in review.amount_mismatch_leads],
         "unreadable_rows": [_unreadable_out(row) for row in review.unreadable_rows],
+        "message_drafts": message_drafts(
+            loaded.event,
+            loaded.record.start_datetime,
+            review.gap_guests,
+            grouped[MatchConfidence.UNMATCHED],
+        ),
         "filtered_out": review.filtered,
         "price": _price_out(review.price, loaded.event["price"]),
     }

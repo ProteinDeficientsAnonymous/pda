@@ -7,6 +7,7 @@ class SpeechTemplate(models.Model):
     shared_pm = models.TextField(default="", max_length=50000)
     walk_pm = models.TextField(default="", max_length=50000)
     restaurant_pm = models.TextField(default="", max_length=50000)
+    club_pm = models.TextField(default="", max_length=50000)
     open_roles = models.JSONField(default=list)
     updated_at = models.DateTimeField(auto_now=True)
 

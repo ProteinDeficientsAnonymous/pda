@@ -24,12 +24,14 @@ from community.events.schemas import (
     BulkPaymentVerifyIn,
     BulkPaymentVerifyOut,
     EventOut,
+    HostRSVPFundCoveredIn,
     HostRSVPIn,
     HostRSVPPaymentIn,
 )
 from community.models import MATCHABLE_RSVP_STATUSES, CancelReason, Event, EventRSVP, RSVPStatus
 from community.rsvps._payment_verification import (
     PaymentVerificationChange,
+    apply_fund_cover,
     apply_payment_verification,
     record_payment_verification,
     verify_payments,
@@ -194,6 +196,36 @@ def set_guest_payment(request, event_id: UUID, user_id: UUID, payload: HostRSVPP
         )
 
     record_payment_verification(request, event, change)
+    event = load_event_with_stats_prefetch(event_id)
+    if event is None:
+        raise_validation(Code.Event.NOT_FOUND, status_code=404)
+    return Status(200, event_out(event, request.auth))
+
+
+@router.patch(
+    "/events/{event_id}/rsvps/{user_id}/fund-covered/",
+    response={200: EventOut, 403: ErrorOut, 404: ErrorOut, 429: ErrorOut},
+    auth=gated_jwt,
+)
+@rate_limit(key_func=lambda r: str(r.auth.pk), rate="30/m")
+def set_guest_fund_covered(request, event_id: UUID, user_id: UUID, payload: HostRSVPFundCoveredIn):
+    """Mark a guest as covered by the financial barriers fund; they read as plain payment verified."""
+    if not request.auth.has_permission(PermissionKey.MANAGE_USERS):
+        raise_validation(Code.Perm.DENIED, status_code=403)
+    event = load_event_with_stats_prefetch(event_id)
+    if event is None:
+        raise_validation(Code.Event.NOT_FOUND, status_code=404)
+
+    with transaction.atomic():
+        rsvp = (
+            EventRSVP.objects.select_for_update().filter(event_id=event_id, user_id=user_id).first()
+        )
+        if rsvp is None:
+            raise_validation(Code.Event.RSVP_NOT_FOUND, status_code=404)
+        change = apply_fund_cover(rsvp, covered=payload.covered, actor=request.auth)
+
+    if change.was_fund_covered or change.fund_covered:
+        record_payment_verification(request, event, change, rsvp=rsvp)
     event = load_event_with_stats_prefetch(event_id)
     if event is None:
         raise_validation(Code.Event.NOT_FOUND, status_code=404)

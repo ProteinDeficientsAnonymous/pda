@@ -6,11 +6,13 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q, prefetch_related_objects
+from django.db.models.functions import Lower
 from django.db.models.signals import m2m_changed, post_save
 from django.dispatch import receiver
 from django.utils import timezone
 
 from users._transitions import transition_membership
+from users.email_utils import normalize_email
 from users.membership import (
     ALLOWED_MEMBERSHIP_TRANSITIONS,
     FULL_MEMBER_STATUSES,
@@ -89,6 +91,11 @@ class UserManager(BaseUserManager):
         """Everyone on the admin members screen: members and tentative people."""
         return self.get_queryset().filter(membership_status__in=MANAGED_STATUSES)
 
+    def managed_or_archived(self):
+        """Members, tentative people and archived accounts."""
+        statuses = (*MANAGED_STATUSES, MembershipStatus.ARCHIVED)
+        return self.get_queryset().filter(membership_status__in=statuses)
+
     def active_members(self):
         """Members for member-facing surfaces; the directory also drops onboarding-pending ones."""
         # is_active is only ever cleared from the Django admin; kept as defense in depth.
@@ -150,6 +157,7 @@ class User(AbstractUser):
     guidelines_consent_at = models.DateTimeField(null=True, blank=True)
     sms_consent_at = models.DateTimeField(null=True, blank=True)
     contact_privacy_consent_at = models.DateTimeField(null=True, blank=True)
+    attendance_policy_consent_at = models.DateTimeField(null=True, blank=True)
     calendar_token = models.CharField(max_length=64, blank=True, default="", db_index=True)
     bio = models.CharField(max_length=500, blank=True, default="")
     pronouns = models.CharField(max_length=100, blank=True, default="")
@@ -172,6 +180,7 @@ class User(AbstractUser):
     weekly_digest_opt_out = models.BooleanField(default=False)
     monthly_digest_opt_out = models.BooleanField(default=False)
     monthly_digest_sent_on = models.DateField(null=True, blank=True)
+    event_update_sent_on = models.DateField(null=True, blank=True)
     whatsapp_reminder_opt_out = models.BooleanField(default=False)
     attendance_nudge_opt_out = models.BooleanField(default=False)
     host_digest_opt_out = models.BooleanField(default=False)
@@ -208,9 +217,9 @@ class User(AbstractUser):
         constraints = [
             # Unique email only when set — allows many users with null/blank email.
             models.UniqueConstraint(
-                fields=["email"],
+                Lower("email"),
                 condition=models.Q(email__isnull=False) & ~models.Q(email=""),
-                name="unique_non_blank_email",
+                name="unique_non_blank_email_ci",
             ),
         ]
 
@@ -281,6 +290,8 @@ class User(AbstractUser):
     def save(self, *args, **kwargs):
         if self.phone_number:
             self.phone_number = normalize_phone_number(self.phone_number)
+        if self.email:
+            self.email = normalize_email(self.email) or ""
         super().save(*args, **kwargs)
 
     def __str__(self):

@@ -1,6 +1,6 @@
 """Tests for the join-approval email helper."""
 
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 from notifications.email_helpers import send_join_approval_email
@@ -71,3 +71,18 @@ class TestSendJoinApprovalEmail:
             login_url="https://pda.test/login",
         )
         sender.send.assert_called_once()
+
+
+@pytest.mark.django_db
+def test_blank_template_falls_back_to_body_with_whatsapp_link():
+    from community.join_requests.approval import send_join_approval
+    from community.models import WhatsAppLinkConfig
+
+    config = WhatsAppLinkConfig.get()
+    config.link = "https://chat.whatsapp.com/fallback123"
+    config.save()
+    with patch("community.join_requests.approval.send_join_approval_email") as send:
+        send_join_approval(to="user@example.com", display_name="Sam", first_name="Sam")
+    body = send.call_args.kwargs["message_body"]
+    assert "https://chat.whatsapp.com/fallback123" in body
+    assert "at least 2 official or club events a year" in body

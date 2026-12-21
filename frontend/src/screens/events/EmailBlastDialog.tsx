@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 
 import { extractApiErrorOr } from '@/api/apiErrors';
 import { useEmailBlast } from '@/api/eventBlast';
+import { useAuthStore } from '@/auth/store';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { TextField } from '@/components/ui/TextField';
@@ -37,12 +38,14 @@ function countForSelected(event: Event, selected: Set<string>): number {
 
 export function EmailBlastDialog({ event, open, onClose }: Props) {
   const blast = useEmailBlast(event.id);
+  const senderName = useAuthStore((s) => s.user?.fullName ?? '');
   const audiences = useMemo(() => availableAudiences(event), [event]);
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [selected, setSelected] = useState<Set<string>>(
     () => new Set(availableAudiences(event).map((a) => a.value)),
   );
+  const [includeSignoff, setIncludeSignoff] = useState(true);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -61,6 +64,7 @@ export function EmailBlastDialog({ event, open, onClose }: Props) {
     setSubject('');
     setMessage('');
     setSelected(new Set(audiences.map((a) => a.value)));
+    setIncludeSignoff(true);
     setConfirming(false);
     setError(null);
   }
@@ -92,6 +96,7 @@ export function EmailBlastDialog({ event, open, onClose }: Props) {
         subject: subject.trim(),
         message: message.trim(),
         audience: statuses,
+        include_signoff: includeSignoff,
       });
       const skipped =
         result.skipped_no_email_count > 0
@@ -166,6 +171,21 @@ export function EmailBlastDialog({ event, open, onClose }: Props) {
             className="border-border-strong bg-surface focus:ring-brand-200 focus:border-brand-500 h-32 w-full rounded-md border px-3 py-2 text-base transition-colors outline-none focus:ring-2 md:text-sm"
           />
         </div>
+        <label className="text-foreground flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={includeSignoff}
+            onChange={(e) => {
+              setIncludeSignoff(e.target.checked);
+            }}
+          />
+          <span>
+            include my name at the bottom
+            {senderName ? (
+              <span className="text-muted"> (— {senderName.toLowerCase()})</span>
+            ) : null}
+          </span>
+        </label>
         <div className="flex flex-col gap-1.5">
           <span className="text-foreground text-sm font-medium">send to</span>
           <div className="flex flex-wrap gap-1.5">

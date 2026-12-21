@@ -15,6 +15,8 @@ from notifications import email_sender as email_sender_module
 from notifications.email_sender import EmailStream, SendResult
 from users.models import MagicLoginToken, MagicLoginTokenSource, MembershipStatus, User
 
+from tests._digest_helpers import freeze_digest
+
 REMINDER_SUBJECT = "finish setting up your pda account"
 
 
@@ -44,6 +46,11 @@ def _make_event() -> None:
         event_type=EventType.OFFICIAL,
         start_datetime=timezone.now() + timedelta(days=2),
     )
+
+
+@pytest.fixture
+def not_the_first(monkeypatch):
+    freeze_digest(monkeypatch)
 
 
 def _reminder_calls(fake_sender) -> list:
@@ -96,6 +103,7 @@ class TestWeeklyLoginReminder:
         assert fake_email_sender.send.call_count == 1
         assert len(_reminder_calls(fake_email_sender)) == 1
 
+    @pytest.mark.usefixtures("not_the_first")
     def test_sends_alongside_digest_when_there_are_events(self, fake_email_sender):
         _make_pending_member("+12025550304")
         _make_event()
@@ -220,6 +228,7 @@ class TestWeeklyLoginReminder:
         call_command("send_weekly_digest", stdout=out)
         assert "Sent 1 login reminder(s); 1 failed." in out.getvalue()
 
+    @pytest.mark.usefixtures("not_the_first")
     def test_sends_reminders_even_when_the_digest_fails(self, fake_email_sender, monkeypatch):
         _make_pending_member("+12025550314")
         _make_event()
@@ -232,6 +241,7 @@ class TestWeeklyLoginReminder:
             call_command("send_weekly_digest")
         assert len(_reminder_calls(fake_email_sender)) == 1
 
+    @pytest.mark.usefixtures("not_the_first")
     def test_sends_the_digest_even_when_reminders_fail(self, fake_email_sender, monkeypatch):
         _make_pending_member("+12025550320")
         _make_event()

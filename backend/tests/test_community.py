@@ -379,3 +379,42 @@ class TestFAQ:
             content_type="application/json",
         )
         assert response.status_code == 401
+
+
+@pytest.mark.django_db
+class TestInPersonPolicy:
+    url = "/api/community/in-person-policy/"
+
+    def test_get_unauthenticated_has_seeded_content(self, api_client):
+        response = api_client.get(self.url)
+        assert response.status_code == 200
+        body = response.json()
+        assert "why we ask" in body["content_html"]
+        assert '<a href="/calendar">' in body["content_html"]
+        assert "why we ask" in body["content_pm"]
+
+    def test_update_with_permission(self, api_client):
+        headers = auth_headers_for(make_user(PermissionKey.EDIT_GUIDELINES))
+        response = api_client.patch(
+            self.url,
+            {"content_pm": _pm("New policy")},
+            content_type="application/json",
+            **headers,
+        )
+        assert response.status_code == 200
+        assert "New policy" in response.json()["content_html"]
+
+    def test_update_requires_permission(self, api_client, auth_headers):
+        response = api_client.patch(
+            self.url,
+            {"content_pm": _pm("denied")},
+            content_type="application/json",
+            **auth_headers,
+        )
+        assert response.status_code == 403
+
+    def test_update_requires_auth(self, api_client):
+        response = api_client.patch(
+            self.url, {"content_pm": _pm("x")}, content_type="application/json"
+        )
+        assert response.status_code == 401

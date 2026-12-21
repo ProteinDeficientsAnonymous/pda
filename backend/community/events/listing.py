@@ -5,6 +5,7 @@ from django.utils import timezone
 from pydantic import BaseModel, Field
 from users.permissions import PermissionKey
 
+from community.clubs.api import club_out
 from community.events._hosts import draft_host_q, hosted_by_q
 from community.events.helpers import (
     my_rsvp_fields,
@@ -20,10 +21,13 @@ from community.events.price import price_text
 from community.events.schemas import EventListOut
 from community.models import (
     DEFAULT_EVENT_DURATION,
+    CoHostInviteStatus,
     Event,
+    EventCoHostInvite,
     EventRSVP,
     EventStatus,
     PageVisibility,
+    RSVPStatus,
 )
 from community.models.event import is_past_q
 from community.rsvps.counts import (
@@ -63,6 +67,22 @@ def _viewer_is_invited(auth_user) -> Exists:
     )
 
 
+def _viewer_is_cohost_invitee(auth_user) -> Exists:
+    return Exists(
+        EventCoHostInvite.objects.filter(
+            event_id=OuterRef("pk"), user_id=auth_user.pk, status=CoHostInviteStatus.PENDING
+        )
+    )
+
+
+def _viewer_has_rsvp(auth_user) -> Exists:
+    return Exists(
+        EventRSVP.objects.filter(event_id=OuterRef("pk"), user_id=auth_user.pk).exclude(
+            status=RSVPStatus.REMOVED
+        )
+    )
+
+
 def _status_q(status: str, auth_user, is_authed) -> Q:
     """Status and visibility rules: cancelled and draft rows are the viewer's own."""
     if status == EventStatus.DRAFT:
@@ -83,7 +103,8 @@ def build_events_queryset(status: str, auth_user, is_authed):
     if is_authed:
         related.append("co_hosts")
     return (
-        Event.objects.prefetch_related(*related)
+        Event.objects.select_related("club")
+        .prefetch_related(*related)
         .annotate(**list_count_annotations())
         .filter(_status_q(status, auth_user, is_authed))
     )
@@ -99,6 +120,8 @@ def filter_invite_only(events, auth_user, status: str):
         ~Q(visibility=PageVisibility.INVITE_ONLY)
         | hosted_by_q(auth_user)
         | _viewer_is_invited(auth_user)
+        | (_viewer_is_cohost_invitee(auth_user) & ~is_past_q(timezone.now()))
+        | _viewer_has_rsvp(auth_user)
     )
 
 
@@ -133,6 +156,12 @@ def _scope_q(auth_user, hosted: bool, upcoming: bool) -> Q:
 
 def filter_scope(events, auth_user, hosted: bool, upcoming: bool):
     return events.filter(_scope_q(auth_user, hosted, upcoming))
+
+
+def visible_events(auth_user):
+    """Published rows the signed-in viewer's calendar lists, invite-only rules included."""
+    events = Event.objects.filter(_status_q(EventStatus.ACTIVE, auth_user, True))
+    return filter_invite_only(events, auth_user, EventStatus.ACTIVE)
 
 
 def hosted_events_q(auth_user, *, upcoming: bool) -> Q:
@@ -171,4 +200,5 @@ def event_list_out(e, auth_user, is_authed: bool) -> EventListOut:
         is_partiful_import=e.is_partiful_import,
         is_legacy=e.is_legacy,
         tags=tags_out(e),
+        club=club_out(e.club) if e.club_id else None,
     )

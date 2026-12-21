@@ -30,6 +30,10 @@ export const EventFormat = {
 
 export type EventFormat = (typeof EventFormat)[keyof typeof EventFormat];
 
+export function eventTypeLabel(type: string): string {
+  return type === EventType.Community ? 'side quest' : type;
+}
+
 export function isOfficialOrClub(type: string): boolean {
   return type === EventType.Official || type === EventType.Club;
 }
@@ -102,6 +106,13 @@ export interface EventTag {
   slug: string;
 }
 
+// The club a club event is for (same shape as api/clubs `Club`).
+export interface EventClub {
+  id: string;
+  name: string;
+  requirements: string;
+}
+
 export type EventRsvpQuestionType = components['schemas']['EventRsvpQuestionIn']['field_type'];
 
 export interface EventRsvpQuestion {
@@ -126,6 +137,8 @@ export interface EventGuest {
   isMember: boolean;
   paidConfirmed: boolean;
   paymentVerified: boolean;
+  /** Ignores hidden last names; only sent to viewers who manage the event. */
+  fullName?: string;
   /** Host-only RSVP question snapshots; empty for non-hosts. */
   questionnaireResponses: Record<string, QuestionnaireSnapshot>;
 }
@@ -167,6 +180,7 @@ export interface Event {
   endDatetime: Date | null;
 
   location: string;
+  locationDetail: string;
   latitude: number | null;
   longitude: number | null;
 
@@ -225,6 +239,8 @@ export interface Event {
 
   // Curated tags assigned to the event. Present on both list and detail.
   tags: EventTag[];
+
+  club: EventClub | null;
 
   isPast: boolean;
   status: string;

@@ -41,6 +41,8 @@ export const Code = {
     WaitlistOrderStale: 'event.waitlist_order_stale',
     MemberContactMustSignIn: 'event.member_contact_must_sign_in',
     RsvpCouldNotBeCreated: 'event.rsvp_could_not_be_created',
+    EmailHasAccount: 'event.email_has_account',
+    EmailOnOtherRsvp: 'event.email_on_other_rsvp',
     AttendanceOpensLater: 'event.attendance_opens_later',
     NoPlusOneToCheckIn: 'event.no_plus_one_to_check_in',
     DidntGoRequiresGoing: 'event.didnt_go_requires_going',
@@ -63,6 +65,7 @@ export const Code = {
     SlugInvalid: 'event.slug_invalid',
     SlugTaken: 'event.slug_taken',
     InvalidEventFormat: 'event.invalid_event_format',
+    ClubRequired: 'event.club_required',
     PaypalOfficialOnly: 'event.paypal_official_only',
   },
   Poll: {
@@ -83,6 +86,12 @@ export const Code = {
     NotFound: 'tag.not_found',
     NameRequired: 'tag.name_required',
     NameAlreadyExists: 'tag.name_already_exists',
+  },
+  Club: {
+    NotFound: 'club.not_found',
+    NameRequired: 'club.name_required',
+    NameAlreadyExists: 'club.name_already_exists',
+    RepNotEligible: 'club.rep_not_eligible',
   },
   Reserve: {
     NotFound: 'reserve.not_found',
@@ -129,6 +138,8 @@ export const Code = {
     NotAMember: 'auth.not_a_member',
     MagicLinkInvalidOrExpired: 'auth.magic_link_invalid_or_expired',
     MagicLinkAlreadyUsed: 'auth.magic_link_already_used',
+    MagicLinkExpiredHasPassword: 'auth.magic_link_expired_has_password',
+    MagicLinkAlreadySignedIn: 'auth.magic_link_already_signed_in',
     AlreadySignedInAsDifferentUser: 'auth.already_signed_in_as_different_user',
     RefreshTokenInvalid: 'auth.refresh_token_invalid',
     RefreshFailed: 'auth.refresh_failed',
@@ -171,6 +182,14 @@ export const Code = {
     InvalidBirthday: 'user.invalid_birthday',
     InvalidVeganniversary: 'user.invalid_veganniversary',
   },
+  Suggestion: {
+    QuestionNotFound: 'suggestion.question_not_found',
+    ClosesAtPast: 'suggestion.closes_at_past',
+    QuestionClosed: 'suggestion.question_closed',
+    BodyRequired: 'suggestion.body_required',
+    BodyTooLong: 'suggestion.body_too_long',
+    RecapTargetOpen: 'suggestion.recap_target_open',
+  },
   Survey: {
     NotFound: 'survey.not_found',
     Closed: 'survey.closed',
@@ -204,6 +223,8 @@ export const Code = {
     TentativeCannotBeRejected: 'join_request.tentative_cannot_be_rejected',
     OnlyRejectedCanBeUnRejected: 'join_request.only_rejected_can_be_un_rejected',
     AlreadyMember: 'join_request.already_member',
+    AlreadyInWhatsapp: 'join_request.already_in_whatsapp',
+    NotInWhatsapp: 'join_request.not_in_whatsapp',
     PhoneAlreadyInvited: 'join_request.phone_already_invited',
     PhoneAlreadyPending: 'join_request.phone_already_pending',
     PhoneAlreadyTentative: 'join_request.phone_already_tentative',
@@ -270,6 +291,9 @@ export const Code = {
   },
   Notification: {
     NotFound: 'notification.not_found',
+    BlastNoRecipients: 'notification.blast_no_recipients',
+    BlastDuplicate: 'notification.blast_duplicate',
+    BlastNoOwnEmail: 'notification.blast_no_own_email',
   },
   CoHostInvite: {
     NotFound: 'cohost_invite.not_found',
@@ -376,6 +400,8 @@ export type ValidationCode =
   | 'event.waitlist_order_stale'
   | 'event.member_contact_must_sign_in'
   | 'event.rsvp_could_not_be_created'
+  | 'event.email_has_account'
+  | 'event.email_on_other_rsvp'
   | 'event.attendance_opens_later'
   | 'event.no_plus_one_to_check_in'
   | 'event.didnt_go_requires_going'
@@ -398,6 +424,7 @@ export type ValidationCode =
   | 'event.slug_invalid'
   | 'event.slug_taken'
   | 'event.invalid_event_format'
+  | 'event.club_required'
   | 'event.paypal_official_only'
   | 'poll.not_found'
   | 'poll.options_required'
@@ -414,6 +441,10 @@ export type ValidationCode =
   | 'tag.not_found'
   | 'tag.name_required'
   | 'tag.name_already_exists'
+  | 'club.not_found'
+  | 'club.name_required'
+  | 'club.name_already_exists'
+  | 'club.rep_not_eligible'
   | 'reserve.not_found'
   | 'comment.not_found'
   | 'comment.reply_depth_exceeded'
@@ -444,6 +475,8 @@ export type ValidationCode =
   | 'auth.not_a_member'
   | 'auth.magic_link_invalid_or_expired'
   | 'auth.magic_link_already_used'
+  | 'auth.magic_link_expired_has_password'
+  | 'auth.magic_link_already_signed_in'
   | 'auth.already_signed_in_as_different_user'
   | 'auth.refresh_token_invalid'
   | 'auth.refresh_failed'
@@ -477,6 +510,12 @@ export type ValidationCode =
   | 'user.role_ids_not_found'
   | 'user.invalid_birthday'
   | 'user.invalid_veganniversary'
+  | 'suggestion.question_not_found'
+  | 'suggestion.closes_at_past'
+  | 'suggestion.question_closed'
+  | 'suggestion.body_required'
+  | 'suggestion.body_too_long'
+  | 'suggestion.recap_target_open'
   | 'survey.not_found'
   | 'survey.closed'
   | 'survey.slug_already_exists'
@@ -507,6 +546,8 @@ export type ValidationCode =
   | 'join_request.tentative_cannot_be_rejected'
   | 'join_request.only_rejected_can_be_un_rejected'
   | 'join_request.already_member'
+  | 'join_request.already_in_whatsapp'
+  | 'join_request.not_in_whatsapp'
   | 'join_request.phone_already_invited'
   | 'join_request.phone_already_pending'
   | 'join_request.phone_already_tentative'
@@ -549,6 +590,9 @@ export type ValidationCode =
   | 'feedback.not_configured'
   | 'feedback.creation_failed'
   | 'notification.not_found'
+  | 'notification.blast_no_recipients'
+  | 'notification.blast_duplicate'
+  | 'notification.blast_no_own_email'
   | 'cohost_invite.not_found'
   | 'cohost_invite.not_pending'
   | 'cohost_invite.not_invitee'
@@ -631,6 +675,8 @@ export const CODE_PARAMS: Record<ValidationCode, readonly string[]> = {
   'event.waitlist_order_stale': [],
   'event.member_contact_must_sign_in': [],
   'event.rsvp_could_not_be_created': [],
+  'event.email_has_account': [],
+  'event.email_on_other_rsvp': [],
   'event.attendance_opens_later': [],
   'event.no_plus_one_to_check_in': [],
   'event.didnt_go_requires_going': [],
@@ -653,6 +699,7 @@ export const CODE_PARAMS: Record<ValidationCode, readonly string[]> = {
   'event.slug_invalid': [],
   'event.slug_taken': [],
   'event.invalid_event_format': [],
+  'event.club_required': [],
   'event.paypal_official_only': [],
   'poll.not_found': [],
   'poll.options_required': [],
@@ -669,6 +716,10 @@ export const CODE_PARAMS: Record<ValidationCode, readonly string[]> = {
   'tag.not_found': [],
   'tag.name_required': [],
   'tag.name_already_exists': [],
+  'club.not_found': [],
+  'club.name_required': [],
+  'club.name_already_exists': [],
+  'club.rep_not_eligible': [],
   'reserve.not_found': [],
   'comment.not_found': [],
   'comment.reply_depth_exceeded': [],
@@ -699,6 +750,8 @@ export const CODE_PARAMS: Record<ValidationCode, readonly string[]> = {
   'auth.not_a_member': [],
   'auth.magic_link_invalid_or_expired': [],
   'auth.magic_link_already_used': [],
+  'auth.magic_link_expired_has_password': [],
+  'auth.magic_link_already_signed_in': [],
   'auth.already_signed_in_as_different_user': [],
   'auth.refresh_token_invalid': [],
   'auth.refresh_failed': [],
@@ -732,6 +785,12 @@ export const CODE_PARAMS: Record<ValidationCode, readonly string[]> = {
   'user.role_ids_not_found': [],
   'user.invalid_birthday': [],
   'user.invalid_veganniversary': [],
+  'suggestion.question_not_found': [],
+  'suggestion.closes_at_past': [],
+  'suggestion.question_closed': [],
+  'suggestion.body_required': [],
+  'suggestion.body_too_long': [],
+  'suggestion.recap_target_open': [],
   'survey.not_found': [],
   'survey.closed': [],
   'survey.slug_already_exists': [],
@@ -762,6 +821,8 @@ export const CODE_PARAMS: Record<ValidationCode, readonly string[]> = {
   'join_request.tentative_cannot_be_rejected': [],
   'join_request.only_rejected_can_be_un_rejected': [],
   'join_request.already_member': [],
+  'join_request.already_in_whatsapp': [],
+  'join_request.not_in_whatsapp': [],
   'join_request.phone_already_invited': [],
   'join_request.phone_already_pending': [],
   'join_request.phone_already_tentative': [],
@@ -804,6 +865,9 @@ export const CODE_PARAMS: Record<ValidationCode, readonly string[]> = {
   'feedback.not_configured': [],
   'feedback.creation_failed': [],
   'notification.not_found': [],
+  'notification.blast_no_recipients': [],
+  'notification.blast_duplicate': [],
+  'notification.blast_no_own_email': [],
   'cohost_invite.not_found': [],
   'cohost_invite.not_pending': [],
   'cohost_invite.not_invitee': [],

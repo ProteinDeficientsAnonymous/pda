@@ -1,6 +1,7 @@
 import { useGuidelines, useUpdateGuidelines } from '@/api/content';
 import { useAuthStore } from '@/auth/store';
 import { EditableHtmlBlock } from '@/components/EditableHtmlBlock';
+import { useScrollToHash } from '@/hooks/useScrollToHash';
 import { hasPermission, Permission } from '@/models/permissions';
 
 import { ContentContainer, ContentError, ContentLoading } from './ContentContainer';
@@ -9,6 +10,7 @@ export default function GuidelinesScreen() {
   const { data, isPending, isError } = useGuidelines();
   const user = useAuthStore((s) => s.user);
   const canEdit = hasPermission(user, Permission.EditGuidelines);
+  useScrollToHash(!isPending && !isError);
   const update = useUpdateGuidelines();
 
   if (isPending) return <ContentLoading />;
@@ -23,6 +25,7 @@ export default function GuidelinesScreen() {
         initialPm={data.contentPm}
         onSave={(contentPm) => update.mutateAsync(contentPm).then(() => undefined)}
         placeholder="guidelines content"
+        anchorHeadings
       />
     </ContentContainer>
   );

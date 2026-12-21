@@ -144,3 +144,21 @@ describe('JoinRequestCard answers', () => {
     expect(screen.getByText('how did you hear').nextSibling?.textContent).toBe('friend\ninstagram');
   });
 });
+
+describe('JoinRequestCard already in whatsapp', () => {
+  it('flags the applicant and disables tentative approval', () => {
+    renderCard(makeRequest({ alreadyInWhatsapp: true }));
+
+    expect(screen.getByText('already in the whatsapp group')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'tentatively approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'approve' })).toBeEnabled();
+  });
+
+  it('disables approve and leaves tentative enabled otherwise', () => {
+    renderCard(makeRequest());
+
+    expect(screen.queryByText('already in the whatsapp group')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'tentatively approve' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'approve' })).toBeDisabled();
+  });
+});

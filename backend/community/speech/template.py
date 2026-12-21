@@ -18,13 +18,14 @@ router = Router()
 
 MAX_OPEN_ROLES = 20
 MAX_ROLE_LENGTH = 200
-_PM_FIELDS = ("shared_pm", "walk_pm", "restaurant_pm")
+_PM_FIELDS = ("shared_pm", "walk_pm", "restaurant_pm", "club_pm")
 
 
 class SpeechTemplateOut(BaseModel):
     shared_pm: str
     walk_pm: str
     restaurant_pm: str
+    club_pm: str
     open_roles: list[str]
     updated_at: datetime
 
@@ -33,6 +34,7 @@ class SpeechTemplatePatchIn(BaseModel):
     shared_pm: str | None = Field(default=None, max_length=FieldLimit.CONTENT)
     walk_pm: str | None = Field(default=None, max_length=FieldLimit.CONTENT)
     restaurant_pm: str | None = Field(default=None, max_length=FieldLimit.CONTENT)
+    club_pm: str | None = Field(default=None, max_length=FieldLimit.CONTENT)
     open_roles: list[str] | None = None
 
 
@@ -41,6 +43,7 @@ def _out(obj: SpeechTemplate) -> SpeechTemplateOut:
         shared_pm=obj.shared_pm,
         walk_pm=obj.walk_pm,
         restaurant_pm=obj.restaurant_pm,
+        club_pm=obj.club_pm,
         open_roles=obj.open_roles,
         updated_at=obj.updated_at,
     )

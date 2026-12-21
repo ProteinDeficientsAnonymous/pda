@@ -48,6 +48,8 @@ from ._e2e_common import (
     random_phone,
 )
 from ._e2e_planning import seed_view_planner
+from ._e2e_reserve import seed_reserve
+from ._e2e_suggestions import seed_suggestion_questions
 
 
 def _seed_member() -> dict:
@@ -157,7 +159,7 @@ _RECORD_AT = datetime(2026, 6, 1, 18, 0, tzinfo=UTC)
 _WAITLIST_PHONES = ("+17025550010", "+17025550011", "+17025550012")
 _WAITLIST_AT = datetime(2030, 6, 14, 22, 0, tzinfo=UTC)
 _SCREEN_SLUGS = ("potluck", "hike", "picnic")
-_CONSENT_AT = datetime(2020, 1, 1, tzinfo=UTC)
+_CONSENT_AT = datetime.now(UTC)
 
 
 def month_end(now: datetime, *, months_ago: int = 0) -> datetime:
@@ -174,11 +176,13 @@ def _screen_user(**fields) -> User:
     user.guidelines_consent_at = _CONSENT_AT
     user.sms_consent_at = _CONSENT_AT
     user.contact_privacy_consent_at = _CONSENT_AT
+    user.attendance_policy_consent_at = _CONSENT_AT
     user.save(
         update_fields=[
             "guidelines_consent_at",
             "sms_consent_at",
             "contact_privacy_consent_at",
+            "attendance_policy_consent_at",
         ]
     )
     return user
@@ -188,6 +192,8 @@ def _seed_member_screens() -> dict:
     # Login is capped at 5/minute per IP. Pytest's database has no cache table.
     if "django_cache" in connection.introspection.table_names():
         caches["ratelimit"].clear()
+    seed_suggestion_questions()
+    seed_reserve()
     Event.objects.filter(slug__in=_SCREEN_SLUGS).delete()
     now = timezone.now()
     potluck_at = month_end(now)

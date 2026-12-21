@@ -7,6 +7,7 @@ from users.models import MembershipStatus, User
 from tests._auth import auth_headers_for
 from tests._public_rsvp_helpers import make_official_event, post
 from tests._users import make_user
+from tests._whatsapp import list_in_whatsapp
 
 pytestmark = pytest.mark.django_db
 
@@ -17,6 +18,7 @@ _DECISION_EVENTS = (JoinRequestEvent.MARK_TENTATIVE, JoinRequestEvent.APPROVE)
 def test_vetting_a_new_applicant_records_the_vetter(
     api_client, vettor_user, vettor_headers, sample_join_request, event
 ):
+    list_in_whatsapp(sample_join_request, event)
     response = api_client.patch(
         f"/api/community/join-requests/{sample_join_request.id}/",
         {"event": event},
@@ -41,6 +43,7 @@ def test_vetting_an_existing_account_records_the_vetter(
     )
     sample_join_request.user = existing
     sample_join_request.save(update_fields=["user"])
+    list_in_whatsapp(sample_join_request, event)
     response = api_client.patch(
         f"/api/community/join-requests/{sample_join_request.id}/",
         {"event": event},

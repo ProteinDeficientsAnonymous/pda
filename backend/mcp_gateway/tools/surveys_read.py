@@ -11,6 +11,7 @@ from users.permissions import PermissionKey
 
 from mcp_gateway.fields import local_time
 from mcp_gateway.server import BASE_URL, current_user, pda_tool
+from mcp_gateway.tools.surveys_responses import responses_page
 from mcp_gateway.view_calls import call_view, tool_error
 
 _LIST_FIELDS = (
@@ -127,15 +128,23 @@ async def list_surveys(
         "read one survey's settings and its questions in display order, by id or slug. use it "
         "before editing a survey or its questions; show_if names the question it depends on. "
         "url is null for event feedback surveys, which members only reach through their emailed "
-        "link."
+        "link. include_responses=true adds responses: the answers grouped per question, newest "
+        "first. anonymous surveys leave out who answered and give only the day submitted. they're "
+        "paged by response: fetch the next page with offset=next_offset."
     ),
 )
 async def get_survey(
     survey: Annotated[str, Field(description="survey id (uuid) or slug, e.g. from list_surveys")],
+    include_responses: Annotated[bool, Field(description="add what people answered")] = False,
+    limit: Annotated[int, Field(ge=1, le=100, description="responses per page")] = 50,
+    offset: Annotated[int, Field(ge=0, description="next_offset from the previous page")] = 0,
 ) -> dict[str, Any]:
     user = await current_user()
     body = await call_view(get_survey_admin, user, survey_id=await resolve_survey_id(survey))
-    return survey_detail(body)
+    detail = survey_detail(body)
+    if include_responses:
+        detail["responses"] = await responses_page(user, body, limit, offset)
+    return detail
 
 
 def survey_detail(body: dict[str, Any]) -> dict[str, Any]:

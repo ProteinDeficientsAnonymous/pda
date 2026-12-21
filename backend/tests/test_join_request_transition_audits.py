@@ -17,6 +17,7 @@ from users.models import MembershipStatus, User
 
 from tests._auth import auth_headers_for
 from tests._events import make_event, make_rsvp
+from tests._whatsapp import list_in_whatsapp
 
 pytestmark = pytest.mark.django_db
 
@@ -34,6 +35,7 @@ _STATUS_TO_EVENT = {
 
 
 def _decide(api_client, headers, join_request, status, **extra):
+    list_in_whatsapp(join_request, _STATUS_TO_EVENT[status])
     response = _send(
         api_client.patch,
         f"/api/community/join-requests/{join_request.id}/",

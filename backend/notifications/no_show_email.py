@@ -11,6 +11,7 @@ class NoShowMail:
     event_title: str
     event_date: str | None
     calendar_url: str
+    late_cancel: bool = False
 
 
 def send_no_show_email(
@@ -19,12 +20,13 @@ def send_no_show_email(
     to: str,
     mail: NoShowMail,
 ) -> SendResult:
-    """Render and send the notice to a member marked didn't go at an event."""
+    """Render and send the notice to a member who didn't go or cancelled late."""
     context = {
         "display_name": mail.display_name or "",
         "event_title": mail.event_title,
         "event_date": mail.event_date or "",
         "calendar_url": mail.calendar_url,
+        "late_cancel": mail.late_cancel,
     }
     html = render_to_string("emails/no_show.html", context)
     text = render_to_string("emails/no_show.txt", context)

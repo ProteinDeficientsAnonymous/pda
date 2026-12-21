@@ -7,6 +7,7 @@ from community.attendance.analytics import AttendedEventOut
 from community.events.limited_access import is_limited
 from community.models import AttendanceStatus, EventRSVP
 from community.rsvps.counts import attendance_q, reportable_events_q
+from community.shared import require_permission
 from community.validation import Code, InvalidStateTransition, TransitionFailure, raise_validation
 from config.audit import AuditTarget, AuditTargetType, audit_log
 from config.auth import gated_jwt
@@ -16,6 +17,7 @@ from ninja import Router
 from ninja.responses import Status
 
 from users._attendance_pause import apply_attendance_pause_patch, release_held_events
+from users._tentative_contact import sync_tentative_join_request
 from users._unpause import email_unpaused
 from users.helpers import (
     check_and_set_email,
@@ -40,23 +42,9 @@ from users.schemas import (
 router = Router()
 
 
-def _require_permission(
-    request, key: PermissionKey, endpoint: str, user_id: str | None = None
-) -> None:
-    if request.auth.has_permission(key):
-        return
-    details = {"endpoint": endpoint, "required_permission": key}
-    target = (
-        AuditTarget(details=details)
-        if user_id is None
-        else AuditTarget(type=AuditTargetType.USER, id=user_id, details=details)
-    )
-    audit_log(logging.WARNING, "permission_denied", request, persist=False, target=target)
-    raise_validation(Code.Perm.DENIED, status_code=403, action=endpoint)
-
-
 def require_manage_users(request, endpoint: str, user_id: str | None = None) -> None:
-    _require_permission(request, PermissionKey.MANAGE_USERS, endpoint, user_id)
+    target = AuditTarget() if user_id is None else AuditTarget(AuditTargetType.USER, user_id)
+    require_permission(request, PermissionKey.MANAGE_USERS, endpoint=endpoint, target=target)
 
 
 def _matches_for_non_admin(u: User, q: str, digits: str) -> bool:
@@ -174,7 +162,7 @@ def list_member_attended_events(request, user_id: str):
 )
 def update_user(request, user_id: str, payload: UserPatchIn):
     require_manage_users(request, "update_user", user_id)
-    editable = User.objects.members_or_archived().prefetch_related("roles")
+    editable = User.objects.managed_or_archived().prefetch_related("roles")
     with transaction.atomic():
         try:
             # Row lock: concurrent pause/archive can't overwrite a stale in-memory status.
@@ -188,6 +176,7 @@ def update_user(request, user_id: str, payload: UserPatchIn):
         )
         _apply_user_patch(user, user_id, payload, requester=request.auth)
         user.save()
+        sync_tentative_join_request(user)
         pause_details = _pause_transition_details(
             request, user, payload, was_guidelines_paused, before_status
         )

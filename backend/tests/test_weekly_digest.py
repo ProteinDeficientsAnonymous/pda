@@ -14,22 +14,14 @@ from django.utils import timezone
 from notifications.email_sender import EmailStream, SendResult
 from users.models import MembershipStatus, User
 
+from tests._digest_helpers import freeze_digest as _freeze_digest
 from tests._digest_helpers import make_event, make_tentative
 from tests._users import make_attendance_paused, make_user
 
 
-def _freeze_digest(monkeypatch, when: datetime) -> None:
-    frozen = timezone.make_aware(when)
-    monkeypatch.setattr(
-        "community.management.commands.send_weekly_digest.timezone.now",
-        lambda: frozen,
-    )
-    monkeypatch.setattr("django.utils.timezone.now", lambda: frozen)
-
-
 @pytest.fixture(autouse=True)
 def _not_the_first(monkeypatch):
-    _freeze_digest(monkeypatch, datetime(2026, 6, 10, 16, 0, 0))
+    _freeze_digest(monkeypatch)
 
 
 @pytest.mark.django_db

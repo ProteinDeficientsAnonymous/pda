@@ -31,6 +31,18 @@ def test_unknown_or_non_member_id_is_an_error(manage_users_user):
         )
 
 
+def test_archived_member_is_not_found(manage_users_user):
+    member = make_member()
+    make_rsvp(_event(10), member)
+    assert run_tool(manage_users_user, "member_rsvps", member=str(member.id))["total"] == 1
+
+    member.save(update_fields=member.archive(by=manage_users_user))
+
+    assert tool_error(manage_users_user, "member_rsvps", member=str(member.id)) == (
+        "no member with that id"
+    )
+
+
 def test_lists_every_rsvp_latest_first_with_qualifying_flag(manage_users_user):
     member = make_member(last_name="Lee")
     official = _event(10, title="Walk", event_type=EventType.OFFICIAL)

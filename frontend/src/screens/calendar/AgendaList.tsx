@@ -1,4 +1,3 @@
-import { format, isSameDay } from 'date-fns';
 import { useMemo, useState } from 'react';
 
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -12,6 +11,8 @@ import {
 import { EventBadge } from '@/screens/events/EventBadge';
 import { EventCardBadges } from '@/screens/events/EventCardBadges';
 import { cn } from '@/utils/cn';
+import { EVENT_TZ_LABEL, formatEventTime, isSameEventDay } from '@/utils/datetime';
+import { locationLabel } from '@/utils/location';
 
 type TypeFilter =
   | 'all'
@@ -23,7 +24,7 @@ const FILTER_OPTIONS: { value: TypeFilter; label: string }[] = [
   { value: 'all', label: 'all' },
   { value: EventType.Official, label: 'pda official' },
   { value: EventType.Club, label: 'pda club' },
-  { value: EventType.Community, label: 'community' },
+  { value: EventType.Community, label: 'side quest' },
 ];
 
 interface Props {
@@ -31,17 +32,14 @@ interface Props {
   onSelectEvent: (event: PdaEvent) => void;
 }
 
-const lower = (d: Date, f: string) => format(d, f).toLowerCase();
-
 function buildWhenLabel(event: PdaEvent): string {
   const start = event.startDatetime;
   if (!start) return '';
-  const startDate = lower(start, 'EEE, MMM d');
-  const startTime = lower(start, 'h:mmaaa');
+  const startDate = formatEventTime(start, 'EEE, MMM d');
+  const startTime = formatEventTime(start, 'h:mmaaa');
   const end = event.endDatetime;
-  if (!end) return `${startDate} · ${startTime}`;
-  if (isSameDay(start, end)) return `${startDate} · ${startTime}`;
-  const endDate = lower(end, 'EEE, MMM d');
+  if (!end || isSameEventDay(start, end)) return `${startDate} · ${startTime} ${EVENT_TZ_LABEL}`;
+  const endDate = formatEventTime(end, 'EEE, MMM d');
   return `${startDate} – ${endDate}`;
 }
 
@@ -93,7 +91,7 @@ export function AgendaList({ events, onSelectEvent }: Props) {
 function emptyMessage(filter: TypeFilter): string {
   if (filter === EventType.Official) return 'no pda official events coming up';
   if (filter === EventType.Club) return 'no pda club events coming up';
-  if (filter === EventType.Community) return 'no community events coming up';
+  if (filter === EventType.Community) return 'no side quests coming up';
   return 'nothing on the horizon — pop back later';
 }
 
@@ -150,7 +148,7 @@ function AgendaCard({ event, onSelect }: CardProps) {
             <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0116 0z" />
             <circle cx="12" cy="10" r="3" />
           </svg>
-          <span className="truncate">{event.location}</span>
+          <span className="truncate">{locationLabel(event.location)}</span>
         </div>
       ) : null}
       <EventCardBadges event={event} variant="card" className="mt-1.5" />

@@ -74,6 +74,20 @@ class TestSendDueRsvpReminders:
         send_due_rsvp_reminders(NOW)
         assert link in fake_email_sender.send.call_args.kwargs["text"]
 
+    @pytest.mark.parametrize(
+        "event_type, shown",
+        [
+            (EventType.OFFICIAL, True),
+            (EventType.CLUB, True),
+            (EventType.COMMUNITY, False),
+        ],
+    )
+    def test_how_to_show_up_only_for_official_and_club(self, fake_email_sender, event_type, shown):
+        make_rsvp(_event(event_type=event_type), make_user())
+        send_due_rsvp_reminders(NOW)
+        text = fake_email_sender.send.call_args.kwargs["text"]
+        assert ("how to show up at pda events" in text) is shown
+
 
 @pytest.mark.django_db
 def test_command_reports_count(fake_email_sender, capsys):

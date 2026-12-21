@@ -91,6 +91,20 @@ describe('EventDetailScreen', () => {
     expect(screen.getByRole('heading', { name: /test event/i })).toBeInTheDocument();
   });
 
+  it('shows the club name on a club event', () => {
+    mockUseEvent.mockReturnValue({
+      data: {
+        ...BASE_EVENT,
+        eventType: EventType.Club,
+        club: { id: 'c1', name: 'book club', requirements: '' },
+      },
+      isPending: false,
+      isError: false,
+    } as ReturnType<typeof useEvent>);
+    renderScreen();
+    expect(screen.getByText('book club')).toBeInTheDocument();
+  });
+
   it('shows location for authenticated member', () => {
     setAuthed(AUTHED_USER);
     renderScreen();
@@ -473,6 +487,15 @@ describe('EventDetailScreen', () => {
       renderScreen();
 
       expect(screen.queryByRole('button', { name: /event settings/i })).not.toBeInTheDocument();
+    });
+
+    it('shows for a host of a club meetup', async () => {
+      setAuthed(AUTHED_USER);
+      setEvent({ ...OFFICIAL, eventType: EventType.Club });
+      renderScreen();
+      await openKebab();
+
+      expect(screen.getByRole('menuitem', { name: 'event speech' })).toBeInTheDocument();
     });
 
     it('is hidden on a community event', async () => {

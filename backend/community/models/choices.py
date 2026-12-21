@@ -17,7 +17,7 @@ class PageVisibility(models.TextChoices):
 
 class EventType(models.TextChoices):
     OFFICIAL = "official", "Official"
-    COMMUNITY = "community", "Community"
+    COMMUNITY = "community", "Side quest"
     CLUB = "club", "Club"
 
 
@@ -219,3 +219,9 @@ class FeedbackType(models.TextChoices):
     BUG = "bug", "Bug"
     FEATURE_REQUEST = "feature request", "Feature request"
     IMPROVEMENT = "improvement", "Improvement"
+
+
+class RecapItemStatus(models.TextChoices):
+    THINKING = "thinking", "thinking about it"
+    TRYING = "trying", "trying it"
+    DONE = "done", "done"

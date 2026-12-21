@@ -19,6 +19,7 @@ interface MenuItem {
 const ALWAYS_ITEMS: MenuItem[] = [
   { to: '/', label: 'home' },
   { to: '/faq', label: 'faq' },
+  { to: '/in-person-policy', label: 'in-person policy' },
   { to: '/install', label: 'install app' },
   { to: '/donate', label: 'donate' },
 ];
@@ -26,6 +27,7 @@ const ALWAYS_ITEMS: MenuItem[] = [
 const AUTHED_ITEMS: MenuItem[] = [
   { to: '/guidelines', label: 'guidelines' },
   { to: '/volunteer', label: 'volunteer' },
+  { to: '/suggestions', label: 'suggestion box' },
   { to: '/settings', label: 'settings' },
 ];
 

@@ -17,7 +17,9 @@ from community.models import (
     EventRSVP,
     JoinRequest,
     PlanningYear,
+    ReserveEntry,
     RSVPStatus,
+    SuggestionQuestion,
     Survey,
 )
 from django.core.management import call_command
@@ -88,6 +90,17 @@ def test_e2e_seed_live_updates(capsys):
 
 
 @pytest.mark.django_db
+def test_e2e_seed_member_screens_reserve_is_stable(capsys):
+    call_command("e2e_seed", "member-screens")
+    call_command("e2e_seed", "member-screens")
+
+    entries = ReserveEntry.objects.all()
+    assert entries.count() == 4
+    assert {e.updated_at for e in entries} == {datetime(2026, 6, 1, 18, 0, tzinfo=UTC)}
+    assert {e.occurred_on.year for e in entries} == {2025, 2026}
+
+
+@pytest.mark.django_db
 def test_e2e_seed_member_screens_fixed_copy(capsys):
     call_command("e2e_seed", "member-screens")
     out = json.loads(capsys.readouterr().out)
@@ -130,7 +143,17 @@ def test_e2e_seed_member_screens_fixed_copy(capsys):
     assert guest.is_member is False
     assert EventRSVP.objects.filter(event=event, user=guest).exists()
     assert out["guest_token"]
+    questions = SuggestionQuestion.objects.all()
+    assert questions.count() == 3
+    assert questions.filter(closes_at__isnull=True).count() == 1
+    assert [i.status for i in questions.get(recap__isnull=False).recap.items.all()] == [
+        "thinking",
+        "trying",
+        "done",
+    ]
+    SuggestionQuestion.objects.create(text="unrelated question")
     call_command("e2e_seed", "member-screens")
+    assert SuggestionQuestion.objects.count() == 4
     assert User.objects.filter(phone_number="+17025550002").count() == 1
     assert Event.objects.filter(slug="potluck").count() == 1
 

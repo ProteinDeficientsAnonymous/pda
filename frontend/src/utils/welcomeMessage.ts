@@ -1,3 +1,5 @@
+import { formatEventDateTime } from './datetime';
+
 export function buildMagicLinkUrl(token: string): string {
   return `${window.location.origin}/magic-login/${token}`;
 }
@@ -15,11 +17,39 @@ export interface WelcomeMessageVars {
   senderName: string;
   magicLink?: string;
   whatsappLink: string;
+  nextOfficialEvent?: string;
+  clubEvent?: string;
+}
+
+export interface MessageEvent {
+  id: string;
+  slug: string;
+  title: string;
+  startDatetime: Date;
+}
+
+export function formatSuggestedEvent(event: MessageEvent | null): string {
+  if (!event) return '';
+  const url = `${window.location.origin}/events/${event.slug || event.id}`;
+  return `${event.title} — ${formatEventDateTime(event.startDatetime, null)}\n${url}`;
+}
+
+// No event drops the placeholder's whole paragraph, so the template's own lead-in goes with it.
+function dropEmptyEventParagraphs(template: string, vars: WelcomeMessageVars): string {
+  const empty = [
+    !vars.nextOfficialEvent && '${NEXT_OFFICIAL_EVENT}',
+    !vars.clubEvent && '${CLUB_EVENT}',
+  ].filter((p): p is string => !!p && template.includes(p));
+  if (empty.length === 0) return template;
+  return template
+    .split(/\n\s*\n/)
+    .filter((paragraph) => !empty.some((p) => paragraph.includes(p)))
+    .join('\n\n');
 }
 
 export function renderWelcomeMessage(template: string, vars: WelcomeMessageVars): string {
   return (
-    template
+    dropEmptyEventParagraphs(template, vars)
       .replaceAll('${FIRST_NAME}', vars.name)
       .replaceAll('${SENDER_NAME}', vars.senderName)
       .replaceAll('${MAGIC_LINK}', vars.magicLink ?? '')
@@ -27,6 +57,9 @@ export function renderWelcomeMessage(template: string, vars: WelcomeMessageVars)
       // dropped doesn't send the literal ${RSVP_LINK} text.
       .replaceAll('${RSVP_LINK}', '')
       .replaceAll('${WHATSAPP_LINK}', vars.whatsappLink)
+      // Replacer functions keep `$&` / `$$` in event titles literal.
+      .replaceAll('${NEXT_OFFICIAL_EVENT}', () => vars.nextOfficialEvent ?? '')
+      .replaceAll('${CLUB_EVENT}', () => vars.clubEvent ?? '')
   );
 }
 

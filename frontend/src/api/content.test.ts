@@ -4,7 +4,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from '@/api/client';
 import { queryWrapper } from '@/test/render';
 
-import { useGuidelines, useHome, useUpdateGuidelines, useUpdateHome } from './content';
+import {
+  useGuidelines,
+  useHome,
+  useInPersonPolicy,
+  useUpdateGuidelines,
+  useUpdateHome,
+} from './content';
 
 vi.mock('@/api/client');
 
@@ -165,5 +171,25 @@ describe('useUpdateGuidelines', () => {
       content_pm: '{"type":"doc","content":[]}',
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  });
+});
+
+describe('useInPersonPolicy', () => {
+  it('returns mapped policy content on success', async () => {
+    mockedGet.mockResolvedValueOnce({
+      data: {
+        content: '',
+        content_pm: '{"type":"doc"}',
+        content_html: '<p>policy</p>',
+        updated_at: '2024-01-01T00:00:00Z',
+      },
+    });
+
+    const { result } = renderHook(() => useInPersonPolicy(), { wrapper: queryWrapper() });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(result.current.data?.contentHtml).toBe('<p>policy</p>');
+    expect(mockedGet).toHaveBeenCalledWith('/api/community/in-person-policy/');
   });
 });

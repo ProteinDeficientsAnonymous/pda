@@ -69,6 +69,14 @@ export function JoinRequestCard({
               previously archived
             </span>
           ) : null}
+          {request.alreadyInWhatsapp ? (
+            <span
+              className="bg-info-subtle text-info rounded-full px-2 py-0.5 text-xs"
+              title="they're already in the whatsapp group, so tentative approval isn't needed"
+            >
+              already in the whatsapp group
+            </span>
+          ) : null}
           {request.previouslyRejected ? (
             <span
               className="bg-warning-subtle text-warning rounded-full px-2 py-0.5 text-xs"
@@ -100,7 +108,12 @@ export function JoinRequestCard({
             onClick={() => {
               onDecide(JoinRequestStatus.APPROVED);
             }}
-            disabled={busy}
+            disabled={busy || !request.alreadyInWhatsapp}
+            title={
+              request.alreadyInWhatsapp
+                ? undefined
+                : 'not on the whatsapp-only list — tentatively approve instead'
+            }
           >
             approve
           </Button>
@@ -109,7 +122,12 @@ export function JoinRequestCard({
             onClick={() => {
               onDecide(JoinRequestStatus.TENTATIVE);
             }}
-            disabled={busy}
+            disabled={busy || request.alreadyInWhatsapp}
+            title={
+              request.alreadyInWhatsapp
+                ? 'already in the whatsapp group — approve instead of tentative'
+                : undefined
+            }
           >
             tentatively approve
           </Button>

@@ -7,7 +7,7 @@ from community.validation import Code, raise_validation
 from config.media_proxy import media_path
 from pydantic import BaseModel, BeforeValidator, EmailStr, Field, field_validator, model_validator
 
-from users._consents import ConsentType
+from users._consents import ConsentType, sms_consent_is_current
 from users.models import MembershipStatus, User
 from users.permissions import PermissionKey
 
@@ -152,6 +152,7 @@ class UserOut(BaseModel):
     needs_guidelines_consent: bool = False
     needs_sms_consent: bool = False
     needs_contact_privacy_consent: bool = False
+    needs_attendance_policy_consent: bool = False
     profile_photo_url: str = ""
     photo_updated_at: str | None = None
     show_phone: bool = True
@@ -182,6 +183,13 @@ class UserOut(BaseModel):
     attended_count: int = 0
     date_joined: datetime
     roles: list[RoleOut]
+    rep_club_ids: list[str] = []
+
+    @classmethod
+    def for_self(cls, user: User) -> "UserOut":
+        out = cls.from_user(user)
+        out.rep_club_ids = sorted(str(pk) for pk in user.rep_clubs.values_list("pk", flat=True))
+        return out
 
     @classmethod
     def from_user(cls, user: User) -> "UserOut":
@@ -203,8 +211,9 @@ class UserOut(BaseModel):
             needs_onboarding=user.needs_onboarding,
             needs_password_reset=user.needs_password_reset,
             needs_guidelines_consent=user.guidelines_consent_at is None,
-            needs_sms_consent=user.sms_consent_at is None,
+            needs_sms_consent=not sms_consent_is_current(user.sms_consent_at),
             needs_contact_privacy_consent=user.needs_contact_privacy_consent,
+            needs_attendance_policy_consent=user.attendance_policy_consent_at is None,
             profile_photo_url=media_path(user.profile_photo),
             photo_updated_at=(user.photo_updated_at.isoformat() if user.photo_updated_at else None),
             show_phone=user.show_phone,

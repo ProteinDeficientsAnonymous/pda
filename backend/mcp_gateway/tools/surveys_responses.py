@@ -1,14 +1,11 @@
-from typing import Annotated, Any
+from typing import Any
+from uuid import UUID
 
 from community.models import SurveyQuestionType
-from community.surveys.crud import get_survey_admin
 from community.surveys.responses import list_survey_responses
-from pydantic import Field
-from users.permissions import PermissionKey
+from users.models import User
 
 from mcp_gateway.fields import local_time
-from mcp_gateway.server import current_user, pda_tool
-from mcp_gateway.tools.surveys_read import resolve_survey_id
 from mcp_gateway.view_calls import call_view
 
 _EMPTY = (None, "", [], {})
@@ -30,30 +27,17 @@ def _answer(response: dict[str, Any], qid: str, anonymous: bool) -> dict[str, An
     return row
 
 
-@pda_tool(
-    PermissionKey.MANAGE_SURVEYS,
-    description=(
-        "read a survey's responses by id or slug, grouped per question in display order, newest "
-        "first. anonymous surveys leave out who answered and give only the day submitted. "
-        "results are paged by response: fetch the next page with offset=next_offset."
-    ),
-)
-async def get_survey_responses(
-    survey: Annotated[str, Field(description="survey id (uuid) or slug, e.g. from list_surveys")],
-    limit: Annotated[int, Field(ge=1, le=100, description="responses per page")] = 50,
-    offset: Annotated[int, Field(ge=0, description="next_offset from the previous page")] = 0,
+async def responses_page(
+    user: User, survey: dict[str, Any], limit: int, offset: int
 ) -> dict[str, Any]:
-    user = await current_user()
-    survey_id = await resolve_survey_id(survey)
-    body = await call_view(get_survey_admin, user, survey_id=survey_id)
-    responses = await call_view(list_survey_responses, user, survey_id=survey_id)
+    """return(dict): one page of a get_survey_admin body's responses, grouped per question."""
+    responses = await call_view(list_survey_responses, user, survey_id=UUID(survey["id"]))
     page = responses[offset : offset + limit]
-    anonymous = body["anonymous"]
     questions = []
-    for q in body["questions"]:
+    for q in survey["questions"]:
         if q["field_type"] == SurveyQuestionType.SECTION:
             continue
-        rows = (_answer(r, q["id"], anonymous) for r in page)
+        rows = (_answer(r, q["id"], survey["anonymous"]) for r in page)
         questions.append(
             {
                 **{key: q[key] for key in ("id", "label", "field_type")},
@@ -61,9 +45,4 @@ async def get_survey_responses(
             }
         )
     more = offset + limit < len(responses)
-    return {
-        "survey": {key: body[key] for key in ("id", "slug", "title", "anonymous")},
-        "response_count": len(responses),
-        "next_offset": offset + limit if more else None,
-        "questions": questions,
-    }
+    return {"next_offset": offset + limit if more else None, "questions": questions}

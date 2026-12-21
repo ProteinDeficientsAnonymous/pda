@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 
 import { extractApiErrorOr, getApiStatus, hasErrorCode } from '@/api/apiErrors';
+import { AuthReplaySkippedError } from '@/api/authReplaySkipped';
 import { type AnswerValue, type Survey, useSubmitSurvey, useSurvey } from '@/api/surveys';
 import { clearStoredSurveyToken, getStoredSurveyToken } from '@/api/surveyTokenStorage';
 import { Code } from '@/api/validationCodes';
@@ -96,7 +97,7 @@ function SurveyForm({
 }) {
   const qc = useQueryClient();
   const [editingId, setEditingId] = useState(survey.myResponseId);
-  const submit = useSubmitSurvey(survey.slug, editingId);
+  const submit = useSubmitSurvey(survey.slug, editingId, survey.anonymous);
   // lazy init: later server updates keep what the user is typing
   const [answers, setAnswers] = useState<Record<string, AnswerValue>>(() => hydrateAnswers(survey));
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -147,7 +148,7 @@ function SurveyForm({
       await submit.mutateAsync(payload);
       onSubmitted();
     } catch (err) {
-      setServerError(extractError(err));
+      setServerError(extractError(err, submitLabel));
       // Survey closed between load and submit — refetch so the closed state renders.
       if (hasErrorCode(err, Code.Survey.Closed)) {
         void qc.invalidateQueries({ queryKey: ['survey', survey.slug] });
@@ -242,6 +243,9 @@ function SurveyForm({
   );
 }
 
-function extractError(err: unknown): string {
+function extractError(err: unknown, submitLabel: string): string {
+  if (err instanceof AuthReplaySkippedError) {
+    return `you've been signed back in — tap ${submitLabel} again`;
+  }
   return extractApiErrorOr(err, "couldn't submit — try again");
 }

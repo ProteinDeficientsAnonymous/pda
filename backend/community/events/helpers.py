@@ -1,19 +1,18 @@
 from __future__ import annotations
 
-import logging
 from datetime import timedelta
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from config.audit import AuditTarget, AuditTargetType, audit_log
 from config.media_proxy import media_path
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 from notifications.service import broadcast_event_update
-from users.helpers import visible_display_name
+from users.helpers import full_display_name, visible_display_name
 from users.permissions import PermissionKey
 
+from community.clubs.api import club_out
 from community.cohosts.helpers import pending_cohost_invites_out
 from community.cohosts.invite_helpers import get_my_pending_invite
 from community.events.price import price_text
@@ -50,7 +49,7 @@ if TYPE_CHECKING:
 
 def load_event_with_stats_prefetch(event_id: UUID) -> Event | None:
     return (
-        Event.objects.select_related("created_by")
+        Event.objects.select_related("created_by", "club")
         .prefetch_related("co_hosts", "invited_users", "rsvps__user", "rsvp_questions")
         .filter(id=event_id)
         .first()
@@ -138,6 +137,18 @@ def build_guest_list(
         )
         for r in ordered_rsvps
     ]
+
+
+def with_manager_full_names(
+    guests: list[RSVPGuestOut], rsvps, can_manage: bool
+) -> list[RSVPGuestOut]:
+    """Fill full_name, ignoring hide_last_name, only when the viewer can manage the event."""
+    if not can_manage:
+        return guests
+    users = {str(r.user_id): r.user for r in rsvps}
+    for g in guests:
+        g.full_name = full_display_name(users[g.user_id])
+    return guests
 
 
 def find_my_rsvp(rsvps, user):
@@ -235,7 +246,7 @@ def _can_see_guests(requesting_user, viewer_is_cohost: bool, my_rsvp_status: str
 def can_see_invite_only(
     user, co_host_ids: set[str], invited_user_ids: set[str], created_by_id
 ) -> bool:
-    """Invite-only visibility from already-loaded id sets (calendar feed)."""
+    """Invite-only visibility from already-loaded id sets."""
     if user is None:
         return False
     if created_by_id is not None and str(user.pk) == str(created_by_id):
@@ -360,6 +371,7 @@ def event_out(event: Event, requesting_user=None) -> EventOut:
         start_datetime=event.start_datetime,
         end_datetime=event.end_datetime,
         location=gated(event.location, "", is_authed),
+        location_detail=gated(event.location_detail, "", is_authed),
         latitude=gated(_float_or_none(event.latitude), None, is_authed),
         longitude=gated(_float_or_none(event.longitude), None, is_authed),
         whatsapp_link=gated(event.whatsapp_link, "", is_authed),
@@ -384,16 +396,20 @@ def event_out(event: Event, requesting_user=None) -> EventOut:
         invited_count=invited_count,
         **_host_fields(event, creator, co_hosts, auth_user),
         guests=with_guest_photos(
-            (
-                build_guest_list(
-                    all_rsvps,
-                    viewer_is_cohost,
-                    auth_user,
-                    payment_status_visible,
-                    include_questionnaire_responses=responses_visible,
-                )
-                if can_see_guests
-                else []
+            with_manager_full_names(
+                (
+                    build_guest_list(
+                        all_rsvps,
+                        viewer_is_cohost,
+                        auth_user,
+                        payment_status_visible,
+                        include_questionnaire_responses=responses_visible,
+                    )
+                    if can_see_guests
+                    else []
+                ),
+                all_rsvps,
+                can_manage,
             ),
             all_rsvps,
             all_photos=False,
@@ -419,6 +435,7 @@ def event_out(event: Event, requesting_user=None) -> EventOut:
         pending_cohost_invites=pending_invites_out,
         my_pending_cohost_invite_id=my_pending_invite_id,
         tags=tags_out(event),
+        club=club_out(event.club) if event.club_id else None,
         rsvp_questions=[
             event_rsvp_question_out(question) for question in event.rsvp_questions.all()
         ],
@@ -445,14 +462,6 @@ def load_editable_event(user, event_id: UUID, action: str) -> Event:
     return event
 
 
-# Event types that require an explicit permission to tag. Community events need
-# none. Maps type → the permission that gates it.
-_TYPE_TAG_PERMISSIONS = {
-    EventType.OFFICIAL: PermissionKey.TAG_OFFICIAL_EVENT,
-    EventType.CLUB: PermissionKey.TAG_CLUB_EVENT,
-}
-
-
 def is_invalid_typed_visibility(event_type: str, visibility: str) -> bool:
     """Public-only event types (official, club) must have public visibility."""
     return is_official_or_club(event_type) and visibility != PageVisibility.PUBLIC
@@ -465,28 +474,3 @@ def validated_event_format(event_format: str | None, event_type: str) -> str:
     ):
         raise_validation(Code.Event.INVALID_EVENT_FORMAT, field="event_format")
     return event_format or ""
-
-
-def enforce_type_tag_permission(request, event_type: str, endpoint: str, event_id=None) -> None:
-    """Raise 403 if the event type requires a tag permission the user lacks."""
-    required = _TYPE_TAG_PERMISSIONS.get(event_type)
-    if required is None or request.auth.has_permission(required):
-        return
-    details = {"endpoint": endpoint, "required_permission": required}
-    if event_id is not None:
-        audit_log(
-            logging.WARNING,
-            "permission_denied",
-            request,
-            persist=False,
-            target=AuditTarget(type=AuditTargetType.EVENT, id=str(event_id), details=details),
-        )
-    else:
-        audit_log(
-            logging.WARNING,
-            "permission_denied",
-            request,
-            persist=False,
-            target=AuditTarget(details=details),
-        )
-    raise_validation(Code.Perm.DENIED, status_code=403, action=required)

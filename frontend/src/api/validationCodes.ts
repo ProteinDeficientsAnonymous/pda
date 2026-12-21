@@ -124,12 +124,16 @@ function messageForKnownCode(code: KnownCode, err: FieldError): string {
       return 'looks like you already have an account — sign in to rsvp';
     case Code.Event.RsvpCouldNotBeCreated:
       return "we couldn't set up your rsvp with those details — reach out and we'll help";
+    case Code.Event.EmailHasAccount:
+      return 'looks like you already have an account with this email — make sure your phone number is right';
+    case Code.Event.EmailOnOtherRsvp:
+      return 'this email is already on an rsvp with a different phone number — make sure your phone number is right';
     case Code.Event.AttendanceOpensLater:
       return 'check-in opens an hour before the event starts';
     case Code.Event.NoPlusOneToCheckIn:
       return "this guest doesn't have a +1 to check in";
     case Code.Event.DidntGoRequiresGoing:
-      return "only guests who rsvp'd going can be marked didn't attend";
+      return "only guests who rsvp'd going can be marked a no-show";
     case Code.Event.BlastInvalidAudience:
       return 'that audience choice is not valid';
     case Code.Event.BlastNoRecipients:
@@ -225,6 +229,19 @@ function messageForKnownCode(code: KnownCode, err: FieldError): string {
     case Code.Tag.NameAlreadyExists:
       return 'a tag with that name already exists';
 
+    case Code.Event.ClubRequired:
+      return 'pick which club this event is for';
+
+    // Club
+    case Code.Club.NotFound:
+      return 'club not found';
+    case Code.Club.NameRequired:
+      return 'enter a club name';
+    case Code.Club.NameAlreadyExists:
+      return 'a club with that name already exists';
+    case Code.Club.RepNotEligible:
+      return 'only members can be club reps';
+
     // Reserve
     case Code.Reserve.NotFound:
       return 'reserve entry not found';
@@ -292,6 +309,10 @@ function messageForKnownCode(code: KnownCode, err: FieldError): string {
       return 'this login link is invalid or has expired';
     case Code.Auth.MagicLinkAlreadyUsed:
       return 'this login link has already been used';
+    case Code.Auth.MagicLinkExpiredHasPassword:
+      return 'this login link has expired — sign in with your password';
+    case Code.Auth.MagicLinkAlreadySignedIn:
+      return "you're already signed in";
     case Code.Auth.AlreadySignedInAsDifferentUser:
       return "you're signed in as a different user — log out first";
     case Code.Auth.RefreshTokenInvalid:
@@ -382,6 +403,20 @@ function messageForKnownCode(code: KnownCode, err: FieldError): string {
       return "that's not a valid birthday";
     case Code.User.InvalidVeganniversary:
       return "that's not a valid veganniversary";
+
+    // Suggestion
+    case Code.Suggestion.QuestionNotFound:
+      return "that question isn't around anymore";
+    case Code.Suggestion.ClosesAtPast:
+      return 'pick a close date in the future';
+    case Code.Suggestion.QuestionClosed:
+      return 'this question has closed';
+    case Code.Suggestion.BodyRequired:
+      return 'write a little something first';
+    case Code.Suggestion.BodyTooLong:
+      return 'keep it under 2000 characters';
+    case Code.Suggestion.RecapTargetOpen:
+      return 'close the question before posting a recap';
 
     // Survey
     case Code.Survey.NotFound:
@@ -476,6 +511,10 @@ function messageForKnownCode(code: KnownCode, err: FieldError): string {
       return "tentative members can't be rejected — archive them from the members screen instead";
     case Code.JoinRequest.OnlyRejectedCanBeUnRejected:
       return 'only rejected requests can be un-rejected';
+    case Code.JoinRequest.AlreadyInWhatsapp:
+      return "they're already in the whatsapp group — approve instead of tentative";
+    case Code.JoinRequest.NotInWhatsapp:
+      return "they're not on the whatsapp-only list — tentatively approve instead";
     case Code.JoinRequest.AlreadyMember:
       return "you're already a member — try logging in instead";
     case Code.JoinRequest.PhoneAlreadyInvited:
@@ -598,6 +637,12 @@ function messageForKnownCode(code: KnownCode, err: FieldError): string {
       return "couldn't submit feedback — try again";
     case Code.Notification.NotFound:
       return 'notification not found';
+    case Code.Notification.BlastNoRecipients:
+      return 'no members have an email to send to';
+    case Code.Notification.BlastDuplicate:
+      return 'this was already sent in the last 15 minutes';
+    case Code.Notification.BlastNoOwnEmail:
+      return 'add an email to your profile to send yourself a test';
     case Code.CoHostInvite.NotFound:
       return 'invite not found';
     case Code.CoHostInvite.NotPending:
@@ -705,7 +750,7 @@ function messageForKnownCode(code: KnownCode, err: FieldError): string {
     case Code.Speech.HostsOnly:
       return "only this event's hosts and event managers can see or edit its speech";
     case Code.Speech.OfficialEventRequired:
-      return 'speeches are only for official events';
+      return 'speeches are only for official events and club meetups';
 
     case Code.Connect.RequestNotFound:
       return 'this connection request was not found';

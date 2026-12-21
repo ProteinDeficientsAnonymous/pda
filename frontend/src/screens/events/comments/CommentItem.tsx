@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { extractApiError } from '@/api/apiErrors';
 import { useDeleteComment, usePostReply, useToggleReaction } from '@/api/eventComments';
 import type { EventComment, ReactionEmojiValue } from '@/models/eventComment';
+import { linkifyText } from '@/utils/linkifyText';
 
 import { CommentComposer } from './CommentComposer';
 import { DeleteCommentDialog } from './DeleteCommentDialog';
@@ -63,7 +64,7 @@ export function CommentItem({ comment, eventId, token }: Props) {
         <p className="text-foreground-tertiary text-sm italic">[deleted]</p>
       ) : (
         <p className="text-sm [overflow-wrap:anywhere] break-words whitespace-pre-wrap">
-          {comment.body}
+          {linkifyText(comment.body)}
         </p>
       )}
       {!comment.isDeleted ? (

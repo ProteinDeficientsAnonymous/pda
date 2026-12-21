@@ -174,6 +174,16 @@
         "params": []
       },
       {
+        "name": "EMAIL_HAS_ACCOUNT",
+        "value": "event.email_has_account",
+        "params": []
+      },
+      {
+        "name": "EMAIL_ON_OTHER_RSVP",
+        "value": "event.email_on_other_rsvp",
+        "params": []
+      },
+      {
         "name": "ATTENDANCE_OPENS_LATER",
         "value": "event.attendance_opens_later",
         "params": []
@@ -299,6 +309,11 @@
         "params": []
       },
       {
+        "name": "CLUB_REQUIRED",
+        "value": "event.club_required",
+        "params": []
+      },
+      {
         "name": "PAYPAL_OFFICIAL_ONLY",
         "value": "event.paypal_official_only",
         "params": []
@@ -382,6 +397,28 @@
       {
         "name": "NAME_ALREADY_EXISTS",
         "value": "tag.name_already_exists",
+        "params": []
+      }
+    ],
+    "Club": [
+      {
+        "name": "NOT_FOUND",
+        "value": "club.not_found",
+        "params": []
+      },
+      {
+        "name": "NAME_REQUIRED",
+        "value": "club.name_required",
+        "params": []
+      },
+      {
+        "name": "NAME_ALREADY_EXISTS",
+        "value": "club.name_already_exists",
+        "params": []
+      },
+      {
+        "name": "REP_NOT_ELIGIBLE",
+        "value": "club.rep_not_eligible",
         "params": []
       }
     ],
@@ -552,6 +589,16 @@
       {
         "name": "MAGIC_LINK_ALREADY_USED",
         "value": "auth.magic_link_already_used",
+        "params": []
+      },
+      {
+        "name": "MAGIC_LINK_EXPIRED_HAS_PASSWORD",
+        "value": "auth.magic_link_expired_has_password",
+        "params": []
+      },
+      {
+        "name": "MAGIC_LINK_ALREADY_SIGNED_IN",
+        "value": "auth.magic_link_already_signed_in",
         "params": []
       },
       {
@@ -729,6 +776,38 @@
       {
         "name": "INVALID_VEGANNIVERSARY",
         "value": "user.invalid_veganniversary",
+        "params": []
+      }
+    ],
+    "Suggestion": [
+      {
+        "name": "QUESTION_NOT_FOUND",
+        "value": "suggestion.question_not_found",
+        "params": []
+      },
+      {
+        "name": "CLOSES_AT_PAST",
+        "value": "suggestion.closes_at_past",
+        "params": []
+      },
+      {
+        "name": "QUESTION_CLOSED",
+        "value": "suggestion.question_closed",
+        "params": []
+      },
+      {
+        "name": "BODY_REQUIRED",
+        "value": "suggestion.body_required",
+        "params": []
+      },
+      {
+        "name": "BODY_TOO_LONG",
+        "value": "suggestion.body_too_long",
+        "params": []
+      },
+      {
+        "name": "RECAP_TARGET_OPEN",
+        "value": "suggestion.recap_target_open",
         "params": []
       }
     ],
@@ -910,6 +989,16 @@
       {
         "name": "ALREADY_MEMBER",
         "value": "join_request.already_member",
+        "params": []
+      },
+      {
+        "name": "ALREADY_IN_WHATSAPP",
+        "value": "join_request.already_in_whatsapp",
+        "params": []
+      },
+      {
+        "name": "NOT_IN_WHATSAPP",
+        "value": "join_request.not_in_whatsapp",
         "params": []
       },
       {
@@ -1171,6 +1260,21 @@
       {
         "name": "NOT_FOUND",
         "value": "notification.not_found",
+        "params": []
+      },
+      {
+        "name": "BLAST_NO_RECIPIENTS",
+        "value": "notification.blast_no_recipients",
+        "params": []
+      },
+      {
+        "name": "BLAST_DUPLICATE",
+        "value": "notification.blast_duplicate",
+        "params": []
+      },
+      {
+        "name": "BLAST_NO_OWN_EMAIL",
+        "value": "notification.blast_no_own_email",
         "params": []
       }
     ],
