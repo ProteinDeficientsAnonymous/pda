@@ -7,7 +7,9 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { toast } from 'sonner';
 import { z } from 'zod';
 
+import { hasErrorCode } from '@/api/apiErrors';
 import { checkPhone } from '@/api/join';
+import { Code } from '@/api/validationCodes.gen';
 import { useAuthStore } from '@/auth/store';
 import { Button } from '@/components/ui/Button';
 import { PasswordField } from '@/components/ui/PasswordField';
@@ -18,6 +20,7 @@ import { extractApiError } from '@/utils/errors';
 import { AuthLayout } from './AuthLayout';
 import { safeRedirect } from './redirect';
 import { RequestLoginLinkDialog } from './RequestLoginLinkDialog';
+import { RequestToJoinAgain } from './RequestToJoinAgain';
 
 type Step = 'phone' | 'password' | 'pending';
 
@@ -179,6 +182,7 @@ function PasswordStep({
   loginFn: (phone: string, password: string) => Promise<void>;
 }) {
   const [serverError, setServerError] = useState<string | null>(null);
+  const [isArchived, setIsArchived] = useState(false);
   const [linkDialogOpen, setLinkDialogOpen] = useState(false);
   const passwordRef = useRef<HTMLInputElement | null>(null);
 
@@ -200,12 +204,14 @@ function PasswordStep({
 
   async function onSubmit(values: PasswordValues) {
     setServerError(null);
+    setIsArchived(false);
     try {
       await loginFn(phone, values.password);
       onSuccess();
     } catch (err) {
       const message = extractApiError(err, "couldn't sign in — try again");
       setServerError(message);
+      setIsArchived(hasErrorCode(err, Code.Auth.AccountArchived));
       toast.error(message);
       passwordRef.current?.focus();
       passwordRef.current?.select();
@@ -233,6 +239,7 @@ function PasswordStep({
           }}
           error={errors.password?.message ?? serverError ?? undefined}
         />
+        {isArchived ? <RequestToJoinAgain /> : null}
         <Button type="submit" fullWidth disabled={isSubmitting}>
           {isSubmitting ? 'signing in…' : 'sign in'}
         </Button>
