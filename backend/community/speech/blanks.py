@@ -10,6 +10,7 @@ SpeechValues = dict[str, str | list[str]]
 class BlankDef(NamedTuple):
     label: str
     is_list: bool
+    is_optional: bool = False
 
 
 BLANKS: dict[str, BlankDef] = {
@@ -21,6 +22,7 @@ BLANKS: dict[str, BlankDef] = {
     "back_walker": BlankDef("back walker", False),
     "walk_details": BlankDef("walk details", False),
     "restaurant": BlankDef("restaurant", False),
+    "restaurant_notes": BlankDef("restaurant notes", False, is_optional=True),
 }
 
 CLUB_NAME = "club_name"

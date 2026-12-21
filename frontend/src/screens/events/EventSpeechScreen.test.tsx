@@ -154,6 +154,31 @@ describe('EventSpeechScreen', () => {
     expect(body.event_format).toBe('restaurant');
   });
 
+  it.each(['walk', 'restaurant'])(
+    'saves restaurant notes from the end of the %s form',
+    async (format) => {
+      vi.mocked(apiClient.get).mockResolvedValue({
+        data: { ...UNSAVED_WALK, event_format: format },
+      });
+      const user = userEvent.setup();
+      renderScreen();
+
+      const notes = await screen.findByLabelText('restaurant notes');
+      expect(notes.tagName).toBe('TEXTAREA');
+      expect(screen.getAllByRole('textbox').at(-1)).toBe(notes);
+      await user.type(notes, 'cash only{Enter}order at the counter');
+      await user.click(screen.getByRole('button', { name: 'save' }));
+
+      await waitFor(() => {
+        expect(apiClient.put).toHaveBeenCalled();
+      });
+      const body = vi.mocked(apiClient.put).mock.calls[0]?.[1] as {
+        values: Record<string, unknown>;
+      };
+      expect(body.values.restaurant_notes).toBe('cash only\norder at the counter');
+    },
+  );
+
   it('saves trimmed values with list items split per line and switches to reading', async () => {
     const user = userEvent.setup();
     renderScreen();

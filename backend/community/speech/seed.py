@@ -113,6 +113,7 @@ def _walk_doc() -> dict:
                 "break to get a group photo!",
             ),
             (blank("walk_details"),),
+            (blank("restaurant_notes"),),
         ),
         p(
             t("Intros", bold=True),
@@ -150,6 +151,7 @@ def _restaurant_doc() -> dict:
             "to! It will be a little chaotic but i promise at the end you'll all have someone "
             "new to talk to and it'll work out!"
         ),
+        p(blank("restaurant_notes")),
         p(
             "Let's give a big thank you to ",
             blank("restaurant"),
