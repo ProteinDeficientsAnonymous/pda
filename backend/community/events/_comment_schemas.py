@@ -26,6 +26,7 @@ class EventCommentReplyOut(BaseModel):
     author_id: str
     author_display_name: str
     author_photo_url: str
+    author_has_profile: bool
     body: str  # "" when is_deleted is True
     is_deleted: bool
     created_at: datetime

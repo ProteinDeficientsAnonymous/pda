@@ -4,6 +4,7 @@ import { useDeleteComment, useToggleReaction } from '@/api/eventComments';
 import type { EventCommentReply, ReactionEmojiValue } from '@/models/eventComment';
 import { linkifyText } from '@/utils/linkifyText';
 
+import { CommentAuthor } from './CommentAuthor';
 import { DeleteCommentDialog } from './DeleteCommentDialog';
 import { ReactionBar } from './ReactionBar';
 import { formatRelative } from './utils';
@@ -39,10 +40,7 @@ export function ReplyItem({ reply, eventId, token }: Props) {
       <ReplyConnector />
       <div className="min-w-0 flex-1 pt-3">
         <div className="flex items-center gap-2">
-          {reply.authorPhotoUrl ? (
-            <img src={reply.authorPhotoUrl} alt="" className="h-6 w-6 rounded-full object-cover" />
-          ) : null}
-          <span className="text-sm font-medium lowercase">{reply.authorDisplayName}</span>
+          <CommentAuthor comment={reply} avatarClassName="h-6 w-6" />
           <span className="text-foreground-tertiary text-xs">
             {formatRelative(reply.createdAt)}
           </span>

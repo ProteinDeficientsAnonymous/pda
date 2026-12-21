@@ -133,6 +133,7 @@ def _comment_reply_out(
         author_id=str(comment.author_id),
         author_display_name=visible_display_name(comment.author, viewer),
         author_photo_url=_safe_photo_url(comment.author),
+        author_has_profile=comment.author.has_profile,
         body="" if is_deleted else comment.body,
         is_deleted=is_deleted,
         created_at=comment.created_at,

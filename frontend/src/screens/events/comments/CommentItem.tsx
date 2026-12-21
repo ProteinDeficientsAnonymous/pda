@@ -6,6 +6,7 @@ import { useDeleteComment, usePostReply, useToggleReaction } from '@/api/eventCo
 import type { EventComment, ReactionEmojiValue } from '@/models/eventComment';
 import { linkifyText } from '@/utils/linkifyText';
 
+import { CommentAuthor } from './CommentAuthor';
 import { CommentComposer } from './CommentComposer';
 import { DeleteCommentDialog } from './DeleteCommentDialog';
 import { ReactionBar } from './ReactionBar';
@@ -52,10 +53,7 @@ export function CommentItem({ comment, eventId, token }: Props) {
   return (
     <article className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
-        {comment.authorPhotoUrl ? (
-          <img src={comment.authorPhotoUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
-        ) : null}
-        <span className="text-sm font-medium lowercase">{comment.authorDisplayName}</span>
+        <CommentAuthor comment={comment} avatarClassName="h-8 w-8" />
         <span className="text-foreground-tertiary text-xs">
           {formatRelative(comment.createdAt)}
         </span>

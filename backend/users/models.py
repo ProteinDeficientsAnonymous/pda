@@ -262,6 +262,16 @@ class User(AbstractUser):
         return self.membership_status in MEMBER_STATUSES
 
     @property
+    def has_profile(self) -> bool:
+        """True when members can open this user's profile; mirrors the filter in get_member_profile."""
+        return (
+            self.membership_status == MembershipStatus.ACTIVE_MEMBER
+            and self.is_active
+            and not self.is_archived
+            and not self.needs_onboarding
+        )
+
+    @property
     def is_guidelines_paused(self) -> bool:
         """True for an archived user archived while guidelines-paused too, so archiving can't shed it."""
         return self._pause_status() == MembershipStatus.GUIDELINES_PAUSED

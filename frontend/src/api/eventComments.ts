@@ -35,6 +35,7 @@ interface WireReplyResponse {
   author_id: string;
   author_display_name: string;
   author_photo_url: string;
+  author_has_profile: boolean;
   body: string;
   is_deleted: boolean;
   created_at: string;
