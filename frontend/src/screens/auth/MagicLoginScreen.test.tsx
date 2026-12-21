@@ -71,6 +71,13 @@ describe('MagicLoginScreen', () => {
     expect(screen.queryByText(/send me a new link/i)).toBeNull();
   });
 
+  it('offers an archived member the join form', async () => {
+    magicLoginMock.mockRejectedValueOnce(apiError(403, Code.Auth.AccountArchived));
+    renderAt('tok-archived');
+    expect(await screen.findByText('this account is no longer active')).toBeInTheDocument();
+    expect(screen.getByText('request to join again')).toHaveAttribute('href', '/join');
+  });
+
   it('should send an expired link to the password step with the entered phone', async () => {
     magicLoginMock.mockRejectedValueOnce(apiError(400, Code.Auth.MagicLinkExpiredHasPassword));
     renderAt('tok-expired');
@@ -186,6 +193,7 @@ describe('MagicLoginScreen', () => {
     expect(
       screen.getByText("your membership is paused — you can't log in right now"),
     ).toBeInTheDocument();
+    expect(screen.queryByText('request to join again')).toBeNull();
   });
 
   it('should keep the cross-user message for other 403s', async () => {

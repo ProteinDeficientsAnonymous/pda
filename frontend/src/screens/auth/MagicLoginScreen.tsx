@@ -1,6 +1,6 @@
 import { AxiosError } from 'axios';
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import { extractApiError, hasErrorCode } from '@/api/apiErrors';
 import { Code } from '@/api/validationCodes.gen';
@@ -12,8 +12,16 @@ import { AuthLayout } from './AuthLayout';
 import { ExpiredLinkNewLink } from './ExpiredLinkNewLink';
 import { ExpiredLinkPhoneForm } from './ExpiredLinkPhoneForm';
 import { safeRedirect } from './redirect';
+import { RequestToJoinAgain } from './RequestToJoinAgain';
 
-type State = 'pending' | 'expired' | 'expired_no_password' | 'cross_user' | 'blocked' | 'rejected';
+type State =
+  | 'pending'
+  | 'expired'
+  | 'expired_no_password'
+  | 'cross_user'
+  | 'blocked'
+  | 'rejected'
+  | 'archived';
 
 export default function MagicLoginScreen() {
   const { token } = useParams();
@@ -61,9 +69,12 @@ export default function MagicLoginScreen() {
           setState('rejected');
           return;
         }
+        if (hasErrorCode(err, Code.Auth.AccountArchived)) {
+          setState('archived');
+          return;
+        }
         if (
           hasErrorCode(err, Code.Auth.AccountGuidelinesPaused) ||
-          hasErrorCode(err, Code.Auth.AccountArchived) ||
           hasErrorCode(err, Code.Auth.NotAMember)
         ) {
           setBlockedMessage(extractApiError(err) ?? '');
@@ -87,12 +98,15 @@ export default function MagicLoginScreen() {
   if (state === 'rejected') {
     return (
       <AuthLayout title="not approved" subtitle="your request to join wasn't approved">
-        <p className="text-foreground-tertiary text-sm">
-          you're welcome to{' '}
-          <Link to="/join" className="text-brand-700 hover:text-brand-900">
-            request to join again
-          </Link>
-        </p>
+        <RequestToJoinAgain />
+      </AuthLayout>
+    );
+  }
+
+  if (state === 'archived') {
+    return (
+      <AuthLayout title="can't sign in" subtitle="this account is no longer active">
+        <RequestToJoinAgain />
       </AuthLayout>
     );
   }

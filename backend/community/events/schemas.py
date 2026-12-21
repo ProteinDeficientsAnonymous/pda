@@ -67,7 +67,10 @@ class RSVPGuestOut(BaseModel):
     payment_verified: bool = Field(default=False, description="A host verified the payment.")
     full_name: str | None = Field(
         default=None,
-        description="Name with the last name even when hidden; only for viewers who manage the event.",
+        description=(
+            "Name with the last name even when hidden; only for official/club hosts "
+            "and people with manage_events."
+        ),
     )
 
 
