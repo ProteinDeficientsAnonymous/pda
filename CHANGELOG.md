@@ -1,3 +1,16 @@
+# [0.347.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.346.0...v0.347.0) (2026-12-21)
+
+
+### Bug Fixes
+
+* **mcp:** 2382 - leave archived members out of member_rsvps ([#2880](https://github.com/ProteinDeficientsAnonymous/pda/issues/2880)) ([14cc9a7](https://github.com/ProteinDeficientsAnonymous/pda/commit/14cc9a7f25a7e389fca0d0fa35f9d3bc563a3327))
+
+
+### Features
+
+* 2655 - link straight to a faq or guidelines heading ([#2875](https://github.com/ProteinDeficientsAnonymous/pda/issues/2875)) ([a0532ea](https://github.com/ProteinDeficientsAnonymous/pda/commit/a0532ea6468e365d88ecbe155514a3d766f51afd))
+* **mcp:** merge overlapping tools and drop unused ones ([#2878](https://github.com/ProteinDeficientsAnonymous/pda/issues/2878)) ([b51a771](https://github.com/ProteinDeficientsAnonymous/pda/commit/b51a771f478638468c00f9b9aba87225e42995cd))
+
 # [0.346.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.345.0...v0.346.0) (2026-12-21)
 
 
