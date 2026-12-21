@@ -391,7 +391,11 @@ class TestClubSpeech:
                         "type": "paragraph",
                         "content": [
                             {"type": "text", "text": "welcome to "},
-                            {"type": "speechBlank", "attrs": {"key": "club_name"}},
+                            {
+                                "type": "speechBlank",
+                                "attrs": {"key": "club_name"},
+                                "marks": [{"type": "bold"}],
+                            },
                             {"type": "speechBlank", "attrs": {"key": "facilitators"}},
                         ],
                     }
@@ -403,7 +407,7 @@ class TestClubSpeech:
         response = api_client.get(_url(club_meetup), **auth_headers_for(sam))
 
         assert response.status_code == 200
-        assert f"welcome to {expected}____" in response.json()["html"]
+        assert f"welcome to <strong>{expected}</strong>____" in response.json()["html"]
 
     def test_non_host_forbidden(self, api_client, club_meetup):
         outsider = make_user(first_name="out", membership_status=MembershipStatus.ACTIVE_MEMBER)

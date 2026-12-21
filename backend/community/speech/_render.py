@@ -92,14 +92,19 @@ def render_speech_html(template: SpeechTemplate, event_format: str, values: Spee
     return sanitize_content_html(render_nodes(filled))
 
 
+def _club_chip_text(node: dict, club_name: str) -> dict:
+    text = _text_node(club_name if _blank_key(node) == CLUB_NAME else _PLACEHOLDER)
+    if node.get("marks"):
+        text["marks"] = node["marks"]
+    return text
+
+
 def _fill_club_node(node: dict, club_name: str) -> dict:
     children = node.get("content")
     if not isinstance(children, list):
         return node
     node["content"] = [
-        _text_node(club_name if _blank_key(c) == CLUB_NAME else _PLACEHOLDER)
-        if _is_blank(c)
-        else _fill_club_node(c, club_name)
+        _club_chip_text(c, club_name) if _is_blank(c) else _fill_club_node(c, club_name)
         for c in children
         if isinstance(c, dict)
     ]
