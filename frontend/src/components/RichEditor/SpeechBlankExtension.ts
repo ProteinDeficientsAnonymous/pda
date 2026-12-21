@@ -32,7 +32,7 @@ const CHIP_LABELS: Record<string, { label: string }> = { ...SPEECH_BLANKS, ...CL
 const CHIP_CLASS = 'bg-brand-600 text-brand-on rounded-full px-2 text-xs';
 
 function labelFor(key: unknown): string {
-  return (typeof key === 'string' && CHIP_LABELS[key]?.label) || String(key);
+  return typeof key === 'string' ? (CHIP_LABELS[key]?.label ?? key) : String(key);
 }
 
 declare module '@tiptap/core' {
