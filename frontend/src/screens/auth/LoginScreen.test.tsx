@@ -1,6 +1,9 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { Code } from '@/api/validationCodes.gen';
+import { useAuthStore } from '@/auth/store';
+import { apiError } from '@/test/apiError';
 import { setUnauthed } from '@/test/auth';
 import { renderWithProviders } from '@/test/render';
 
@@ -41,5 +44,31 @@ describe('LoginScreen phone prefill', () => {
 
     expect(screen.getByRole('textbox', { name: /phone number/i })).toBeInTheDocument();
     expect(screen.queryByLabelText('password')).not.toBeInTheDocument();
+  });
+});
+
+describe('LoginScreen blocked accounts', () => {
+  async function signInAndFail(code: string) {
+    useAuthStore.setState({ login: vi.fn().mockRejectedValue(apiError(403, code)) });
+    renderAt({ pathname: '/login', state: { phone: '+14155550123' } });
+    fireEvent.change(screen.getByLabelText('password'), { target: { value: 'hunter22' } });
+    fireEvent.click(screen.getByRole('button', { name: 'sign in' }));
+  }
+
+  it('offers an archived member the join form', async () => {
+    await signInAndFail(Code.Auth.AccountArchived);
+
+    expect(await screen.findByText('this account is no longer active')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'request to join again' })).toHaveAttribute(
+      'href',
+      '/join',
+    );
+  });
+
+  it('does not offer it to a guidelines-paused member', async () => {
+    await signInAndFail(Code.Auth.AccountGuidelinesPaused);
+
+    expect(await screen.findByText(/your membership is paused/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'request to join again' })).not.toBeInTheDocument();
   });
 });

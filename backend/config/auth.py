@@ -24,7 +24,7 @@ from community.validation import Code, ValidationException
 from django.contrib.auth.models import AnonymousUser
 from django.http import HttpRequest
 from ninja_jwt.authentication import JWTAuth
-from users.models import SIGN_IN_STATUSES, MembershipStatus, User
+from users.models import SIGN_IN_STATUSES, User
 
 # Full request paths (under the ``/api`` mount) a pending user may still reach:
 #   - GET /me/                 — frontend reads needs_password_reset/onboarding/
@@ -54,11 +54,9 @@ HARD_ACCOUNT_BLOCKS = frozenset(
 
 
 _ACCOUNT_BLOCKS: tuple[tuple[Callable[[User], bool], str], ...] = (
+    # Before archived: that screen offers to request to join again, which someone also paused must not see.
+    (lambda u: u.is_guidelines_paused, Code.Auth.ACCOUNT_GUIDELINES_PAUSED),
     (lambda u: u.archived_at is not None, Code.Auth.ACCOUNT_ARCHIVED),
-    (
-        lambda u: u.membership_status == MembershipStatus.GUIDELINES_PAUSED,
-        Code.Auth.ACCOUNT_GUIDELINES_PAUSED,
-    ),
     (lambda u: u.membership_status not in SIGN_IN_STATUSES, Code.Auth.NOT_A_MEMBER),
     (lambda u: u.needs_password_reset, Code.Auth.PASSWORD_RESET_REQUIRED),
     (lambda u: u.needs_onboarding, Code.Auth.ONBOARDING_REQUIRED),

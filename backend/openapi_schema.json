@@ -7880,7 +7880,7 @@
                 "type": "null"
               }
             ],
-            "description": "Name with the last name even when hidden; only for viewers who manage the event.",
+            "description": "Name with the last name even when hidden; only for official/club hosts and people with manage_events.",
             "title": "Full Name"
           },
           "has_plus_one": {

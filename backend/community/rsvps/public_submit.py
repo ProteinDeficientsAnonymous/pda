@@ -161,11 +161,8 @@ def _resolve_public_rsvper(
     phone_match = User.objects.filter(phone_number=phone).first()
     email_match = User.objects.filter(email__iexact=email).first() if email else None
 
-    if phone_match and phone_match.membership_status in SIGN_IN_STATUSES:
+    if phone_match and not phone_match.can_use_public_rsvp:
         raise_validation(Code.Event.MEMBER_CONTACT_MUST_SIGN_IN, status_code=409)
-
-    if phone_match and phone_match.archived_at:
-        raise_validation(Code.Auth.ACCOUNT_ARCHIVED, status_code=403)
 
     if email_match and email_match.pk != (phone_match.pk if phone_match else None):
         _reject_email_collision(request, email)
@@ -274,14 +271,16 @@ def _classify_public_rsvp_phone(
 ) -> tuple[PublicRsvpPhoneStatus, User | None]:
     if phone is None:
         return PublicRsvpPhoneStatus.NEW, None
-    user = User.objects.filter(phone_number=phone, archived_at__isnull=True).first()
+    user = User.objects.filter(phone_number=phone).first()
     if user is None:
         return PublicRsvpPhoneStatus.NEW, None
-    # Anyone who can sign in goes to login; login only reveals a guidelines pause after the right password.
-    if user.membership_status in SIGN_IN_STATUSES:
+    # Login only reveals a guidelines pause after the right password, archived or not.
+    if not user.can_use_public_rsvp:
         return PublicRsvpPhoneStatus.MEMBER, user
-    if user.email:
-        _send_recognized_login_link(request, user)
+    if not user.email:
+        # No inbox to send a manage link to, so they fill in the form instead.
+        return PublicRsvpPhoneStatus.NEW, user
+    _send_recognized_login_link(request, user)
     return PublicRsvpPhoneStatus.NON_MEMBER, user
 
 
