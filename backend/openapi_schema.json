@@ -5745,6 +5745,16 @@
             "title": "Email",
             "type": "string"
           },
+          "email_archive": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreviousArchiveOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "first_name": {
             "default": "",
             "title": "First Name",

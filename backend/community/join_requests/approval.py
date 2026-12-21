@@ -9,6 +9,7 @@ from users.api import create_user_with_role
 from users.helpers import (
     ConsentTimestamps,
     NewMemberFields,
+    check_and_set_email,
     create_magic_token,
     grant_membership,
     revoke_public_rsvp_tokens,
@@ -220,7 +221,7 @@ def provision_tentative_user(join_request, requesting_user) -> tuple[User, str, 
     """Provision the non-member User backing a tentatively-approved join request.
 
     Reuses a non-member or archived account linked or matched by phone, un-archiving
-    it; else creates one.
+    it; else creates one, refusing (409 ``email.already_exists``) an email another account holds.
     They get the same way in as a fully-approved member — onboarding plus a
     magic token — but stay non-members with no member role, which is what
     limits them to official/club events (see ``community/events/limited_access``).
@@ -229,16 +230,16 @@ def provision_tentative_user(join_request, requesting_user) -> tuple[User, str, 
     user = applicant_user(join_request)
     before_status: str | None = None
     if user is None:
-        user = User.objects.create(
+        user = User(
             phone_number=join_request.phone_number,
             first_name=join_request.first_name,
             last_name=join_request.last_name,
-            email=join_request.email,
             membership_status=MembershipStatus.TENTATIVE,
             **status_change_stamp(requesting_user),
         )
+        check_and_set_email(user, join_request.email)
         user.set_unusable_password()
-        user.save(update_fields=["password"])
+        user.save()
         transitioned = True
     else:
         before_status = (
