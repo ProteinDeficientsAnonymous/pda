@@ -25,7 +25,9 @@ def test_describe_slots(labels, expected):
     assert describe_slots(labels) == expected
 
 
-def _send(labels: tuple[str, ...], variant=PlanningEmailVariant.PROPOSED) -> dict:
+def _send(
+    labels: tuple[str, ...], variant=PlanningEmailVariant.PROPOSED, teammates: tuple[str, ...] = ()
+) -> dict:
     sender = MagicMock()
     details = PlanningEmailDetails(
         to="p@example.com",
@@ -33,6 +35,7 @@ def _send(labels: tuple[str, ...], variant=PlanningEmailVariant.PROPOSED) -> dic
         slot_labels=labels,
         planning_url="https://pda.test/admin/planning",
         variant=variant,
+        teammates=teammates,
     )
     send_planning_email(sender=sender, details=details)
     return sender.send.call_args.kwargs
@@ -82,3 +85,15 @@ def test_availability_reminder_nudges_for_the_year():
     assert "hi sam —" in sent["text"]
     assert "we still need to know when you can plan events in 2027" in sent["text"]
     assert "https://pda.test/admin/planning?tab=availability" in sent["html"]
+
+
+def test_teammates_are_named_when_there_are_any():
+    sent = _send(("June anniversary",), PlanningEmailVariant.CONFIRMED, ("anuja patil", "jenny r"))
+    assert "you're on a team with: anuja patil, jenny r" in sent["text"]
+    assert "anuja patil, jenny r" in sent["html"]
+
+
+def test_no_team_line_when_planning_solo():
+    sent = _send(("March",), PlanningEmailVariant.CONFIRMED)
+    assert "team" not in sent["text"]
+    assert "team" not in sent["html"]

@@ -33,12 +33,7 @@ def _row(rsvp: EventRSVP) -> dict[str, Any]:
 def member_rsvps_page(
     member_id: UUID, since_days: int | None, limit: int, offset: int
 ) -> dict[str, Any]:
-    member = (
-        User.objects.members_or_archived()
-        .filter(pk=member_id)
-        .only("first_name", "last_name")
-        .first()
-    )
+    member = User.objects.members().filter(pk=member_id).only("first_name", "last_name").first()
     if member is None:
         raise ToolError("no member with that id")
     qs = EventRSVP.objects.filter(user=member)
@@ -68,7 +63,8 @@ def member_rsvps_page(
     PermissionKey.MANAGE_USERS,
     description=(
         "list one member's rsvps, latest event first, with the attendance a host marked "
-        "(unknown until marked). get the id from find_members by name. every rsvp is listed, "
+        "(unknown until marked). get the id from find_members by name. archived members aren't "
+        "found. every rsvp is listed, "
         "including cancelled, draft and deleted events. qualifying = counts toward qualifying "
         "attendance in find_members and the analytics screen. cancel_reason: self, host, pause or "
         "archive; only self counts as the member's own cancel. paged: fetch more with "

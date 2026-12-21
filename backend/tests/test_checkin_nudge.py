@@ -1,5 +1,6 @@
 import pytest
-from community.models import Event, EventSpeech, EventStatus, EventType
+from community.content.pages import DAY_OF_GUIDE_SLUG
+from community.models import EditablePage, Event, EventSpeech, EventStatus, EventType
 from community.scheduled.checkin_nudge import (
     due_checkin_nudge_events,
     send_checkin_nudge,
@@ -24,7 +25,7 @@ def _make_event(**kwargs):
 
 @pytest.mark.django_db
 class TestDueCheckinNudgeEvents:
-    def test_includes_club_and_official_started_events(self, test_user, db):
+    def test_includes_club_and_official_upcoming_events(self, test_user, db):
         club = _make_event(created_by=test_user, event_type=EventType.CLUB)
         official = _make_event(
             created_by=test_user, event_type=EventType.OFFICIAL, title="Official"
@@ -45,9 +46,17 @@ class TestDueCheckinNudgeEvents:
         _make_event(created_by=test_user, rsvp_enabled=False)
         assert list(due_checkin_nudge_events(timezone.now())) == []
 
-    def test_excludes_not_yet_started(self, test_user, db):
+    def test_includes_event_starting_within_two_hours(self, test_user, db):
+        event = _make_event(
+            created_by=test_user,
+            start_datetime=timezone.now() + timezone.timedelta(hours=1, minutes=59),
+        )
+        assert list(due_checkin_nudge_events(timezone.now())) == [event]
+
+    def test_excludes_event_more_than_two_hours_out(self, test_user, db):
         _make_event(
-            created_by=test_user, start_datetime=timezone.now() + timezone.timedelta(minutes=5)
+            created_by=test_user,
+            start_datetime=timezone.now() + timezone.timedelta(hours=2, minutes=1),
         )
         assert list(due_checkin_nudge_events(timezone.now())) == []
 
@@ -160,7 +169,7 @@ class TestCheckinNudgeSpeechReminder:
     def test_official_without_speech_adds_speech_reminder(self, test_user, fake_email_sender, db):
         event, sent = _send_for(test_user, fake_email_sender, event_type=EventType.OFFICIAL)
 
-        assert sent["subject"] == "potluck just started — check people in and fill in the speech"
+        assert sent["subject"] == "potluck starts soon — check people in and fill in the speech"
         assert f"/events/{event.pk}/speech" in sent["html"]
         assert f"/events/{event.pk}/speech" in sent["text"]
 
@@ -171,14 +180,14 @@ class TestCheckinNudgeSpeechReminder:
             test_user, fake_email_sender, event_type=EventType.OFFICIAL, with_speech=True
         )
 
-        assert sent["subject"] == "potluck just started — check people in"
+        assert sent["subject"] == "potluck starts soon — check people in"
         assert f"/events/{event.pk}/speech" not in sent["html"]
         assert f"/events/{event.pk}/speech" not in sent["text"]
 
     def test_club_event_has_no_speech_reminder(self, test_user, fake_email_sender, db):
         event, sent = _send_for(test_user, fake_email_sender)
 
-        assert sent["subject"] == "potluck just started — check people in"
+        assert sent["subject"] == "potluck starts soon — check people in"
         assert f"/events/{event.pk}/speech" not in sent["html"]
         assert f"/events/{event.pk}/speech" not in sent["text"]
 
@@ -214,3 +223,36 @@ class TestSendDueCheckinNudges:
             Notification.objects.filter(notification_type=NotificationType.CHECKIN_NUDGE).count()
             == 1
         )
+
+
+@pytest.mark.django_db
+class TestCheckinNudgeDayOfGuide:
+    @pytest.fixture(autouse=True)
+    def _guide_page(self, db):
+        EditablePage.objects.create(slug=DAY_OF_GUIDE_SLUG, content_html="<p>arrive early</p>")
+
+    def test_official_event_links_day_of_guide(self, test_user, fake_email_sender, db):
+        _, sent = _send_for(test_user, fake_email_sender, event_type=EventType.OFFICIAL)
+
+        assert '/day-of"' in sent["html"]
+        assert "/day-of\n" in sent["text"]
+        assert "arrive early" not in sent["html"]
+
+    def test_club_event_has_no_day_of_guide(self, test_user, fake_email_sender, db):
+        _, sent = _send_for(test_user, fake_email_sender)
+
+        assert "day-of guide" not in sent["html"]
+        assert "day-of guide" not in sent["text"]
+
+    def test_no_day_of_guide_link_when_page_empty(self, test_user, fake_email_sender, db):
+        EditablePage.objects.filter(slug=DAY_OF_GUIDE_SLUG).update(content_html="")
+
+        _, sent = _send_for(test_user, fake_email_sender, event_type=EventType.OFFICIAL)
+
+        assert "day-of guide" not in sent["html"]
+        assert "day-of guide" not in sent["text"]
+
+
+@pytest.mark.django_db
+def test_event_guide_page_defaults_to_members_only(api_client, db):
+    assert api_client.get(f"/api/community/pages/{DAY_OF_GUIDE_SLUG}/").status_code == 403

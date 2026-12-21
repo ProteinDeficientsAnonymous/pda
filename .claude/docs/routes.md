@@ -21,6 +21,7 @@ Source of truth: `frontend/src/router/routes.tsx`. All lazy-loaded screens sit u
 | `/donate` | Donate |
 | `/install` | Install / PWA |
 | `/faq` | FAQ |
+| `/in-person-policy` | In-person attendance policy (public, editable with `edit_guidelines`) |
 
 ## Auth-only (no `AppShell` chrome grouping — still top-level routes)
 
@@ -37,8 +38,10 @@ Source of truth: `frontend/src/router/routes.tsx`. All lazy-loaded screens sit u
 |------|--------|
 | `/guidelines` | Guidelines |
 | `/settings` | Settings (profile, accessibility, **calendar ICS feed**) |
+| `/suggestions` | Suggestion box (members send notes, anonymous by default; answer open questions) |
 | `/profile` | Profile |
 | `/volunteer` | Volunteer |
+| `/day-of` | Day-of guide for official events (members read; `manage_event_planning` edits) |
 | `/connect/authorize?request=<id>` | MCP consent screen (allow/deny an AI app); logged-out users return via `/login?redirect=` |
 | `/docs` | Docs index (**manage_documents**: folder/doc admin) |
 | `/docs/:id` | Doc detail / editor |
@@ -59,6 +62,7 @@ Source of truth: `frontend/src/router/routes.tsx`. All lazy-loaded screens sit u
 | `/join-requests` | `approve_join_requests` |
 | `/events/manage` | `manage_events` |
 | `/admin/flagged-events` | `manage_events` |
+| `/admin/clubs` | `manage_events` (add/edit/delete clubs) |
 | `/admin/whatsapp` | `manage_whatsapp` |
 | `/admin/join-form` | `edit_join_questions` |
 | `/admin/event-speech` | `edit_speech_template` (speech template + open roles) |
@@ -68,6 +72,7 @@ Source of truth: `frontend/src/router/routes.tsx`. All lazy-loaded screens sit u
 | `/admin/surveys/:id` | `manage_surveys` |
 | `/admin/surveys/:id/responses` | `manage_surveys` (raw responses + **poll tallies / finalize**) |
 | `/admin/surveys/:id/preview` | `manage_surveys` (read-only preview — never submits) |
+| `/admin/suggestions` | `manage_suggestions` (suggestion box inbox) |
 
 ## Catch-all
 

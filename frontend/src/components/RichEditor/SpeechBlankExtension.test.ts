@@ -56,6 +56,7 @@ describe('SpeechBlankExtension', () => {
       'intro_question',
       'open_roles',
       'restaurant',
+      'restaurant_notes',
       'upcoming_events',
       'walk_details',
     ]);

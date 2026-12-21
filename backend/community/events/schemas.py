@@ -9,6 +9,7 @@ from pydantic import (
     model_validator,
 )
 
+from community.clubs.api import ClubOut
 from community.events._field_validators import (
     check_max_attendees,
     validate_datetime_has_offset,
@@ -64,6 +65,10 @@ class RSVPGuestOut(BaseModel):
         default=False, description="Guest says they paid, or a host verified it."
     )
     payment_verified: bool = Field(default=False, description="A host verified the payment.")
+    full_name: str | None = Field(
+        default=None,
+        description="Name with the last name even when hidden; only for viewers who manage the event.",
+    )
 
 
 class PendingCoHostInviteOut(BaseModel):
@@ -100,6 +105,7 @@ class EventListOut(BaseModel):
     is_partiful_import: bool = False
     is_legacy: bool = False
     tags: list[TagOut] = []
+    club: ClubOut | None = None
 
 
 class EventOut(BaseModel):
@@ -110,6 +116,7 @@ class EventOut(BaseModel):
     start_datetime: datetime | None = None
     end_datetime: datetime | None = None
     location: str
+    location_detail: str = ""
     latitude: float | None = None
     longitude: float | None = None
     whatsapp_link: str = ""
@@ -144,6 +151,7 @@ class EventOut(BaseModel):
     allow_plus_ones: bool = False
     max_attendees: int | None = None
     rsvp_deadline: datetime | None = None
+    rsvps_closed: bool = False
     attending_count: int = 0
     waitlisted_count: int = 0
     invited_count: int = 0
@@ -162,6 +170,7 @@ class EventOut(BaseModel):
     pending_cohost_invites: list[PendingCoHostInviteOut] = []
     my_pending_cohost_invite_id: str | None = None
     tags: list[TagOut] = []
+    club: ClubOut | None = None
     rsvp_questions: list[EventRsvpQuestionOut] = []
 
 
@@ -185,6 +194,10 @@ class HostRSVPIn(BaseModel):
 
 class HostRSVPPaymentIn(BaseModel):
     paid_confirmed: bool
+
+
+class HostRSVPFundCoveredIn(BaseModel):
+    covered: bool
 
 
 MAX_BULK_PAYMENT_VERIFY = 500
@@ -265,6 +278,7 @@ class EventIn(BaseModel):
     start_datetime: datetime | None = None
     end_datetime: datetime | None = None
     location: str = Field(default="", max_length=FieldLimit.SHORT_TEXT)
+    location_detail: str = Field(default="", max_length=FieldLimit.LOCATION_DETAIL)
     latitude: float | None = None
     longitude: float | None = None
     whatsapp_link: str = Field(default="", max_length=FieldLimit.URL)
@@ -289,8 +303,15 @@ class EventIn(BaseModel):
     )
     co_host_ids: list[str] = []
     tag_ids: list[str] = []
+    club_id: UUID | None = None
     rsvp_questions: list[EventRsvpQuestionIn] = []
     status: str = Field(default=EventStatus.ACTIVE, max_length=FieldLimit.CHOICE)
+    is_legacy: bool = False
+    is_partiful_import: bool = False
+
+    @property
+    def is_imported(self) -> bool:
+        return self.is_legacy or self.is_partiful_import
 
     @model_validator(mode="after")
     def require_start_datetime_unless_tbd(self) -> "EventIn":
@@ -348,6 +369,7 @@ class EventPatchIn(BaseModel):
     start_datetime: datetime | None = None
     end_datetime: datetime | None = None
     location: str | None = Field(default=None, max_length=FieldLimit.SHORT_TEXT)
+    location_detail: str | None = Field(default=None, max_length=FieldLimit.LOCATION_DETAIL)
     latitude: float | None = None
     longitude: float | None = None
     whatsapp_link: str | None = Field(default=None, max_length=FieldLimit.URL)
@@ -364,12 +386,14 @@ class EventPatchIn(BaseModel):
     allow_plus_ones: bool | None = None
     max_attendees: int | None = None
     rsvp_deadline: datetime | None = None
+    rsvps_closed: bool | None = None
     event_type: str | None = Field(default=None, max_length=FieldLimit.CHOICE)
     event_format: str | None = Field(default=None, max_length=FieldLimit.CHOICE)
     visibility: str | None = Field(default=None, max_length=FieldLimit.CHOICE)
     invite_permission: str | None = Field(default=None, max_length=FieldLimit.CHOICE)
     co_host_ids: list[str] | None = None
     tag_ids: list[str] | None = None
+    club_id: UUID | None = None
     status: str | None = Field(default=None, max_length=FieldLimit.CHOICE)
     notify_attendees: bool | None = None
     force: bool | None = None

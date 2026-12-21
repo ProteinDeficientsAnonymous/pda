@@ -11,10 +11,12 @@ export function GuestGroup({
   onRemove,
   onTogglePaymentVerified,
   onReorder,
+  allowPlusOnes,
   isPending,
 }: {
   label: string;
   guests: EventGuest[];
+  allowPlusOnes: boolean;
   onChangeStatus: (userId: string, status: RsvpInputStatus, hasPlusOne: boolean) => void;
   onRemove: (userId: string) => void;
   onTogglePaymentVerified?: ((userId: string, verified: boolean) => void) | undefined;
@@ -27,6 +29,7 @@ export function GuestGroup({
       onChangeStatus={onChangeStatus}
       onRemove={onRemove}
       onTogglePaymentVerified={onTogglePaymentVerified}
+      allowPlusOnes={allowPlusOnes}
       isPending={isPending}
     />
   );
@@ -57,7 +60,7 @@ export function GuestGroup({
 type PaymentState = 'verified' | 'says-paid' | 'unpaid';
 
 const PAYMENT_BADGE: Record<PaymentState, { icon: string; label: string; classes: string }> = {
-  verified: { icon: '✓', label: 'verified', classes: 'bg-success-subtle text-success' },
+  verified: { icon: '✓', label: 'payment verified', classes: 'bg-success-subtle text-success' },
   'says-paid': { icon: '◐', label: 'says paid', classes: 'bg-warning-subtle text-warning' },
   unpaid: { icon: '○', label: 'unpaid', classes: 'bg-surface-dim text-foreground-secondary' },
 };
@@ -99,15 +102,19 @@ function GuestRow({
   onChangeStatus,
   onRemove,
   onTogglePaymentVerified,
+  allowPlusOnes,
   isPending,
 }: {
   guest: EventGuest;
   onChangeStatus: (userId: string, status: RsvpInputStatus, hasPlusOne: boolean) => void;
   onRemove: (userId: string) => void;
   onTogglePaymentVerified?: ((userId: string, verified: boolean) => void) | undefined;
+  allowPlusOnes: boolean;
   isPending: boolean;
 }) {
   const currentStatus = isRsvpInputStatus(guest.status) ? guest.status : null;
+  // Keep −1 for a +1 that predates the host turning plus-ones off.
+  const showPlusOneToggle = allowPlusOnes || guest.hasPlusOne;
 
   return (
     <div className="border-border flex flex-col gap-2 rounded-md border p-2">
@@ -147,18 +154,20 @@ function GuestRow({
             onChangeStatus(guest.userId, status, guest.hasPlusOne);
           }}
         />
-        <button
-          type="button"
-          aria-label={guest.hasPlusOne ? `remove ${guest.name}'s +1` : 'add +1'}
-          onClick={() => {
-            if (!currentStatus) return;
-            onChangeStatus(guest.userId, currentStatus, !guest.hasPlusOne);
-          }}
-          disabled={isPending || !currentStatus}
-          className="bg-surface-dim text-foreground-secondary hover:bg-surface-dim/70 rounded-full px-3 py-1 text-xs disabled:opacity-60"
-        >
-          {guest.hasPlusOne ? '−1' : '+1'}
-        </button>
+        {showPlusOneToggle ? (
+          <button
+            type="button"
+            aria-label={guest.hasPlusOne ? `remove ${guest.name}'s +1` : 'add +1'}
+            onClick={() => {
+              if (!currentStatus) return;
+              onChangeStatus(guest.userId, currentStatus, !guest.hasPlusOne);
+            }}
+            disabled={isPending || !currentStatus}
+            className="bg-surface-dim text-foreground-secondary hover:bg-surface-dim/70 rounded-full px-3 py-1 text-xs disabled:opacity-60"
+          >
+            {guest.hasPlusOne ? '−1' : '+1'}
+          </button>
+        ) : null}
       </div>
     </div>
   );

@@ -100,6 +100,27 @@ class TestSendMagicLoginEmail:
             assert "every email counts" in body
             assert "don't hesitate" in body
 
+    @pytest.mark.parametrize(
+        "email",
+        [MAGIC_LOGIN_EMAIL, LoginLinkEmail("login_reminder", "s")],
+        ids=["magic_login", "login_reminder"],
+    )
+    def test_says_link_works_once(self, email):
+        sender = MagicMock()
+        sender.send.return_value = SendResult(success=True)
+
+        send_magic_login_email(
+            sender=sender,
+            to="user@example.com",
+            display_name="Sam",
+            magic_link_url="https://pda.test/magic/abc",
+            email=email,
+        )
+        call_kwargs = sender.send.call_args.kwargs
+        for body in (call_kwargs["text"], call_kwargs["html"]):
+            assert "works one time only" in body
+            assert "older links stop working" in body
+
     def test_rejects_recipient_with_newline(self):
         """Header-injection guard — newlines in the recipient must be rejected.
 

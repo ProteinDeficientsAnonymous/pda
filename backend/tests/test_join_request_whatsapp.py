@@ -2,12 +2,15 @@ import pytest
 from community.models import JoinRequestEvent
 from users.models import User
 
+from tests._whatsapp import list_in_whatsapp
+
 
 @pytest.mark.django_db
 class TestJoinRequestWhatsapp:
     def test_list_reports_whether_approved_user_joined_whatsapp(
         self, api_client, vettor_headers, sample_join_request
     ):
+        list_in_whatsapp(sample_join_request)
         api_client.patch(
             f"/api/community/join-requests/{sample_join_request.id}/",
             {"event": JoinRequestEvent.APPROVE},

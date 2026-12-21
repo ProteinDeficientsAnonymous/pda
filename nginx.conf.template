@@ -151,7 +151,7 @@ server {
     }
 
     # Keep slugs in sync with _STATIC_PAGES in backend/config/og_preview.py.
-    location "~^/(?<page>|join|calendar|donate|faq|sms-policy|guidelines)$" {
+    location "~^/(?<page>|join|calendar|donate|faq|sms-policy|guidelines|in-person-policy)$" {
         if ($event_unfurl_bot) {
             return 418;
         }

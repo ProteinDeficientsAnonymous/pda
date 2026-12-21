@@ -1,6 +1,6 @@
 import logging
 from collections.abc import Iterable
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Any, NamedTuple
 from uuid import UUID
 
@@ -8,7 +8,6 @@ from config.audit import AuditTarget, AuditTargetType, audit_log
 from config.auth import gated_jwt
 from django.db import transaction
 from django.db.models import Prefetch, Q
-from django.utils import timezone
 from ninja import Router
 from ninja.responses import Status
 from pydantic import BaseModel, Field, model_validator
@@ -25,7 +24,13 @@ from community.join_requests._history import (
     phone_lookups,
     previous_rejection_out,
 )
+from community.join_requests._list_retention import (
+    ADMITTED_STATUSES,
+    aged_out_phones,
+    superseded_by_pause,
+)
 from community.join_requests._rejection import send_join_rejection
+from community.join_requests.answer_order import in_form_order, question_order
 from community.join_requests.approval import (
     applicant_guidelines_paused,
     applicant_user,
@@ -33,7 +38,11 @@ from community.join_requests.approval import (
     provision_tentative_user,
     send_join_approval,
 )
-from community.join_requests.grace import WHATSAPP_GRACE_DAYS
+from community.join_requests.whatsapp import (
+    consume_group_number,
+    reject_if_in_whatsapp,
+    require_in_whatsapp,
+)
 from community.models import (
     AttendanceStatus,
     EventRSVP,
@@ -87,6 +96,7 @@ class JoinRequestOut(BaseModel):
     rejection_note: str = ""
     onboarded_at: datetime | None = None
     user_has_joined_whatsapp: bool = False
+    already_in_whatsapp: bool = False
     # Prior engagement of the linked (non-member) user, so admins can gauge
     # involvement before approving. "attended" = host-marked ATTENDED;
     # "upcoming" = ATTENDING on a future event. All 0 when no user is attached.
@@ -237,12 +247,15 @@ def _approving_event_fields(jr: JoinRequest) -> dict[str, str | None]:
     return {"approved_via_event_id": str(event.id), "approved_via_event_title": event.title}
 
 
-def join_request_out(jr: JoinRequest, lookups: PhoneLookups | None = None) -> JoinRequestOut:
+def join_request_out(
+    jr: JoinRequest, lookups: PhoneLookups | None = None, order: dict[str, int] | None = None
+) -> JoinRequestOut:
     answers = [
         JoinRequestAnswerOut(question_id=qid, label=data["label"], answer=data["answer"])
-        for qid, data in (jr.custom_answers or {}).items()
+        for qid, data in in_form_order(jr.custom_answers or {}, order or question_order())
     ]
-    history = phone_history(jr, lookups or phone_lookups([jr]))
+    lookups_ = lookups or phone_lookups([jr])
+    history = phone_history(jr, lookups_)
     user = jr.user or history.phone_user
     breakdown = _rsvp_breakdown(user)
     return JoinRequestOut(
@@ -267,6 +280,7 @@ def join_request_out(jr: JoinRequest, lookups: PhoneLookups | None = None) -> Jo
         rejection_note=jr.rejection_note,
         onboarded_at=user.onboarded_at if user else None,
         user_has_joined_whatsapp=user.has_joined_whatsapp if user else False,
+        already_in_whatsapp=jr.phone_number in lookups_.whatsapp_phones,
         attended_official_count=breakdown.attended_official,
         attended_club_count=breakdown.attended_club,
         upcoming_official_count=breakdown.upcoming_official,
@@ -276,19 +290,6 @@ def join_request_out(jr: JoinRequest, lookups: PhoneLookups | None = None) -> Jo
         # account. A bare phone match could be a different guest (Issue 1107).
         attended_events=attended_events(_user_event_rsvps(jr.user)) if jr.user else [],
     )
-
-
-_ADMITTED_STATUSES = (JoinRequestStatus.APPROVED, JoinRequestStatus.TENTATIVE)
-
-
-def _superseded_by_pause(jr: JoinRequest, lookups: PhoneLookups) -> bool:
-    """A pause clears has_joined_whatsapp, so rows decided before it would otherwise reappear."""
-    user = lookups.users_by_phone.get(jr.phone_number)
-    if user is None or jr.status not in _ADMITTED_STATUSES:
-        return False
-    decided_at = jr.status_changed_at or jr.submitted_at
-    stamps = (user.attendance_paused_at, user.restored_at)
-    return any(stamp is not None and stamp > decided_at for stamp in stamps)
 
 
 @router.get("/join-requests/", response={200: list[JoinRequestOut], 403: ErrorOut}, auth=gated_jwt)
@@ -308,18 +309,10 @@ def list_join_requests(request):
         )
         raise_validation(Code.Perm.DENIED, status_code=403, action="list_join_requests")
 
-    cutoff = timezone.now() - timedelta(days=WHATSAPP_GRACE_DAYS)
-    # Legacy users onboarded before onboarded_at existed have it as null;
-    # treat them as past the grace window.
-    expired_phones = User.objects.filter(
-        Q(onboarded_at__lt=cutoff) | Q(onboarded_at__isnull=True),
-        needs_onboarding=False,
-        has_joined_whatsapp=True,
-    ).values_list("phone_number", flat=True)
     join_requests = (
         JoinRequest.objects.exclude(
-            status__in=_ADMITTED_STATUSES,
-            phone_number__in=expired_phones,
+            status__in=ADMITTED_STATUSES,
+            phone_number__in=aged_out_phones(),
         )
         .select_related("user", "status_changed_by", "approved_via_event")
         .prefetch_related(
@@ -328,8 +321,9 @@ def list_join_requests(request):
     )
     join_requests = list(join_requests)
     lookups = phone_lookups(join_requests)
-    rows = [jr for jr in join_requests if not _superseded_by_pause(jr, lookups)]
-    return Status(200, [join_request_out(jr, lookups) for jr in rows])
+    rows = [jr for jr in join_requests if not superseded_by_pause(jr, lookups)]
+    order = question_order()
+    return Status(200, [join_request_out(jr, lookups, order) for jr in rows])
 
 
 def _apply_decision_fields(
@@ -386,8 +380,14 @@ def _apply_status_transition(
         except JoinRequest.DoesNotExist:
             raise_validation(Code.JoinRequest.NOT_FOUND, status_code=404)
 
+        if payload.event == JoinRequestEvent.MARK_TENTATIVE:
+            reject_if_in_whatsapp(join_request)
+
         before_status = str(join_request.status)
         was_tentative = before_status == JoinRequestStatus.TENTATIVE
+        # tentative people are never on the list; a vetter still approves them by hand
+        if payload.event == JoinRequestEvent.APPROVE and before_status == JoinRequestStatus.PENDING:
+            require_in_whatsapp(join_request)
         update_fields = _apply_decision_fields(join_request, payload, actor)
         if payload.event in _ADMITTED_EVENTS:
             _refuse_guidelines_paused(
@@ -401,6 +401,7 @@ def _apply_status_transition(
             return join_request, magic_token, False, before_status
         if payload.event == JoinRequestEvent.APPROVE:
             provisioned = provision_approved_user(join_request, actor, was_tentative=was_tentative)
+            consume_group_number(join_request)
             if provisioned.reactivated_user is not None:
                 _audit_reactivated(request, provisioned.reactivated_user, join_request)
             return (

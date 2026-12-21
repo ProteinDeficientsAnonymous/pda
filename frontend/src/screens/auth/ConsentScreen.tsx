@@ -54,7 +54,7 @@ export default function ConsentScreen() {
 
   const subtitle =
     consents.length > 0
-      ? "we've updated our community guidelines — please read and agree to keep going"
+      ? "we've made a few updates — please read and agree to keep going"
       : 'a quick privacy check before you continue';
 
   return (

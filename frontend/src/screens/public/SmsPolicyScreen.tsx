@@ -2,35 +2,39 @@ import type { ReactNode } from 'react';
 
 import { ContentContainer } from './ContentContainer';
 
-// don't make this editable — Twilio toll-free verification depends on stable content
+const LAST_UPDATED = 'december 16, 2026';
+
 export default function SmsPolicyScreen() {
   return (
     <ContentContainer>
       <h1 className="mb-4 text-2xl font-medium tracking-tight">sms policy</h1>
+      <p className="text-muted mb-4 text-xs">last updated {LAST_UPDATED}</p>
 
       <p className="text-foreground mb-6 text-sm leading-relaxed">
-        when you join pda and provide your phone number, you consent to receive sms messages related
-        to community events.
+        when you join pda and provide your phone number, you consent to receive text messages
+        related to pda events and side quests. pda doesn't send automated or bulk sms — messages
+        come from real people in the community, sent from their own phones.
       </p>
 
       <Section heading="what we send">
         <ul className="text-foreground list-disc pl-5 text-sm leading-relaxed">
-          <li>event invitations and confirmations from event hosts</li>
           <li>
-            updates about events you've rsvp'd to (e.g. location changes, reminders, cancellations)
+            group texts from event hosts — an event host may start a group text with the members who
+            are going, maybe going, waitlisted, or invited to their event, plus its co-hosts.
+            everyone in the thread can see each other's phone numbers.
           </li>
           <li>
-            one-time login links when an admin sends you one (for password resets or initial
-            onboarding)
+            event confirmations, updates (e.g. location changes, cancellations), and reminders sent
+            by hosts in those group texts
           </li>
         </ul>
       </Section>
 
       <Section heading="what we don't send">
         <ul className="text-foreground list-disc pl-5 text-sm leading-relaxed">
+          <li>automated or scheduled messages</li>
           <li>marketing or promotional messages</li>
           <li>third-party advertising</li>
-          <li>automated marketing sequences</li>
         </ul>
       </Section>
 
@@ -41,25 +45,17 @@ export default function SmsPolicyScreen() {
         </p>
       </Section>
 
-      <Section heading="how to opt out">
-        <ul className="text-foreground list-disc pl-5 text-sm leading-relaxed">
-          <li>
-            reply <code className="bg-surface-dim rounded px-1">stop</code> to any message to opt
-            out of all sms from pda. you'll get one final confirmation, then no further messages.
-          </li>
-          <li>
-            reply <code className="bg-surface-dim rounded px-1">m</code> to mute sms for one
-            specific event. you'll stop getting messages about that event but continue to get them
-            about others.
-          </li>
-          <li>contact a community organizer to remove your phone number entirely.</li>
-        </ul>
+      <Section heading="opting out">
+        <p className="text-foreground text-sm leading-relaxed">
+          pda doesn't run the group texts, so there's no automated opt-out — hosts text from their
+          own phones. you can leave or mute any group text in your phone's messaging app.
+        </p>
       </Section>
 
       <Section heading="frequency">
         <p className="text-foreground text-sm leading-relaxed">
-          messages are sent only when something happens — an event invite, a host update, etc.
-          there's no scheduled or recurring sms. most members get fewer than 10 messages per month.
+          group texts happen only when a host reaches out about their event. there's no scheduled or
+          recurring sms.
         </p>
       </Section>
 

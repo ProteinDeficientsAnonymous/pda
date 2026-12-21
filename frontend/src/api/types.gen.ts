@@ -502,6 +502,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/community/clubs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Clubs */
+        get: operations["community_clubs_api_list_clubs"];
+        put?: never;
+        /** Create Club */
+        post: operations["community_clubs_api_create_club"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/community/clubs/reps/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Club Reps */
+        get: operations["community_clubs_api_list_club_reps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/community/clubs/{club_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Club */
+        delete: operations["community_clubs_api_delete_club"];
+        options?: never;
+        head?: never;
+        /** Update Club */
+        patch: operations["community_clubs_api_update_club"];
+        trace?: never;
+    };
+    "/api/community/clubs/{club_id}/reps/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Club Reps */
+        put: operations["community_clubs_api_set_club_reps"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/community/dev/test-events/": {
         parameters: {
             query?: never;
@@ -1420,6 +1490,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/community/events/{event_id}/rsvps/{user_id}/fund-covered/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Set Guest Fund Covered
+         * @description Mark a guest as covered by the financial barriers fund; they read as plain payment verified.
+         */
+        patch: operations["community_rsvps_host_set_guest_fund_covered"];
+        trace?: never;
+    };
     "/api/community/events/{event_id}/rsvps/{user_id}/payment/": {
         parameters: {
             query?: never;
@@ -1650,6 +1740,24 @@ export interface paths {
         patch: operations["community_content_home_update_home"];
         trace?: never;
     };
+    "/api/community/in-person-policy/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get In Person Policy */
+        get: operations["community_content_in_person_policy_get_in_person_policy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update In Person Policy */
+        patch: operations["community_content_in_person_policy_update_in_person_policy"];
+        trace?: never;
+    };
     "/api/community/join-form/": {
         parameters: {
             query?: never;
@@ -1788,6 +1896,23 @@ export interface paths {
          *     flow for that).
          */
         post: operations["community_join_requests_resend_resend_magic_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/community/join-requests/{id}/suggested-events/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Join Request Suggested Events */
+        get: operations["community_join_requests_suggested_events_join_request_suggested_events"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2422,6 +2547,110 @@ export interface paths {
         patch: operations["community_speech_template_update_speech_template"];
         trace?: never;
     };
+    "/api/community/suggestions/admin/inbox/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Inbox */
+        get: operations["community_suggestions_inbox_list_inbox"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/community/suggestions/admin/questions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Questions Admin */
+        get: operations["community_suggestions_questions_list_questions_admin"];
+        put?: never;
+        /** Create Question */
+        post: operations["community_suggestions_questions_create_question"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/community/suggestions/admin/questions/{question_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Question */
+        patch: operations["community_suggestions_questions_update_question"];
+        trace?: never;
+    };
+    "/api/community/suggestions/admin/questions/{question_id}/close/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Question */
+        post: operations["community_suggestions_questions_close_question"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/community/suggestions/admin/recaps/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Upsert Recap */
+        put: operations["community_suggestions_recaps_upsert_recap"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/community/suggestions/box/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Box */
+        get: operations["community_suggestions_box_get_box"];
+        put?: never;
+        /** Submit Suggestion */
+        post: operations["community_suggestions_box_submit_suggestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/community/surveys/": {
         parameters: {
             query?: never;
@@ -2869,6 +3098,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/notifications/email-blasts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Blasts */
+        get: operations["notifications_member_blasts_api_list_blasts"];
+        put?: never;
+        /** Send Blast */
+        post: operations["notifications_member_blasts_api_send_blast"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/email-blasts/preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Blast */
+        post: operations["notifications_member_blasts_api_preview_blast"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/email-blasts/test/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Test */
+        post: operations["notifications_member_blasts_api_send_test"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/notifications/read-all/": {
         parameters: {
             query?: never;
@@ -2958,6 +3239,28 @@ export interface components {
         AddCoHostsIn: {
             /** User Ids */
             user_ids: string[];
+        };
+        /** AdminQuestionOut */
+        AdminQuestionOut: {
+            /** Closes At */
+            closes_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Open */
+            is_open: boolean;
+            recap?: components["schemas"]["RecapOut"] | null;
+            /** Suggestion Count */
+            suggestion_count: number;
+            /** Text */
+            text: string;
         };
         /** ApproveJoinRequestOut */
         ApproveJoinRequestOut: {
@@ -3217,7 +3520,7 @@ export interface components {
          * AuditTargetType
          * @enum {string}
          */
-        AuditTargetType: "doc_folder" | "document" | "editable_page" | "event" | "event_poll" | "event_tag" | "faq" | "feature_flag" | "guidelines" | "homepage" | "join_form_question" | "join_request" | "mcp_connection" | "member_promotion_email" | "member_promotion_message" | "member_restored_email" | "rejection_email" | "reserve_entry" | "role" | "slot_assignment" | "speech_template" | "survey" | "survey_question" | "tentative_approval_message" | "user" | "welcome_template" | "whatsapp_link";
+        AuditTargetType: "club" | "doc_folder" | "document" | "editable_page" | "event" | "event_poll" | "event_tag" | "faq" | "feature_flag" | "guidelines" | "homepage" | "in_person_policy" | "join_form_question" | "join_request" | "mcp_connection" | "member_email_blast" | "member_promotion_email" | "member_promotion_message" | "member_restored_email" | "rejection_email" | "reserve_entry" | "role" | "slot_assignment" | "speech_template" | "suggestion_question" | "survey" | "survey_question" | "tentative_approval_message" | "user" | "welcome_template" | "whatsapp_group_number" | "whatsapp_link";
         /** AvailabilityIn */
         AvailabilityIn: {
             biannual_interest: components["schemas"]["BiannualInterest"];
@@ -3260,6 +3563,71 @@ export interface components {
             month: number;
             /** Year */
             year?: number | null;
+        };
+        /** BlastIn */
+        BlastIn: {
+            /** Body Html */
+            body_html: string;
+            /** Subject */
+            subject: string;
+        };
+        /** BlastOut */
+        BlastOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Failed Count */
+            failed_count: number;
+            /** Id */
+            id: string;
+            /** Sender Id */
+            sender_id: string | null;
+            /** Sent Count */
+            sent_count: number;
+            /** Skipped Count */
+            skipped_count: number;
+            status: components["schemas"]["MemberEmailBlastStatus"];
+            /** Subject */
+            subject: string;
+            /** Unknown Count */
+            unknown_count: number;
+        };
+        /** BlastPreviewOut */
+        BlastPreviewOut: {
+            /** Html */
+            html: string;
+            /** Recipient Count */
+            recipient_count: number;
+            /** Skipped Count */
+            skipped_count: number;
+            /** Text */
+            text: string;
+        };
+        /** BlastTestOut */
+        BlastTestOut: {
+            /** Sent */
+            sent: boolean;
+        };
+        /** BoxOut */
+        BoxOut: {
+            /** Questions */
+            questions: components["schemas"]["BoxQuestionOut"][];
+            /** Recaps */
+            recaps: components["schemas"]["RecapOut"][];
+        };
+        /** BoxQuestionOut */
+        BoxQuestionOut: {
+            /** Closes At */
+            closes_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Text */
+            text: string;
         };
         /** BulkPaymentVerifyIn */
         BulkPaymentVerifyIn: {
@@ -3360,16 +3728,6 @@ export interface components {
              */
             canceled_count: number;
             /**
-             * Didnt Go
-             * @default []
-             */
-            didnt_go: components["schemas"]["CheckInReportPersonOut"][];
-            /**
-             * Didnt Go Count
-             * @default 0
-             */
-            didnt_go_count: number;
-            /**
              * No Show Count
              * @default 0
              */
@@ -3380,15 +3738,25 @@ export interface components {
              */
             no_shows: components["schemas"]["CheckInReportPersonOut"][];
             /**
-             * Unmarked
+             * Unmarked Going
              * @default []
              */
-            unmarked: components["schemas"]["CheckInReportPersonOut"][];
+            unmarked_going: components["schemas"]["CheckInReportPersonOut"][];
             /**
-             * Unmarked Count
+             * Unmarked Going Count
              * @default 0
              */
-            unmarked_count: number;
+            unmarked_going_count: number;
+            /**
+             * Unmarked Not Going
+             * @default []
+             */
+            unmarked_not_going: components["schemas"]["CheckInReportPersonOut"][];
+            /**
+             * Unmarked Not Going Count
+             * @default 0
+             */
+            unmarked_not_going_count: number;
         };
         /** CheckInReportPersonOut */
         CheckInReportPersonOut: {
@@ -3459,6 +3827,46 @@ export interface components {
             /** Done */
             done: boolean;
         };
+        /** ClubIn */
+        ClubIn: {
+            /** Name */
+            name: string;
+            /**
+             * Requirements
+             * @default
+             */
+            requirements: string;
+        };
+        /** ClubOut */
+        ClubOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Requirements */
+            requirements: string;
+        };
+        /** ClubRepOut */
+        ClubRepOut: {
+            /** Full Name */
+            full_name: string;
+            /** Id */
+            id: string;
+            /** Phone Number */
+            phone_number: string;
+        };
+        /** ClubRepsIn */
+        ClubRepsIn: {
+            /** User Ids */
+            user_ids: string[];
+        };
+        /** ClubRepsOut */
+        ClubRepsOut: {
+            /** Club Id */
+            club_id: string;
+            /** Reps */
+            reps: components["schemas"]["ClubRepOut"][];
+        };
         /** CommentBodyIn */
         CommentBodyIn: {
             /** Body */
@@ -3513,7 +3921,7 @@ export interface components {
          * ConsentType
          * @enum {string}
          */
-        ConsentType: "guidelines" | "sms" | "contact_privacy";
+        ConsentType: "guidelines" | "sms" | "contact_privacy" | "attendance_policy";
         /** DeleteAccountIn */
         DeleteAccountIn: {
             /** Password */
@@ -3749,6 +4157,11 @@ export interface components {
         EmailBlastIn: {
             /** Audience */
             audience?: string[] | null;
+            /**
+             * Include Signoff
+             * @default true
+             */
+            include_signoff: boolean;
             /** Message */
             message: string;
             /** Subject */
@@ -4005,6 +4418,8 @@ export interface components {
              * @default
              */
             cashapp_link: string;
+            /** Club Id */
+            club_id?: string | null;
             /**
              * Co Host Ids
              * @default []
@@ -4034,6 +4449,16 @@ export interface components {
              * @default all_members
              */
             invite_permission: string;
+            /**
+             * Is Legacy
+             * @default false
+             */
+            is_legacy: boolean;
+            /**
+             * Is Partiful Import
+             * @default false
+             */
+            is_partiful_import: boolean;
             /** Latitude */
             latitude?: number | null;
             /**
@@ -4041,6 +4466,11 @@ export interface components {
              * @default
              */
             location: string;
+            /**
+             * Location Detail
+             * @default
+             */
+            location_detail: string;
             /** Longitude */
             longitude?: number | null;
             /** Max Attendees */
@@ -4124,6 +4554,7 @@ export interface components {
              * @default 0
              */
             attending_count: number;
+            club?: components["schemas"]["ClubOut"] | null;
             /**
              * Co Host Ids
              * @default []
@@ -4276,6 +4707,7 @@ export interface components {
              * @default
              */
             cashapp_link: string;
+            club?: components["schemas"]["ClubOut"] | null;
             /**
              * Co Host Ids
              * @default []
@@ -4377,6 +4809,11 @@ export interface components {
             latitude?: number | null;
             /** Location */
             location: string;
+            /**
+             * Location Detail
+             * @default
+             */
+            location_detail: string;
             /** Longitude */
             longitude?: number | null;
             /** Max Attendees */
@@ -4447,6 +4884,11 @@ export interface components {
              */
             rsvp_questions: components["schemas"]["EventRsvpQuestionOut"][];
             /**
+             * Rsvps Closed
+             * @default false
+             */
+            rsvps_closed: boolean;
+            /**
              * Slug
              * @default
              */
@@ -4501,6 +4943,8 @@ export interface components {
             allow_plus_ones?: boolean | null;
             /** Cashapp Link */
             cashapp_link?: string | null;
+            /** Club Id */
+            club_id?: string | null;
             /** Co Host Ids */
             co_host_ids?: string[] | null;
             /** Datetime Tbd */
@@ -4521,6 +4965,8 @@ export interface components {
             latitude?: number | null;
             /** Location */
             location?: string | null;
+            /** Location Detail */
+            location_detail?: string | null;
             /** Longitude */
             longitude?: number | null;
             /** Max Attendees */
@@ -4539,6 +4985,8 @@ export interface components {
             rsvp_deadline?: string | null;
             /** Rsvp Enabled */
             rsvp_enabled?: boolean | null;
+            /** Rsvps Closed */
+            rsvps_closed?: boolean | null;
             /** Slug */
             slug?: string | null;
             /** Start Datetime */
@@ -4770,6 +5218,8 @@ export interface components {
             event_format: string | null;
             /** Event Title */
             event_title: string;
+            /** Event Type */
+            event_type: string;
             /** Html */
             html: string;
             /** Saved */
@@ -5009,6 +5459,11 @@ export interface components {
              */
             submitted_on: string;
         };
+        /** HostRSVPFundCoveredIn */
+        HostRSVPFundCoveredIn: {
+            /** Covered */
+            covered: boolean;
+        };
         /** HostRSVPIn */
         HostRSVPIn: {
             /**
@@ -5080,6 +5535,27 @@ export interface components {
             /** User Id */
             user_id?: string | null;
         };
+        /** InboxItemOut */
+        InboxItemOut: {
+            /** Author Name */
+            author_name: string | null;
+            /** Body */
+            body: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Question Id */
+            question_id: string | null;
+            /** Question Text */
+            question_text: string | null;
+        };
         /** InviteIn */
         InviteIn: {
             /** User Ids */
@@ -5116,6 +5592,11 @@ export interface components {
             id: string;
             /** Label */
             label: string;
+            /**
+             * Managed
+             * @default false
+             */
+            managed: boolean;
             /**
              * Options
              * @default []
@@ -5183,6 +5664,11 @@ export interface components {
         };
         /** JoinRequestOut */
         JoinRequestOut: {
+            /**
+             * Already In Whatsapp
+             * @default false
+             */
+            already_in_whatsapp: boolean;
             /**
              * Answers
              * @default []
@@ -5503,6 +5989,11 @@ export interface components {
              */
             profile_photo_url: string;
         };
+        /**
+         * MemberEmailBlastStatus
+         * @enum {string}
+         */
+        MemberEmailBlastStatus: "sending" | "sent" | "failed" | "unknown";
         /** MemberProfileOut */
         MemberProfileOut: {
             /**
@@ -5974,6 +6465,20 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** QuestionIn */
+        QuestionIn: {
+            /** Closes At */
+            closes_at?: string | null;
+            /** Text */
+            text: string;
+        };
+        /** QuestionPatchIn */
+        QuestionPatchIn: {
+            /** Closes At */
+            closes_at?: string | null;
+            /** Text */
+            text?: string | null;
+        };
         /** QuestionSummaryOut */
         QuestionSummaryOut: {
             /** Answered */
@@ -6000,6 +6505,11 @@ export interface components {
             attendance: components["schemas"]["AttendanceStatus"];
             /** Checked In At */
             checked_in_at?: string | null;
+            /**
+             * Full Name
+             * @description Name with the last name even when hidden; only for viewers who manage the event.
+             */
+            full_name?: string | null;
             /**
              * Has Plus One
              * @default false
@@ -6088,6 +6598,57 @@ export interface components {
             photo_url: string;
             /** User Id */
             user_id: string;
+        };
+        /** RecapIn */
+        RecapIn: {
+            /**
+             * Intro
+             * @default
+             */
+            intro: string;
+            /** Items */
+            items: components["schemas"]["RecapItemIn"][];
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+        };
+        /** RecapItemIn */
+        RecapItemIn: {
+            status: components["schemas"]["RecapItemStatus"];
+            /** Text */
+            text: string;
+        };
+        /** RecapItemOut */
+        RecapItemOut: {
+            status: components["schemas"]["RecapItemStatus"];
+            /** Text */
+            text: string;
+        };
+        /**
+         * RecapItemStatus
+         * @enum {string}
+         */
+        RecapItemStatus: "thinking" | "trying" | "done";
+        /** RecapOut */
+        RecapOut: {
+            /** Intro */
+            intro: string;
+            /** Items */
+            items: components["schemas"]["RecapItemOut"][];
+            /**
+             * Posted At
+             * Format: date-time
+             */
+            posted_at: string;
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /** Question Text */
+            question_text: string;
         };
         /** RejectionEmailOut */
         RejectionEmailOut: {
@@ -6318,6 +6879,8 @@ export interface components {
         };
         /** SpeechTemplateOut */
         SpeechTemplateOut: {
+            /** Club Pm */
+            club_pm: string;
             /** Open Roles */
             open_roles: string[];
             /** Restaurant Pm */
@@ -6334,6 +6897,8 @@ export interface components {
         };
         /** SpeechTemplatePatchIn */
         SpeechTemplatePatchIn: {
+            /** Club Pm */
+            club_pm?: string | null;
             /** Open Roles */
             open_roles?: string[] | null;
             /** Restaurant Pm */
@@ -6347,6 +6912,42 @@ export interface components {
         SseTicketOut: {
             /** Ticket */
             ticket: string;
+        };
+        /** SuggestedEventOut */
+        SuggestedEventOut: {
+            /** Id */
+            id: string;
+            /** Slug */
+            slug: string;
+            /**
+             * Start Datetime
+             * Format: date-time
+             */
+            start_datetime: string;
+            /** Title */
+            title: string;
+        };
+        /** SuggestedEventsOut */
+        SuggestedEventsOut: {
+            club_event: components["schemas"]["SuggestedEventOut"] | null;
+            /**
+             * Club Event From Picked Club
+             * @default false
+             */
+            club_event_from_picked_club: boolean;
+            next_official_event: components["schemas"]["SuggestedEventOut"] | null;
+        };
+        /** SuggestionIn */
+        SuggestionIn: {
+            /**
+             * Anonymous
+             * @default true
+             */
+            anonymous: boolean;
+            /** Body */
+            body: string;
+            /** Question Id */
+            question_id?: string | null;
         };
         /** SurveyAnswersIn */
         SurveyAnswersIn: {
@@ -6812,6 +7413,11 @@ export interface components {
              */
             monthly_digest_opt_out: boolean;
             /**
+             * Needs Attendance Policy Consent
+             * @default false
+             */
+            needs_attendance_policy_consent: boolean;
+            /**
              * Needs Contact Privacy Consent
              * @default false
              */
@@ -6855,6 +7461,11 @@ export interface components {
              * @default
              */
             pronouns: string;
+            /**
+             * Rep Club Ids
+             * @default []
+             */
+            rep_club_ids: string[];
             /** Restored At */
             restored_at?: string | null;
             /** Roles */
@@ -8300,6 +8911,241 @@ export interface operations {
             };
             /** @description Too Many Requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_clubs_api_list_clubs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClubOut"][];
+                };
+            };
+        };
+    };
+    community_clubs_api_create_club: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClubIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClubOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_clubs_api_list_club_reps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClubRepsOut"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_clubs_api_delete_club: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_clubs_api_update_club: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClubIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClubOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_clubs_api_set_club_reps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClubRepsIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClubRepsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11320,6 +12166,60 @@ export interface operations {
             };
         };
     };
+    community_rsvps_host_set_guest_fund_covered: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HostRSVPFundCoveredIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     community_rsvps_host_set_guest_payment: {
         parameters: {
             query?: never;
@@ -11994,6 +12894,59 @@ export interface operations {
             };
         };
     };
+    community_content_in_person_policy_get_in_person_policy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuidelinesOut"];
+                };
+            };
+        };
+    };
+    community_content_in_person_policy_update_in_person_policy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuidelinesPatchIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuidelinesOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     community_join_requests_form_get_join_form: {
         parameters: {
             query?: never;
@@ -12340,6 +13293,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_join_requests_suggested_events_join_request_suggested_events: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestedEventsOut"];
                 };
             };
             /** @description Forbidden */
@@ -14308,6 +15301,312 @@ export interface operations {
             };
         };
     };
+    community_suggestions_inbox_list_inbox: {
+        parameters: {
+            query?: {
+                question_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxItemOut"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_suggestions_questions_list_questions_admin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminQuestionOut"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_suggestions_questions_create_question: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminQuestionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_suggestions_questions_update_question: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionPatchIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminQuestionOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_suggestions_questions_close_question: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminQuestionOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_suggestions_recaps_upsert_recap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecapIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecapOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    community_suggestions_box_get_box: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoxOut"];
+                };
+            };
+        };
+    };
+    community_suggestions_box_submit_suggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuggestionIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     community_surveys_crud_create_survey: {
         parameters: {
             query?: never;
@@ -15375,6 +16674,206 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotificationOut"][];
+                };
+            };
+        };
+    };
+    notifications_member_blasts_api_list_blasts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlastOut"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    notifications_member_blasts_api_send_blast: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlastIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlastOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    notifications_member_blasts_api_preview_blast: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlastIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlastPreviewOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    notifications_member_blasts_api_send_test: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlastIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlastTestOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
         };

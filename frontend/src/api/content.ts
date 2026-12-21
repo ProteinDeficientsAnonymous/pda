@@ -103,6 +103,13 @@ export function useFaq() {
   });
 }
 
+export function useInPersonPolicy() {
+  return useQuery({
+    queryKey: ['in-person-policy'],
+    queryFn: () => fetchSimple('/api/community/in-person-policy/'),
+  });
+}
+
 export function useGuidelines() {
   // Public: the join form (unauthenticated) links here so applicants can read
   // the guidelines they're consenting to. Backend GET is auth=None.
@@ -156,6 +163,9 @@ function makeSimplePatch(path: string, queryKey: readonly unknown[]) {
 }
 
 export const useUpdateFaq = makeSimplePatch('/api/community/faq/', ['faq']);
+export const useUpdateInPersonPolicy = makeSimplePatch('/api/community/in-person-policy/', [
+  'in-person-policy',
+]);
 // Guidelines cache key includes {authed} — compute it here to keep the
 // write invalidation aligned with the read.
 export function useUpdateGuidelines() {

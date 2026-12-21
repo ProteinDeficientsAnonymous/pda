@@ -2,14 +2,16 @@ import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/Button';
 
-function surveyParticipantUrl(slug: string): string {
-  return `${window.location.origin}/surveys/${slug}`;
+interface Props {
+  path: string;
+  label?: string;
+  className?: string;
 }
 
-export function SurveyCopyLinkButton({ slug, className }: { slug: string; className?: string }) {
+export function CopyLinkButton({ path, label = 'copy link', className }: Props) {
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(surveyParticipantUrl(slug));
+      await navigator.clipboard.writeText(`${window.location.origin}${path}`);
       toast.success('link copied');
     } catch {
       toast.error("couldn't copy — try again");
@@ -24,7 +26,7 @@ export function SurveyCopyLinkButton({ slug, className }: { slug: string; classN
         void copyLink();
       }}
     >
-      copy link
+      {label}
     </Button>
   );
 }

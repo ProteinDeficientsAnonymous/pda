@@ -67,9 +67,21 @@ export function JoinRequestCard({
           {request.previouslyArchived ? (
             <span
               className="bg-warning-subtle text-warning rounded-full px-2 py-0.5 text-xs"
-              title="this phone number belongs to a previously archived account — approving or tentatively approving restores it"
+              title={
+                guidelinesPaused
+                  ? 'this phone number belongs to an archived account with a guidelines pause'
+                  : 'this phone number belongs to a previously archived account — approving or tentatively approving restores it'
+              }
             >
               previously archived
+            </span>
+          ) : null}
+          {request.alreadyInWhatsapp ? (
+            <span
+              className="bg-info-subtle text-info rounded-full px-2 py-0.5 text-xs"
+              title="they're already in the whatsapp group, so tentative approval isn't needed"
+            >
+              already in the whatsapp group
             </span>
           ) : null}
           {request.previouslyRejected ? (
@@ -99,16 +111,16 @@ export function JoinRequestCard({
 
       {isPending ? (
         <div className="mt-4 flex flex-wrap gap-2">
-          {guidelinesPaused ? (
-            <p className="text-warning w-full text-xs">
-              lift their guidelines pause before approving them
-            </p>
-          ) : null}
           <Button
             onClick={() => {
               onDecide(JoinRequestStatus.APPROVED);
             }}
-            disabled={busy || guidelinesPaused}
+            disabled={busy || guidelinesPaused || !request.alreadyInWhatsapp}
+            title={
+              guidelinesPaused || request.alreadyInWhatsapp
+                ? undefined
+                : 'not on the whatsapp-only list — tentatively approve instead'
+            }
           >
             approve
           </Button>
@@ -117,7 +129,12 @@ export function JoinRequestCard({
             onClick={() => {
               onDecide(JoinRequestStatus.TENTATIVE);
             }}
-            disabled={busy || guidelinesPaused}
+            disabled={busy || guidelinesPaused || request.alreadyInWhatsapp}
+            title={
+              !guidelinesPaused && request.alreadyInWhatsapp
+                ? 'already in the whatsapp group — approve instead of tentative'
+                : undefined
+            }
           >
             tentatively approve
           </Button>

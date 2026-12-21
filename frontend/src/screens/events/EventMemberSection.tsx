@@ -5,9 +5,10 @@ import { useMyEventFeedback } from '@/api/eventFeedbackHost';
 import { useAuthStore } from '@/auth/store';
 import { Button } from '@/components/ui/Button';
 import type { Event } from '@/models/event';
-import { eventHostCount, spotsLeft } from '@/models/event';
+import { areRsvpsClosed, eventHostCount, spotsLeft } from '@/models/event';
 import { formatPriceWithNote } from '@/utils/eventCost';
 import { buildEventLinks } from '@/utils/eventLinks';
+import { isLocationUrl, locationHref, locationLabel } from '@/utils/location';
 import { toCashAppPayUrl } from '@/utils/paymentHandle';
 import { ensureHttps } from '@/utils/url';
 
@@ -88,6 +89,9 @@ export function EventMemberSection({ event, token }: Props) {
 }
 
 function CapacityNote({ event }: { event: Event }) {
+  if (areRsvpsClosed(event)) {
+    return <p className="text-muted -mt-2 mb-3 text-xs">rsvps closed</p>;
+  }
   const { maxAttendees } = event;
   const left = spotsLeft(event);
   if (left === null || maxAttendees === null) return null;
@@ -124,19 +128,26 @@ function ReportEventButton({ eventId }: { eventId: string }) {
 
 export function LocationSection({ event }: { event: Event }) {
   if (!event.location) return null;
-  const primary = event.location.split(', ')[0] ?? event.location;
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location)}`;
   return (
     <Card label="location">
       <a
-        href={mapsUrl}
+        href={locationHref(event.location)}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`open ${event.location} in maps`}
+        aria-label={
+          isLocationUrl(event.location)
+            ? locationLabel(event.location)
+            : `open ${event.location} in maps`
+        }
         className="text-brand-700 hover:text-brand-900 text-sm [overflow-wrap:anywhere] break-words"
       >
-        {primary}
+        {locationLabel(event.location)}
       </a>
+      {event.locationDetail && (
+        <p className="text-foreground-secondary text-sm [overflow-wrap:anywhere]">
+          {event.locationDetail}
+        </p>
+      )}
     </Card>
   );
 }

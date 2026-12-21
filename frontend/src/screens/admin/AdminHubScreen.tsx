@@ -47,6 +47,12 @@ const TILES: Tile[] = [
     perm: Permission.ManageEvents,
   },
   {
+    to: '/admin/clubs',
+    label: 'clubs',
+    description: 'manage clubs and what it takes to join them',
+    perm: Permission.ManageEvents,
+  },
+  {
     to: '/admin/surveys',
     label: 'surveys',
     description: 'build and review surveys + polls',
@@ -69,6 +75,18 @@ const TILES: Tile[] = [
     label: 'docs',
     description: 'manage the shared document library',
     perm: Permission.ManageDocuments,
+  },
+  {
+    to: '/admin/email-blast',
+    label: 'email blast',
+    description: 'email every member at once',
+    perm: Permission.SendEmailBlast,
+  },
+  {
+    to: '/admin/suggestions',
+    label: 'suggestions',
+    description: 'read the suggestion box and post what we heard',
+    perm: Permission.ManageSuggestions,
   },
   {
     to: '/admin/planning',

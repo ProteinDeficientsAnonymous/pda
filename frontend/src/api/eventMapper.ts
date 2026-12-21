@@ -23,6 +23,7 @@ interface WireGuest {
   paid_confirmed?: boolean;
   payment_verified?: boolean;
   questionnaire_responses?: Record<string, WireQuestionnaireSnapshot>;
+  full_name?: string | null;
 }
 
 export interface WireEvent {
@@ -34,6 +35,7 @@ export interface WireEvent {
   end_datetime?: string | null;
 
   location?: string;
+  location_detail?: string;
   latitude?: number | null;
   longitude?: number | null;
 
@@ -50,6 +52,7 @@ export interface WireEvent {
   allow_plus_ones?: boolean;
   max_attendees?: number | null;
   rsvp_deadline?: string | null;
+  rsvps_closed?: boolean;
   attending_count?: number;
   waitlisted_count?: number;
   invited_count?: number;
@@ -93,6 +96,8 @@ export interface WireEvent {
   photo_updated_at?: string | null;
 
   tags?: WireTag[];
+
+  club?: { id: string; name: string; requirements: string } | null;
 
   is_past?: boolean;
   status?: string;
@@ -159,6 +164,7 @@ function mapGuest(g: WireGuest): EventGuest {
     paidConfirmed: g.paid_confirmed ?? false,
     paymentVerified: g.payment_verified ?? false,
     questionnaireResponses: mapQuestionnaireResponses(g.questionnaire_responses),
+    ...(g.full_name ? { fullName: g.full_name } : {}),
   };
 }
 
@@ -186,6 +192,7 @@ export function mapEvent(e: WireEvent): Event {
     endDatetime: e.end_datetime ? new Date(e.end_datetime) : null,
 
     location: e.location ?? '',
+    locationDetail: e.location_detail ?? '',
     latitude: e.latitude ?? null,
     longitude: e.longitude ?? null,
 
@@ -202,6 +209,7 @@ export function mapEvent(e: WireEvent): Event {
     allowPlusOnes: e.allow_plus_ones ?? false,
     maxAttendees: e.max_attendees ?? null,
     rsvpDeadline: e.rsvp_deadline ? new Date(e.rsvp_deadline) : null,
+    rsvpsClosed: e.rsvps_closed ?? false,
     attendingCount: e.attending_count ?? 0,
     waitlistedCount: e.waitlisted_count ?? 0,
     invitedCount: e.invited_count ?? 0,
@@ -238,6 +246,7 @@ export function mapEvent(e: WireEvent): Event {
     photoUpdatedAt: e.photo_updated_at ?? null,
 
     tags: (e.tags ?? []).map(mapTag),
+    club: e.club ? { id: e.club.id, name: e.club.name, requirements: e.club.requirements } : null,
 
     isPast: e.is_past ?? false,
     status: e.status ?? 'active',

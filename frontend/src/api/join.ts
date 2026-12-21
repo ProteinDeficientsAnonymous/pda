@@ -20,6 +20,8 @@ export interface JoinQuestion {
   options: string[];
   required: boolean;
   displayOrder: number;
+  /** Built-in question owned by another admin screen (the clubs question); not editable here. */
+  managed: boolean;
 }
 
 interface WireQuestion {
@@ -29,20 +31,12 @@ interface WireQuestion {
   options?: string[];
   required?: boolean;
   display_order: number;
+  managed?: boolean;
 }
 
 async function fetchJoinQuestions(): Promise<JoinQuestion[]> {
   const { data } = await apiClient.get<WireQuestion[]>('/api/community/join-form/');
-  return data
-    .map((q) => ({
-      id: q.id,
-      label: q.label,
-      fieldType: q.field_type,
-      options: q.options ?? [],
-      required: q.required ?? false,
-      displayOrder: q.display_order,
-    }))
-    .sort((a, b) => a.displayOrder - b.displayOrder);
+  return data.map(fromWire).sort((a, b) => a.displayOrder - b.displayOrder);
 }
 
 export function useJoinQuestions() {
@@ -179,6 +173,7 @@ export interface JoinRequestSummary {
   rejectionNote: string;
   onboardedAt: string | null;
   userHasJoinedWhatsapp: boolean;
+  alreadyInWhatsapp: boolean;
   rsvpBreakdown: RsvpBreakdown;
   rsvpEvents: JoinRequestRsvpEvent[];
   attendedEvents: AttendedEvent[];
@@ -252,6 +247,7 @@ interface WireJoinRequest {
   rejection_note?: string;
   onboarded_at?: string | null;
   user_has_joined_whatsapp?: boolean;
+  already_in_whatsapp?: boolean;
   attended_official_count?: number;
   attended_club_count?: number;
   upcoming_official_count?: number;
@@ -292,6 +288,7 @@ function mapJoinRequest(w: WireJoinRequest): JoinRequestSummary {
     rejectionNote: w.rejection_note ?? '',
     onboardedAt: w.onboarded_at ?? null,
     userHasJoinedWhatsapp: w.user_has_joined_whatsapp ?? false,
+    alreadyInWhatsapp: w.already_in_whatsapp ?? false,
     rsvpBreakdown: {
       attendedOfficial: w.attended_official_count ?? 0,
       attendedClub: w.attended_club_count ?? 0,
@@ -334,6 +331,7 @@ function fromWire(w: WireQuestion): JoinQuestion {
     options: w.options ?? [],
     required: w.required ?? false,
     displayOrder: w.display_order,
+    managed: w.managed ?? false,
   };
 }
 

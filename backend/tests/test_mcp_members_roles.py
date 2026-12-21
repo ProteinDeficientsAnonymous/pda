@@ -32,24 +32,14 @@ def _call(user, member, add=(), remove=(), **extra) -> dict:
         user,
         TOOL,
         member_id=str(member.pk),
-        add_role_ids=[str(r.pk) for r in add],
-        remove_role_ids=[str(r.pk) for r in remove],
+        add_roles=[r.name for r in add],
+        remove_roles=[r.name for r in remove],
         **extra,
     )
 
 
 def _role_names(member) -> set[str]:
     return set(member.roles.values_list("name", flat=True))
-
-
-@pytest.mark.django_db
-class TestListRoles:
-    def test_lists_ids_and_names(self, manage_users_user, club_rep):
-        roles = run_tool(manage_users_user, "list_roles")["roles"]
-        assert {"id": str(club_rep.pk), "name": "club rep", "is_default": False} in roles
-
-    def test_hidden_without_a_role_permission(self):
-        assert "list_roles" not in tool_names(make_user())
 
 
 @pytest.mark.django_db
@@ -98,7 +88,7 @@ class TestSetMemberRoles:
             manage_users_user,
             TOOL,
             member_id=str(member.pk),
-            add_role_ids=[str(club_rep.pk)],
+            add_roles=[club_rep.name],
             confirm_token=token,
         )
 
@@ -111,26 +101,26 @@ class TestSetMemberRoles:
             manage_users_user,
             TOOL,
             member_id=str(target.pk),
-            add_role_ids=[str(club_rep.pk)],
+            add_roles=[club_rep.name],
         )
 
     def test_refuses_attendance_paused_members(self, manage_users_user, club_rep):
         target = make_attendance_paused()
         assert "attendance paused" in tool_error(
-            manage_users_user, TOOL, member_id=str(target.pk), add_role_ids=[str(club_rep.pk)]
+            manage_users_user, TOOL, member_id=str(target.pk), add_roles=[club_rep.name]
         )
 
     def test_rejects_an_unknown_member(self, manage_users_user, club_rep):
         missing = str(uuid.uuid4())
         assert f"no member with id {missing}" in tool_error(
-            manage_users_user, TOOL, member_id=missing, add_role_ids=[str(club_rep.pk)]
+            manage_users_user, TOOL, member_id=missing, add_roles=[club_rep.name]
         )
 
     @pytest.mark.parametrize(
         ("args", "message"),
         [
-            ({}, "give add_role_ids"),
-            ({"add_role_ids": ["nope"]}, "unknown role ids: nope"),
+            ({}, "give add_roles"),
+            ({"add_roles": ["nope"]}, "unknown roles: nope. valid roles: admin"),
         ],
     )
     def test_rejects_bad_arguments(self, manage_users_user, member, args, message):
@@ -141,8 +131,8 @@ class TestSetMemberRoles:
             manage_users_user,
             TOOL,
             member_id=str(member.pk),
-            add_role_ids=[str(club_rep.pk)],
-            remove_role_ids=[str(club_rep.pk)],
+            add_roles=[club_rep.name],
+            remove_roles=[club_rep.name],
         )
 
     def test_rejects_a_no_op(self, manage_users_user, member, club_rep):
@@ -151,17 +141,17 @@ class TestSetMemberRoles:
             manage_users_user,
             TOOL,
             member_id=str(member.pk),
-            add_role_ids=[str(club_rep.pk)],
+            add_roles=[club_rep.name],
         )
 
     def test_only_an_admin_can_grant_admin(self, manage_users_user, member):
         admin = Role.objects.get(name="admin", is_default=True)
         assert "cannot_grant_admin" in tool_error(
-            manage_users_user, TOOL, member_id=str(member.pk), add_role_ids=[str(admin.pk)]
+            manage_users_user, TOOL, member_id=str(member.pk), add_roles=[admin.name]
         )
 
     def test_member_role_cannot_be_removed(self, manage_users_user, member):
         member_role = Role.objects.get(name="member", is_default=True)
         assert "member_role_required" in tool_error(
-            manage_users_user, TOOL, member_id=str(member.pk), remove_role_ids=[str(member_role.pk)]
+            manage_users_user, TOOL, member_id=str(member.pk), remove_roles=[member_role.name]
         )

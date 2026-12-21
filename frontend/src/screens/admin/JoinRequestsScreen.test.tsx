@@ -453,7 +453,7 @@ describe('JoinRequestsScreen tentative section', () => {
     renderScreen();
     await userEvent.click(screen.getByRole('radio', { name: 'tentative' }));
 
-    expect(screen.getByText(/Potluck/)).toBeInTheDocument();
+    expect(screen.getByText('Potluck · mar 1, 1:00 pm et')).toBeInTheDocument();
     expect(screen.getByText(/Movie Night/)).toBeInTheDocument();
   });
 
@@ -472,7 +472,13 @@ describe('JoinRequestsScreen tentative section', () => {
       mutateAsync,
       isPending: false,
     } as unknown as ReturnType<typeof useDecideJoinRequest>);
-    mockResult([makeRequest({ id: 'jr-pending', status: JoinRequestStatus.PENDING })]);
+    mockResult([
+      makeRequest({
+        id: 'jr-pending',
+        status: JoinRequestStatus.PENDING,
+        alreadyInWhatsapp: true,
+      }),
+    ]);
 
     renderScreen();
     await userEvent.click(screen.getByRole('button', { name: 'approve' }));

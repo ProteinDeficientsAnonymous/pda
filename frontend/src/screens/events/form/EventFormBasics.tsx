@@ -1,4 +1,4 @@
-import { addMinutes, format } from 'date-fns';
+import { addMinutes } from 'date-fns';
 import { useState } from 'react';
 
 import type { EventFormValues } from '@/api/eventWrites';
@@ -7,8 +7,11 @@ import { DateTimePicker } from '@/components/ui/DateTimePicker';
 import { LocationField } from '@/components/ui/LocationField';
 import { TextField } from '@/components/ui/TextField';
 import { Toggle } from '@/components/ui/Toggle';
+import { EventType } from '@/models/event';
 import { PollCreateDialog } from '@/screens/events/poll/PollCreateDialog';
+import { EVENT_TZ_LABEL, formatEventTime } from '@/utils/datetime';
 
+import { EventFormClub } from './EventFormClub';
 import { EventFormType } from './EventFormType';
 
 interface Props {
@@ -17,6 +20,7 @@ interface Props {
   errors: Partial<Record<keyof EventFormValues, string>>;
   canTagOfficial: boolean;
   canTagClub: boolean;
+  allowedClubIds: readonly string[] | null;
   timeLocked?: boolean;
   existingEventId?: string | undefined;
   existingHasPoll?: boolean;
@@ -30,6 +34,7 @@ export function EventFormBasics({
   errors,
   canTagOfficial,
   canTagClub,
+  allowedClubIds,
   timeLocked = false,
   existingEventId,
   existingHasPoll = false,
@@ -71,6 +76,14 @@ export function EventFormBasics({
         canTagOfficial={canTagOfficial}
         canTagClub={canTagClub}
       />
+      {values.eventType === EventType.Club ? (
+        <EventFormClub
+          value={values.clubId}
+          onChange={onChange}
+          error={errors.clubId}
+          allowedClubIds={allowedClubIds}
+        />
+      ) : null}
 
       {timeLocked ? (
         <p className="text-sm text-neutral-600">
@@ -171,8 +184,17 @@ export function EventFormBasics({
           onChange(patch);
         }}
         maxLength={300}
-        placeholder="search an address or place"
+        placeholder="search an address or paste a map link"
         error={errors.location}
+      />
+      <TextField
+        label="apt, unit, or floor"
+        value={values.locationDetail}
+        onChange={(e) => {
+          onChange({ locationDetail: e.target.value });
+        }}
+        maxLength={100}
+        placeholder="apt 4b, buzz 12"
       />
     </div>
   );
@@ -195,7 +217,9 @@ function BufferedPollSummary({
       </p>
       <ul className="text-foreground-secondary flex flex-col gap-0.5 text-xs">
         {sorted.map((d) => (
-          <li key={d.toISOString()}>{format(d, 'EEE MMM d · h:mm a').toLowerCase()}</li>
+          <li key={d.toISOString()}>
+            {formatEventTime(d, 'EEE MMM d · h:mm a')} {EVENT_TZ_LABEL}
+          </li>
         ))}
       </ul>
       <div className="flex gap-2 pt-1">

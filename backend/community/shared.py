@@ -1,17 +1,21 @@
 import logging
 import re
+from collections.abc import Callable
 from datetime import date, datetime, time
 from urllib.parse import urlparse
 
+from config.audit import AuditTarget, audit_log
 from config.auth import HARD_ACCOUNT_BLOCKS, account_block_code
 from django.conf import settings
 from django.contrib.auth.models import AnonymousUser
 from django.http import HttpRequest, HttpResponse
+from django.utils import timezone
 from ninja.security import HttpBearer
 from ninja_jwt.authentication import JWTBaseAuthentication
 from ninja_jwt.exceptions import AuthenticationFailed, TokenError
 from pydantic import BaseModel
 from users.models import User as UserModel
+from users.permissions import PermissionKey
 
 from community.validation import Code, ValidationException, raise_validation
 
@@ -83,6 +87,38 @@ _DISPLAY_NAME_REJECT_RE = re.compile(r'[\d@#$%^&*()+=\[\]{}<>|\\/:;!?~`"]')
 
 
 _DISPLAY_NAME_MAX_LENGTH = 64
+
+
+def require_permission(
+    request,
+    *keys: PermissionKey,
+    endpoint: str,
+    action: str | None = None,
+    target: AuditTarget = AuditTarget(),
+) -> None:
+    """Raise 403 and write a permission_denied audit unless the caller holds any of keys.
+
+    request(HttpRequest): the authenticated request.
+    keys(PermissionKey): permissions that each grant access.
+    endpoint(str): operation name recorded in the audit details.
+    action(str | None): action param on the error; defaults to endpoint.
+    target(AuditTarget): audit target; endpoint and required_permission merge into its details.
+    """
+    if any(request.auth.has_permission(key) for key in keys):
+        return
+    details = {
+        "endpoint": endpoint,
+        "required_permission": keys[0] if len(keys) == 1 else list(keys),
+        **(target.details or {}),
+    }
+    audit_log(
+        logging.WARNING,
+        "permission_denied",
+        request,
+        persist=False,
+        target=target._replace(details=details),
+    )
+    raise_validation(Code.Perm.DENIED, status_code=403, action=action or endpoint)
 
 
 def validate_display_name(name: str, field: str = "display_name") -> None:
@@ -195,3 +231,16 @@ def authenticated_user(requesting_user) -> "UserModel | None":
 def gated(value, default, visible: bool):
     """Return value if visible, default otherwise."""
     return value if visible else default
+
+
+def day_only(dt: datetime) -> datetime:
+    return timezone.localtime(dt, settings.COMMUNITY_TZ).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+
+
+def sort_by_day_then_id[T](rows: list[T], key: Callable[[T], datetime]) -> list[T]:
+    """Sort newest community day first, ties by id, so exact time never orders anonymous rows."""
+    rows.sort(key=lambda r: str(r.id))  # ty: ignore[unresolved-attribute]
+    rows.sort(key=lambda r: day_only(key(r)), reverse=True)
+    return rows

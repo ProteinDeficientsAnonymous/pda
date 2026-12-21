@@ -8,6 +8,7 @@ from users.models import MembershipStatus, User
 
 from tests._asserts import assert_error_code
 from tests._users import make_user
+from tests._whatsapp import list_in_whatsapp
 
 pytestmark = pytest.mark.django_db
 
@@ -98,6 +99,7 @@ def test_approval_waits_for_a_pause_set_while_archived_to_be_lifted(
     member = make_user(phone_number=sample_join_request.phone_number, last_login=timezone.now())
     member = _archive(api_client, manage_users_headers, member)
     _patch(api_client, manage_users_headers, member, {"guidelines_paused": True})
+    list_in_whatsapp(sample_join_request)
 
     def approve():
         return api_client.patch(

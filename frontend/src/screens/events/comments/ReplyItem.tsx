@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { useDeleteComment, useToggleReaction } from '@/api/eventComments';
 import type { EventCommentReply, ReactionEmojiValue } from '@/models/eventComment';
+import { linkifyText } from '@/utils/linkifyText';
 
 import { DeleteCommentDialog } from './DeleteCommentDialog';
 import { ReactionBar } from './ReactionBar';
@@ -50,7 +51,7 @@ export function ReplyItem({ reply, eventId, token }: Props) {
           <p className="text-foreground-tertiary text-sm italic">[deleted]</p>
         ) : (
           <p className="text-sm [overflow-wrap:anywhere] break-words whitespace-pre-wrap">
-            {reply.body}
+            {linkifyText(reply.body)}
           </p>
         )}
         {!reply.isDeleted ? (

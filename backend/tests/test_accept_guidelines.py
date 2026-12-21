@@ -2,6 +2,7 @@
 
 import pytest
 from django.utils import timezone
+from users._consents import SMS_POLICY_UPDATED_AT
 from users.models import User
 from users.roles import Role
 
@@ -101,7 +102,7 @@ class TestAcceptConsents:
         user = User.objects.create_user(
             phone_number="+12025550407", password="pass", first_name="AlreadySms", last_name=""
         )
-        original = timezone.now() - timezone.timedelta(days=10)
+        original = SMS_POLICY_UPDATED_AT + timezone.timedelta(minutes=1)
         user.guidelines_consent_at = None
         user.sms_consent_at = original
         user.save(update_fields=["guidelines_consent_at", "sms_consent_at"])

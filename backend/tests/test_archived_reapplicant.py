@@ -10,6 +10,7 @@ from users.models import MembershipStatus, Role, User
 from tests._asserts import assert_error_code
 from tests._tentative_helpers import open_official_event
 from tests._users import make_user
+from tests._whatsapp import list_in_whatsapp
 
 __all__ = ["open_official_event"]
 
@@ -35,6 +36,8 @@ def archived_member(vettor_user):
 
 
 def _patch_status(api_client, headers, join_request, status):
+    if status == JoinRequestStatus.APPROVED:
+        list_in_whatsapp(join_request)
     return api_client.patch(
         f"/api/community/join-requests/{join_request.id}/",
         {"event": _STATUS_TO_EVENT[status]},

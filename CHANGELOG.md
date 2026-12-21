@@ -1,3 +1,855 @@
+## [0.347.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.347.0...v0.347.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deploy:** 2873 - add a healthcheck so deploys wait for gunicorn ([#2882](https://github.com/ProteinDeficientsAnonymous/pda/issues/2882)) ([2ef5018](https://github.com/ProteinDeficientsAnonymous/pda/commit/2ef5018d2d6cd72f8d91ba07293c9a791b8ac414))
+
+# [0.347.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.346.0...v0.347.0) (2026-12-21)
+
+
+### Bug Fixes
+
+* **mcp:** 2382 - leave archived members out of member_rsvps ([#2880](https://github.com/ProteinDeficientsAnonymous/pda/issues/2880)) ([14cc9a7](https://github.com/ProteinDeficientsAnonymous/pda/commit/14cc9a7f25a7e389fca0d0fa35f9d3bc563a3327))
+
+
+### Features
+
+* 2655 - link straight to a faq or guidelines heading ([#2875](https://github.com/ProteinDeficientsAnonymous/pda/issues/2875)) ([a0532ea](https://github.com/ProteinDeficientsAnonymous/pda/commit/a0532ea6468e365d88ecbe155514a3d766f51afd))
+* **mcp:** merge overlapping tools and drop unused ones ([#2878](https://github.com/ProteinDeficientsAnonymous/pda/issues/2878)) ([b51a771](https://github.com/ProteinDeficientsAnonymous/pda/commit/b51a771f478638468c00f9b9aba87225e42995cd))
+
+# [0.346.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.345.0...v0.346.0) (2026-12-21)
+
+
+### Features
+
+* **speech:** add restaurant notes to the event speech ([#2876](https://github.com/ProteinDeficientsAnonymous/pda/issues/2876)) ([a234e9c](https://github.com/ProteinDeficientsAnonymous/pda/commit/a234e9c16f75729dd61dc60a7ded4b816fff6e6c))
+
+# [0.345.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.344.0...v0.345.0) (2026-12-21)
+
+
+### Features
+
+* **speech:** add a club name variable to the club meetup speech ([#2874](https://github.com/ProteinDeficientsAnonymous/pda/issues/2874)) ([a5d8d58](https://github.com/ProteinDeficientsAnonymous/pda/commit/a5d8d58a1feedc17258440315b865402121b9415))
+
+# [0.344.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.343.1...v0.344.0) (2026-12-20)
+
+
+### Features
+
+* show full last names in manage rsvps ([#2862](https://github.com/ProteinDeficientsAnonymous/pda/issues/2862)) ([89baed8](https://github.com/ProteinDeficientsAnonymous/pda/commit/89baed8ca226b5ad7493e1928de146a945d619f0))
+
+## [0.343.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.343.0...v0.343.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* 2737 - hide archived people on the join request page ([#2870](https://github.com/ProteinDeficientsAnonymous/pda/issues/2870)) ([b691017](https://github.com/ProteinDeficientsAnonymous/pda/commit/b691017b4e707d5c7ff8895de2a5358960416eac))
+
+# [0.343.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.342.0...v0.343.0) (2026-12-20)
+
+
+### Features
+
+* 2789 - sign event email blasts with the sender's name ([#2869](https://github.com/ProteinDeficientsAnonymous/pda/issues/2869)) ([826dde4](https://github.com/ProteinDeficientsAnonymous/pda/commit/826dde41b6e6d16c4157cb81f7109e9ffe941530))
+
+# [0.342.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.341.4...v0.342.0) (2026-12-20)
+
+
+### Bug Fixes
+
+* 2642 - leave the sender out of group-text recipients ([#2866](https://github.com/ProteinDeficientsAnonymous/pda/issues/2866)) ([ef624d2](https://github.com/ProteinDeficientsAnonymous/pda/commit/ef624d221d89814c5e72cecf291d94613491ff4d))
+* 2792 - send signed-in members home when they reopen a used login link ([#2864](https://github.com/ProteinDeficientsAnonymous/pda/issues/2864)) ([f956d0e](https://github.com/ProteinDeficientsAnonymous/pda/commit/f956d0e6a5415c0d4ecd8ee4a01cc283d49183a0))
+
+
+### Features
+
+* 2788 - tag grayed-out rsvp guests as new ([#2867](https://github.com/ProteinDeficientsAnonymous/pda/issues/2867)) ([62427e4](https://github.com/ProteinDeficientsAnonymous/pda/commit/62427e4bd65317756a5badb68ba680fc57d6a937))
+
+## [0.341.4](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.341.3...v0.341.4) (2026-12-20)
+
+
+### Bug Fixes
+
+* 2792 - tell members login links work once ([#2865](https://github.com/ProteinDeficientsAnonymous/pda/issues/2865)) ([bf412d4](https://github.com/ProteinDeficientsAnonymous/pda/commit/bf412d4d6812f99f47d18bf64b943f25546a1d24))
+
+## [0.341.3](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.341.2...v0.341.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* 2792 - say why a magic link failed in the audit log ([#2861](https://github.com/ProteinDeficientsAnonymous/pda/issues/2861)) ([a2b6018](https://github.com/ProteinDeficientsAnonymous/pda/commit/a2b6018d444d29d83848692a5c8417a1831332eb))
+* 2793 - notify hosts when a public rsvp lands ([#2863](https://github.com/ProteinDeficientsAnonymous/pda/issues/2863)) ([7e75a41](https://github.com/ProteinDeficientsAnonymous/pda/commit/7e75a416d5e9d27c0ba7e5a9dc25b04dcdfd143e))
+* 2802 - log fund cover changes in the audit trail ([#2860](https://github.com/ProteinDeficientsAnonymous/pda/issues/2860)) ([9f5e09c](https://github.com/ProteinDeficientsAnonymous/pda/commit/9f5e09c463c8d23233a67f3ecabdacebcafbc376))
+
+## [0.341.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.341.1...v0.341.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* 2791 - hide +1 in manage rsvps when plus-ones are off ([#2859](https://github.com/ProteinDeficientsAnonymous/pda/issues/2859)) ([53baf33](https://github.com/ProteinDeficientsAnonymous/pda/commit/53baf33bba632c09f7ed5859c6d97ecafaaa4125))
+* 2794 - make links clickable in event comments ([#2858](https://github.com/ProteinDeficientsAnonymous/pda/issues/2858)) ([0a023e8](https://github.com/ProteinDeficientsAnonymous/pda/commit/0a023e86fbcc1d07f682d2384e3673cf6b7008d7))
+
+## [0.341.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.341.0...v0.341.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* 2803 - show a real error when the rsvp email already has an account ([#2855](https://github.com/ProteinDeficientsAnonymous/pda/issues/2855)) ([4e8f5f9](https://github.com/ProteinDeficientsAnonymous/pda/commit/4e8f5f9568773b6ae8be1ab91472fddd785ce6fc))
+
+# [0.341.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.340.0...v0.341.0) (2026-12-20)
+
+
+### Features
+
+* 2805 - rename community events to side quests ([#2853](https://github.com/ProteinDeficientsAnonymous/pda/issues/2853)) ([01cc43c](https://github.com/ProteinDeficientsAnonymous/pda/commit/01cc43c12823b3288050d9504c85dbcbd8808f9d))
+
+# [0.340.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.339.0...v0.340.0) (2026-12-20)
+
+
+### Features
+
+* **join-requests:** only approve pending applicants on the whatsapp-only list ([#2852](https://github.com/ProteinDeficientsAnonymous/pda/issues/2852)) ([499cb62](https://github.com/ProteinDeficientsAnonymous/pda/commit/499cb62c9a45e0cbe57a73f44e425322c168320b))
+
+# [0.339.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.338.0...v0.339.0) (2026-12-20)
+
+
+### Bug Fixes
+
+* 2813 - health-check pooled db connections ([#2854](https://github.com/ProteinDeficientsAnonymous/pda/issues/2854)) ([142df86](https://github.com/ProteinDeficientsAnonymous/pda/commit/142df860a699a81704905f4e85b898d42075c95e))
+
+
+### Features
+
+* 2839 - option to split group texts into smaller batches ([#2849](https://github.com/ProteinDeficientsAnonymous/pda/issues/2849)) ([ba83721](https://github.com/ProteinDeficientsAnonymous/pda/commit/ba8372105db800b64958920b87748800837e3767))
+
+# [0.338.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.337.0...v0.338.0) (2026-12-20)
+
+
+### Features
+
+* 2820 - add an apt/unit line to event location ([#2851](https://github.com/ProteinDeficientsAnonymous/pda/issues/2851)) ([507ea78](https://github.com/ProteinDeficientsAnonymous/pda/commit/507ea78ef59f44baff58c0d039089c11a30f4a5b))
+
+# [0.337.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.336.2...v0.337.0) (2026-12-20)
+
+
+### Bug Fixes
+
+* 2838 - open pasted map links as the event location ([#2850](https://github.com/ProteinDeficientsAnonymous/pda/issues/2850)) ([dd7ac59](https://github.com/ProteinDeficientsAnonymous/pda/commit/dd7ac59be5988e25304311df11f177f5d06a1c9a))
+
+
+### Features
+
+* 2840 - search guests on manage rsvps ([#2848](https://github.com/ProteinDeficientsAnonymous/pda/issues/2848)) ([4d1d35b](https://github.com/ProteinDeficientsAnonymous/pda/commit/4d1d35b9b4f8d6e5ffa90584ff2d58575c5ca73a))
+
+## [0.336.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.336.1...v0.336.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **clubs:** say what to do in the early reminder subject ([#2847](https://github.com/ProteinDeficientsAnonymous/pda/issues/2847)) ([16d5819](https://github.com/ProteinDeficientsAnonymous/pda/commit/16d58196bf8bb9e6bf81d3505e928052a740d8c9))
+
+## [0.336.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.336.0...v0.336.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deploy:** trim fixed memory overhead in the prod container ([#2844](https://github.com/ProteinDeficientsAnonymous/pda/issues/2844)) ([c048a56](https://github.com/ProteinDeficientsAnonymous/pda/commit/c048a5697eafa25eb6224813e20e156e34e473a1))
+
+# [0.336.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.335.0...v0.336.0) (2026-12-19)
+
+
+### Features
+
+* **donate:** show a start balance for each year ([#2845](https://github.com/ProteinDeficientsAnonymous/pda/issues/2845)) ([2ea7874](https://github.com/ProteinDeficientsAnonymous/pda/commit/2ea7874c5f45e7255b025d756c6af35b40802b12))
+
+# [0.335.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.334.0...v0.335.0) (2026-12-19)
+
+
+### Features
+
+* **donate:** pick a year in the financial breakdown ([#2841](https://github.com/ProteinDeficientsAnonymous/pda/issues/2841)) ([e5679b5](https://github.com/ProteinDeficientsAnonymous/pda/commit/e5679b52fe0600b10ad2a490f802839f8dd335b8))
+
+# [0.334.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.333.0...v0.334.0) (2026-12-19)
+
+
+### Features
+
+* **attendance:** send no-show email to late self-cancels ([#2842](https://github.com/ProteinDeficientsAnonymous/pda/issues/2842)) ([5dc4c48](https://github.com/ProteinDeficientsAnonymous/pda/commit/5dc4c48f5aefdc6bbf82c08a9a939a5c3d34e228))
+
+# [0.333.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.332.0...v0.333.0) (2026-12-18)
+
+
+### Features
+
+* **speech:** add a read-only club meetup speech ([#2837](https://github.com/ProteinDeficientsAnonymous/pda/issues/2837)) ([1070592](https://github.com/ProteinDeficientsAnonymous/pda/commit/1070592c87a52f6b99e904b0ac40e73475dffc64))
+
+# [0.332.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.331.0...v0.332.0) (2026-12-17)
+
+
+### Features
+
+* **consent:** re-ask for sms consent after the policy update ([#2835](https://github.com/ProteinDeficientsAnonymous/pda/issues/2835)) ([ee467a8](https://github.com/ProteinDeficientsAnonymous/pda/commit/ee467a87360dae061d0f5b1a08c716a2ec74f9d5))
+
+# [0.331.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.330.0...v0.331.0) (2026-12-17)
+
+
+### Features
+
+* **consent:** ask members to agree to the 2 events a year rule ([#2829](https://github.com/ProteinDeficientsAnonymous/pda/issues/2829)) ([a097183](https://github.com/ProteinDeficientsAnonymous/pda/commit/a097183be26145e2b774b9c43d73f6395a575258))
+
+# [0.330.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.329.0...v0.330.0) (2026-12-17)
+
+
+### Features
+
+* **email:** add the attendance rule to the promotion email fallback ([#2827](https://github.com/ProteinDeficientsAnonymous/pda/issues/2827)) ([b20a194](https://github.com/ProteinDeficientsAnonymous/pda/commit/b20a194e46fa889efda036fd97ea26b2aa864daf))
+
+# [0.329.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.328.0...v0.329.0) (2026-12-17)
+
+
+### Features
+
+* **content:** in-person policy page (3/3) ([#2832](https://github.com/ProteinDeficientsAnonymous/pda/issues/2832)) ([1b7b264](https://github.com/ProteinDeficientsAnonymous/pda/commit/1b7b26448a2a6aab881b25002e9b71bfbba2684d))
+* **content:** seed in-person policy copy (2/3) ([#2831](https://github.com/ProteinDeficientsAnonymous/pda/issues/2831)) ([496137e](https://github.com/ProteinDeficientsAnonymous/pda/commit/496137e38c2f74a03f8ca3b444c1f7f66fe70f57))
+
+# [0.328.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.327.0...v0.328.0) (2026-12-17)
+
+
+### Features
+
+* **content:** in-person policy endpoint and permission (1/3) ([#2830](https://github.com/ProteinDeficientsAnonymous/pda/issues/2830)) ([a0424e2](https://github.com/ProteinDeficientsAnonymous/pda/commit/a0424e2624c866b65ee6d441ac1489a81e8794a2))
+
+# [0.327.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.326.1...v0.327.0) (2026-12-16)
+
+
+### Features
+
+* **planning:** name teammates in planning emails ([#2826](https://github.com/ProteinDeficientsAnonymous/pda/issues/2826)) ([64d4f70](https://github.com/ProteinDeficientsAnonymous/pda/commit/64d4f70bb43bd1bc1c9686ffb53c226e9d5df6b5))
+
+## [0.326.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.326.0...v0.326.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **mcp:** list fund-covered guests in the verify output ([#2825](https://github.com/ProteinDeficientsAnonymous/pda/issues/2825)) ([0133d13](https://github.com/ProteinDeficientsAnonymous/pda/commit/0133d13a9191135a5505061703736e54d453ddee))
+
+# [0.326.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.325.0...v0.326.0) (2026-12-16)
+
+
+### Features
+
+* **mcp:** draft follow-up messages in cash app review ([#2821](https://github.com/ProteinDeficientsAnonymous/pda/issues/2821)) ([6c6079a](https://github.com/ProteinDeficientsAnonymous/pda/commit/6c6079aada54fdf3cfe62b2dd1f7d7f66e4564b0))
+
+# [0.325.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.324.0...v0.325.0) (2026-12-16)
+
+
+### Features
+
+* **mcp:** mark manual guests as fund covered ([#2824](https://github.com/ProteinDeficientsAnonymous/pda/issues/2824)) ([8ecd85f](https://github.com/ProteinDeficientsAnonymous/pda/commit/8ecd85f27a11c876f06cf027e2746db1a8a191e3))
+
+# [0.324.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.323.0...v0.324.0) (2026-12-16)
+
+
+### Features
+
+* **mcp:** verify guests by hand in verify_cashapp_payments ([#2822](https://github.com/ProteinDeficientsAnonymous/pda/issues/2822)) ([babba32](https://github.com/ProteinDeficientsAnonymous/pda/commit/babba320b1623b5e11218303e2f500764ced6afb))
+
+# [0.323.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.322.3...v0.323.0) (2026-12-15)
+
+
+### Features
+
+* **calendar:** audit calendar feed fetches per member ([#2819](https://github.com/ProteinDeficientsAnonymous/pda/issues/2819)) ([eabf9a7](https://github.com/ProteinDeficientsAnonymous/pda/commit/eabf9a73fe36dbe7a1c0f878f56d8546e08e81fa))
+
+## [0.322.3](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.322.2...v0.322.3) (2026-12-15)
+
+
+### Bug Fixes
+
+* **events:** drop 5-week window from event update email ([#2818](https://github.com/ProteinDeficientsAnonymous/pda/issues/2818)) ([3005f1a](https://github.com/ProteinDeficientsAnonymous/pda/commit/3005f1a437575e5f3b93a0c55622aab42d7a3128))
+
+## [0.322.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.322.1...v0.322.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **rsvp:** show error and scroll to missing required question ([#2817](https://github.com/ProteinDeficientsAnonymous/pda/issues/2817)) ([80462f4](https://github.com/ProteinDeficientsAnonymous/pda/commit/80462f4c0517b479ad27f816d578f8aa03f1b1bb))
+
+## [0.322.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.322.0...v0.322.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **events:** 2814 - send event update on the 1st and 15th ([#2815](https://github.com/ProteinDeficientsAnonymous/pda/issues/2815)) ([6e16150](https://github.com/ProteinDeficientsAnonymous/pda/commit/6e16150aa1b8d8f328588e45a0c219af8874b0aa))
+
+# [0.322.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.321.0...v0.322.0) (2026-12-08)
+
+
+### Features
+
+* **suggestions:** add copy suggestion box link button to admin page ([#2811](https://github.com/ProteinDeficientsAnonymous/pda/issues/2811)) ([104e39a](https://github.com/ProteinDeficientsAnonymous/pda/commit/104e39a76e9759e301ac4e60bb88008317a13d99))
+
+# [0.321.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.320.0...v0.321.0) (2026-12-08)
+
+
+### Features
+
+* **suggestions:** redesign suggestion box as a quiet list ([#2810](https://github.com/ProteinDeficientsAnonymous/pda/issues/2810)) ([47ba4cc](https://github.com/ProteinDeficientsAnonymous/pda/commit/47ba4ccae92fe45e1b5de4cf465e570d7fb4ceca))
+
+# [0.320.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.319.0...v0.320.0) (2026-12-07)
+
+
+### Features
+
+* **audit:** count cross-user magic-link blocks in trouble_report ([#2809](https://github.com/ProteinDeficientsAnonymous/pda/issues/2809)) ([4edbd54](https://github.com/ProteinDeficientsAnonymous/pda/commit/4edbd547d37af8b4c0920ac4136b19ef0fcc422f))
+
+# [0.319.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.318.0...v0.319.0) (2026-12-07)
+
+
+### Features
+
+* **audit:** log malformed requests, public rsvp identity, onboarding failures ([#2808](https://github.com/ProteinDeficientsAnonymous/pda/issues/2808)) ([2365c7d](https://github.com/ProteinDeficientsAnonymous/pda/commit/2365c7d68fd73d75712bb6ff662ac8cae57bbbdf))
+
+# [0.318.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.317.0...v0.318.0) (2026-12-07)
+
+
+### Features
+
+* **audit:** log phone-check outcomes and rate-limit hits ([#2807](https://github.com/ProteinDeficientsAnonymous/pda/issues/2807)) ([a23fac5](https://github.com/ProteinDeficientsAnonymous/pda/commit/a23fac5d932470c985cba9d5699c79258d54bdf6))
+
+# [0.317.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.316.0...v0.317.0) (2026-12-06)
+
+
+### Features
+
+* **mcp:** remove from whatsapp-only list tool ([#2801](https://github.com/ProteinDeficientsAnonymous/pda/issues/2801)) ([5ac6ee7](https://github.com/ProteinDeficientsAnonymous/pda/commit/5ac6ee7abe6e83545c29f3db9fd6a4f8cfa75780))
+
+# [0.316.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.315.0...v0.316.0) (2026-12-06)
+
+
+### Features
+
+* **join-requests:** command to apply a whatsapp removal csv ([#2800](https://github.com/ProteinDeficientsAnonymous/pda/issues/2800)) ([433f1ae](https://github.com/ProteinDeficientsAnonymous/pda/commit/433f1ae893137e3a57c8fec7913d0a8bdd2806e4))
+
+# [0.315.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.314.1...v0.315.0) (2026-12-06)
+
+
+### Features
+
+* **join-requests:** flag applicants already in whatsapp, block tentative ([#2799](https://github.com/ProteinDeficientsAnonymous/pda/issues/2799)) ([2ed989b](https://github.com/ProteinDeficientsAnonymous/pda/commit/2ed989b2df1c28f122f709f2a51fbebbef5f8edb))
+
+## [0.314.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.314.0...v0.314.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **events:** label host-verified guests as payment verified ([#2804](https://github.com/ProteinDeficientsAnonymous/pda/issues/2804)) ([e3fb1c5](https://github.com/ProteinDeficientsAnonymous/pda/commit/e3fb1c566083b2cd48f0b10d4b9aef4af5a28e18))
+
+# [0.314.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.313.0...v0.314.0) (2026-12-06)
+
+
+### Features
+
+* **join-requests:** store whatsapp-only group numbers ([#2797](https://github.com/ProteinDeficientsAnonymous/pda/issues/2797)) ([44af117](https://github.com/ProteinDeficientsAnonymous/pda/commit/44af1174b79ad43f22014d02289a2796fc097f09))
+
+# [0.313.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.312.1...v0.313.0) (2026-12-06)
+
+
+### Features
+
+* **mcp:** list, archive and edit tentative people ([#2798](https://github.com/ProteinDeficientsAnonymous/pda/issues/2798)) ([6616d70](https://github.com/ProteinDeficientsAnonymous/pda/commit/6616d70179d3d1bc33f8a9bfaef71e366ce8f812))
+
+## [0.312.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.312.0...v0.312.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **suggestions:** replace the anonymity tooltip with one plain subtext ([#2787](https://github.com/ProteinDeficientsAnonymous/pda/issues/2787)) ([c33a5e0](https://github.com/ProteinDeficientsAnonymous/pda/commit/c33a5e08b773d66ba89cf9b64045b86c3f229834))
+
+# [0.312.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.311.0...v0.312.0) (2026-12-03)
+
+
+### Features
+
+* **suggestions:** fixed anonymous toggle label with a what-gets-shared tooltip ([#2782](https://github.com/ProteinDeficientsAnonymous/pda/issues/2782)) ([dae76cb](https://github.com/ProteinDeficientsAnonymous/pda/commit/dae76cb5c7db270d0e2dea120db996258896a1f5))
+
+# [0.311.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.310.0...v0.311.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* **surveys:** refresh without replaying an anonymous survey submit ([#2764](https://github.com/ProteinDeficientsAnonymous/pda/issues/2764)) ([4fb3171](https://github.com/ProteinDeficientsAnonymous/pda/commit/4fb3171a66a420659803d15b471f88a5ea717850))
+
+
+### Features
+
+* **suggestions:** add and edit box questions ([#2757](https://github.com/ProteinDeficientsAnonymous/pda/issues/2757)) ([89f9ecb](https://github.com/ProteinDeficientsAnonymous/pda/commit/89f9ecbbae4113259d1a7780b71f39f80f7d8fc9))
+* **suggestions:** add question dialog ([#2756](https://github.com/ProteinDeficientsAnonymous/pda/issues/2756)) ([d29e745](https://github.com/ProteinDeficientsAnonymous/pda/commit/d29e745f6b5c68a6b5b4fc9035e3ca14830c3286))
+* **suggestions:** admin inbox ([#2745](https://github.com/ProteinDeficientsAnonymous/pda/issues/2745)) ([080e3e0](https://github.com/ProteinDeficientsAnonymous/pda/commit/080e3e0e43b43e58876fe03289895f5c9c6b53ee))
+* **suggestions:** admin inbox ([#2754](https://github.com/ProteinDeficientsAnonymous/pda/issues/2754)) ([b1363f3](https://github.com/ProteinDeficientsAnonymous/pda/commit/b1363f34b9b7b7fb161163a4950e1289b902f621))
+* **suggestions:** admin question list and close now ([#2755](https://github.com/ProteinDeficientsAnonymous/pda/issues/2755)) ([30aa309](https://github.com/ProteinDeficientsAnonymous/pda/commit/30aa3094fe45c78bac563d5f869459c024c0224c))
+* **suggestions:** create box questions ([#2741](https://github.com/ProteinDeficientsAnonymous/pda/issues/2741)) ([18cae55](https://github.com/ProteinDeficientsAnonymous/pda/commit/18cae551172bcb385e9977b0b61212b1ec8800af))
+* **suggestions:** edit and close box questions ([#2742](https://github.com/ProteinDeficientsAnonymous/pda/issues/2742)) ([a0228c6](https://github.com/ProteinDeficientsAnonymous/pda/commit/a0228c679b1a022c8f7f64e51d03e1dc3ac863a7))
+* **suggestions:** list open box questions for members ([#2743](https://github.com/ProteinDeficientsAnonymous/pda/issues/2743)) ([d910294](https://github.com/ProteinDeficientsAnonymous/pda/commit/d91029424b9dba357a42eabb536f682f1bed0704))
+* **suggestions:** note composer ([#2750](https://github.com/ProteinDeficientsAnonymous/pda/issues/2750)) ([7d0a27b](https://github.com/ProteinDeficientsAnonymous/pda/commit/7d0a27b9b0fad8605cef2e1220c23bebdb4cb4d1))
+* **suggestions:** post recaps on closed box questions ([#2747](https://github.com/ProteinDeficientsAnonymous/pda/issues/2747)) ([deabd99](https://github.com/ProteinDeficientsAnonymous/pda/commit/deabd9915a08deafe25afccd5f3c36edd2dcc33f))
+* **suggestions:** recap editor ([#2759](https://github.com/ProteinDeficientsAnonymous/pda/issues/2759)) ([bc48e5f](https://github.com/ProteinDeficientsAnonymous/pda/commit/bc48e5fd7eee11e3dd433a43755be4c71c3eb310))
+* **suggestions:** recap editor dialog ([#2758](https://github.com/ProteinDeficientsAnonymous/pda/issues/2758)) ([b01e8af](https://github.com/ProteinDeficientsAnonymous/pda/commit/b01e8afd6da2d2cb371810e5d41c7c4be5ea445d))
+* **suggestions:** recap models ([#2746](https://github.com/ProteinDeficientsAnonymous/pda/issues/2746)) ([2efb405](https://github.com/ProteinDeficientsAnonymous/pda/commit/2efb405bd6ad20357332c126f0ce1c7a57d78dfd))
+* **suggestions:** show recaps ([#2748](https://github.com/ProteinDeficientsAnonymous/pda/issues/2748)) ([b57961e](https://github.com/ProteinDeficientsAnonymous/pda/commit/b57961ebb4b69efb27aeeee3dcd0e51eb54e080f))
+* **suggestions:** submit notes to the suggestion box ([#2744](https://github.com/ProteinDeficientsAnonymous/pda/issues/2744)) ([caac1b2](https://github.com/ProteinDeficientsAnonymous/pda/commit/caac1b2b8b99849a369315d515cb30e0aeca4c28))
+* **suggestions:** suggestion box api hooks ([#2749](https://github.com/ProteinDeficientsAnonymous/pda/issues/2749)) ([6a979dd](https://github.com/ProteinDeficientsAnonymous/pda/commit/6a979dd45564ad806b32a87e84879827aea5bcb2))
+* **suggestions:** suggestion box screen ([#2752](https://github.com/ProteinDeficientsAnonymous/pda/issues/2752)) ([0c9c592](https://github.com/ProteinDeficientsAnonymous/pda/commit/0c9c5926ef7ffac4da41eb2da8e850f34ed7f371))
+* **suggestions:** taped question notes ([#2751](https://github.com/ProteinDeficientsAnonymous/pda/issues/2751)) ([72bf142](https://github.com/ProteinDeficientsAnonymous/pda/commit/72bf1420d78f6feba26dd8c1ca2ce323dbf3ca41))
+* **suggestions:** what we heard recaps ([#2753](https://github.com/ProteinDeficientsAnonymous/pda/issues/2753)) ([bb10848](https://github.com/ProteinDeficientsAnonymous/pda/commit/bb10848aab2f211b43b7868cd3d9020efaaa88d6))
+
+# [0.310.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.309.3...v0.310.0) (2026-12-02)
+
+
+### Features
+
+* **suggestions:** add manage_suggestions and box models ([#2739](https://github.com/ProteinDeficientsAnonymous/pda/issues/2739)) ([f347cd8](https://github.com/ProteinDeficientsAnonymous/pda/commit/f347cd8f30f88312219ee4b7f0dba9a9878f18ea))
+* **suggestions:** admin list of box questions ([#2740](https://github.com/ProteinDeficientsAnonymous/pda/issues/2740)) ([5bb9865](https://github.com/ProteinDeficientsAnonymous/pda/commit/5bb9865d0b3a2cef48e2df281fa5608315cf7cf2))
+
+## [0.309.3](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.309.2...v0.309.3) (2026-12-02)
+
+
+### Bug Fixes
+
+* **events:** only show how-to-show-up in reminders for club and official events ([#2761](https://github.com/ProteinDeficientsAnonymous/pda/issues/2761)) ([24bafe6](https://github.com/ProteinDeficientsAnonymous/pda/commit/24bafe6823139a09dc87c97b2ccac6755fa541ac))
+
+## [0.309.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.309.1...v0.309.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* make tests independent of the 1st of the month ([#2762](https://github.com/ProteinDeficientsAnonymous/pda/issues/2762)) ([a47f638](https://github.com/ProteinDeficientsAnonymous/pda/commit/a47f638b2c7009cd873545424c4e7ba74a0a1596))
+
+## [0.309.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.309.0...v0.309.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **events:** let pending cohosts and rsvp'd guests see invite-only events ([#2738](https://github.com/ProteinDeficientsAnonymous/pda/issues/2738)) ([aad7139](https://github.com/ProteinDeficientsAnonymous/pda/commit/aad713972ddd3cdc1c2d7db3b3ed7119e6007f17))
+
+# [0.309.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.308.0...v0.309.0) (2026-11-30)
+
+
+### Features
+
+* **mcp:** add list_events tool with mine, past and type filters ([#2735](https://github.com/ProteinDeficientsAnonymous/pda/issues/2735)) ([e8bdcae](https://github.com/ProteinDeficientsAnonymous/pda/commit/e8bdcae0f5e03a569860547a57a87d6ce73f4072))
+* **mcp:** fold upcoming_events into list_events share_text ([#2736](https://github.com/ProteinDeficientsAnonymous/pda/issues/2736)) ([869485f](https://github.com/ProteinDeficientsAnonymous/pda/commit/869485fc669ca0a43a9a10c26305fe5d0ffe0707))
+
+# [0.308.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.307.0...v0.308.0) (2026-11-30)
+
+
+### Features
+
+* **mcp:** filter find_members by role ([#2734](https://github.com/ProteinDeficientsAnonymous/pda/issues/2734)) ([57e1cc0](https://github.com/ProteinDeficientsAnonymous/pda/commit/57e1cc07bccf93a4206939a0fb3f1ffa3d2a374c))
+
+# [0.307.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.306.1...v0.307.0) (2026-11-29)
+
+
+### Features
+
+* **events:** show which club on club event badges ([#2732](https://github.com/ProteinDeficientsAnonymous/pda/issues/2732)) ([06d993e](https://github.com/ProteinDeficientsAnonymous/pda/commit/06d993e65385886aedf1a511c91102ec2162ab7e))
+
+## [0.306.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.306.0...v0.306.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* **auth:** route expired login links by whether the account has a password ([#2731](https://github.com/ProteinDeficientsAnonymous/pda/issues/2731)) ([11378ef](https://github.com/ProteinDeficientsAnonymous/pda/commit/11378efd71e1c208e9cd460c42c7649f847a24e5))
+
+# [0.306.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.305.1...v0.306.0) (2026-11-28)
+
+
+### Features
+
+* **planning:** due planned events the day before the 1st-of-month announcement ([#2730](https://github.com/ProteinDeficientsAnonymous/pda/issues/2730)) ([97244a1](https://github.com/ProteinDeficientsAnonymous/pda/commit/97244a16559f120ffa8f535404f7bfcb07db363e))
+
+## [0.305.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.305.0...v0.305.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* **join:** event placeholders render only the event, not a lead-in ([#2729](https://github.com/ProteinDeficientsAnonymous/pda/issues/2729)) ([b07377f](https://github.com/ProteinDeficientsAnonymous/pda/commit/b07377f6bfc3312fa78b0c45ed9abc8c09036546))
+
+# [0.305.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.304.0...v0.305.0) (2026-11-28)
+
+
+### Features
+
+* **mcp:** record each tool call in the audit log ([#2725](https://github.com/ProteinDeficientsAnonymous/pda/issues/2725)) ([5c96444](https://github.com/ProteinDeficientsAnonymous/pda/commit/5c964448d87bee6da28465ac19b934333cdd4a27))
+
+# [0.304.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.303.0...v0.304.0) (2026-11-28)
+
+
+### Features
+
+* **mcp:** mark_attended tool backfills attendance without rsvps ([#2720](https://github.com/ProteinDeficientsAnonymous/pda/issues/2720)) ([917354a](https://github.com/ProteinDeficientsAnonymous/pda/commit/917354a1552a2d15f317f881428a392630da7fe7))
+
+# [0.303.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.302.0...v0.303.0) (2026-11-28)
+
+
+### Features
+
+* **mcp:** archive_member tool ([#2719](https://github.com/ProteinDeficientsAnonymous/pda/issues/2719)) ([095bd45](https://github.com/ProteinDeficientsAnonymous/pda/commit/095bd4557efb9e4b63f410d620ce6bbde93bcbe0))
+
+# [0.302.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.301.1...v0.302.0) (2026-11-28)
+
+
+### Features
+
+* **mcp:** create_event can backfill legacy and partiful events ([#2718](https://github.com/ProteinDeficientsAnonymous/pda/issues/2718)) ([2cfcf57](https://github.com/ProteinDeficientsAnonymous/pda/commit/2cfcf574a90b3bc22564b19cba05158e9b925fe4))
+
+## [0.301.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.301.0...v0.301.1) (2026-11-27)
+
+
+### Bug Fixes
+
+* **events:** pass allowedClubIds in queued poll dates test ([780c801](https://github.com/ProteinDeficientsAnonymous/pda/commit/780c8015ff8733d26a1511ae7cf9c6cf399397db))
+* **seed:** key staging permission users by email, not list position ([33222ec](https://github.com/ProteinDeficientsAnonymous/pda/commit/33222ec060169adca2280e8fa3ae274d10296684))
+* staging seed survives permissions added mid-list ([#2715](https://github.com/ProteinDeficientsAnonymous/pda/issues/2715)) ([1b2308b](https://github.com/ProteinDeficientsAnonymous/pda/commit/1b2308b24bef4c6ef1180d6403e5f29f905bb27c))
+
+# [0.301.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.300.0...v0.301.0) (2026-11-27)
+
+
+### Features
+
+* **clubs:** email reps when next month has no club event ([35bb8fd](https://github.com/ProteinDeficientsAnonymous/pda/commit/35bb8fda07c4f244cbcdd51883e232b861522bfa))
+* **clubs:** email reps when next month has no club event ([#2712](https://github.com/ProteinDeficientsAnonymous/pda/issues/2712)) ([9f1ba94](https://github.com/ProteinDeficientsAnonymous/pda/commit/9f1ba94d3211e397378cd00ed02841bf8d1559db))
+
+# [0.300.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.299.1...v0.300.0) (2026-11-27)
+
+
+### Bug Fixes
+
+* **clubs:** message for club.rep_not_eligible ([9f4c49a](https://github.com/ProteinDeficientsAnonymous/pda/commit/9f4c49ac558208ac2939a9efd2b6b20198555b31))
+* **events:** move the type-tag check out of helpers, count the rep_club_ids query ([da0ad45](https://github.com/ProteinDeficientsAnonymous/pda/commit/da0ad45e1e26f8cdce0aa606990addb5fae7e365))
+* **events:** unknown club id is not found, not forbidden ([686cfe2](https://github.com/ProteinDeficientsAnonymous/pda/commit/686cfe220ba1acd04ffc4c2ad930090c3e6512a7))
+
+
+### Features
+
+* **clubs:** assign reps to clubs ([e1d56bf](https://github.com/ProteinDeficientsAnonymous/pda/commit/e1d56bfaa5f0203ff64c71d623988cbdeb31198e))
+* **clubs:** club event reminder email ([ad3d221](https://github.com/ProteinDeficientsAnonymous/pda/commit/ad3d2210011174207b165402f9ee335bf7a5d611))
+* **clubs:** club event reminder email ([#2711](https://github.com/ProteinDeficientsAnonymous/pda/issues/2711)) ([325dfc5](https://github.com/ProteinDeficientsAnonymous/pda/commit/325dfc53537349dfa9c95ca41ab97adfd83fcbe6))
+* **clubs:** club event reminder schedule ([cc08d8d](https://github.com/ProteinDeficientsAnonymous/pda/commit/cc08d8d47104c64c7586fe47c029599172542edd))
+* **clubs:** club event reminder schedule ([#2710](https://github.com/ProteinDeficientsAnonymous/pda/issues/2710)) ([e8aacc3](https://github.com/ProteinDeficientsAnonymous/pda/commit/e8aacc357065e81af9632b9fa28a4c8d27cb26d0))
+* **clubs:** club rep hooks ([e6a3b2b](https://github.com/ProteinDeficientsAnonymous/pda/commit/e6a3b2b28bcf712c51b0a47cf79e4bc11e0fde68))
+* **clubs:** pick club reps on the clubs admin page ([d36adf3](https://github.com/ProteinDeficientsAnonymous/pda/commit/d36adf346b716618ca09a5ae98a33928f648f64d))
+* **events:** only a rep's own clubs are pickable ([0d25c14](https://github.com/ProteinDeficientsAnonymous/pda/commit/0d25c1432a818f8c2d0f580191fc332d2a494bf6))
+* **events:** only a rep's own clubs are pickable ([#2709](https://github.com/ProteinDeficientsAnonymous/pda/issues/2709)) ([cf7674d](https://github.com/ProteinDeficientsAnonymous/pda/commit/cf7674d0ced04b3adac68d62f03fd925824d5f1e))
+* **events:** reps post club events only for their clubs ([e0ce71e](https://github.com/ProteinDeficientsAnonymous/pda/commit/e0ce71e73dc99109571b6df85ba853803ccd0036))
+* **events:** reps post club events only for their clubs ([#2708](https://github.com/ProteinDeficientsAnonymous/pda/issues/2708)) ([2e19ff1](https://github.com/ProteinDeficientsAnonymous/pda/commit/2e19ff186c0a62d1defca5d759bd4d9cd3e01c47))
+* **mcp:** list and set club reps ([b5b508b](https://github.com/ProteinDeficientsAnonymous/pda/commit/b5b508b52f863605889e983e73768441ef72d724))
+
+## [0.299.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.299.0...v0.299.1) (2026-11-27)
+
+
+### Bug Fixes
+
+* **blast:** audit stuck sends, clean mcp input errors, typed status ([7296cbc](https://github.com/ProteinDeficientsAnonymous/pda/commit/7296cbc6ca9becee93ab9ffdfaf75bcae88e8141))
+* **blast:** show stale sends as unknown and drop relative links ([a2a68d8](https://github.com/ProteinDeficientsAnonymous/pda/commit/a2a68d8e6b68e685e4cc2f6903bd7cb60df33df1))
+* member email blast follow-ups ([#2699](https://github.com/ProteinDeficientsAnonymous/pda/issues/2699)) ([2639e1c](https://github.com/ProteinDeficientsAnonymous/pda/commit/2639e1c50aa0100878f86ec367bd296d58996b16))
+
+# [0.299.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.298.0...v0.299.0) (2026-11-27)
+
+
+### Features
+
+* **events:** show club requirements in the event update ([#2714](https://github.com/ProteinDeficientsAnonymous/pda/issues/2714)) ([734fbc4](https://github.com/ProteinDeficientsAnonymous/pda/commit/734fbc4727dc5bea77632f636083d548d376b705))
+
+# [0.298.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.297.0...v0.298.0) (2026-11-27)
+
+
+### Bug Fixes
+
+* accurate email blast test-send and partial-send messages ([#2696](https://github.com/ProteinDeficientsAnonymous/pda/issues/2696)) ([ea74014](https://github.com/ProteinDeficientsAnonymous/pda/commit/ea740146b71accc3317e2267b4f878330236cafe))
+* **blast:** accurate test-send and partial-send result copy ([c890cca](https://github.com/ProteinDeficientsAnonymous/pda/commit/c890ccad3af4166153ceb52d97fb1764a5621fd6))
+* **mcp:** report whether the test blast was accepted ([700995d](https://github.com/ProteinDeficientsAnonymous/pda/commit/700995da7aa70135069b1121bab52b51418e0857))
+
+
+### Features
+
+* **mcp:** send_member_email_blast tool with confirm token ([6f3c869](https://github.com/ProteinDeficientsAnonymous/pda/commit/6f3c869e52ea8d0c335a62f3c177416994cd29cb))
+* send_member_email_blast mcp tool ([#2693](https://github.com/ProteinDeficientsAnonymous/pda/issues/2693)) ([0c7871a](https://github.com/ProteinDeficientsAnonymous/pda/commit/0c7871a69198df57e45922f2acdf3e7a52a080ba))
+
+# [0.297.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.296.0...v0.297.0) (2026-11-27)
+
+
+### Bug Fixes
+
+* **blast:** clear preview in handlers and drop ref-reading action list (oxlint) ([f0f5770](https://github.com/ProteinDeficientsAnonymous/pda/commit/f0f57709d84b689e2e32fe89824cd84a08b01437))
+* **blast:** satisfy exactOptionalPropertyTypes in blast hooks ([5f10cbe](https://github.com/ProteinDeficientsAnonymous/pda/commit/5f10cbeb003354373eea1d67009a1060b41a5eba))
+* block blast send when editor body is empty markup (round 1) ([8a18ed0](https://github.com/ProteinDeficientsAnonymous/pda/commit/8a18ed0d8d9148084404cb36bf4ad2baf3ddf379))
+* seed onHtmlChange from initial editor content (review round 1) ([2fc16c9](https://github.com/ProteinDeficientsAnonymous/pda/commit/2fc16c94e109d655d7c5c47d548e7593cabda42c))
+
+
+### Features
+
+* admin email blast tile, route, hooks and history list ([#2692](https://github.com/ProteinDeficientsAnonymous/pda/issues/2692)) ([1d2400e](https://github.com/ProteinDeficientsAnonymous/pda/commit/1d2400e6df3b532ec16278861d40eb58c4363caf))
+* **blast:** admin email blast tile, route and api hooks ([db8322a](https://github.com/ProteinDeficientsAnonymous/pda/commit/db8322a00823baf1fb4b8f4dbfc8e4f735ac2c91))
+* **blast:** member email blast compose, preview and send screen ([f6d36a0](https://github.com/ProteinDeficientsAnonymous/pda/commit/f6d36a0b6cdf2f096579c913469c1381723a2e86))
+* **blast:** member email blast history list ([a46935c](https://github.com/ProteinDeficientsAnonymous/pda/commit/a46935cd554d419cdda64c3e2b3ab160f135d25e))
+* member email blast compose, preview and send screen ([#2695](https://github.com/ProteinDeficientsAnonymous/pda/issues/2695)) ([6f1ef57](https://github.com/ProteinDeficientsAnonymous/pda/commit/6f1ef573fbb00033f697780b91ec901c64fa69d2))
+
+# [0.296.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.295.0...v0.296.0) (2026-11-27)
+
+
+### Features
+
+* **clubs:** pick club reps on the clubs admin page ([#2707](https://github.com/ProteinDeficientsAnonymous/pda/issues/2707)) ([22ef572](https://github.com/ProteinDeficientsAnonymous/pda/commit/22ef57278d60591f6a8e429ed0d8e53e5fd28a8c))
+
+# [0.295.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.294.0...v0.295.0) (2026-11-27)
+
+
+### Bug Fixes
+
+* address code-review findings (round 1) ([9002414](https://github.com/ProteinDeficientsAnonymous/pda/commit/90024149bf37d6e1c2b133449c0d13521fcba4bb))
+* address code-review findings (round 1) ([d25f9cc](https://github.com/ProteinDeficientsAnonymous/pda/commit/d25f9cc42d72ee5f74edd36c62bf71296c908d7a))
+* address code-review findings (round 1) ([a9ca482](https://github.com/ProteinDeficientsAnonymous/pda/commit/a9ca4827d9b1c6769a2943cd491d5757f6ad6454))
+* address code-review findings (round 2) ([ed5ab81](https://github.com/ProteinDeficientsAnonymous/pda/commit/ed5ab816c8cc8f8f2c57afa4c4068510230493cd))
+* **blast:** add messages for blast error codes ([6ad25d0](https://github.com/ProteinDeficientsAnonymous/pda/commit/6ad25d014daad7977daf5ced58cf1eda39677aa1))
+* **blast:** audit provider-raised blasts and report 0 sent while sending ([8d98f9b](https://github.com/ProteinDeficientsAnonymous/pda/commit/8d98f9bb149d928473a045a6f1854eabcd52a831))
+* **blast:** audit the blast the service returned, re-query only after a raise ([d099d43](https://github.com/ProteinDeficientsAnonymous/pda/commit/d099d431d36894c65272da1235f0c735d327d91b))
+* **blast:** block resend of a partly delivered failed blast ([7decf4c](https://github.com/ProteinDeficientsAnonymous/pda/commit/7decf4c97c47fddb71b7449cd2a06ca556ae31ed))
+* **blast:** fall back only to an unknown blast when auditing a raised send ([1374c5c](https://github.com/ProteinDeficientsAnonymous/pda/commit/1374c5c05c30ce34144ca324f0351f6a11b556f0))
+* **blast:** finalize the blast row when sending raises and assert validation codes ([8854ce0](https://github.com/ProteinDeficientsAnonymous/pda/commit/8854ce033915fef8f48579fd5d207cab7edbe9bc))
+* **blast:** keep the send error when finalizing the row also fails ([1d7d04c](https://github.com/ProteinDeficientsAnonymous/pda/commit/1d7d04cf2a65a4e7f4a350ac8b15479b7cd56df0))
+* **blast:** sanitize in render_blast and reuse validate_recipient ([d4c0cf5](https://github.com/ProteinDeficientsAnonymous/pda/commit/d4c0cf5c65cca7a782889aed10df7e0f3cef1b5e))
+
+
+### Features
+
+* add member email blast audit target type ([#2690](https://github.com/ProteinDeficientsAnonymous/pda/issues/2690)) ([df0825f](https://github.com/ProteinDeficientsAnonymous/pda/commit/df0825fbb42ec2f31c22ddc212c446992ccf2372))
+* **audit:** add member_email_blast audit target type ([9feea27](https://github.com/ProteinDeficientsAnonymous/pda/commit/9feea27dffd91c87f7677c20255f450a828b2509))
+* **blast:** add send_email_blast permission, MemberEmailBlast model and render ([35e556f](https://github.com/ProteinDeficientsAnonymous/pda/commit/35e556f4abdb2ca98744ddadf763e14a40c49db2))
+* **blast:** member email blast endpoints ([c5168dc](https://github.com/ProteinDeficientsAnonymous/pda/commit/c5168dc02c3db972e0b14caa241c874eca11cdab))
+* **blast:** send member blasts with a record-first double-send guard ([dc1e42b](https://github.com/ProteinDeficientsAnonymous/pda/commit/dc1e42b85189c583de22ca25e9b8807cd69e56b3))
+* **clubs:** club rep hooks ([#2706](https://github.com/ProteinDeficientsAnonymous/pda/issues/2706)) ([da2d568](https://github.com/ProteinDeficientsAnonymous/pda/commit/da2d568ca9c1ac21d1c8d9cf9f8b35b3ee45fb3f))
+* **email:** add Brevo batch send via messageVersions ([9bd17c6](https://github.com/ProteinDeficientsAnonymous/pda/commit/9bd17c6da1f5eef469444b2104a4b47afedc4d79))
+* **email:** route batch sends around test-domain recipients ([5bd983f](https://github.com/ProteinDeficientsAnonymous/pda/commit/5bd983fbc07d6755fb755d55451c4f6ff6935960))
+* member email blast endpoints ([#2691](https://github.com/ProteinDeficientsAnonymous/pda/issues/2691)) ([4a2acce](https://github.com/ProteinDeficientsAnonymous/pda/commit/4a2acce914d0649f1c97af14c0f2f820995d8122))
+* send member email blasts with a double-send guard ([#2688](https://github.com/ProteinDeficientsAnonymous/pda/issues/2688)) ([cc5d52e](https://github.com/ProteinDeficientsAnonymous/pda/commit/cc5d52e603b01fdf172f7b34c893eae35ce34d94))
+
+# [0.294.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.293.1...v0.294.0) (2026-11-27)
+
+
+### Features
+
+* **mcp:** list and set club reps ([#2705](https://github.com/ProteinDeficientsAnonymous/pda/issues/2705)) ([4ed4b1e](https://github.com/ProteinDeficientsAnonymous/pda/commit/4ed4b1e67cdcc1ec98520530ed5134b85d833463))
+
+## [0.293.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.293.0...v0.293.1) (2026-11-27)
+
+
+### Bug Fixes
+
+* store user emails lowercase, unique case-insensitively ([#2701](https://github.com/ProteinDeficientsAnonymous/pda/issues/2701)) ([286c199](https://github.com/ProteinDeficientsAnonymous/pda/commit/286c1991dab7b06495657e0df03fa7cdb7adbc3b))
+
+# [0.293.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.292.0...v0.293.0) (2026-11-27)
+
+
+### Features
+
+* add Brevo batch send for bulk email ([#2684](https://github.com/ProteinDeficientsAnonymous/pda/issues/2684)) ([10b248c](https://github.com/ProteinDeficientsAnonymous/pda/commit/10b248cfb71dabeddc1d133a34599a42ab6d25b7))
+* add email blast permission, model and render ([#2687](https://github.com/ProteinDeficientsAnonymous/pda/issues/2687)) ([f7b81a9](https://github.com/ProteinDeficientsAnonymous/pda/commit/f7b81a92c10173d13049c7f6b1cfb834fa809ec5))
+* **clubs:** assign reps to clubs ([#2704](https://github.com/ProteinDeficientsAnonymous/pda/issues/2704)) ([f3b9e82](https://github.com/ProteinDeficientsAnonymous/pda/commit/f3b9e82cc9c22d78110a015f63b856b7aed2b344))
+* route batch email sends around test-domain recipients ([#2685](https://github.com/ProteinDeficientsAnonymous/pda/issues/2685)) ([8b54e9b](https://github.com/ProteinDeficientsAnonymous/pda/commit/8b54e9b67466bbe11dad09bc166d5c02d1e5d035))
+
+# [0.292.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.291.0...v0.292.0) (2026-11-27)
+
+
+### Features
+
+* **calendar:** lay out the calendar grid in eastern time ([#2713](https://github.com/ProteinDeficientsAnonymous/pda/issues/2713)) ([5ce12a0](https://github.com/ProteinDeficientsAnonymous/pda/commit/5ce12a01db606c0cd08e8831825f0aac3b5819c3))
+* **events:** take event form and poll times in eastern time ([#2698](https://github.com/ProteinDeficientsAnonymous/pda/issues/2698)) ([d2d7fff](https://github.com/ProteinDeficientsAnonymous/pda/commit/d2d7fff01ea49da8f6c39e4146d56dd3078333c3))
+
+# [0.291.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.290.0...v0.291.0) (2026-11-27)
+
+
+### Features
+
+* **events:** always show event times in eastern time ([#2697](https://github.com/ProteinDeficientsAnonymous/pda/issues/2697)) ([048661d](https://github.com/ProteinDeficientsAnonymous/pda/commit/048661db8c9d1d2513bd8d9b3e1d8de87629473c))
+
+# [0.290.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.289.0...v0.290.0) (2026-11-27)
+
+
+### Features
+
+* show a beetle icon on the feedback button ([#2686](https://github.com/ProteinDeficientsAnonymous/pda/issues/2686)) ([1b6a8b7](https://github.com/ProteinDeficientsAnonymous/pda/commit/1b6a8b7d074e4579c375ffbe9c8557567432a151))
+
+# [0.289.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.288.0...v0.289.0) (2026-11-27)
+
+
+### Features
+
+* **events:** add send_event_updates permission and event update text ([#2682](https://github.com/ProteinDeficientsAnonymous/pda/issues/2682)) ([b533bec](https://github.com/ProteinDeficientsAnonymous/pda/commit/b533becda4b2d60648ff7361bcf612e75402e416))
+* **events:** email the event update on the 14th and last day of the month ([#2683](https://github.com/ProteinDeficientsAnonymous/pda/issues/2683)) ([f2e4839](https://github.com/ProteinDeficientsAnonymous/pda/commit/f2e4839e2200bbe1b712f46a609112177c578c9d))
+
+# [0.288.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.287.1...v0.288.0) (2026-11-27)
+
+
+### Features
+
+* **mcp:** add upcoming_events tool that prints shareable event text ([#2681](https://github.com/ProteinDeficientsAnonymous/pda/issues/2681)) ([1ea150b](https://github.com/ProteinDeficientsAnonymous/pda/commit/1ea150b731fd80e48bcd181d081df4f43f84c719))
+
+## [0.287.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.287.0...v0.287.1) (2026-11-25)
+
+
+### Bug Fixes
+
+* **join:** list a join request's answers in join-form order ([#2677](https://github.com/ProteinDeficientsAnonymous/pda/issues/2677)) ([00c2aa3](https://github.com/ProteinDeficientsAnonymous/pda/commit/00c2aa3080810189de63af206d6e803f4e8f28bb))
+
+# [0.287.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.286.1...v0.287.0) (2026-11-25)
+
+
+### Features
+
+* **join:** suggest an open club's event when no picked club has one ([#2676](https://github.com/ProteinDeficientsAnonymous/pda/issues/2676)) ([f0110c3](https://github.com/ProteinDeficientsAnonymous/pda/commit/f0110c3a48dc3a68ec8e37d84d5c2c292c2c5bab))
+
+## [0.286.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.286.0...v0.286.1) (2026-11-25)
+
+
+### Bug Fixes
+
+* **join:** style checkbox questions and separate the consents ([#2675](https://github.com/ProteinDeficientsAnonymous/pda/issues/2675)) ([a48454c](https://github.com/ProteinDeficientsAnonymous/pda/commit/a48454c8917ed7261b26757009ebe0f6ce851ecd))
+
+# [0.286.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.285.0...v0.286.0) (2026-11-25)
+
+
+### Features
+
+* **mcp:** tools to list and manage clubs ([#2674](https://github.com/ProteinDeficientsAnonymous/pda/issues/2674)) ([fce0a86](https://github.com/ProteinDeficientsAnonymous/pda/commit/fce0a862547597b904b14b66a60e7a3fbad649e7))
+
+# [0.285.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.284.0...v0.285.0) (2026-11-25)
+
+
+### Features
+
+* **clubs:** seed the six clubs in dev and staging ([#2673](https://github.com/ProteinDeficientsAnonymous/pda/issues/2673)) ([e258fd6](https://github.com/ProteinDeficientsAnonymous/pda/commit/e258fd69a15d090f3f42545a816d6390a1ea25c8))
+
+# [0.284.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.283.0...v0.284.0) (2026-11-25)
+
+
+### Features
+
+* **clubs:** add and edit clubs in the admin screen ([#2671](https://github.com/ProteinDeficientsAnonymous/pda/issues/2671)) ([0c43e8b](https://github.com/ProteinDeficientsAnonymous/pda/commit/0c43e8be3fffab9db900c47b3e4b6e67e86b7e3c))
+* **clubs:** admin screen listing and deleting clubs ([#2670](https://github.com/ProteinDeficientsAnonymous/pda/issues/2670)) ([4730b3b](https://github.com/ProteinDeficientsAnonymous/pda/commit/4730b3bd466fd840d8f2f176c10c490fd065b697))
+* **clubs:** join-form admin shows the clubs question read-only ([#2669](https://github.com/ProteinDeficientsAnonymous/pda/issues/2669)) ([273a493](https://github.com/ProteinDeficientsAnonymous/pda/commit/273a493a5d8a9025ce59117380f360e939c9a05b))
+* **join:** built-in clubs question on the join form, built from the club list ([#2664](https://github.com/ProteinDeficientsAnonymous/pda/issues/2664)) ([836edef](https://github.com/ProteinDeficientsAnonymous/pda/commit/836edefdbcec89d9e3d6090f7410975acf599b14))
+
+# [0.283.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.282.0...v0.283.0) (2026-11-25)
+
+
+### Features
+
+* **clubs:** events carry their club in the frontend model and payloads ([#2667](https://github.com/ProteinDeficientsAnonymous/pda/issues/2667)) ([23eca5a](https://github.com/ProteinDeficientsAnonymous/pda/commit/23eca5a3dc61833935afb5b9961a48e15cd051af))
+* **clubs:** pick a club on the event form ([#2668](https://github.com/ProteinDeficientsAnonymous/pda/issues/2668)) ([ddd068b](https://github.com/ProteinDeficientsAnonymous/pda/commit/ddd068bd8845148f2635dce5a2fc448e24f0460b))
+* **join:** suggest official and club events in the tentative message ([#2672](https://github.com/ProteinDeficientsAnonymous/pda/issues/2672)) ([9c63eb6](https://github.com/ProteinDeficientsAnonymous/pda/commit/9c63eb61027b2024abfbd0939fe31044e772ee02))
+
+# [0.282.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.281.0...v0.282.0) (2026-11-25)
+
+
+### Features
+
+* **join:** suggest a club event matching the applicant's picked clubs ([#2666](https://github.com/ProteinDeficientsAnonymous/pda/issues/2666)) ([3f703b2](https://github.com/ProteinDeficientsAnonymous/pda/commit/3f703b216ad1680746292c4c18a39ae6289fee1a))
+
+# [0.281.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.280.0...v0.281.0) (2026-11-25)
+
+
+### Features
+
+* **clubs:** club events say which club they are for ([#2662](https://github.com/ProteinDeficientsAnonymous/pda/issues/2662)) ([fd83b53](https://github.com/ProteinDeficientsAnonymous/pda/commit/fd83b5367ad6b0d89f0e78d319512f7e4010855e))
+* **clubs:** club model, event club and join-request club interests ([#2660](https://github.com/ProteinDeficientsAnonymous/pda/issues/2660)) ([f977f8b](https://github.com/ProteinDeficientsAnonymous/pda/commit/f977f8b75c47dfddd094b4c3311adbc5c3c8ae11))
+* **clubs:** endpoints to list and manage clubs ([#2661](https://github.com/ProteinDeficientsAnonymous/pda/issues/2661)) ([cbeed09](https://github.com/ProteinDeficientsAnonymous/pda/commit/cbeed090f15ce2369ad4267303f91712ba46c927))
+* **join:** managed flag on join-form questions, useClubs hook ([#2663](https://github.com/ProteinDeficientsAnonymous/pda/issues/2663)) ([0eaef01](https://github.com/ProteinDeficientsAnonymous/pda/commit/0eaef018a714bd7404f34f6045a8924c55972864))
+* **join:** suggested next official event for a tentative applicant ([#2665](https://github.com/ProteinDeficientsAnonymous/pda/issues/2665)) ([1ee96a4](https://github.com/ProteinDeficientsAnonymous/pda/commit/1ee96a4495107900e7360704049683866ae530cb))
+
+# [0.280.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.279.0...v0.280.0) (2026-11-23)
+
+
+### Features
+
+* **auth:** record the member's id on failed password sign-ins ([#2652](https://github.com/ProteinDeficientsAnonymous/pda/issues/2652)) ([03f4502](https://github.com/ProteinDeficientsAnonymous/pda/commit/03f4502eb334dc09722701d413d0d9cd7db0816c))
+* **mcp:** flag repeat-failure clusters in trouble_report ([#2651](https://github.com/ProteinDeficientsAnonymous/pda/issues/2651)) ([bb0a418](https://github.com/ProteinDeficientsAnonymous/pda/commit/bb0a41855def98909f52d05e7dbc4ca262449cf1))
+* **rsvps:** audit rsvps a member couldn't save as rsvp_failed ([#2653](https://github.com/ProteinDeficientsAnonymous/pda/issues/2653)) ([9220267](https://github.com/ProteinDeficientsAnonymous/pda/commit/9220267ba6cdf9248a61e745ac3eb753d899b977))
+
+# [0.279.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.278.0...v0.279.0) (2026-11-23)
+
+
+### Features
+
+* **mcp:** add trouble_report tool for failure-type audit actions ([#2650](https://github.com/ProteinDeficientsAnonymous/pda/issues/2650)) ([ece48f1](https://github.com/ProteinDeficientsAnonymous/pda/commit/ece48f1ec341b4d9369f5a4a1bbf1e351ded6632))
+
+# [0.278.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.277.4...v0.278.0) (2026-11-23)
+
+
+### Features
+
+* **mcp:** add set_event_attendance tool ([#2644](https://github.com/ProteinDeficientsAnonymous/pda/issues/2644)) ([4a75412](https://github.com/ProteinDeficientsAnonymous/pda/commit/4a754120d16cd832f818fe327ab207238e41f6ff))
+
+## [0.277.4](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.277.3...v0.277.4) (2026-11-23)
+
+
+### Bug Fixes
+
+* **ci:** scope mutation testing for mcp_gateway, audit, and test helpers ([#2647](https://github.com/ProteinDeficientsAnonymous/pda/issues/2647)) ([377b790](https://github.com/ProteinDeficientsAnonymous/pda/commit/377b790d3e83e7506d1597137841c61483271f27))
+
+## [0.277.3](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.277.2...v0.277.3) (2026-11-23)
+
+
+### Bug Fixes
+
+* **events:** let hosts undo attendance marks on check-in ([#2645](https://github.com/ProteinDeficientsAnonymous/pda/issues/2645)) ([4b029be](https://github.com/ProteinDeficientsAnonymous/pda/commit/4b029be13bd80e86e7f1dd1b217886579ba177ca))
+* **join:** say vetters reach out via text or whatsapp ([#2646](https://github.com/ProteinDeficientsAnonymous/pda/issues/2646)) ([37da296](https://github.com/ProteinDeficientsAnonymous/pda/commit/37da296e157e3aa15a1e632e47fe4fea5430185a))
+
+## [0.277.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.277.1...v0.277.2) (2026-11-20)
+
+
+### Bug Fixes
+
+* let manage_events holders add and manage co-hosts ([#2637](https://github.com/ProteinDeficientsAnonymous/pda/issues/2637)) ([41663fc](https://github.com/ProteinDeficientsAnonymous/pda/commit/41663fce4d9eb1002a7b9e1e0b5111df575549eb))
+
+## [0.277.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.277.0...v0.277.1) (2026-11-20)
+
+
+### Bug Fixes
+
+* **events:** drop didn't-go section, split unmarked on check-in report ([#2630](https://github.com/ProteinDeficientsAnonymous/pda/issues/2630)) ([a9ff187](https://github.com/ProteinDeficientsAnonymous/pda/commit/a9ff1871b4484b16ed320b1914d2f0554553aa2a))
+
+# [0.277.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.276.0...v0.277.0) (2026-11-20)
+
+
+### Features
+
+* 2116 - day-of guide page for official-event hosts ([#2621](https://github.com/ProteinDeficientsAnonymous/pda/issues/2621)) ([393d895](https://github.com/ProteinDeficientsAnonymous/pda/commit/393d8957fbf0113fd464b9142ac58dd6ec339aab))
+* 2116 - include day-of guide in check-in reminders ([#2616](https://github.com/ProteinDeficientsAnonymous/pda/issues/2616)) ([3e73517](https://github.com/ProteinDeficientsAnonymous/pda/commit/3e73517b4ab4a170efae24ef3c143953f17bdca8))
+* send check-in nudges 2 hours before the event ([#2628](https://github.com/ProteinDeficientsAnonymous/pda/issues/2628)) ([e08dff0](https://github.com/ProteinDeficientsAnonymous/pda/commit/e08dff0c8145e8d08f0654f3d513c3781e938315))
+
+# [0.276.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.275.0...v0.276.0) (2026-11-20)
+
+
+### Features
+
+* **events:** close and reopen rsvps from the event kebab ([#2627](https://github.com/ProteinDeficientsAnonymous/pda/issues/2627)) ([6a88f8b](https://github.com/ProteinDeficientsAnonymous/pda/commit/6a88f8b96fc10b190d32ce637cf6661e4ace3a7c))
+
+# [0.275.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.274.2...v0.275.0) (2026-11-20)
+
+
+### Features
+
+* **rsvps:** let hosts close rsvps on an event ([#2626](https://github.com/ProteinDeficientsAnonymous/pda/issues/2626)) ([e3e40ce](https://github.com/ProteinDeficientsAnonymous/pda/commit/e3e40ce7563e3db8f896d56540ea48678b4c3672))
+
+## [0.274.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.274.1...v0.274.2) (2026-11-20)
+
+
+### Bug Fixes
+
+* **settings:** treat blank FRONTEND_BASE_URL as unset ([#2629](https://github.com/ProteinDeficientsAnonymous/pda/issues/2629)) ([026a18e](https://github.com/ProteinDeficientsAnonymous/pda/commit/026a18e1e4db36afad95102c5f9f745e69d71514))
+
 ## [0.274.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.274.0...v0.274.1) (2026-11-20)
 
 

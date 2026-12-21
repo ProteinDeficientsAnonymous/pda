@@ -13,7 +13,7 @@ vi.mock('@/api/client');
 vi.mock('@/api/content', () => ({
   useTentativeApprovalMessage: () => ({
     data: {
-      body: 'hi ${FIRST_NAME}, from ${SENDER_NAME} — you are tentatively in. sign in: ${MAGIC_LINK}',
+      body: 'hi ${FIRST_NAME}, from ${SENDER_NAME} — you are tentatively in. sign in: ${MAGIC_LINK}\n\nofficial lead:\n${NEXT_OFFICIAL_EVENT}\n\nclub lead:\n${CLUB_EVENT}',
       updatedAt: '2026-01-01',
     },
     isPending: false,
@@ -25,6 +25,23 @@ vi.mock('@/api/content', () => ({
     isPending: false,
     isError: false,
   }),
+}));
+
+const suggestedEvents = vi.hoisted(() => ({
+  data: {
+    nextOfficialEvent: null as null | {
+      id: string;
+      slug: string;
+      title: string;
+      startDatetime: Date;
+    },
+    clubEvent: null as null | { id: string; slug: string; title: string; startDatetime: Date },
+    clubEventFromPickedClub: false,
+  },
+}));
+
+vi.mock('@/api/joinSuggestedEvents', () => ({
+  useJoinRequestSuggestedEvents: () => ({ ...suggestedEvents, isPending: false }),
 }));
 
 function makeUser(overrides?: Partial<User>): User {
@@ -39,6 +56,11 @@ function makeUser(overrides?: Partial<User>): User {
 }
 
 beforeEach(() => {
+  suggestedEvents.data = {
+    nextOfficialEvent: null,
+    clubEvent: null,
+    clubEventFromPickedClub: false,
+  };
   useAuthStore.setState({ status: 'idle', user: null, accessToken: null });
 });
 
@@ -56,6 +78,7 @@ function renderDialog(user: User | null, magicLinkToken: string | null = null) {
       firstName="Sam"
       phoneNumber="+12025551234"
       magicLinkToken={magicLinkToken}
+      joinRequestId="jr1"
     />,
   );
 }
@@ -102,5 +125,46 @@ describe('TentativeApprovalMessageDialog', () => {
     expect(
       screen.getByRole('button', { name: /edit tentative approval message/i }),
     ).toBeInTheDocument();
+  });
+
+  it("adds only the event details under the template's own lead-ins", () => {
+    suggestedEvents.data = {
+      nextOfficialEvent: {
+        id: 'o1',
+        slug: 'walk',
+        title: 'Park Walk',
+        startDatetime: new Date('2026-12-19T16:00:00Z'),
+      },
+      clubEvent: {
+        id: 'c1',
+        slug: 'book-club',
+        title: 'Book Club',
+        startDatetime: new Date('2026-12-10T23:30:00Z'),
+      },
+      clubEventFromPickedClub: true,
+    };
+    renderDialog(makeUser());
+    const message = screen.getByText(/official lead:/);
+    expect(message).toHaveTextContent(
+      `official lead: Park Walk — sat dec 19, 11:00 am et ${window.location.origin}/events/walk`,
+    );
+    expect(message).toHaveTextContent('club lead: Book Club');
+    expect(screen.queryByText(/here's/)).toBeNull();
+  });
+
+  it('leaves out the lead-in when there is no event', () => {
+    suggestedEvents.data = {
+      nextOfficialEvent: null,
+      clubEvent: {
+        id: 'c1',
+        slug: 'movie-night',
+        title: 'Movie Night',
+        startDatetime: new Date('2026-12-10T23:30:00Z'),
+      },
+      clubEventFromPickedClub: false,
+    };
+    renderDialog(makeUser());
+    expect(screen.getByText(/club lead:/)).toHaveTextContent('club lead: Movie Night');
+    expect(screen.queryByText(/official lead:/)).toBeNull();
   });
 });

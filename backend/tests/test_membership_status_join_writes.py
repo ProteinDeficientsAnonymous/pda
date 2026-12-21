@@ -8,6 +8,7 @@ from users.models import MEMBER_STATUSES, MembershipStatus, User
 from tests._public_rsvp_helpers import make_public_rsvper
 from tests._tentative_helpers import open_official_event, tentative_user_with_rsvp
 from tests._users import make_user
+from tests._whatsapp import list_in_whatsapp
 
 __all__ = ["open_official_event"]
 
@@ -21,6 +22,7 @@ _STATUS_TO_EVENT = {
 
 
 def _decide(api_client, headers, join_request, status):
+    list_in_whatsapp(join_request, _STATUS_TO_EVENT[status])
     response = api_client.patch(
         f"/api/community/join-requests/{join_request.id}/",
         {"event": _STATUS_TO_EVENT[status]},

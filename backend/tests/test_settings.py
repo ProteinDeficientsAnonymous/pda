@@ -60,17 +60,6 @@ class TestEmailBackendConfig:
         assert settings_module.DEFAULT_FROM_EMAIL == "pda@example.com"
 
 
-@pytest.fixture
-def reload_settings(monkeypatch):
-    import importlib
-
-    import config.settings as settings_module
-
-    yield lambda: importlib.reload(settings_module)
-    monkeypatch.undo()
-    importlib.reload(settings_module)
-
-
 @pytest.mark.unit
 class TestDatabaseConfig:
     def test_postgres_uses_connection_pool(self, monkeypatch, reload_settings):
@@ -81,6 +70,20 @@ class TestDatabaseConfig:
 
         assert db["OPTIONS"]["pool"] == {"min_size": 2, "max_size": 10}
         assert db["CONN_MAX_AGE"] == 0
+
+    def test_pool_checks_connections_before_handing_them_out(self, monkeypatch, reload_settings):
+        from django.db import connections
+        from django.db.backends.postgresql.base import DatabaseWrapper
+        from psycopg_pool import ConnectionPool
+
+        monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@db:5432/pda")
+        db = reload_settings().DATABASES["default"]
+        wrapper = DatabaseWrapper({**connections.settings["default"], **db}, alias="pool-check")
+
+        try:
+            assert wrapper.pool._check is ConnectionPool.check_connection
+        finally:
+            DatabaseWrapper._connection_pools.pop("pool-check", None)
 
     def test_pool_max_size_reads_env(self, monkeypatch, reload_settings):
         monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@db:5432/pda")
@@ -96,3 +99,16 @@ class TestDatabaseConfig:
         db = reload_settings().DATABASES["default"]
 
         assert "pool" not in db.get("OPTIONS", {})
+
+
+@pytest.mark.unit
+class TestFrontendBaseUrl:
+    def test_blank_falls_back_to_localhost(self, monkeypatch, reload_settings):
+        monkeypatch.setenv("FRONTEND_BASE_URL", "")
+
+        assert reload_settings().FRONTEND_BASE_URL == "http://localhost:3000"
+
+    def test_reads_env(self, monkeypatch, reload_settings):
+        monkeypatch.setenv("FRONTEND_BASE_URL", "https://pda.example.com")
+
+        assert reload_settings().FRONTEND_BASE_URL == "https://pda.example.com"

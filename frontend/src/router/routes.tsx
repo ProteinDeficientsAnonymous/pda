@@ -22,6 +22,7 @@ const Consent = lazyWithRetry(() => import('@/screens/auth/ConsentScreen'));
 const MagicLogin = lazyWithRetry(() => import('@/screens/auth/MagicLoginScreen'));
 const Home = lazyWithRetry(() => import('@/screens/public/HomeScreen'));
 const Faq = lazyWithRetry(() => import('@/screens/public/FaqScreen'));
+const InPersonPolicy = lazyWithRetry(() => import('@/screens/public/InPersonPolicyScreen'));
 const Donate = lazyWithRetry(() => import('@/screens/public/DonateScreen'));
 const Install = lazyWithRetry(() => import('@/screens/public/InstallAppScreen'));
 const SmsPolicy = lazyWithRetry(() => import('@/screens/public/SmsPolicyScreen'));
@@ -42,12 +43,15 @@ const EventQuestionResponses = lazyWithRetry(
 );
 const EventCheckInReport = lazyWithRetry(() => import('@/screens/events/EventCheckInReportScreen'));
 const EventFeedback = lazyWithRetry(() => import('@/screens/events/EventFeedbackScreen'));
+const MemberEmailBlast = lazyWithRetry(() => import('@/screens/admin/MemberEmailBlastScreen'));
 const EventSpeech = lazyWithRetry(() => import('@/screens/events/EventSpeechScreen'));
+const DayOfGuide = lazyWithRetry(() => import('@/screens/events/DayOfGuideScreen'));
 const MyEvents = lazyWithRetry(() => import('@/screens/events/MyEventsScreen'));
 const PublicRsvps = lazyWithRetry(() => import('@/screens/events/PublicRsvpsScreen'));
 const Notifications = lazyWithRetry(() => import('@/screens/notifications/NotificationsScreen'));
 const Profile = lazyWithRetry(() => import('@/screens/profile/ProfileScreen'));
 const Settings = lazyWithRetry(() => import('@/screens/settings/SettingsScreen'));
+const SuggestionBox = lazyWithRetry(() => import('@/screens/suggestions/SuggestionBoxScreen'));
 const Docs = lazyWithRetry(() => import('@/screens/docs/DocsScreen'));
 const DocDetail = lazyWithRetry(() => import('@/screens/docs/DocDetailScreen'));
 const Survey = lazyWithRetry(() => import('@/screens/surveys/SurveyScreen'));
@@ -61,12 +65,16 @@ const JoinRequestsAdmin = lazyWithRetry(() => import('@/screens/admin/JoinReques
 const EventManagement = lazyWithRetry(() => import('@/screens/admin/EventManagementScreen'));
 const FlaggedEvents = lazyWithRetry(() => import('@/screens/admin/FlaggedEventsScreen'));
 const AttendanceReport = lazyWithRetry(() => import('@/screens/admin/AttendanceReportScreen'));
+const ClubsAdmin = lazyWithRetry(() => import('@/screens/admin/ClubsAdminScreen'));
 const JoinFormAdmin = lazyWithRetry(() => import('@/screens/admin/JoinFormAdminScreen'));
 const SurveyAdminList = lazyWithRetry(() => import('@/screens/admin/SurveyAdminListScreen'));
 const SurveyBuilder = lazyWithRetry(() => import('@/screens/admin/SurveyBuilderScreen'));
 const SurveyCreate = lazyWithRetry(() => import('@/screens/admin/SurveyCreateScreen'));
 const SurveyResponses = lazyWithRetry(() => import('@/screens/admin/SurveyResponsesScreen'));
 const SurveyPreview = lazyWithRetry(() => import('@/screens/admin/SurveyPreviewScreen'));
+const SuggestionsAdmin = lazyWithRetry(
+  () => import('@/screens/admin/suggestions/SuggestionsAdminScreen'),
+);
 const SpeechTemplate = lazyWithRetry(() => import('@/screens/admin/SpeechTemplateScreen'));
 const Planning = lazyWithRetry(() => import('@/screens/admin/planning/PlanningScreen'));
 const Members = lazyWithRetry(() => import('@/screens/admin/MembersScreen'));
@@ -116,6 +124,7 @@ export const router = createBrowserRouter([
               { path: '/donate', element: el(<Donate />) },
               { path: '/install', element: el(<Install />) },
               { path: '/faq', element: el(<Faq />) },
+              { path: '/in-person-policy', element: el(<InPersonPolicy />) },
               { path: '/sms-policy', element: el(<SmsPolicy />) },
               // Public so join-form applicants can read what they agree to.
               { path: '/guidelines', element: el(<Guidelines />) },
@@ -125,6 +134,7 @@ export const router = createBrowserRouter([
                 element: <RequireAuth />,
                 children: [
                   { path: '/settings', element: el(<Settings />) },
+                  { path: '/suggestions', element: el(<SuggestionBox />) },
                   { path: '/notifications', element: el(<Notifications />) },
                   { path: '/profile', element: el(<Profile />) },
                   { path: '/volunteer', element: el(<Volunteer />) },
@@ -134,6 +144,7 @@ export const router = createBrowserRouter([
                   { path: '/events/:id/manage-rsvps', element: el(<EventManageRsvps />) },
                   { path: '/events/:id/responses', element: el(<EventQuestionResponses />) },
                   { path: '/events/:id/speech', element: el(<EventSpeech />) },
+                  { path: '/day-of', element: el(<DayOfGuide />) },
                 ],
               },
 
@@ -183,6 +194,7 @@ export const router = createBrowserRouter([
                   { path: '/events/manage', element: el(<EventManagement />) },
                   { path: '/admin/flagged-events', element: el(<FlaggedEvents />) },
                   { path: '/admin/attendance', element: el(<AttendanceReport />) },
+                  { path: '/admin/clubs', element: el(<ClubsAdmin />) },
                 ],
               },
               {
@@ -197,6 +209,10 @@ export const router = createBrowserRouter([
                 children: [{ path: '/admin/join-form', element: el(<JoinFormAdmin />) }],
               },
               {
+                element: <RequirePermission perm={Permission.SendEmailBlast} />,
+                children: [{ path: '/admin/email-blast', element: el(<MemberEmailBlast />) }],
+              },
+              {
                 element: <RequirePermission perm={Permission.EditSpeechTemplate} />,
                 children: [{ path: '/admin/event-speech', element: el(<SpeechTemplate />) }],
               },
@@ -209,6 +225,10 @@ export const router = createBrowserRouter([
                   { path: '/admin/surveys/:id/responses', element: el(<SurveyResponses />) },
                   { path: '/admin/surveys/:id/preview', element: el(<SurveyPreview />) },
                 ],
+              },
+              {
+                element: <RequirePermission perm={Permission.ManageSuggestions} />,
+                children: [{ path: '/admin/suggestions', element: el(<SuggestionsAdmin />) }],
               },
 
               {

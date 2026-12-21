@@ -8,6 +8,7 @@ from django.core.management import call_command
 from django.utils import timezone
 from users.models import MembershipStatus, PublicRsvpToken, User
 
+from tests._digest_helpers import freeze_digest
 from tests._public_rsvp_helpers import make_official_event, make_public_rsvper, post
 
 LOCATION = "18 Willow House, Apt 4"
@@ -91,7 +92,8 @@ class TestRsvpEmailsIncludeLocation:
 
 
 @pytest.mark.django_db
-def test_weekly_digest_omits_location(fake_email_sender):
+def test_weekly_digest_omits_location(fake_email_sender, monkeypatch):
+    freeze_digest(monkeypatch)
     User.objects.create_user(
         phone_number="+12025550301",
         password="testpass123",

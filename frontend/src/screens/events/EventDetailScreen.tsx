@@ -9,7 +9,7 @@ import { useAuthStore } from '@/auth/store';
 import { buttonClass } from '@/components/ui/buttonClass';
 import { useRerenderAt } from '@/hooks/useRerenderAt';
 import type { Event } from '@/models/event';
-import { canManageEvent, canPublicRsvp, eventPath, EventType } from '@/models/event';
+import { canManageEvent, canPublicRsvp, eventPath, isOfficialOrClub } from '@/models/event';
 import { ContentContainer, ContentError, ContentLoading } from '@/screens/public/ContentContainer';
 import { formatEventDateTime } from '@/utils/datetime';
 import { linkifyText } from '@/utils/linkifyText';
@@ -97,7 +97,7 @@ export default function EventDetailScreen() {
 
   const canManage = isAuthed && canManageEvent(event, user);
   const canManageRsvps = canManage && event.rsvpEnabled;
-  const showSpeech = canManage && event.eventType === EventType.Official;
+  const showSpeech = canManage && isOfficialOrClub(event.eventType);
   // viewerUserId is set by the backend's viewer resolver only when the caller
   // resolved to a real identity (member, or a valid token on an eligible event);
   // an invalid/expired token gets the same locked shape as no token at all, so
@@ -276,8 +276,10 @@ function MemberRsvpControl({
   useRerenderAt(event.rsvpDeadline);
   if (!isAuthed && !hasTokenUnlock) return null;
 
-  const { showRsvp, rsvpLocked, rsvpDeadlineClosed, membershipBlocksRsvp } =
-    eventMemberSectionFlags(event, isAuthed ? user : null);
+  const { showRsvp, rsvpLocked, rsvpsClosed, membershipBlocksRsvp } = eventMemberSectionFlags(
+    event,
+    isAuthed ? user : null,
+  );
   if (!showRsvp) return null;
   if (membershipBlocksRsvp) {
     if (rsvpLocked) return null;
@@ -292,7 +294,7 @@ function MemberRsvpControl({
     <MyRsvpSection
       event={event}
       locked={rsvpLocked}
-      deadlineClosed={rsvpDeadlineClosed}
+      rsvpsClosed={rsvpsClosed}
       {...(hasTokenUnlock ? { token: rsvpToken ?? '' } : {})}
     />
   );

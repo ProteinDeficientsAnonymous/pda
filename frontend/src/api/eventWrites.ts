@@ -28,12 +28,14 @@ export interface EventFormValues {
   slug: string;
   description: string;
   location: string;
+  locationDetail: string;
   latitude: number | null;
   longitude: number | null;
   startDatetime: string | null; // null when datetimeTbd
   endDatetime: string | null;
   datetimeTbd: boolean;
   eventType: 'community' | 'official' | 'club';
+  clubId: string; // '' = none; only meaningful for club events
   visibility: 'public' | 'members_only' | 'invite_only';
   invitePermission: 'all_members' | 'co_hosts_only';
   rsvpEnabled: boolean;
@@ -76,9 +78,11 @@ const FIELD_TO_WIRE: WireFieldMap = {
   slug: ['slug', (v) => v],
   description: ['description', (v) => v],
   eventType: ['event_type', (v) => v],
+  clubId: ['club_id', (v) => v || null],
   eventFormat: ['event_format', (v) => v],
   visibility: ['visibility', (v) => v],
   location: ['location', (v) => v],
+  locationDetail: ['location_detail', (v) => v],
   latitude: ['latitude', (v) => v],
   longitude: ['longitude', (v) => v],
   startDatetime: ['start_datetime', (v) => v],
@@ -130,6 +134,7 @@ export function toWireBody(values: EventFormValues): WireBody {
     body[encoded[0]] = encoded[1];
   }
   nullFormatUnlessOfficial(body, values.eventType);
+  if (values.eventType !== EventTypeEnum.Club) delete body.club_id;
   return body;
 }
 
@@ -206,12 +211,15 @@ export function useUpdateEvent(eventId: string) {
   const qc = useQueryClient();
   const isAuthed = useAuthStore((s) => s.status === 'authed');
   return useMutation({
-    mutationFn: async (values: Partial<EventFormValues> & { force?: boolean }) => {
+    mutationFn: async (
+      values: Partial<EventFormValues> & { force?: boolean; rsvpsClosed?: boolean },
+    ) => {
       // PATCH is partial: build the wire body from only the provided keys.
       // Falsy values other than undefined still carry meaning (false/""/null).
-      const { force, ...formValues } = values;
+      const { force, rsvpsClosed, ...formValues } = values;
       const body = toPartialWireBody(formValues);
       if (force) body.force = true;
+      if (rsvpsClosed !== undefined) body.rsvps_closed = rsvpsClosed;
       const { data } = await apiClient.patch<WireEvent>(`/api/community/events/${eventId}/`, body);
       return mapEvent(data);
     },
@@ -317,12 +325,14 @@ export function emptyEventFormValues(): EventFormValues {
     slug: '',
     description: '',
     location: '',
+    locationDetail: '',
     latitude: null,
     longitude: null,
     startDatetime: null,
     endDatetime: null,
     datetimeTbd: false,
     eventType: 'community',
+    clubId: '',
     visibility: 'members_only',
     invitePermission: 'all_members',
     rsvpEnabled: true,
@@ -380,12 +390,14 @@ export function eventToFormValues(e: Event): EventFormValues {
     slug: e.slug,
     description: e.description,
     location: e.location,
+    locationDetail: e.locationDetail,
     latitude: e.latitude,
     longitude: e.longitude,
     startDatetime: e.startDatetime ? e.startDatetime.toISOString() : null,
     endDatetime: e.endDatetime ? e.endDatetime.toISOString() : null,
     datetimeTbd: e.datetimeTbd,
     eventType,
+    clubId: e.club?.id ?? '',
     visibility,
     invitePermission: coerceEnum(
       e.invitePermission,

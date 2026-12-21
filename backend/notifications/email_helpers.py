@@ -7,6 +7,7 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 
 from notifications.email_sender import EmailSender, SendResult
+from notifications.email_types import BatchSendResult
 
 if TYPE_CHECKING:
     from community.models import Event
@@ -362,6 +363,7 @@ class CheckinReminderEmailDetails:
     event_title: str
     event_url: str
     speech_url: str = ""
+    guide_url: str = ""
 
 
 def send_checkin_reminder_email(
@@ -369,16 +371,17 @@ def send_checkin_reminder_email(
     sender: EmailSender,
     details: CheckinReminderEmailDetails,
 ) -> SendResult:
-    """Render and send the "event just started, go check people in" host nudge email."""
+    """Render and send the "event starts soon, check people in" host nudge email."""
     context = {
         "display_name": details.display_name or "",
         "event_title": details.event_title,
         "event_url": details.event_url,
         "speech_url": details.speech_url,
+        "guide_url": details.guide_url,
     }
     html = render_to_string("emails/attendance_checkin_reminder.html", context)
     text = render_to_string("emails/attendance_checkin_reminder.txt", context)
-    subject = f"{details.event_title.lower()} just started — check people in"
+    subject = f"{details.event_title.lower()} starts soon — check people in"
     if details.speech_url:
         subject += " and fill in the speech"
     return sender.send(
@@ -391,9 +394,9 @@ def send_checkin_reminder_email(
 
 @dataclass(frozen=True)
 class EventBlastEmailDetails:
-    """Recipient + event details for a host email-blast message."""
+    """Recipients + event details for a host email-blast message."""
 
-    to: str
+    recipients: list[str]
     event_title: str
     event_url: str
     subject: str
@@ -404,8 +407,8 @@ def send_event_blast_email(
     *,
     sender: EmailSender,
     details: EventBlastEmailDetails,
-) -> SendResult:
-    """Render and send one event email-blast message to a single recipient."""
+) -> BatchSendResult:
+    """Render once and batch-send so each recipient gets their own copy."""
     context = {
         "event_title": details.event_title,
         "event_url": details.event_url,
@@ -413,12 +416,7 @@ def send_event_blast_email(
     }
     html = render_to_string("emails/event_blast.html", context)
     text = render_to_string("emails/event_blast.txt", context)
-    return sender.send(
-        to=details.to,
-        subject=details.subject,
-        html=html,
-        text=text,
-    )
+    return sender.send_batch(details.recipients, details.subject, html, text)
 
 
 def send_whatsapp_join_reminder_email(

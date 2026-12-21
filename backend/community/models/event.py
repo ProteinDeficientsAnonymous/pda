@@ -8,6 +8,7 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.utils import timezone
 
+from community.field_limits import FieldLimit
 from community.models.choices import (
     RSVP_QUESTION_TYPE_CHOICES,
     AttendanceStatus,
@@ -67,6 +68,7 @@ class Event(models.Model):
     start_datetime = models.DateTimeField(null=True, blank=True)
     end_datetime = models.DateTimeField(null=True, blank=True)
     location = models.CharField(max_length=300, blank=True)
+    location_detail = models.CharField(max_length=FieldLimit.LOCATION_DETAIL, blank=True)
     latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     whatsapp_link = models.URLField(blank=True)
@@ -85,6 +87,8 @@ class Event(models.Model):
     allow_plus_ones = models.BooleanField(default=False)
     max_attendees = models.PositiveIntegerField(null=True, blank=True)
     rsvp_deadline = models.DateTimeField(null=True, blank=True)
+    # Host-closed: nothing new gets in and cancellations don't promote the waitlist.
+    rsvps_closed_at = models.DateTimeField(null=True, blank=True)
     photo = models.ImageField(upload_to="event_photos/", blank=True)
     photo_updated_at = models.DateTimeField(null=True, blank=True)
     event_type = models.CharField(
@@ -120,6 +124,7 @@ class Event(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     if TYPE_CHECKING:
         created_by_id: uuid.UUID | None
+        club_id: uuid.UUID | None
         rsvps: "Manager[EventRSVP]"
         poll: "EventPoll"
         comments: "Manager[EventComment]"
@@ -140,6 +145,13 @@ class Event(models.Model):
         "users.User",
         blank=True,
         related_name="invited_events",
+    )
+    club = models.ForeignKey(
+        "community.Club",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="events",
     )
     tags = models.ManyToManyField(
         "community.EventTag",
@@ -207,6 +219,10 @@ class Event(models.Model):
         return self.rsvp_deadline is not None and self.rsvp_deadline < timezone.now()
 
     @property
+    def rsvps_closed(self) -> bool:
+        return self.rsvps_closed_at is not None
+
+    @property
     def is_draft(self) -> bool:
         return self.status == EventStatus.DRAFT
 
@@ -269,6 +285,15 @@ class EventRSVP(models.Model):
         blank=True,
         on_delete=models.SET_NULL,
         related_name="payment_verified_rsvps",
+    )
+    # Never serialized: a fund-covered guest must read as plain payment verified.
+    fund_covered_at = models.DateTimeField(null=True, blank=True)
+    fund_covered_by = models.ForeignKey(
+        "users.User",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="fund_covered_rsvps",
     )
     # Set on joining the waitlist, cleared on leaving; hosts can renumber via the reorder endpoint.
     waitlist_position = models.PositiveIntegerField(null=True, blank=True)
