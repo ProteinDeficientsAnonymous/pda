@@ -84,4 +84,27 @@ describe('FaqScreen', () => {
 
     expect(screen.getByRole('button', { name: /edit/i })).toBeInTheDocument();
   });
+
+  it('gives faq questions linkable ids and scrolls to the url hash once loaded', () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
+    window.history.replaceState(null, '', '/faq#do-i-have-to-be-vegan-to-join');
+    mockUseFaq.mockReturnValue({
+      isPending: false,
+      isError: false,
+      data: {
+        ...baseFaqData,
+        contentHtml: '<h2>Do I have to be vegan to join?</h2><p>yes</p><h2>Rides</h2>',
+      },
+    } as ReturnType<typeof useFaq>);
+
+    renderWithProviders(<FaqScreen />);
+
+    const heading = screen.getByRole('heading', { name: 'Do I have to be vegan to join?' });
+    expect(heading).toHaveAttribute('id', 'do-i-have-to-be-vegan-to-join');
+    expect(screen.getByRole('heading', { name: 'Rides' })).toHaveAttribute('id', 'rides');
+    expect(scrollIntoView.mock.contexts).toEqual([heading]);
+
+    scrollIntoView.mockRestore();
+    window.history.replaceState(null, '', '/');
+  });
 });
