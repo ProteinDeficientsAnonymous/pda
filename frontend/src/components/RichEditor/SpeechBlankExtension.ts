@@ -21,18 +21,24 @@ export const SPEECH_BLANKS: Record<SpeechBlankKey, { label: string; isList: bool
   restaurant: { label: 'restaurant', isList: false },
 };
 
+export type ClubVariableKey = 'club_name';
+
+export const CLUB_VARIABLES: Record<ClubVariableKey, { label: string }> = {
+  club_name: { label: 'club name' },
+};
+
+const CHIP_LABELS: Record<string, { label: string }> = { ...SPEECH_BLANKS, ...CLUB_VARIABLES };
+
 const CHIP_CLASS = 'bg-brand-600 text-brand-on rounded-full px-2 text-xs';
 
 function labelFor(key: unknown): string {
-  return typeof key === 'string' && key in SPEECH_BLANKS
-    ? SPEECH_BLANKS[key as SpeechBlankKey].label
-    : String(key);
+  return typeof key === 'string' && key in CHIP_LABELS ? CHIP_LABELS[key].label : String(key);
 }
 
 declare module '@tiptap/core' {
   interface Commands<ReturnType> {
     speechBlank: {
-      insertSpeechBlank: (key: SpeechBlankKey) => ReturnType;
+      insertSpeechBlank: (key: SpeechBlankKey | ClubVariableKey) => ReturnType;
     };
   }
 }
@@ -70,7 +76,7 @@ export const SpeechBlankExtension = Node.create({
   addCommands() {
     return {
       insertSpeechBlank:
-        (key: SpeechBlankKey) =>
+        (key: SpeechBlankKey | ClubVariableKey) =>
         ({ chain }) =>
           chain().insertContent({ type: 'speechBlank', attrs: { key } }).run(),
     };

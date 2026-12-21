@@ -1,13 +1,28 @@
 import type { Editor } from '@tiptap/react';
 
 import { Menu, MenuItem } from './RichEditorToolbar';
-import { SPEECH_BLANKS, type SpeechBlankKey } from './SpeechBlankExtension';
+import {
+  CLUB_VARIABLES,
+  SPEECH_BLANKS,
+  type ClubVariableKey,
+  type SpeechBlankKey,
+} from './SpeechBlankExtension';
 
-export function SpeechBlankMenu({ editor }: { editor: Editor }) {
+type ChipKey = SpeechBlankKey | ClubVariableKey;
+
+function ChipMenu({
+  editor,
+  label,
+  chips,
+}: {
+  editor: Editor;
+  label: string;
+  chips: Partial<Record<ChipKey, { label: string }>>;
+}) {
   return (
-    <Menu label="+ blank" active={false} trigger={<span className="text-xs">+ blank</span>}>
+    <Menu label={label} active={false} trigger={<span className="text-xs">{label}</span>}>
       {(close) =>
-        (Object.keys(SPEECH_BLANKS) as SpeechBlankKey[]).map((key) => (
+        (Object.keys(chips) as ChipKey[]).map((key) => (
           <MenuItem
             key={key}
             active={false}
@@ -16,10 +31,18 @@ export function SpeechBlankMenu({ editor }: { editor: Editor }) {
               close();
             }}
           >
-            {SPEECH_BLANKS[key].label}
+            {chips[key]?.label}
           </MenuItem>
         ))
       }
     </Menu>
   );
+}
+
+export function SpeechBlankMenu({ editor }: { editor: Editor }) {
+  return <ChipMenu editor={editor} label="+ blank" chips={SPEECH_BLANKS} />;
+}
+
+export function ClubVariableMenu({ editor }: { editor: Editor }) {
+  return <ChipMenu editor={editor} label="+ variable" chips={CLUB_VARIABLES} />;
 }

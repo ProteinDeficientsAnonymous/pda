@@ -177,7 +177,7 @@ def test_seed_club_template_fills_empty_club_pm():
     seed_club_template(SpeechTemplate)
     club_pm = SpeechTemplate.get().club_pm
     assert json.loads(club_pm) == club_doc()
-    assert "connection and community" in render_club_speech_html(SpeechTemplate.get())
+    assert "connection and community" in render_club_speech_html(SpeechTemplate.get(), "book club")
 
 
 @pytest.mark.django_db
