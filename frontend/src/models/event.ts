@@ -137,6 +137,8 @@ export interface EventGuest {
   isMember: boolean;
   paidConfirmed: boolean;
   paymentVerified: boolean;
+  /** Ignores hidden last names; only sent to viewers who manage the event. */
+  fullName?: string;
   /** Host-only RSVP question snapshots; empty for non-hosts. */
   questionnaireResponses: Record<string, QuestionnaireSnapshot>;
 }

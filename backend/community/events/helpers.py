@@ -9,7 +9,7 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 from notifications.service import broadcast_event_update
-from users.helpers import visible_display_name
+from users.helpers import full_display_name, visible_display_name
 from users.permissions import PermissionKey
 
 from community.clubs.api import club_out
@@ -137,6 +137,18 @@ def build_guest_list(
         )
         for r in ordered_rsvps
     ]
+
+
+def with_manager_full_names(
+    guests: list[RSVPGuestOut], rsvps, can_manage: bool
+) -> list[RSVPGuestOut]:
+    """Fill full_name, ignoring hide_last_name, only when the viewer can manage the event."""
+    if not can_manage:
+        return guests
+    users = {str(r.user_id): r.user for r in rsvps}
+    for g in guests:
+        g.full_name = full_display_name(users[g.user_id])
+    return guests
 
 
 def find_my_rsvp(rsvps, user):
@@ -384,16 +396,20 @@ def event_out(event: Event, requesting_user=None) -> EventOut:
         invited_count=invited_count,
         **_host_fields(event, creator, co_hosts, auth_user),
         guests=with_guest_photos(
-            (
-                build_guest_list(
-                    all_rsvps,
-                    viewer_is_cohost,
-                    auth_user,
-                    payment_status_visible,
-                    include_questionnaire_responses=responses_visible,
-                )
-                if can_see_guests
-                else []
+            with_manager_full_names(
+                (
+                    build_guest_list(
+                        all_rsvps,
+                        viewer_is_cohost,
+                        auth_user,
+                        payment_status_visible,
+                        include_questionnaire_responses=responses_visible,
+                    )
+                    if can_see_guests
+                    else []
+                ),
+                all_rsvps,
+                can_manage,
             ),
             all_rsvps,
             all_photos=False,

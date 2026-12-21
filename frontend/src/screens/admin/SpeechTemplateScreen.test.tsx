@@ -127,7 +127,7 @@ describe('SpeechTemplateScreen', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('switches to the club meetup tab without blank tools', async () => {
+  it('switches to the club meetup tab with only the club variable menu', async () => {
     renderScreen();
     await screen.findByRole('heading', { name: 'walks only' });
 
@@ -136,5 +136,7 @@ describe('SpeechTemplateScreen', () => {
     expect(screen.getByRole('heading', { name: 'club meetup speech' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'walks only' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /blank/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '+ variable' }));
+    expect(screen.getByRole('menuitem', { name: 'club name' })).toBeInTheDocument();
   });
 });

@@ -23,6 +23,7 @@ interface WireGuest {
   paid_confirmed?: boolean;
   payment_verified?: boolean;
   questionnaire_responses?: Record<string, WireQuestionnaireSnapshot>;
+  full_name?: string | null;
 }
 
 export interface WireEvent {
@@ -163,6 +164,7 @@ function mapGuest(g: WireGuest): EventGuest {
     paidConfirmed: g.paid_confirmed ?? false,
     paymentVerified: g.payment_verified ?? false,
     questionnaireResponses: mapQuestionnaireResponses(g.questionnaire_responses),
+    ...(g.full_name ? { fullName: g.full_name } : {}),
   };
 }
 
