@@ -1,3 +1,10 @@
+# [0.349.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.348.1...v0.349.0) (2026-12-21)
+
+
+### Features
+
+* 2129 - let archived people use the public RSVP form ([#2885](https://github.com/ProteinDeficientsAnonymous/pda/issues/2885)) ([cb0c41e](https://github.com/ProteinDeficientsAnonymous/pda/commit/cb0c41e1a73c917a6d02fca37366c62d53959488))
+
 ## [0.348.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.348.0...v0.348.1) (2026-12-21)
 
 
