@@ -44,15 +44,18 @@ def pytest_runtest_teardown(item, nextitem):
         return
     marker = item.get_closest_marker("django_db")
     if marker is not None and marker.kwargs.get("transaction"):
-        blocker = item.funcargs.get("django_db_blocker")
         # Skipped tests never get the fixture, so blocker is missing.
-        if blocker is None:
-            return
-        with blocker.unblock():
-            for conn in connections.all():
-                contents = getattr(conn, "_test_serialized_contents", None)
-                if contents:
-                    conn.creation.deserialize_db_from_string(contents)
+        blocker = item.funcargs.get("django_db_blocker")
+        if blocker is not None:
+            _restore_seed_rows(blocker)
+
+
+def _restore_seed_rows(blocker) -> None:
+    with blocker.unblock():
+        for conn in connections.all():
+            contents = getattr(conn, "_test_serialized_contents", None)
+            if contents:
+                conn.creation.deserialize_db_from_string(contents)
 
 
 def _default_status(fields: dict) -> MembershipStatus:
