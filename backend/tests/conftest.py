@@ -39,6 +39,9 @@ if _MUTATION_DB_TEMPLATE := os.environ.get("PDA_MUTATION_DB_TEMPLATE"):
 def pytest_runtest_teardown(item, nextitem):
     # transaction=True tests flush the whole DB in teardown — restore the seed-migration rows so later tests and --reuse-db runs see post-migration state.
     yield
+    # After the last test the test DB is already dropped, so this would write to the configured DB.
+    if nextitem is None and not item.config.getoption("reuse_db"):
+        return
     marker = item.get_closest_marker("django_db")
     if marker is not None and marker.kwargs.get("transaction"):
         blocker = item.funcargs.get("django_db_blocker")
