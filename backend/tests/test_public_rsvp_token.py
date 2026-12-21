@@ -18,7 +18,6 @@ NOT_PUBLIC_RSVPERS = pytest.mark.parametrize(
         MembershipStatus.ATTENDANCE_PAUSED,
         MembershipStatus.ACTIVE_MEMBER,
         MembershipStatus.GUIDELINES_PAUSED,
-        MembershipStatus.ARCHIVED,
     ],
 )
 

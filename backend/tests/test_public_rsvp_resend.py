@@ -8,9 +8,8 @@ without re-submitting an RSVP. Always returns the same neutral 200 (no enumerati
 import pytest
 from community.rsvps.public_resend import NEUTRAL_RESPONSE
 from community.validation import Code
-from django.utils import timezone
 from notifications.email_sender import SendResult
-from users.models import MembershipStatus, PublicRsvpToken, User
+from users.models import PublicRsvpToken
 
 from tests._public_rsvp_helpers import LIMITED_USER_FACTORIES, make_public_rsvper
 
@@ -112,24 +111,20 @@ class TestResendManageLink:
         assert response.status_code == 200
         assert response.json()["detail"] == NEUTRAL_RESPONSE
 
-    def test_archived_non_member_gets_no_link(self, api_client, fake_email_sender):
-        user = make_public_rsvper(PHONE, EMAIL)
-        User.objects.filter(pk=user.pk).update(
-            archived_at=timezone.now(), membership_status=MembershipStatus.ARCHIVED
-        )
-
-        post(api_client)
-
-        fake_email_sender.send.assert_not_called()
-
-    def test_archived_member_contact_gets_no_link(self, api_client, fake_email_sender):
+    @pytest.mark.parametrize("banned", [False, True])
+    def test_archived_contact_gets_a_link_unless_guidelines_paused(
+        self, api_client, fake_email_sender, banned
+    ):
         member = make_public_rsvper(PHONE, EMAIL)
-        fields = [*member.approve_membership(by=None), *member.archive(by=None)]
+        fields = member.approve_membership(by=None)
+        if banned:
+            fields += member.apply_guidelines_pause(by=None)
+        fields += member.archive(by=None)
         member.save(update_fields=list(dict.fromkeys(fields)))
 
         post(api_client)
 
-        fake_email_sender.send.assert_not_called()
+        assert fake_email_sender.send.called is not banned
 
 
 @pytest.mark.django_db
