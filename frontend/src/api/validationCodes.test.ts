@@ -250,6 +250,12 @@ describe('messageForCode', () => {
     );
   });
 
+  it('tells the vetter to lift a guidelines pause before approving', () => {
+    expect(messageForCode({ code: Code.JoinRequest.ApplicantGuidelinesPaused, field: null })).toBe(
+      "there's a guidelines pause on their account — an admin has to lift it before they can be approved",
+    );
+  });
+
   it('says a tentative request is archived, not rejected', () => {
     expect(
       messageForCode({ code: Code.JoinRequest.TentativeCannotBeRejected, field: null }),

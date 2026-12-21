@@ -104,6 +104,46 @@ describe('JoinRequestCard previous archive', () => {
 
     expect(screen.queryByText(/previously archived on/)).not.toBeInTheDocument();
   });
+
+  it.each([true, false])('blocks a guidelines-paused applicant (whatsapp: %s)', (inWhatsapp) => {
+    renderCard(
+      makeRequest({
+        alreadyInWhatsapp: inWhatsapp,
+        previouslyArchived: true,
+        previousArchive: {
+          archivedAt: null,
+          archivedByName: null,
+          pausedStatus: MembershipStatus.GuidelinesPaused,
+        },
+      }),
+    );
+
+    expect(
+      screen.getByText(/they can’t be approved or sign in until an admin lifts it/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'tentatively approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'reject' })).toBeEnabled();
+  });
+
+  it.each([
+    { pausedStatus: MembershipStatus.AttendancePaused, inWhatsapp: true, button: 'approve' },
+    { pausedStatus: null, inWhatsapp: false, button: 'tentatively approve' },
+  ])(
+    'lets the vetter $button when archived as $pausedStatus',
+    ({ pausedStatus, inWhatsapp, button }) => {
+      renderCard(
+        makeRequest({
+          alreadyInWhatsapp: inWhatsapp,
+          previouslyArchived: true,
+          previousArchive: { archivedAt: null, archivedByName: null, pausedStatus },
+        }),
+      );
+
+      expect(screen.queryByText(/guidelines pause/)).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: button })).toBeEnabled();
+    },
+  );
 });
 
 describe('JoinRequestCard previous rejection', () => {

@@ -509,6 +509,8 @@ function messageForKnownCode(code: KnownCode, err: FieldError): string {
       return 'this request has already been decided';
     case Code.JoinRequest.TentativeCannotBeRejected:
       return "tentative members can't be rejected — archive them from the members screen instead";
+    case Code.JoinRequest.ApplicantGuidelinesPaused:
+      return "there's a guidelines pause on their account — an admin has to lift it before they can be approved";
     case Code.JoinRequest.OnlyRejectedCanBeUnRejected:
       return 'only rejected requests can be un-rejected';
     case Code.JoinRequest.AlreadyInWhatsapp:

@@ -9,7 +9,7 @@ What each user type can do, as the backend enforces it. For how people move betw
 
 Guidelines-paused, archived and `none` users can't sign in. They can still browse as a visitor. A member, limited or guidelines-paused number is sent to login from the public RSVP form and gets no `/my-rsvps` manage link; a guidelines-paused number is told "already a member" by the join form; login only says they're paused after the right password, so nobody learns it from a phone number alone. A new number with an email already on file gets `email_has_account` when that account can sign in, or `email_on_other_rsvp` when it's a public rsvper, both asking them to make sure the phone number is right; nothing is emailed; past three of these an hour per account, and for archived accounts, the form falls back to the generic `rsvp_could_not_be_created`.
 
-A rejected applicant can't sign in or public-RSVP (the form and `/my-rsvps` both refuse with the generic `rsvp_could_not_be_created`) until they submit a new join request. From `/my-rsvps` they can still mark can't go or cancel. An archived user, including a tentative person an admin archived, can submit the join form again; marking that request tentative or approving it restores the account.
+A rejected applicant can't sign in or public-RSVP (the form and `/my-rsvps` both refuse with the generic `rsvp_could_not_be_created`) until they submit a new join request. From `/my-rsvps` they can still mark can't go or cancel. An archived user, including a tentative person an admin archived, can submit the join form again; marking that request tentative or approving it restores the account. A guidelines pause on the archived account survives a new join request, so they still can't sign in: that is how to [ban someone](user-states.md#banning-someone).
 
 ## Events
 
@@ -61,7 +61,7 @@ Granted through roles; only members can hold roles. The admin role has every per
 
 | Permission | Unlocks |
 |---|---|
-| `manage_users` | edit, pause, attendance-pause, archive and hard-delete members; archive tentative people, which closes their join request; assign roles |
+| `manage_users` | edit, pause, attendance-pause, archive and hard-delete members; ban an ex-member by guidelines-pausing their archived account (API only); archive tentative people, which closes their join request; assign roles |
 | `manage_roles` | create, edit and delete roles |
 | `view_audit_log` | read the audit log (`GET /api/audit/`) |
 | `approve_join_requests` | vet join requests: tentative, approve, reject, un-reject |

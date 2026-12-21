@@ -1,3 +1,17 @@
+## [0.349.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.349.0...v0.349.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* 2381 - refuse vetting an applicant archived while guidelines-paused ([#2543](https://github.com/ProteinDeficientsAnonymous/pda/issues/2543)) ([6965e79](https://github.com/ProteinDeficientsAnonymous/pda/commit/6965e798f719805ced9370df70259c67de8d1733))
+
+# [0.349.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.348.1...v0.349.0) (2026-12-21)
+
+
+### Features
+
+* 2129 - let archived people use the public RSVP form ([#2885](https://github.com/ProteinDeficientsAnonymous/pda/issues/2885)) ([cb0c41e](https://github.com/ProteinDeficientsAnonymous/pda/commit/cb0c41e1a73c917a6d02fca37366c62d53959488))
+
 ## [0.348.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.348.0...v0.348.1) (2026-12-21)
 
 
