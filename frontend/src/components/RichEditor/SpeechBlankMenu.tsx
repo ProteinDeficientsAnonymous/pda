@@ -3,8 +3,8 @@ import type { Editor } from '@tiptap/react';
 import { Menu, MenuItem } from './RichEditorToolbar';
 import {
   CLUB_VARIABLES,
-  SPEECH_BLANKS,
   type ClubVariableKey,
+  SPEECH_BLANKS,
   type SpeechBlankKey,
 } from './SpeechBlankExtension';
 
