@@ -8,6 +8,7 @@ from notifications.member_blasts.api import router as member_blasts_router
 from notifications.sse import notification_stream
 from users.api import router as auth_router
 
+from config.health import health_view
 from config.media_proxy import serve_media
 from config.memory_view import memory_snapshot_view
 from config.og_preview import event_og_preview, static_page_og_preview, survey_og_preview
@@ -23,6 +24,7 @@ api.add_router("/notifications/email-blasts/", member_blasts_router, tags=["noti
 api.add_router("/notifications/", notifications_router, tags=["notifications"])
 
 urlpatterns = [
+    path("api/health/", health_view),
     path("api/community/debug/memory/", memory_snapshot_view),
     path("api/", api.urls),
     # SSE endpoint — raw async view (Ninja doesn't support streaming responses)
