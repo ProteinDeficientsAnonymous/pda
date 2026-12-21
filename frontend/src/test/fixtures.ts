@@ -232,6 +232,7 @@ export function makeMember(overrides: Partial<Member> = {}): Member {
     showEmail: true,
     isMember: true,
     membershipStatus: MembershipStatus.ActiveMember,
+    statusBeforeArchive: null,
     isSuperuser: false,
     hasJoinedWhatsapp: false,
     needsOnboarding: false,

@@ -17,12 +17,17 @@ interface Props {
   selection?: MembersSelection | undefined;
 }
 
+const EMPTY_LABEL: Record<MembersMode, string> = {
+  members: 'no members yet 🌿',
+  'non-members': 'no non-members yet 🌿',
+  archived: 'no archived members 🌿',
+};
+
 export function MembersList({ members, selectedRoles, hasAnyMembers, mode, selection }: Props) {
   if (members.length === 0) {
-    const emptyLabel = mode === 'non-members' ? 'no non-members yet 🌿' : 'no members yet 🌿';
     return (
       <p className="text-sm text-neutral-500">
-        {!hasAnyMembers ? emptyLabel : 'nothing matches — try clearing filters'}
+        {!hasAnyMembers ? EMPTY_LABEL[mode] : 'nothing matches — try clearing filters'}
       </p>
     );
   }

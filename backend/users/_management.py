@@ -110,16 +110,19 @@ def search_users(request, q: str = ""):
     response={200: list[UserOut], 403: ErrorOut},
     auth=gated_jwt,
 )
-def list_users(request, include_non_members: bool = False):
+def list_users(request, include_non_members: bool = False, archived: bool = False):
     require_manage_users(request, "list_users")
     # shares attendance_q + reportable_events_q with the report so the surfaces can't drift.
     attended = attendance_q(AttendanceStatus.ATTENDED, prefix="event_rsvps")
     reportable = reportable_events_q(prefix="event_rsvps__event")
-    # The opt-in adds public-RSVP non-members.
-    base = User.objects.all() if include_non_members else User.objects.managed()
+    if archived:
+        base = User.objects.filter(membership_status=MembershipStatus.ARCHIVED)
+    else:
+        # The opt-in adds public-RSVP non-members.
+        everyone = User.objects.all() if include_non_members else User.objects.managed()
+        base = everyone.filter(archived_at__isnull=True)
     users = (
-        base.filter(archived_at__isnull=True)
-        .prefetch_related("roles")
+        base.prefetch_related("roles")
         .annotate(
             last_attended=dj_models.Max(
                 "event_rsvps__event__start_datetime",

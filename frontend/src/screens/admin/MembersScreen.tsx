@@ -18,6 +18,7 @@ export default function MembersScreen() {
   const tabOptions: { value: TabKey; label: string }[] = [
     { value: 'members', label: 'members' },
     { value: 'non-members', label: 'non-members' },
+    { value: 'archived', label: 'archived' },
     ...(canManageRoles ? [{ value: 'roles' as const, label: 'roles' }] : []),
   ];
 
@@ -27,7 +28,7 @@ export default function MembersScreen() {
         <h1 className="mb-3 text-2xl font-medium tracking-tight">members</h1>
         <SegmentedControl
           name="members-tab"
-          ariaLabel="members, non-members, or roles"
+          ariaLabel="members, non-members, archived, or roles"
           options={tabOptions}
           value={tab}
           onChange={setTab}
