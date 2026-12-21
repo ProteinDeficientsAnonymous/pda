@@ -1,3 +1,31 @@
+# [0.345.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.344.0...v0.345.0) (2026-12-21)
+
+
+### Features
+
+* **speech:** add a club name variable to the club meetup speech ([#2874](https://github.com/ProteinDeficientsAnonymous/pda/issues/2874)) ([a5d8d58](https://github.com/ProteinDeficientsAnonymous/pda/commit/a5d8d58a1feedc17258440315b865402121b9415))
+
+# [0.344.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.343.1...v0.344.0) (2026-12-20)
+
+
+### Features
+
+* show full last names in manage rsvps ([#2862](https://github.com/ProteinDeficientsAnonymous/pda/issues/2862)) ([89baed8](https://github.com/ProteinDeficientsAnonymous/pda/commit/89baed8ca226b5ad7493e1928de146a945d619f0))
+
+## [0.343.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.343.0...v0.343.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* 2737 - hide archived people on the join request page ([#2870](https://github.com/ProteinDeficientsAnonymous/pda/issues/2870)) ([b691017](https://github.com/ProteinDeficientsAnonymous/pda/commit/b691017b4e707d5c7ff8895de2a5358960416eac))
+
+# [0.343.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.342.0...v0.343.0) (2026-12-20)
+
+
+### Features
+
+* 2789 - sign event email blasts with the sender's name ([#2869](https://github.com/ProteinDeficientsAnonymous/pda/issues/2869)) ([826dde4](https://github.com/ProteinDeficientsAnonymous/pda/commit/826dde41b6e6d16c4157cb81f7109e9ffe941530))
+
 # [0.342.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.341.4...v0.342.0) (2026-12-20)
 
 

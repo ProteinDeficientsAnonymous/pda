@@ -7,7 +7,7 @@ import { useSpeechTemplate, useUpdateSpeechTemplate } from '@/api/eventSpeech';
 import { AutosaveStatus } from '@/components/AutosaveStatus';
 import { RichEditor } from '@/components/RichEditor/RichEditor';
 import { SpeechBlankExtension } from '@/components/RichEditor/SpeechBlankExtension';
-import { SpeechBlankMenu } from '@/components/RichEditor/SpeechBlankMenu';
+import { ClubVariableMenu, SpeechBlankMenu } from '@/components/RichEditor/SpeechBlankMenu';
 import { Textarea } from '@/components/ui/Textarea';
 import { useAutosave } from '@/hooks/useAutosave';
 import { ContentContainer, ContentError, ContentLoading } from '@/screens/public/ContentContainer';
@@ -16,6 +16,11 @@ import { cn } from '@/utils/cn';
 const BLANK_EDITOR_PROPS = {
   extraExtensions: [SpeechBlankExtension],
   toolbarExtra: (editor: Editor) => <SpeechBlankMenu editor={editor} />,
+};
+
+const CLUB_EDITOR_PROPS = {
+  extraExtensions: [SpeechBlankExtension],
+  toolbarExtra: (editor: Editor) => <ClubVariableMenu editor={editor} />,
 };
 
 type SpeechTab = 'official' | 'club';
@@ -82,12 +87,12 @@ function PmSection({
   title,
   initial,
   onSave,
-  withBlanks = true,
+  editorProps = BLANK_EDITOR_PROPS,
 }: {
   title: string;
   initial: string;
   onSave: (pm: string) => Promise<void>;
-  withBlanks?: boolean;
+  editorProps?: typeof BLANK_EDITOR_PROPS;
 }) {
   const [draft, setDraft] = useState(initial);
   const autosave = useSectionAutosave(onSave);
@@ -108,7 +113,7 @@ function PmSection({
           autosave.schedule(next);
         }}
         placeholder={title}
-        {...(withBlanks ? BLANK_EDITOR_PROPS : {})}
+        {...editorProps}
       />
     </SectionShell>
   );
@@ -194,12 +199,13 @@ export default function SpeechTemplateScreen() {
       {tab === 'club' ? (
         <>
           <p className="text-foreground-tertiary mb-6 text-sm">
-            club hosts read this at every club meetup. use a blockquote for speaker notes.
+            club hosts read this at every club meetup. use a blockquote for speaker notes. +
+            variable inserts the club name.
           </p>
           <PmSection
             title="club meetup speech"
             initial={data.clubPm}
-            withBlanks={false}
+            editorProps={CLUB_EDITOR_PROPS}
             onSave={async (clubPm) => {
               await update.mutateAsync({ clubPm });
             }}

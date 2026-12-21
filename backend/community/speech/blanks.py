@@ -23,6 +23,13 @@ BLANKS: dict[str, BlankDef] = {
     "restaurant": BlankDef("restaurant", False),
 }
 
+CLUB_NAME = "club_name"
+
+# Filled from the event, not typed in per event.
+CLUB_VARIABLES: dict[str, BlankDef] = {
+    CLUB_NAME: BlankDef("club name", False),
+}
+
 
 def _clean_string(key: str, value: object) -> str:
     if not isinstance(value, str):

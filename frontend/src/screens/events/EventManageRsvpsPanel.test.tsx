@@ -83,6 +83,26 @@ describe('EventManageRsvpsPanel', () => {
     expect(screen.getByText('Sam')).toBeInTheDocument();
   });
 
+  it('shows the full name even when the last name is hidden', () => {
+    renderPanel(
+      makeEvent({
+        guests: [
+          makeGuest({
+            userId: 'u1',
+            name: 'Ada',
+            fullName: 'Ada Lovelace',
+            status: RsvpServerStatus.Attending,
+          }),
+        ],
+      }),
+    );
+    expect(screen.getByText('Ada Lovelace')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('searchbox', { name: 'search guests' }), {
+      target: { value: 'lovelace' },
+    });
+    expect(screen.getByText('Ada Lovelace')).toBeInTheDocument();
+  });
+
   it('changes a guest status via the picker', () => {
     renderPanel(
       makeEvent({

@@ -4157,6 +4157,11 @@ export interface components {
         EmailBlastIn: {
             /** Audience */
             audience?: string[] | null;
+            /**
+             * Include Signoff
+             * @default true
+             */
+            include_signoff: boolean;
             /** Message */
             message: string;
             /** Subject */
@@ -6500,6 +6505,11 @@ export interface components {
             attendance: components["schemas"]["AttendanceStatus"];
             /** Checked In At */
             checked_in_at?: string | null;
+            /**
+             * Full Name
+             * @description Name with the last name even when hidden; only for viewers who manage the event.
+             */
+            full_name?: string | null;
             /**
              * Has Plus One
              * @default false

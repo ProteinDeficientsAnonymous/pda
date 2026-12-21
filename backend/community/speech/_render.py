@@ -3,7 +3,7 @@ from typing import Any
 from community.content.html_sanitize import sanitize_content_html
 from community.content.prosemirror_html import parse_prosemirror_doc, render_nodes
 from community.models import EventFormat, SpeechTemplate
-from community.speech.blanks import BLANKS, SpeechValues
+from community.speech.blanks import BLANKS, CLUB_NAME, SpeechValues
 
 _PLACEHOLDER = "____"
 
@@ -92,5 +92,26 @@ def render_speech_html(template: SpeechTemplate, event_format: str, values: Spee
     return sanitize_content_html(render_nodes(filled))
 
 
-def render_club_speech_html(template: SpeechTemplate) -> str:
-    return sanitize_content_html(render_nodes(_doc_content(template.club_pm)))
+def _club_chip_text(node: dict, club_name: str) -> dict:
+    text = _text_node(club_name if _blank_key(node) == CLUB_NAME else _PLACEHOLDER)
+    if node.get("marks"):
+        text["marks"] = node["marks"]
+    return text
+
+
+def _fill_club_node(node: dict, club_name: str) -> dict:
+    children = node.get("content")
+    if not isinstance(children, list):
+        return node
+    node["content"] = [
+        _club_chip_text(c, club_name) if _is_blank(c) else _fill_club_node(c, club_name)
+        for c in children
+        if isinstance(c, dict)
+    ]
+    return node
+
+
+def render_club_speech_html(template: SpeechTemplate, club_name: str) -> str:
+    content = _doc_content(template.club_pm)
+    filled = [_fill_club_node(node, club_name or _PLACEHOLDER) for node in content]
+    return sanitize_content_html(render_nodes(filled))
