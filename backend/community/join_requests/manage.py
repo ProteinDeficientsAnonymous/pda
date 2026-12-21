@@ -338,13 +338,15 @@ def _apply_decision_fields(
     )
 
 
-def _refuse_guidelines_paused(join_request: JoinRequest, *, approving: bool) -> None:
+def _refuse_guidelines_paused(join_request: JoinRequest, event: JoinRequestEvent) -> None:
+    if event not in _ADMITTED_EVENTS:
+        return
     # Lock what the check and provisioning read, so a pause can't land between them.
     users = User.objects.select_for_update().filter(
         Q(pk=join_request.user_id) | Q(phone_number=join_request.phone_number)
     )
     list(users)
-    if applicant_guidelines_paused(join_request, approving=approving):
+    if applicant_guidelines_paused(join_request, approving=event == JoinRequestEvent.APPROVE):
         raise_validation(Code.JoinRequest.APPLICANT_GUIDELINES_PAUSED, status_code=400)
 
 
@@ -389,10 +391,7 @@ def _apply_status_transition(
         if payload.event == JoinRequestEvent.APPROVE and before_status == JoinRequestStatus.PENDING:
             require_in_whatsapp(join_request)
         update_fields = _apply_decision_fields(join_request, payload, actor)
-        if payload.event in _ADMITTED_EVENTS:
-            _refuse_guidelines_paused(
-                join_request, approving=payload.event == JoinRequestEvent.APPROVE
-            )
+        _refuse_guidelines_paused(join_request, payload.event)
         join_request.save(update_fields=update_fields)
         if payload.event == JoinRequestEvent.MARK_TENTATIVE:
             user, magic_token, reactivated = provision_tentative_user(join_request, actor)
