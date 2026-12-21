@@ -17,14 +17,13 @@ from mcp_gateway.server import current_user, pda_tool
 from mcp_gateway.view_calls import call_view, validation_tool_error
 
 
-@pda_tool(
-    PermissionKey.MANAGE_ROLES,
-    PermissionKey.MANAGE_USERS,
-    description="list pda roles with their ids, to resolve a role name (e.g. event planner) to an id.",
-)
-async def list_roles() -> dict[str, Any]:
-    roles = await call_view(list_roles_view, await current_user())
-    return {"roles": [{k: r[k] for k in ("id", "name", "is_default")} for r in roles]}
+def _role_ids(wanted: list[str], names: dict[str, str]) -> list[str]:
+    by_name = {name.lower(): rid for rid, name in names.items()}
+    unknown = [name for name in wanted if name.strip().lower() not in by_name]
+    if unknown:
+        valid = ", ".join(names.values())
+        raise ToolError(f"unknown roles: {', '.join(unknown)}. valid roles: {valid}")
+    return [by_name[name.strip().lower()] for name in wanted]
 
 
 def _named(ids: list[str], names: dict[str, str]) -> list[dict[str, str]]:
@@ -44,7 +43,7 @@ def _validate_change(member: User, requester: User, role_ids: list[str]) -> None
     PermissionKey.MANAGE_USERS,
     description=(
         "add and/or remove roles on one active member, leaving their other roles as they are. "
-        "paused and archived members are refused. role ids come from list_roles; only an admin "
+        "paused and archived members are refused. roles are given by name, ignoring case, and a wrong name returns the valid ones; only an admin "
         "can grant admin, and the member role can't be removed. the first call changes nothing "
         "and returns the member, their current roles, the resulting roles and a confirm_token: "
         "show that, get an explicit yes, then call again with the same arguments and the token."
@@ -52,12 +51,13 @@ def _validate_change(member: User, requester: User, role_ids: list[str]) -> None
 )
 async def set_member_roles(
     member_id: Annotated[UUID, Field(description="the member's id, from find_members")],
-    add_role_ids: Annotated[list[str] | None, Field(description="role ids to add")] = None,
-    remove_role_ids: Annotated[list[str] | None, Field(description="role ids to remove")] = None,
+    add_roles: Annotated[
+        list[str] | None, Field(description="role names to add, e.g. event planner")
+    ] = None,
+    remove_roles: Annotated[list[str] | None, Field(description="role names to remove")] = None,
     confirm_token: ConfirmToken = None,
 ) -> dict[str, Any]:
     user = await current_user()
-    add_role_ids, remove_role_ids = add_role_ids or [], remove_role_ids or []
     try:
         member = await User.objects.managed_or_archived().aget(pk=member_id)
     except User.DoesNotExist:
@@ -67,17 +67,15 @@ async def set_member_roles(
             f"{member.full_name} is {member.get_membership_status_display()}; "
             "roles can only be changed for active members"
         )
-    if not (add_role_ids or remove_role_ids):
-        raise ToolError("give add_role_ids and/or remove_role_ids")
-    if set(add_role_ids) & set(remove_role_ids):
-        raise ToolError("a role can't be both added and removed")
+    if not (add_roles or remove_roles):
+        raise ToolError("give add_roles and/or remove_roles")
 
     names = {r["id"]: r["name"] for r in (await call_view(list_roles_view, user))}
-    unknown = sorted((set(add_role_ids) | set(remove_role_ids)) - names.keys())
-    if unknown:
-        raise ToolError(f"unknown role ids: {', '.join(unknown)}; use list_roles")
+    add_ids, remove_ids = _role_ids(add_roles or [], names), _role_ids(remove_roles or [], names)
+    if set(add_ids) & set(remove_ids):
+        raise ToolError("a role can't be both added and removed")
     current = [str(pk) async for pk in member.roles.order_by("name").values_list("pk", flat=True)]
-    new = [rid for rid in [*current, *add_role_ids] if rid not in remove_role_ids]
+    new = [rid for rid in [*current, *add_ids] if rid not in remove_ids]
     new = list(dict.fromkeys(new))
     if set(new) == set(current):
         raise ToolError(f"{member.full_name} already has exactly those roles; nothing to do")

@@ -10,7 +10,7 @@ from community.clubs.api import list_clubs as list_view
 from community.clubs.api import set_club_reps as set_reps_view
 from community.clubs.api import update_club as update_view
 from mcp.server.mcpserver.exceptions import ToolError
-from pydantic import Field
+from pydantic import BaseModel, Field
 from users.helpers import visible_name
 from users.models import User
 from users.permissions import PermissionKey
@@ -19,7 +19,15 @@ from mcp_gateway.confirm import Confirmed, ConfirmToken, issue_confirm_token, us
 from mcp_gateway.server import current_user, pda_tool
 from mcp_gateway.view_calls import call_view
 
-ClubId = Annotated[UUID, Field(description="the club's id, from list_clubs")]
+
+class ClubDetails(BaseModel):
+    name: str | None = Field(None, description="e.g. 'book club'")
+    requirements: str | None = Field(None, description="who can join; optional")
+
+
+class RepChanges(BaseModel):
+    add_ids: list[UUID] = Field(default_factory=list, description="member ids to add")
+    remove_ids: list[UUID] = Field(default_factory=list, description="member ids to remove")
 
 
 async def _club(user: User, club_id: UUID) -> dict[str, Any]:
@@ -32,29 +40,22 @@ async def _club(user: User, club_id: UUID) -> dict[str, Any]:
 @pda_tool(
     description=(
         "list pda clubs (id, name, requirements to join). every club event belongs to one, and "
-        "the join form asks applicants which ones they're interested in"
+        "the join form asks applicants which ones they're interested in. if you can manage events, "
+        "each club also has its reps: the members who get its monthly event reminders and can "
+        "post its events"
     )
 )
 async def list_clubs() -> list[dict[str, Any]]:
-    return await call_view(list_view, await current_user())
-
-
-@pda_tool(
-    PermissionKey.MANAGE_EVENTS,
-    description=(
-        "add a club or change one. without club_id it adds a club (name required); with club_id "
-        "it changes only the fields given. requirements is who can join, shown on the join form "
-        "next to the name, e.g. 'must be dog parent // guardian'; an empty string clears it. the "
-        "join form's clubs question updates on its own. show the user the values and get their "
-        "ok before calling."
-    ),
-)
-async def save_club(
-    name: Annotated[str | None, Field(description="e.g. 'book club'")] = None,
-    requirements: Annotated[str | None, Field(description="who can join; optional")] = None,
-    club_id: Annotated[UUID | None, Field(description="omit to add a new club")] = None,
-) -> dict[str, Any]:
     user = await current_user()
+    clubs = await call_view(list_view, user)
+    if not await sync_to_async(user.has_permission)(PermissionKey.MANAGE_EVENTS):
+        return clubs
+    reps = {item["club_id"]: item["reps"] for item in await call_view(list_reps_view, user)}
+    return [{**club, "reps": reps.get(club["id"], [])} for club in clubs]
+
+
+async def _save(user: User, club_id: UUID | None, details: ClubDetails) -> dict[str, Any]:
+    name, requirements = details.name, details.requirements
     if club_id is None:
         if not name:
             raise ToolError("a new club needs a name")
@@ -68,16 +69,7 @@ async def save_club(
     return await call_view(update_view, user, club_id=club_id, payload=payload)
 
 
-@pda_tool(
-    PermissionKey.MANAGE_EVENTS,
-    description=(
-        "delete a club. its events keep their details but lose their club, and it drops off the "
-        "join form. the first call changes nothing and returns the club and a confirm_token: "
-        "show it, get an explicit yes, then call again with the same club_id and the token."
-    ),
-)
-async def delete_club(club_id: ClubId, confirm_token: ConfirmToken = None) -> dict[str, Any]:
-    user = await current_user()
+async def _delete(user: User, club_id: UUID, confirm_token: str | None) -> dict[str, Any]:
     club = await _club(user, club_id)
     bound = Confirmed(
         user.pk, target_id=str(club_id), action="delete_club", changes=None, state=club
@@ -88,20 +80,6 @@ async def delete_club(club_id: ClubId, confirm_token: ConfirmToken = None) -> di
     await use_confirm_token(confirm_token, bound)
     await call_view(delete_view, user, club_id=club_id)
     return {"deleted": club}
-
-
-@pda_tool(
-    PermissionKey.MANAGE_EVENTS,
-    description=(
-        "list each pda club's reps (the members who get its monthly event reminders and can "
-        "post its events). member ids work with set_club_reps."
-    ),
-)
-async def list_club_reps() -> list[dict[str, Any]]:
-    user = await current_user()
-    names = {c["id"]: c["name"] for c in await call_view(list_view, user)}
-    reps = await call_view(list_reps_view, user)
-    return [{**item, "club_name": names.get(item["club_id"], "")} for item in reps]
 
 
 def _named_reps(reps: list[dict[str, Any]]) -> list[dict[str, str]]:
@@ -120,29 +98,13 @@ async def _resulting_reps(
     return new
 
 
-@pda_tool(
-    PermissionKey.MANAGE_EVENTS,
-    description=(
-        "add and/or remove reps on one club, leaving its other reps as they are. member ids "
-        "come from find_members; only members can be reps. reps get the club's monthly event "
-        "reminder emails and can post its events. the first call changes nothing and returns "
-        "the club, its current reps, the resulting reps and a confirm_token: show that, get an "
-        "explicit yes, then call again with the same arguments and the token."
-    ),
-)
-async def set_club_reps(
-    club_id: ClubId,
-    add_member_ids: Annotated[list[UUID] | None, Field(description="member ids to add")] = None,
-    remove_member_ids: Annotated[
-        list[UUID] | None, Field(description="member ids to remove")
-    ] = None,
-    confirm_token: ConfirmToken = None,
+async def _set_reps(
+    user: User, club_id: UUID, reps: RepChanges, confirm_token: str | None
 ) -> dict[str, Any]:
-    user = await current_user()
-    club = await _club(user, club_id)
-    add_ids, remove_ids = add_member_ids or [], remove_member_ids or []
+    add_ids, remove_ids = reps.add_ids, reps.remove_ids
     if not (add_ids or remove_ids):
-        raise ToolError("give add_member_ids and/or remove_member_ids")
+        raise ToolError("give add_ids and/or remove_ids")
+    club = await _club(user, club_id)
     if set(add_ids) & set(remove_ids):
         raise ToolError("a member can't be both added and removed")
 
@@ -185,3 +147,40 @@ async def set_club_reps(
         payload=ClubRepsIn(user_ids=[UUID(i) for i in new_ids]),
     )
     return {"club": summary, "reps": _named_reps(result["reps"])}
+
+
+@pda_tool(
+    PermissionKey.MANAGE_EVENTS,
+    description=(
+        "add a club, or change, delete or set the reps of one. do one of these per call. details: "
+        "without club_id it adds a club (name required); with club_id it changes only the fields "
+        "given and saves right away, so show the user the values and get their ok first. "
+        "requirements is who can join, shown on the join form next to the name, e.g. 'must be dog "
+        "parent // guardian'; an empty string clears it. reps: adding and removing "
+        "leaves the club's other reps as they are; member ids come from find_members, and only "
+        "members can be reps. reps get the club's monthly event reminder emails and can post its "
+        "events. delete=true: its events keep their details but lose their club, and it drops off "
+        "the join form. for reps and delete, the first call changes nothing and returns a preview "
+        "and a confirm_token: show it, get an explicit yes, then call again with the same "
+        "arguments and the token."
+    ),
+)
+async def edit_club(
+    club_id: Annotated[
+        UUID | None, Field(description="from list_clubs; omit to add a new club")
+    ] = None,
+    details: Annotated[ClubDetails | None, Field(description="only what changes")] = None,
+    reps: Annotated[RepChanges | None, Field(description="reps to add and/or remove")] = None,
+    delete: Annotated[bool, Field(description="delete the club")] = False,
+    confirm_token: ConfirmToken = None,
+) -> dict[str, Any]:
+    user = await current_user()
+    if [details is not None, reps is not None, delete].count(True) != 1:
+        raise ToolError("do one thing per call: give details, reps or delete")
+    if details is not None:
+        return await _save(user, club_id, details)
+    if club_id is None:
+        raise ToolError("give club_id, from list_clubs")
+    if reps is not None:
+        return await _set_reps(user, club_id, reps, confirm_token)
+    return await _delete(user, club_id, confirm_token)

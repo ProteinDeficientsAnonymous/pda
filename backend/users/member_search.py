@@ -49,7 +49,7 @@ class MemberFilters(BaseModel):
     roles: tuple[str, ...] | None = Field(
         None,
         min_length=1,
-        description="role names from list_roles, ignoring case; members holding any of them, "
+        description="role names, ignoring case; members holding any of them, "
         "e.g. ['event planner'] or ['vetter', 'admin']",
     )
     joined_within_days: Days = Field(None, description="membership started in the last n days")

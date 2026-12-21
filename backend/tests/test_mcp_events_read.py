@@ -149,12 +149,12 @@ def test_tentative_member_gets_the_views_visibility(test_user):
 
 def test_list_event_tags(test_user):
     tag = EventTag.objects.create(name="walk", slug="walk")
-    tags = _call(test_user, "list_event_tags")["result"]
+    tags = _call(test_user, "get_event_options")["tags"]
     assert {"id": str(tag.id), "name": "walk", "slug": "walk"} in tags
 
 
 def test_official_templates_with_slots(test_user):
-    body = _call(test_user, "get_official_event_templates")
+    body = _call(test_user, "get_event_options")["templates"]
     walk = {"text": OFFICIAL_WALK_TEMPLATE, "slots": template_slots(OFFICIAL_WALK_TEMPLATE)}
     assert body["official_walk"] == walk and len(walk["slots"]) == 9
     assert body["official_non_walk"]["slots"] == ["WHAT WE'RE ORDERING, PER PERSON"]
@@ -165,7 +165,7 @@ def test_official_templates_hint_is_driven_by_event_format(test_user):
     token = signed_in(test_user)
     tools = {tool.name: tool for tool in async_to_sync(pda_mcp.list_tools)()}
     auth_context_var.reset(token)
-    description = tools["get_official_event_templates"].description or ""
+    description = tools["get_event_options"].description or ""
     assert "event_format" in description and "'walk' tag" not in description
 
 
