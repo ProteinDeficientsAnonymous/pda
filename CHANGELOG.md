@@ -1,3 +1,10 @@
+# [0.348.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.347.2...v0.348.0) (2026-12-21)
+
+
+### Features
+
+* 2244 - offer archived members a way to rejoin at sign-in ([#2888](https://github.com/ProteinDeficientsAnonymous/pda/issues/2888)) ([d8208d6](https://github.com/ProteinDeficientsAnonymous/pda/commit/d8208d64746c672210ef6a62baf035720409febe))
+
 ## [0.347.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.347.1...v0.347.2) (2026-12-21)
 
 
