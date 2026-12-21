@@ -163,7 +163,7 @@ def visible_display_name(target: User, viewer: User | None) -> str:
 
 
 def full_display_name(target: User) -> str:
-    """Display name that ignores hide_last_name; only for viewers who manage the target's rsvp."""
+    """Display name that ignores hide_last_name; callers must check the viewer may see it."""
     return _name_or_fallback(target, target.full_name)
 
 

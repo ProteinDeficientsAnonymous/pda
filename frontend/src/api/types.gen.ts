@@ -6512,7 +6512,7 @@ export interface components {
             checked_in_at?: string | null;
             /**
              * Full Name
-             * @description Name with the last name even when hidden; only for viewers who manage the event.
+             * @description Name with the last name even when hidden; only for official/club hosts and people with manage_events.
              */
             full_name?: string | null;
             /**

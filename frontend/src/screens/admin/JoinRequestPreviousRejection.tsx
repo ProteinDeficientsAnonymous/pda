@@ -18,11 +18,19 @@ export function PreviousArchiveNote({ archive }: { archive: PreviousArchive | nu
   const who = archive.archivedByName ? ` by ${archive.archivedByName.toLowerCase()}` : '';
   const pause = archive.pausedStatus ? (ARCHIVED_WHILE[archive.pausedStatus] ?? '') : '';
   return (
-    <p className="bg-warning-subtle text-warning mt-2 rounded-md px-3 py-2 text-xs">
-      previously archived{formatHistoryDate(archive.archivedAt)}
-      {who}
-      {pause}
-    </p>
+    <div className="bg-warning-subtle text-warning mt-2 rounded-md px-3 py-2 text-xs">
+      <p>
+        previously archived{formatHistoryDate(archive.archivedAt)}
+        {who}
+        {pause}
+      </p>
+      {archive.pausedStatus === MembershipStatus.GuidelinesPaused ? (
+        <p className="mt-1 font-medium">
+          there&rsquo;s a guidelines pause on their account — they can&rsquo;t be approved or sign
+          in until an admin lifts it
+        </p>
+      ) : null}
+    </div>
   );
 }
 
