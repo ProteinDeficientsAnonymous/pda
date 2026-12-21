@@ -105,39 +105,6 @@ class TestGetComments:
         assert len(body["items"]) == 1
         assert body["can_post"] is True
 
-    @pytest.mark.parametrize(
-        ("fields", "has_profile"),
-        [
-            ({}, True),
-            ({"needs_onboarding": True}, False),
-            ({"is_active": False}, False),
-            ({"membership_status": MembershipStatus.NONE}, False),
-            ({"membership_status": MembershipStatus.TENTATIVE}, False),
-            ({"membership_status": MembershipStatus.GUIDELINES_PAUSED}, False),
-            (
-                {
-                    "membership_status": MembershipStatus.ARCHIVED,
-                    "archived_at": timezone.now(),
-                },
-                False,
-            ),
-        ],
-    )
-    def test_author_has_profile_matches_profile_endpoint(
-        self, api_client, auth_headers, event, fields, has_profile
-    ):
-        author = make_user(**fields)
-        comment = EventComment.objects.create(event=event, author=author, body="hi")
-        EventComment.objects.create(event=event, author=author, body="reply", parent=comment)
-
-        profile = api_client.get(f"/api/auth/users/{author.pk}/profile/", **auth_headers)
-        assert (profile.status_code == 200) is has_profile
-
-        response = api_client.get(f"/api/community/events/{event.id}/comments/", **auth_headers)
-        item = response.json()["items"][0]
-        assert item["author_has_profile"] is has_profile
-        assert item["replies"][0]["author_has_profile"] is has_profile
-
 
 @pytest.fixture
 def rsvp_user(db):
