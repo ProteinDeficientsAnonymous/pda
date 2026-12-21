@@ -1,3 +1,10 @@
+# [0.350.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.349.1...v0.350.0) (2026-12-21)
+
+
+### Features
+
+* 2129 - treat archived RSVPs like other public ones ([#2886](https://github.com/ProteinDeficientsAnonymous/pda/issues/2886)) ([9d9835b](https://github.com/ProteinDeficientsAnonymous/pda/commit/9d9835b14bb2ebbc9f110cae9a6ab11f3c6e340b))
+
 ## [0.349.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.349.0...v0.349.1) (2026-12-21)
 
 
