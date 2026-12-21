@@ -1,3 +1,24 @@
+## [0.348.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.348.0...v0.348.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* stop side quest hosts seeing hidden last names ([#2879](https://github.com/ProteinDeficientsAnonymous/pda/issues/2879)) ([61db02d](https://github.com/ProteinDeficientsAnonymous/pda/commit/61db02d209ceb69c7f6676f7ba6cdfbc59e6e720))
+
+# [0.348.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.347.2...v0.348.0) (2026-12-21)
+
+
+### Features
+
+* 2244 - offer archived members a way to rejoin at sign-in ([#2888](https://github.com/ProteinDeficientsAnonymous/pda/issues/2888)) ([d8208d6](https://github.com/ProteinDeficientsAnonymous/pda/commit/d8208d64746c672210ef6a62baf035720409febe))
+
+## [0.347.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.347.1...v0.347.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* 2142 - use standard forbidden notice for 403 on donate and volunteer ([#2634](https://github.com/ProteinDeficientsAnonymous/pda/issues/2634)) ([b8bdf75](https://github.com/ProteinDeficientsAnonymous/pda/commit/b8bdf7515d65ead42124cd6473629ff77120b130))
+
 ## [0.347.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.347.0...v0.347.1) (2026-12-21)
 
 
