@@ -85,7 +85,7 @@ stateDiagram-v2
 
 There is no separate ban status: a guidelines pause is the ban. For a current member, pause them. For someone already archived (something bad comes out after they leave), put the guidelines pause on the archived account. That is intended, so don't block it.
 
-It holds because the pause sits in `status_before_archive` and vetting never lifts it. If they submit the join form again, marking the request tentative or approving it un-archives them as `guidelines_paused`, so login and magic links still return 403 `auth.account_guidelines_paused`, and check-in promotion skips them. Only a `manage_users` admin lifting the pause lets them back in, as attendance-paused.
+It holds because the pause sits in `status_before_archive` and vetting never lifts it. They can submit the join form again, but nothing a vetter does with that request gets them signed in. Only a `manage_users` admin lifting the pause lets them back in, as attendance-paused.
 
 Limits:
 
