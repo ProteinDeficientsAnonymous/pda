@@ -1,3 +1,10 @@
+## [0.347.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.347.1...v0.347.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* 2142 - use standard forbidden notice for 403 on donate and volunteer ([#2634](https://github.com/ProteinDeficientsAnonymous/pda/issues/2634)) ([b8bdf75](https://github.com/ProteinDeficientsAnonymous/pda/commit/b8bdf7515d65ead42124cd6473629ff77120b130))
+
 ## [0.347.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.347.0...v0.347.1) (2026-12-21)
 
 
