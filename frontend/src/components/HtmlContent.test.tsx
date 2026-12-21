@@ -46,6 +46,7 @@ describe('HtmlContent', () => {
   });
 
   it('copies the section link when its anchor is clicked', async () => {
+    window.history.replaceState({}, '', '/faq');
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     const { container } = render(<HtmlContent html="<h2>Rides</h2>" anchorHeadings />);
@@ -55,7 +56,7 @@ describe('HtmlContent', () => {
     fireEvent.click(anchor);
 
     await waitFor(() => {
-      expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/#rides`);
+      expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/faq#rides`);
     });
   });
 });
