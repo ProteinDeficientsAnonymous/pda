@@ -1,3 +1,10 @@
+## [0.347.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.347.0...v0.347.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deploy:** 2873 - add a healthcheck so deploys wait for gunicorn ([#2882](https://github.com/ProteinDeficientsAnonymous/pda/issues/2882)) ([2ef5018](https://github.com/ProteinDeficientsAnonymous/pda/commit/2ef5018d2d6cd72f8d91ba07293c9a791b8ac414))
+
 # [0.347.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.346.0...v0.347.0) (2026-12-21)
 
 
