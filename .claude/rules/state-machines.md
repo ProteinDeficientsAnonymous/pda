@@ -9,7 +9,7 @@ Two lifecycles are event-driven state machines. Their state fields change **only
 
 | Lifecycle | State fields | Transition table | Event methods | Only writer |
 |-----------|--------------|------------------|---------------|-------------|
-| `User` membership | `membership_status`, `status_before_archive`, `archived_at` (+ `membership_status_changed_*` stamps) | `ALLOWED_MEMBERSHIP_TRANSITIONS` (`users/membership.py`) | `mark_tentative`, `approve_membership`, `promote_on_check_in`, `apply_attendance_pause`, `lift_attendance_pause`, `restore_on_check_in`, `apply_guidelines_pause`, `lift_guidelines_pause`, `archive` | `users/_transitions.py` |
+| `User` membership | `membership_status`, `status_before_archive`, `tentative_before_pause`, `archived_at` (+ `membership_status_changed_*` stamps) | `ALLOWED_MEMBERSHIP_TRANSITIONS` (`users/membership.py`) | `mark_tentative`, `approve_membership`, `promote_on_check_in`, `apply_attendance_pause`, `lift_attendance_pause`, `restore_on_check_in`, `apply_guidelines_pause`, `lift_guidelines_pause`, `archive` | `users/_transitions.py` |
 | `JoinRequest` | `status` (+ `status_changed_*` stamps) | `ALLOWED_JOIN_REQUEST_TRANSITIONS` (`community/models/choices.py`) | `mark_tentative`, `approve`, `promote_on_check_in`, `reject`, `unreject`, `close` | `community/models/_join_request_transitions.py` |
 
 ## Rules

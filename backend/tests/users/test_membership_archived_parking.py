@@ -17,9 +17,13 @@ def _archived(before_archive: MembershipStatus) -> User:
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("before_archive", [MembershipStatus.NONE, MembershipStatus.TENTATIVE])
 @pytest.mark.parametrize(
-    "event", [MembershipEvent.PAUSE_FOR_GUIDELINES, MembershipEvent.PAUSE_FOR_ATTENDANCE]
+    ("before_archive", "event"),
+    [
+        (MembershipStatus.NONE, MembershipEvent.PAUSE_FOR_GUIDELINES),
+        (MembershipStatus.NONE, MembershipEvent.PAUSE_FOR_ATTENDANCE),
+        (MembershipStatus.TENTATIVE, MembershipEvent.PAUSE_FOR_ATTENDANCE),
+    ],
 )
 def test_archived_non_member_cannot_be_parked_into_a_pause(before_archive, event):
     user = _archived(before_archive)
@@ -34,6 +38,32 @@ def test_archived_non_member_cannot_be_parked_into_a_pause(before_archive, event
 
     assert exc_info.value.code == Code.User.INVALID_STATUS_TRANSITION
     assert user.status_before_archive == before_archive
+
+
+@pytest.mark.unit
+def test_lifting_an_archived_tentative_persons_pause_returns_them_to_tentative():
+    user = _archived(MembershipStatus.TENTATIVE)
+
+    user.apply_guidelines_pause(by=None)
+    user.apply_guidelines_pause(by=None)
+    assert user.is_guidelines_paused
+
+    fields = user.lift_guidelines_pause(by=None)
+
+    assert set(fields) == {"status_before_archive", "tentative_before_pause"}
+    assert user.status_before_archive == MembershipStatus.TENTATIVE
+    assert user.tentative_before_pause is False
+    assert user.is_archived
+
+
+@pytest.mark.unit
+def test_lifting_an_archived_members_pause_leaves_an_attendance_pause():
+    user = _archived(MembershipStatus.ACTIVE_MEMBER)
+
+    user.apply_guidelines_pause(by=None)
+    user.lift_guidelines_pause(by=None)
+
+    assert user.status_before_archive == MembershipStatus.ATTENDANCE_PAUSED
 
 
 @pytest.mark.unit

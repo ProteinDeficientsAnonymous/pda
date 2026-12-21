@@ -19,12 +19,9 @@ export function isGuidelinesPaused(
   return status === MembershipStatus.GuidelinesPaused;
 }
 
-/** return(boolean): false for someone archived before they were a member, whom the api refuses to pause */
+/** return(boolean): false for someone who was neither a member nor tentative when archived, whom the api refuses to pause */
 export function canPauseArchived(member: Pick<Member, 'statusBeforeArchive'>): boolean {
-  return (
-    member.statusBeforeArchive !== MembershipStatus.Tentative &&
-    member.statusBeforeArchive !== MembershipStatus.None
-  );
+  return member.statusBeforeArchive !== MembershipStatus.None;
 }
 
 export function isTentative(member: Pick<Member, 'membershipStatus'>): boolean {

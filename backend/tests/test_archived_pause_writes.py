@@ -118,3 +118,39 @@ def test_approval_waits_for_a_pause_set_while_archived_to_be_lifted(
     member.refresh_from_db()
     assert member.membership_status == MembershipStatus.ATTENDANCE_PAUSED
     assert member.archived_at is None
+
+
+@pytest.mark.parametrize(
+    ("event", "status"),
+    [
+        (JoinRequestEvent.MARK_TENTATIVE, MembershipStatus.TENTATIVE),
+        (JoinRequestEvent.APPROVE, MembershipStatus.ACTIVE_MEMBER),
+    ],
+)
+def test_someone_archived_while_tentative_can_be_paused_until_an_admin_lifts_it(
+    api_client, manage_users_headers, vettor_headers, sample_join_request, event, status
+):
+    person = make_user(
+        phone_number=sample_join_request.phone_number,
+        membership_status=MembershipStatus.TENTATIVE,
+    )
+    person = _archive(api_client, manage_users_headers, person)
+    person = _patch(api_client, manage_users_headers, person, {"guidelines_paused": True})
+    assert person.is_guidelines_paused
+    if event == JoinRequestEvent.APPROVE:
+        list_in_whatsapp(sample_join_request)
+
+    def decide():
+        return api_client.patch(
+            f"/api/community/join-requests/{sample_join_request.id}/",
+            {"event": event},
+            content_type="application/json",
+            **vettor_headers,
+        )
+
+    assert_error_code(decide(), Code.JoinRequest.APPLICANT_GUIDELINES_PAUSED)
+
+    _patch(api_client, manage_users_headers, person, {"guidelines_paused": False})
+    assert decide().status_code == 200
+    person.refresh_from_db()
+    assert person.membership_status == status

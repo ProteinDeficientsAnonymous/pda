@@ -72,6 +72,7 @@ def _unarchive_to(user: "User", fallback: MembershipStatus, by: "User | None") -
     target = MembershipStatus(before) if before in PAUSED_STATUSES else fallback
     user.archived_at = None
     user.status_before_archive = None
+    user.tentative_before_pause = False
     if target == MembershipStatus.ATTENDANCE_PAUSED:
         user.attendance_paused_at = user.attendance_paused_at or timezone.now()
     else:
@@ -80,19 +81,37 @@ def _unarchive_to(user: "User", fallback: MembershipStatus, by: "User | None") -
         "archived_at",
         "attendance_paused_at",
         "status_before_archive",
+        "tentative_before_pause",
         *_stamp_status(user, target, by),
     ]
 
 
-def _park_archived_pause(user: "User", event: MembershipEvent) -> list[str]:
-    # Unarchiving restores a parked pause, so a non-member must not get one.
-    if user.status_before_archive in (MembershipStatus.NONE, MembershipStatus.TENTATIVE):
+def _check_archived_pause(user: "User", event: MembershipEvent) -> None:
+    # Unarchiving restores an attendance pause as membership, so a non-member must not get one.
+    allowed_non_member = (
+        user.status_before_archive == MembershipStatus.TENTATIVE
+        and event == MembershipEvent.PAUSE_FOR_GUIDELINES
+    )
+    non_member = user.status_before_archive in (MembershipStatus.NONE, MembershipStatus.TENTATIVE)
+    if non_member and not allowed_non_member:
         _reject(user, event, Code.User.INVALID_STATUS_TRANSITION)
     if event == MembershipEvent.LIFT_GUIDELINES_PAUSE and not user.is_guidelines_paused:
         _reject(user, event, Code.User.INVALID_STATUS_TRANSITION)
     if event == MembershipEvent.PAUSE_FOR_ATTENDANCE and user.is_guidelines_paused:
         _reject(user, event, Code.User.GUIDELINES_PAUSED, field="attendance_paused")
+
+
+def _park_archived_pause(user: "User", event: MembershipEvent) -> list[str]:
+    _check_archived_pause(user, event)
+    if user.status_before_archive == MembershipStatus.TENTATIVE:
+        user.tentative_before_pause = True
+    elif event == MembershipEvent.LIFT_GUIDELINES_PAUSE and user.tentative_before_pause:
+        user.tentative_before_pause = False
+        user.status_before_archive = MembershipStatus.TENTATIVE
+        return ["status_before_archive", "tentative_before_pause"]
     user.status_before_archive = _EVENT_DEFAULT_TARGET[event]
+    if user.tentative_before_pause:
+        return ["status_before_archive", "tentative_before_pause"]
     return ["status_before_archive"]
 
 
