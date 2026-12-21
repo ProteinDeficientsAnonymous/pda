@@ -3,6 +3,7 @@
 from ninja import Router
 
 from users._attendance_pause_api import (  # re-exported
+    archive_preview,
     attendance_pause_preview,
     guidelines_pause_preview,
 )
@@ -29,6 +30,7 @@ __all__ = [
     "create_user_with_role",
     "validate_admin_role_change",
     "validate_member_role_required",
+    "archive_preview",
     "attendance_pause_preview",
     "delete_user",
     "guidelines_pause_preview",

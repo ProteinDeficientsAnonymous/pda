@@ -93,6 +93,10 @@ function renderScreen() {
 describe('MemberDetailScreen edit form', () => {
   const updateMutateAsync = vi.fn();
 
+  afterEach(() => {
+    useAuthStore.setState({ status: 'idle', user: null, accessToken: null });
+  });
+
   beforeEach(() => {
     mockAttendedEvents();
     updateMutateAsync.mockReset();
@@ -226,6 +230,17 @@ describe('MemberDetailScreen edit form', () => {
       isPending: false,
       isError: false,
     } as unknown as ReturnType<typeof useUsers>);
+    renderScreen();
+    await userEvent.click(screen.getByRole('button', { name: /^edit$/i }));
+    expect(screen.getByRole('switch', { name: 'guidelines violation pause' })).toBeDisabled();
+    expect(screen.getByRole('switch', { name: 'event rqmt pause' })).toBeDisabled();
+  });
+
+  it('disables both pause toggles on your own row', async () => {
+    useAuthStore.setState({
+      status: 'authed',
+      user: { id: member.id, roles: [] },
+    } as unknown as ReturnType<typeof useAuthStore.getState>);
     renderScreen();
     await userEvent.click(screen.getByRole('button', { name: /^edit$/i }));
     expect(screen.getByRole('switch', { name: 'guidelines violation pause' })).toBeDisabled();

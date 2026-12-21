@@ -48,6 +48,7 @@ function makeMemberRow(overrides: Partial<MemberAttendanceRow> = {}): MemberAtte
     cancelCount: 0,
     monthsSinceLastQualifying: 2,
     isPauseCandidate: false,
+    canBePaused: true,
     ...overrides,
   };
 }
@@ -137,6 +138,13 @@ describe('MemberAttendanceTab', () => {
   it('hides the pause button without manage_users permission', () => {
     mockRows([makeMemberRow()]);
     mockUser(false);
+    render(<MemberAttendanceTab />);
+    expect(screen.queryByRole('button', { name: 'add attendance pause' })).not.toBeInTheDocument();
+  });
+
+  it('hides the pause button on a row that cannot be paused', () => {
+    mockRows([makeMemberRow({ canBePaused: false })]);
+    mockUser(true);
     render(<MemberAttendanceTab />);
     expect(screen.queryByRole('button', { name: 'add attendance pause' })).not.toBeInTheDocument();
   });

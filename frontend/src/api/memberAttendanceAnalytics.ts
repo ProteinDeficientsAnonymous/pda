@@ -16,6 +16,7 @@ export interface MemberAttendanceRow {
   cancelCount: number;
   monthsSinceLastQualifying: number | null;
   isPauseCandidate: boolean;
+  canBePaused: boolean;
 }
 
 interface WireRow {
@@ -32,6 +33,7 @@ interface WireRow {
   cancel_count: number;
   months_since_last_qualifying: number | null;
   is_pause_candidate: boolean;
+  can_be_paused: boolean;
 }
 
 interface WireResponse {
@@ -53,6 +55,7 @@ function mapRow(w: WireRow): MemberAttendanceRow {
     cancelCount: w.cancel_count,
     monthsSinceLastQualifying: w.months_since_last_qualifying,
     isPauseCandidate: w.is_pause_candidate,
+    canBePaused: w.can_be_paused,
   };
 }
 

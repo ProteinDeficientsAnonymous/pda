@@ -5910,6 +5910,11 @@ export interface components {
          */
         MemberAttendanceRowOut: {
             /**
+             * Can Be Paused
+             * @default false
+             */
+            can_be_paused: boolean;
+            /**
              * Cancel Count
              * @default 0
              */
@@ -8547,6 +8552,15 @@ export interface operations {
                     "application/json": components["schemas"]["PausePreviewOut"];
                 };
             };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
             /** @description Forbidden */
             403: {
                 headers: {
@@ -8625,6 +8639,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PausePreviewOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
             /** @description Forbidden */

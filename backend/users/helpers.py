@@ -126,6 +126,15 @@ def is_admin(user: User) -> bool:
     return any(r.name == "admin" and r.is_default for r in user.roles.all())
 
 
+def pause_refusal(user: User, requester: User) -> str | None:
+    """Error code refusing any pause of this user by the requester, or None if it is allowed."""
+    if user.pk == requester.pk:
+        return Code.User.CANNOT_PAUSE_SELF
+    if is_admin(user):
+        return Code.User.CANNOT_PAUSE_ADMIN
+    return None
+
+
 def _sees_full_name(target: User, viewer: User | None) -> bool:
     """Admins and the target themself always see the full name; None viewer is anonymous."""
     return viewer is not None and (target.id == viewer.id or is_admin(viewer))
