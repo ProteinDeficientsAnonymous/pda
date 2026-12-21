@@ -1,3 +1,10 @@
+# [0.345.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.344.0...v0.345.0) (2026-12-21)
+
+
+### Features
+
+* **speech:** add a club name variable to the club meetup speech ([#2874](https://github.com/ProteinDeficientsAnonymous/pda/issues/2874)) ([a5d8d58](https://github.com/ProteinDeficientsAnonymous/pda/commit/a5d8d58a1feedc17258440315b865402121b9415))
+
 # [0.344.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.343.1...v0.344.0) (2026-12-20)
 
 
