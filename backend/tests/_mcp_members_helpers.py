@@ -13,10 +13,12 @@ _phones = iter(f"+1202555{n:04d}" for n in range(2000, 3000))
 BUCKETS = ("active", "still_onboarding", "paused", "archived")
 
 
-def member_totals(user, **arguments):
+def member_totals(user, **filters):
     token = signed_in(user)
     try:
-        result = async_to_sync(pda_mcp.call_tool)("member_totals", arguments)
+        result = async_to_sync(pda_mcp.call_tool)(
+            "find_members", {"view": "counts", "filters": filters}
+        )
         assert result.structured_content is not None
         return result.structured_content
     finally:

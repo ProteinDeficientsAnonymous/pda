@@ -20,7 +20,9 @@ class EventFields(BaseModel):
     end_datetime: NewYorkTime = Field(None, description=f"end, {WHEN}")
     datetime_tbd: bool = Field(False, description="true when the date/time isn't decided yet")
     location: str = Field("", description="place name and address shown to members")
-    latitude: float | None = Field(None, description="meetup point latitude (see find_location)")
+    latitude: float | None = Field(
+        None, description="meetup point latitude, if the user gives coordinates"
+    )
     longitude: float | None = Field(None, description="meetup point longitude")
     price: str = Field(
         "", description="dollar amount per person, e.g. '15' or '12.50'; blank if free or a range"
@@ -167,8 +169,8 @@ def _location_note(event: dict[str, Any], changes: dict[str, Any]) -> str | None
     repinned = "latitude" in changes or "longitude" in changes
     if moved and not repinned and event["latitude"] is not None:
         return (
-            "the map pin stays at the old coordinates: call find_location and send the new "
-            "latitude and longitude too"
+            "the map pin stays at the old coordinates: ask the user for the new spot's "
+            "coordinates and send latitude and longitude too"
         )
     return None
 

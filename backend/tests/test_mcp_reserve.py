@@ -9,7 +9,7 @@ from users.permissions import PermissionKey
 from tests._mcp_tool_helpers import run_tool, tool_error, tool_names
 from tests._users import make_user
 
-TOOLS = {"list_reserve_entries", "save_reserve_entry", "delete_reserve_entry"}
+TOOLS = {"list_reserve_entries", "edit_finance_breakdown"}
 
 
 @pytest.fixture
@@ -38,7 +38,7 @@ class TestReserveTools:
     def test_save_creates(self, editor):
         result = run_tool(
             editor,
-            "save_reserve_entry",
+            "edit_finance_breakdown",
             fields={
                 "label": "stickers",
                 "kind": "cost",
@@ -53,12 +53,12 @@ class TestReserveTools:
 
     def test_save_new_needs_label_and_date(self, editor):
         assert "needs a label and occurred_on" in tool_error(
-            editor, "save_reserve_entry", fields={"paid_out": "1"}
+            editor, "edit_finance_breakdown", fields={"paid_out": "1"}
         )
 
     def test_save_updates_only_given_fields(self, editor, entry):
         run_tool(
-            editor, "save_reserve_entry", entry_id=str(entry.id), fields={"paid_out": "288.68"}
+            editor, "edit_finance_breakdown", entry_id=str(entry.id), fields={"paid_out": "288.68"}
         )
 
         entry.refresh_from_db()
@@ -66,12 +66,13 @@ class TestReserveTools:
         assert entry.collected == Decimal("315.00")
 
     def test_delete_previews_then_deletes(self, editor, entry):
-        preview = run_tool(editor, "delete_reserve_entry", entry_id=str(entry.id))
+        preview = run_tool(editor, "edit_finance_breakdown", delete=True, entry_id=str(entry.id))
         assert ReserveEntry.objects.exists()
 
         run_tool(
             editor,
-            "delete_reserve_entry",
+            "edit_finance_breakdown",
+            delete=True,
             entry_id=str(entry.id),
             confirm_token=preview["confirm_token"],
         )
@@ -81,5 +82,17 @@ class TestReserveTools:
     def test_delete_unknown_entry(self, editor):
         missing = str(uuid.uuid4())
         assert f"no reserve entry with id {missing}" in tool_error(
-            editor, "delete_reserve_entry", entry_id=missing
+            editor, "edit_finance_breakdown", delete=True, entry_id=missing
         )
+
+    @pytest.mark.parametrize(
+        ("args", "message"),
+        [
+            ({}, "either fields or delete"),
+            ({"delete": True, "fields": {"paid_out": "1"}}, "either fields or delete"),
+            ({"delete": True}, "give the entry_id"),
+        ],
+    )
+    def test_refuses_mixed_up_arguments(self, editor, entry, args, message):
+        assert message in tool_error(editor, "edit_finance_breakdown", **args)
+        assert ReserveEntry.objects.exists()
