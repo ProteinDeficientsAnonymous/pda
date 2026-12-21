@@ -75,6 +75,17 @@ def api_client():
 
 
 @pytest.fixture
+def reload_settings(monkeypatch):
+    import importlib
+
+    import config.settings as settings_module
+
+    yield lambda: importlib.reload(settings_module)
+    monkeypatch.undo()
+    importlib.reload(settings_module)
+
+
+@pytest.fixture
 def why_join_id(db):
     q = JoinFormQuestion.objects.filter(required=True).first()
     return str(q.id) if q else ""
