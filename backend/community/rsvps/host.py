@@ -351,10 +351,10 @@ def _remove_guest_rsvp_in_transaction(event_id, target_user) -> list[str]:
 
 
 def _is_public_rsvper_guest(event: Event, user) -> bool:
-    """Hosts still manage a public rsvper on the guest list, unless archiving took them off it."""
-    return (
-        user.can_use_public_rsvp
-        and EventRSVP.objects.filter(event=event, user=user)
-        .exclude(cancel_reason=CancelReason.ARCHIVE)
-        .exists()
-    )
+    """Hosts still manage a public rsvper on the guest list; an archived one only since archiving."""
+    if not user.can_use_public_rsvp:
+        return False
+    rsvps = EventRSVP.objects.filter(event=event, user=user)
+    if user.is_archived:
+        rsvps = rsvps.filter(status_changed_at__gte=user.archived_at)
+    return rsvps.exists()
