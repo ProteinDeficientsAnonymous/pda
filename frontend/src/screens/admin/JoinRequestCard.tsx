@@ -6,6 +6,7 @@ import { JoinRequestStatus, type JoinRequestSummary, type RsvpBreakdown } from '
 import { rejectionReasonText } from '@/api/rejectionEmail';
 import { renderAnswer } from '@/components/questions/renderAnswer';
 import { Button } from '@/components/ui/Button';
+import { MembershipStatus } from '@/models/user';
 import { cn } from '@/utils/cn';
 import { formatPhone } from '@/utils/formatPhone';
 
@@ -38,6 +39,8 @@ export function JoinRequestCard({
   const isTentative = request.status === JoinRequestStatus.TENTATIVE;
   const isRejected = request.status === JoinRequestStatus.REJECTED;
   const canResend = request.status === JoinRequestStatus.APPROVED && request.onboardedAt === null;
+  const guidelinesPaused =
+    request.previousArchive?.pausedStatus === MembershipStatus.GuidelinesPaused;
   const [messageOpen, setMessageOpen] = useState(false);
   return (
     <article className="border-border bg-surface rounded-lg border p-4">
@@ -64,7 +67,11 @@ export function JoinRequestCard({
           {request.previouslyArchived ? (
             <span
               className="bg-warning-subtle text-warning rounded-full px-2 py-0.5 text-xs"
-              title="this phone number belongs to a previously archived account — approving or tentatively approving restores it"
+              title={
+                guidelinesPaused
+                  ? 'this phone number belongs to an archived account with a guidelines pause'
+                  : 'this phone number belongs to a previously archived account — approving or tentatively approving restores it'
+              }
             >
               previously archived
             </span>
@@ -108,9 +115,9 @@ export function JoinRequestCard({
             onClick={() => {
               onDecide(JoinRequestStatus.APPROVED);
             }}
-            disabled={busy || !request.alreadyInWhatsapp}
+            disabled={busy || guidelinesPaused || !request.alreadyInWhatsapp}
             title={
-              request.alreadyInWhatsapp
+              guidelinesPaused || request.alreadyInWhatsapp
                 ? undefined
                 : 'not on the whatsapp-only list — tentatively approve instead'
             }
@@ -122,9 +129,9 @@ export function JoinRequestCard({
             onClick={() => {
               onDecide(JoinRequestStatus.TENTATIVE);
             }}
-            disabled={busy || request.alreadyInWhatsapp}
+            disabled={busy || guidelinesPaused || request.alreadyInWhatsapp}
             title={
-              request.alreadyInWhatsapp
+              !guidelinesPaused && request.alreadyInWhatsapp
                 ? 'already in the whatsapp group — approve instead of tentative'
                 : undefined
             }

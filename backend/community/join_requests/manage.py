@@ -7,7 +7,7 @@ from uuid import UUID
 from config.audit import AuditTarget, AuditTargetType, audit_log
 from config.auth import gated_jwt
 from django.db import transaction
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Q
 from ninja import Router
 from ninja.responses import Status
 from pydantic import BaseModel, Field, model_validator
@@ -32,6 +32,7 @@ from community.join_requests._list_retention import (
 from community.join_requests._rejection import send_join_rejection
 from community.join_requests.answer_order import in_form_order, question_order
 from community.join_requests.approval import (
+    applicant_guidelines_paused,
     applicant_user,
     provision_approved_user,
     provision_tentative_user,
@@ -139,6 +140,8 @@ _DECISION_EVENTS = (
     JoinRequestEvent.APPROVE,
     JoinRequestEvent.REJECT,
 )
+
+_ADMITTED_EVENTS = (JoinRequestEvent.MARK_TENTATIVE, JoinRequestEvent.APPROVE)
 
 _DECISION_ACTIONS = {
     JoinRequestEvent.MARK_TENTATIVE: "join_request_tentative",
@@ -335,6 +338,18 @@ def _apply_decision_fields(
     )
 
 
+def _refuse_guidelines_paused(join_request: JoinRequest, event: JoinRequestEvent) -> None:
+    if event not in _ADMITTED_EVENTS:
+        return
+    # Lock what the check and provisioning read, so a pause can't land between them.
+    users = User.objects.select_for_update().filter(
+        Q(pk=join_request.user_id) | Q(phone_number=join_request.phone_number)
+    )
+    list(users)
+    if applicant_guidelines_paused(join_request, approving=event == JoinRequestEvent.APPROVE):
+        raise_validation(Code.JoinRequest.APPLICANT_GUIDELINES_PAUSED, status_code=400)
+
+
 def _audit_reactivated(request, user: User, join_request: JoinRequest) -> None:
     audit_log(
         logging.WARNING,
@@ -375,7 +390,9 @@ def _apply_status_transition(
         # tentative people are never on the list; a vetter still approves them by hand
         if payload.event == JoinRequestEvent.APPROVE and before_status == JoinRequestStatus.PENDING:
             require_in_whatsapp(join_request)
-        join_request.save(update_fields=_apply_decision_fields(join_request, payload, actor))
+        update_fields = _apply_decision_fields(join_request, payload, actor)
+        _refuse_guidelines_paused(join_request, payload.event)
+        join_request.save(update_fields=update_fields)
         if payload.event == JoinRequestEvent.MARK_TENTATIVE:
             user, magic_token, reactivated = provision_tentative_user(join_request, actor)
             if reactivated:
