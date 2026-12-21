@@ -51,7 +51,7 @@ class EventSpeechOut(BaseModel):
 
 def _load_event(event_id: UUID, event_types: tuple[str, ...]) -> Event:
     event = (
-        Event.objects.select_related("speech__updated_by")
+        Event.objects.select_related("speech__updated_by", "club")
         .prefetch_related(
             Prefetch("co_hosts", queryset=User.objects.order_by("created_at", "pk")),
         )
@@ -122,7 +122,7 @@ def _club_out(event: Event, template: SpeechTemplate) -> EventSpeechOut:
         event_format=None,
         saved=False,
         values={},
-        html=render_club_speech_html(template),
+        html=render_club_speech_html(template, event.club.name if event.club else ""),
         updated_at=None,
         updated_by_name=None,
     )

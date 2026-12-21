@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 from community.models import (
+    Club,
     Event,
     EventFormat,
     EventSpeech,
@@ -373,6 +374,40 @@ class TestClubSpeech:
         assert data["event_title"] == "book club"
         assert "welcome to the club" in data["html"]
         assert "official only" not in data["html"]
+
+    @pytest.mark.parametrize(
+        ("club_name", "expected"), [("book club", "book club"), (None, "____")]
+    )
+    def test_fills_club_name(self, api_client, sam, club_meetup, club_name, expected):
+        if club_name:
+            club_meetup.club = Club.objects.create(name=club_name)
+            club_meetup.save(update_fields=["club"])
+        template = SpeechTemplate.get()
+        template.club_pm = json.dumps(
+            {
+                "type": "doc",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {"type": "text", "text": "welcome to "},
+                            {
+                                "type": "speechBlank",
+                                "attrs": {"key": "club_name"},
+                                "marks": [{"type": "bold"}],
+                            },
+                            {"type": "speechBlank", "attrs": {"key": "facilitators"}},
+                        ],
+                    }
+                ],
+            }
+        )
+        template.save()
+
+        response = api_client.get(_url(club_meetup), **auth_headers_for(sam))
+
+        assert response.status_code == 200
+        assert f"welcome to <strong>{expected}</strong>____" in response.json()["html"]
 
     def test_non_host_forbidden(self, api_client, club_meetup):
         outsider = make_user(first_name="out", membership_status=MembershipStatus.ACTIVE_MEMBER)
