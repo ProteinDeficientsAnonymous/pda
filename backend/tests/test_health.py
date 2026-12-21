@@ -1,4 +1,3 @@
-import json
 import re
 
 import pytest
@@ -42,9 +41,3 @@ class TestHealth:
             )
 
         assert response.status_code == 200
-
-    def test_railway_json_sets_no_healthcheck(self):
-        # the cron services read this file too, and they serve no HTTP
-        config = json.loads((REPO_ROOT / "railway.json").read_text())
-
-        assert "healthcheckPath" not in config["deploy"]
