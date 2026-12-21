@@ -139,11 +139,20 @@ def build_guest_list(
     ]
 
 
+def _can_see_hidden_last_names(event: Event, viewer, viewer_is_cohost: bool) -> bool:
+    """Any member can host a side quest and add guests to it, so hosting one isn't enough."""
+    if viewer is None:
+        return False
+    if viewer_is_cohost and is_official_or_club(event.event_type):
+        return True
+    return viewer.has_permission(PermissionKey.MANAGE_EVENTS)
+
+
 def with_manager_full_names(
-    guests: list[RSVPGuestOut], rsvps, can_manage: bool
+    guests: list[RSVPGuestOut], rsvps, can_see_hidden: bool
 ) -> list[RSVPGuestOut]:
-    """Fill full_name, ignoring hide_last_name, only when the viewer can manage the event."""
-    if not can_manage:
+    """Fill full_name, ignoring hide_last_name, only when the viewer may see hidden last names."""
+    if not can_see_hidden:
         return guests
     users = {str(r.user_id): r.user for r in rsvps}
     for g in guests:
@@ -409,7 +418,7 @@ def event_out(event: Event, requesting_user=None) -> EventOut:
                     else []
                 ),
                 all_rsvps,
-                can_manage,
+                _can_see_hidden_last_names(event, auth_user, viewer_is_cohost),
             ),
             all_rsvps,
             all_photos=False,
