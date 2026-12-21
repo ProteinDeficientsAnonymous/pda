@@ -5,12 +5,14 @@ from __future__ import annotations
 
 import argparse
 import ast
+import io
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tokenize
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -59,7 +61,17 @@ print(json.dumps({
     for p in sys.argv[1:]
 }))
 """
-HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@")
+HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", re.MULTILINE)
+NOT_CODE = frozenset(
+    {
+        tokenize.COMMENT,
+        tokenize.NL,
+        tokenize.NEWLINE,
+        tokenize.INDENT,
+        tokenize.DEDENT,
+        tokenize.ENDMARKER,
+    }
+)
 # mutmut's mangled names: module.x_func__mutmut_N, module.xǁClassǁmethod__mutmut_N
 CLASS_SEP = "ǁ"
 SCOPE_NOTE = "mutmut 3 skips decorated functions (ninja endpoints, `@property`, validators); those are not covered."
@@ -76,7 +88,9 @@ class MutmutFailed(Exception):
 
 def changed_backend_files(base: str) -> list[str]:
     out = subprocess.check_output(
-        ["git", "diff", "--name-only", "--diff-filter=AM", f"{base}...HEAD", "--", "backend/"],
+        # quotepath would wrap non-ASCII names in quotes, and they would not end in .py
+        ["git", "-c", "core.quotepath=off", "diff", "--name-only", "--diff-filter=AM"]
+        + [f"{base}...HEAD", "--", "backend/"],
         cwd=REPO_ROOT,
         text=True,
     )
@@ -90,22 +104,19 @@ def _is_mutation_target(path: str) -> bool:
     )
 
 
-def changed_lines(base: str, paths: list[str]) -> dict[str, set[int]]:
-    """return(dict): new-side line numbers each backend-relative path adds or changes."""
-    diff = ["git", "diff", "-U0", "--no-color", f"{base}...HEAD", "--"]
+def changed_lines(base: str, path: str) -> set[int]:
+    """return(set): new-side line numbers the diff touches in one backend-relative file."""
+    # one file per diff: `+++` headers vary with git config, and added lines can imitate them
     out = subprocess.check_output(
-        [*diff, *(f"backend/{p}" for p in paths)], cwd=REPO_ROOT, text=True
+        ["git", "diff", "-U0", "--no-color", f"{base}...HEAD", "--", f"backend/{path}"],
+        cwd=REPO_ROOT,
+        text=True,
     )
-    lines: dict[str, set[int]] = {}
-    current = ""
-    for raw in out.splitlines():
-        if raw.startswith("+++ "):
-            current = raw.removeprefix("+++ b/backend/")
-        elif match := HUNK.match(raw):
-            start, count = int(match[1]), int(match[2] or 1)
-            # a pure deletion (count 0) sits after `start`; blame the line it follows
-            span = range(start, start + count) if count else [max(start, 1)]
-            lines.setdefault(current, set()).update(span)
+    lines: set[int] = set()
+    for match in HUNK.finditer(out):
+        start, count = int(match[1]), int(match[2] or 1)
+        # a pure deletion (count 0) sits between `start` and the next line; blame both
+        lines.update(range(start, start + (count or 2)))
     return lines
 
 
@@ -132,16 +143,19 @@ def _is_inert(node: ast.stmt) -> bool:
     return is_docstring or isinstance(node, (ast.Import, ast.ImportFrom))
 
 
+def _code_lines(source: str) -> set[int]:
+    """return(set): lines holding more than a comment or whitespace, multi-line strings included."""
+    tokens = tokenize.generate_tokens(io.StringIO(source).readline)
+    return {n for t in tokens if t.type not in NOT_CODE for n in range(t.start[0], t.end[0] + 1)}
+
+
 def changed_units(source: str, lines: set[int]) -> set[str] | None:
     """return(set | None): mangled names of the functions holding the changed lines; None when other code changed."""
     tree = ast.parse(source)
     units = mutation_units(tree)
     code = {n for stmt in tree.body if not _is_inert(stmt) for n in _span(stmt)}
-    text = source.splitlines()
     hit: set[str] = set()
-    for line in lines:
-        if line > len(text) or text[line - 1].strip().startswith("#") or not text[line - 1].strip():
-            continue
+    for line in lines & _code_lines(source):
         owners = {name for name, span in units if line in span}
         if not owners and line in code:
             return None
@@ -151,11 +165,14 @@ def changed_units(source: str, lines: set[int]) -> set[str] | None:
 
 def diff_scope(base: str, targets: list[str]) -> dict[str, set[str] | None]:
     """return(dict): per target, the changed functions to mutate; None mutates the whole file."""
-    lines = changed_lines(base, targets)
-    return {
-        path: changed_units((BACKEND / path).read_text(encoding="utf-8"), lines.get(path, set()))
-        for path in targets
-    }
+    scope: dict[str, set[str] | None] = {}
+    for path in targets:
+        source = (BACKEND / path).read_text(encoding="utf-8")
+        lines = changed_lines(base, path)
+        # git calls the file changed but shows no hunks: fail closed instead of skipping it
+        unreadable = not lines and bool(source.strip())
+        scope[path] = None if unreadable else changed_units(source, lines)
+    return scope
 
 
 def scoped_mutants(listed: dict[str, list[str]], scope: dict[str, set[str] | None]) -> list[str]:

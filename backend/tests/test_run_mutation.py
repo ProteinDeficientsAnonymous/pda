@@ -102,7 +102,6 @@ def test_survivor_ids_parses_mutmut_results(mod):
 @pytest.mark.unit
 def test_no_changed_files_skips_mutation(mod, monkeypatch, capsys):
     monkeypatch.setattr(mod, "changed_backend_files", lambda base: [])
-    monkeypatch.setattr(mod, "changed_lines", lambda base, paths: {})
     assert mod.main([]) == 0
     assert "No changed backend domain files" in capsys.readouterr().out
 
@@ -323,44 +322,84 @@ def test_changed_units_maps_lines_to_their_function(mod, lines, expected):
     assert mod.changed_units(SOURCE, lines) == expected
 
 
-@pytest.mark.unit
-def test_changed_lines_reads_new_side_hunks_and_deletions(mod, monkeypatch):
-    out = (
-        "diff --git a/backend/users/a.py b/backend/users/a.py\n"
-        "--- a/backend/users/a.py\n"
-        "+++ b/backend/users/a.py\n"
-        "@@ -12 +12 @@ x\n"
-        "-old\n"
-        "+new\n"
-        "@@ -20,3 +20,0 @@\n"
-        "@@ -30,0 +31,2 @@\n"
-        "--- /dev/null\n"
-        "+++ b/backend/users/b.py\n"
-        "@@ -0,0 +1,2 @@\n"
-    )
-    seen: list[list[str]] = []
-    monkeypatch.setattr(mod.subprocess, "check_output", lambda cmd, **k: seen.append(cmd) or out)
-    assert mod.changed_lines("base", ["users/a.py", "users/b.py"]) == {
-        "users/a.py": {12, 20, 31, 32},
-        "users/b.py": {1, 2},
-    }
-    assert seen[0][-2:] == ["backend/users/a.py", "backend/users/b.py"]
-    assert "-U0" in seen[0]
+BEFORE = """\
+import os
+
+LIMIT = 3
+
+
+def f():
+    return 1
+
+
+def g():
+    # guard
+    check()
+    return 1
+
+
+def h():
+    return '''
+# one
+'''
+"""
+F_CHANGED = BEFORE.replace("return 1", "return 2", 1)
+
+
+def _git(repo, *args: str) -> str:
+    cmd = ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args]
+    return subprocess.run(cmd, cwd=repo, check=True, capture_output=True, text=True).stdout.strip()
+
+
+@pytest.fixture
+def scope_of(mod, monkeypatch, tmp_path):
+    """Commit BEFORE, then the given text, in a real repo; return the file's scope."""
+    (tmp_path / "backend/users").mkdir(parents=True)
+    monkeypatch.setattr(mod, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(mod, "BACKEND", tmp_path / "backend")
+    _git(tmp_path, "init", "-q")
+
+    def scope(after: str, name: str = "a.py", before: str = BEFORE) -> set[str] | None:
+        for text in (before, after):
+            (tmp_path / "backend/users" / name).write_text(text, encoding="utf-8")
+            _git(tmp_path, "add", ".")
+            _git(tmp_path, "commit", "-qm", "x")
+        targets = mod.changed_backend_files("HEAD^")
+        assert targets == [f"users/{name}"]
+        return mod.diff_scope("HEAD^", targets)[f"users/{name}"]
+
+    return scope
 
 
 @pytest.mark.unit
-def test_diff_scope_keeps_whole_files_for_module_level_changes(mod, monkeypatch, tmp_path):
-    (tmp_path / "users").mkdir()
-    (tmp_path / "users" / "a.py").write_text(SOURCE)
-    (tmp_path / "users" / "b.py").write_text(SOURCE)
-    monkeypatch.setattr(mod, "BACKEND", tmp_path)
-    monkeypatch.setattr(
-        mod, "changed_lines", lambda base, paths: {"users/a.py": {7}, "users/b.py": {3, 7}}
-    )
-    assert mod.diff_scope("base", ["users/a.py", "users/b.py"]) == {
-        "users/a.py": {"x_plain"},
-        "users/b.py": None,
-    }
+@pytest.mark.parametrize(
+    ("after", "expected"),
+    [
+        (F_CHANGED, {"x_f"}),
+        (BEFORE.replace("LIMIT = 3", "LIMIT = 4"), None),
+        (BEFORE.replace("    check()\n", ""), {"x_g"}),
+        (BEFORE.replace("# one", "# two"), {"x_h"}),
+        (BEFORE.replace("import os", "import re").replace("# guard", "# note"), set()),
+        ("def e():\n    return '''\n++ b/x.py\n'''\n\n\n" + F_CHANGED, {"x_e", "x_f"}),
+    ],
+    ids=["function", "constant", "deletion", "hash-in-string", "import-comment", "fake-header"],
+)
+def test_diff_scope_reads_real_diffs(scope_of, after, expected):
+    assert scope_of(after) == expected
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("name", ["a.py", "sp ace.py", "café.py"])
+def test_diff_scope_ignores_path_quoting_and_prefix_config(scope_of, tmp_path, name):
+    _git(tmp_path, "config", "diff.noprefix", "true")
+    assert scope_of(F_CHANGED, name) == {"x_f"}
+
+
+@pytest.mark.unit
+def test_changed_file_without_hunks_is_mutated_whole(scope_of, tmp_path):
+    (tmp_path / ".git/info").mkdir(exist_ok=True)
+    (tmp_path / ".git/info/attributes").write_text("*.py -diff\n")
+    assert scope_of(F_CHANGED) is None
 
 
 @pytest.mark.unit
