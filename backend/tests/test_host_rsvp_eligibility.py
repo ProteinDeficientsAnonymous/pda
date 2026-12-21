@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 import pytest
 from community.models import CancelReason, Event, EventRSVP, EventType, RSVPStatus
 from django.utils import timezone
@@ -84,18 +86,20 @@ class TestHostRsvpEligibility:
         assert EventRSVP.objects.get(event=event, user=target).status == RSVPStatus.MAYBE
 
     @pytest.mark.parametrize(
-        ("before", "cancel_reason", "status_code"),
+        ("before", "since_archiving", "cancel_reason", "status_code"),
         [
-            (MembershipStatus.ACTIVE_MEMBER, None, 200),
-            (MembershipStatus.ACTIVE_MEMBER, CancelReason.ARCHIVE, 400),
-            (MembershipStatus.GUIDELINES_PAUSED, None, 400),
+            (MembershipStatus.ACTIVE_MEMBER, True, None, 200),
+            (MembershipStatus.ACTIVE_MEMBER, False, CancelReason.ARCHIVE, 400),
+            (MembershipStatus.ACTIVE_MEMBER, False, CancelReason.SELF, 400),
+            (MembershipStatus.ACTIVE_MEMBER, False, CancelReason.PAUSE, 400),
+            (MembershipStatus.GUIDELINES_PAUSED, True, None, 400),
         ],
-        ids=["public-rsvp", "released-by-archiving", "guidelines-paused"],
     )
     def test_archived_guest_already_on_the_list(
-        self, api_client, event, host, before, cancel_reason, status_code
+        self, api_client, event, host, before, since_archiving, cancel_reason, status_code
     ):
-        target = make_user(archived_at=timezone.now(), status_before_archive=before)
+        offset = timedelta(days=-1 if since_archiving else 1)
+        target = make_user(archived_at=timezone.now() + offset, status_before_archive=before)
         EventRSVP.objects.create(
             event=event, user=target, status=RSVPStatus.CANT_GO, cancel_reason=cancel_reason
         )
