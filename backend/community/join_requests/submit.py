@@ -353,8 +353,12 @@ def check_phone(request, payload: CheckPhoneIn):
 def _classify_login_phone(normalized: str | None) -> tuple[CheckPhoneStatus, User | None]:
     if normalized is None:
         return CheckPhoneStatus.UNKNOWN, None
-    user = User.objects.filter(phone_number=normalized, archived_at__isnull=True).first()
-    if user is not None and user.membership_status in SIGN_IN_STATUSES:
+    user = User.objects.filter(phone_number=normalized).first()
+    # A guidelines pause stays on the sign-in path even when archived, so it never lands on /join.
+    if user is not None and (
+        user.is_guidelines_paused
+        or (not user.is_archived and user.membership_status in SIGN_IN_STATUSES)
+    ):
         return CheckPhoneStatus.MEMBER, user
     if JoinRequest.objects.filter(
         phone_number=normalized, status=JoinRequestStatus.PENDING
