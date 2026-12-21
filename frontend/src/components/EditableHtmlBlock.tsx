@@ -14,6 +14,7 @@ interface Props {
   onSave: (contentPm: string) => Promise<void>;
   placeholder?: string;
   toolbar?: 'inline' | 'none';
+  anchorHeadings?: boolean;
 }
 
 export function EditableHtmlBlock({
@@ -23,6 +24,7 @@ export function EditableHtmlBlock({
   onSave,
   placeholder,
   toolbar = 'inline',
+  anchorHeadings = false,
 }: Props) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(initialPm);
@@ -38,7 +40,7 @@ export function EditableHtmlBlock({
     setEditing(false);
   }
 
-  if (!canEdit) return <HtmlContent html={contentHtml} />;
+  if (!canEdit) return <HtmlContent html={contentHtml} anchorHeadings={anchorHeadings} />;
 
   if (!editing) {
     return (
@@ -56,7 +58,7 @@ export function EditableHtmlBlock({
             </Button>
           </div>
         ) : null}
-        <HtmlContent html={contentHtml} />
+        <HtmlContent html={contentHtml} anchorHeadings={anchorHeadings} />
       </div>
     );
   }

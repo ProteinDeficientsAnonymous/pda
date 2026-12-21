@@ -108,7 +108,7 @@ def test_rows_leave_out_contact_unless_asked(admin):
     assert row["has_joined_whatsapp"] is row["whatsapp_reminder_opt_out"] is True
     assert row["last_login"] is None
     assert datetime.fromisoformat(row["member_since"])
-    contact = find_members(admin, filters={"whatsapp_joined": True}, include_contact=True)[
+    contact = find_members(admin, filters={"whatsapp_joined": True}, view="with_contact")[
         "members"
     ][0]
     assert contact == {**row, "phone_number": member.phone_number, "email": "m@e.com"}
@@ -195,5 +195,5 @@ def test_roles_filter_matches_any_named_role_ignoring_case(admin):
 
 
 def test_unknown_role_is_rejected(admin):
-    with pytest.raises(ToolError, match="unknown roles: nope; use list_roles"):
+    with pytest.raises(ToolError, match=r"unknown roles: nope\. valid roles: "):
         find_members(admin, filters={"roles": ["nope"]})

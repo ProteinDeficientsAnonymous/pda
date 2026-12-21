@@ -162,23 +162,25 @@ async def get_event(
     return {**body, "url": _event_url(body)}
 
 
-@pda_tool(description="list event tags (id, name, slug) to map a tag name like 'walk' to its id")
-async def list_event_tags() -> list[dict[str, Any]]:
-    return await call_view(list_event_tags_view, await current_user())
-
-
 @pda_tool(
     description=(
-        "get the official and club event description templates and their slots. official events "
+        "get what you need to fill in an event: the existing tags (id, name, slug), and the "
+        "official and club event description templates with their slots. official events "
         "start from official_walk when event_format is walk, otherwise official_non_walk; club "
         "events start from club. replace each "
         "[ALL CAPS] slot with the planner's details (ask for any you don't know) and keep the rest of "
         "the official copy word for word."
     )
 )
-async def get_official_event_templates() -> dict[str, Any]:
-    templates = await call_view(get_event_description_templates, await current_user())
-    return {name: {"text": text, "slots": template_slots(text)} for name, text in templates.items()}
+async def get_event_options() -> dict[str, Any]:
+    user = await current_user()
+    templates = await call_view(get_event_description_templates, user)
+    return {
+        "tags": await call_view(list_event_tags_view, user),
+        "templates": {
+            name: {"text": text, "slots": template_slots(text)} for name, text in templates.items()
+        },
+    }
 
 
 def _event_lines(event: Event) -> list[str]:

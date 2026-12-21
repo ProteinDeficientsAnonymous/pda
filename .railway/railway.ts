@@ -61,6 +61,8 @@ export default defineRailway((ctx) => {
       dockerfilePath: "Dockerfile",
     },
     deploy: {
+      // must reach gunicorn: nginx answers / before the app has booted
+      healthcheckPath: "/api/health/",
       // matches the current dashboard setting; only staging has it on
       ipv6EgressEnabled: ctx.isEnvironment("staging") ? true : null,
       // staging is idle most of the day; prod must stay warm

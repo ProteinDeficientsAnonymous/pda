@@ -281,6 +281,13 @@ class User(AbstractUser):
         """True for an archived user archived while attendance-paused too."""
         return self._pause_status() == MembershipStatus.ATTENDANCE_PAUSED
 
+    @property
+    def can_use_public_rsvp(self) -> bool:
+        """The one rule for public RSVPs: no membership or archived, and no guidelines pause."""
+        if self.is_guidelines_paused:
+            return False
+        return self.is_archived or self.membership_status == MembershipStatus.NONE
+
     def _pause_status(self) -> str | None:
         if self.is_archived:
             return self.status_before_archive
@@ -442,22 +449,17 @@ class PublicRsvpToken(models.Model):
 
     @classmethod
     def resolve_user(cls, token: str) -> "User | None":
-        """The token's user; None if the token is unusable or its user isn't a public rsvper."""
+        """The token's user; None if the token is unusable or its user can't public-RSVP."""
         if not token:
             return None
         row = cls.objects.select_related("user").filter(token=token).first()
-        if row is None or not row.is_valid or not cls.can_hold(row.user):
+        if row is None or not row.is_valid or not row.user.can_use_public_rsvp:
             return None
         return row.user
 
-    @staticmethod
-    def can_hold(user: "User") -> bool:
-        """Only public rsvpers; anyone who can sign in, or is archived, manages RSVPs elsewhere."""
-        return user.membership_status == MembershipStatus.NONE
-
     @classmethod
     def _require_public_rsvper(cls, user: "User") -> None:
-        if not cls.can_hold(user):
+        if not user.can_use_public_rsvp:
             raise ValidationError("Only a public rsvper can hold an RSVP manage link.")
 
 

@@ -1,3 +1,58 @@
+# [0.349.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.348.1...v0.349.0) (2026-12-21)
+
+
+### Features
+
+* 2129 - let archived people use the public RSVP form ([#2885](https://github.com/ProteinDeficientsAnonymous/pda/issues/2885)) ([cb0c41e](https://github.com/ProteinDeficientsAnonymous/pda/commit/cb0c41e1a73c917a6d02fca37366c62d53959488))
+
+## [0.348.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.348.0...v0.348.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* stop side quest hosts seeing hidden last names ([#2879](https://github.com/ProteinDeficientsAnonymous/pda/issues/2879)) ([61db02d](https://github.com/ProteinDeficientsAnonymous/pda/commit/61db02d209ceb69c7f6676f7ba6cdfbc59e6e720))
+
+# [0.348.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.347.2...v0.348.0) (2026-12-21)
+
+
+### Features
+
+* 2244 - offer archived members a way to rejoin at sign-in ([#2888](https://github.com/ProteinDeficientsAnonymous/pda/issues/2888)) ([d8208d6](https://github.com/ProteinDeficientsAnonymous/pda/commit/d8208d64746c672210ef6a62baf035720409febe))
+
+## [0.347.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.347.1...v0.347.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* 2142 - use standard forbidden notice for 403 on donate and volunteer ([#2634](https://github.com/ProteinDeficientsAnonymous/pda/issues/2634)) ([b8bdf75](https://github.com/ProteinDeficientsAnonymous/pda/commit/b8bdf7515d65ead42124cd6473629ff77120b130))
+
+## [0.347.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.347.0...v0.347.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deploy:** 2873 - add a healthcheck so deploys wait for gunicorn ([#2882](https://github.com/ProteinDeficientsAnonymous/pda/issues/2882)) ([2ef5018](https://github.com/ProteinDeficientsAnonymous/pda/commit/2ef5018d2d6cd72f8d91ba07293c9a791b8ac414))
+
+# [0.347.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.346.0...v0.347.0) (2026-12-21)
+
+
+### Bug Fixes
+
+* **mcp:** 2382 - leave archived members out of member_rsvps ([#2880](https://github.com/ProteinDeficientsAnonymous/pda/issues/2880)) ([14cc9a7](https://github.com/ProteinDeficientsAnonymous/pda/commit/14cc9a7f25a7e389fca0d0fa35f9d3bc563a3327))
+
+
+### Features
+
+* 2655 - link straight to a faq or guidelines heading ([#2875](https://github.com/ProteinDeficientsAnonymous/pda/issues/2875)) ([a0532ea](https://github.com/ProteinDeficientsAnonymous/pda/commit/a0532ea6468e365d88ecbe155514a3d766f51afd))
+* **mcp:** merge overlapping tools and drop unused ones ([#2878](https://github.com/ProteinDeficientsAnonymous/pda/issues/2878)) ([b51a771](https://github.com/ProteinDeficientsAnonymous/pda/commit/b51a771f478638468c00f9b9aba87225e42995cd))
+
+# [0.346.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.345.0...v0.346.0) (2026-12-21)
+
+
+### Features
+
+* **speech:** add restaurant notes to the event speech ([#2876](https://github.com/ProteinDeficientsAnonymous/pda/issues/2876)) ([a234e9c](https://github.com/ProteinDeficientsAnonymous/pda/commit/a234e9c16f75729dd61dc60a7ded4b816fff6e6c))
+
 # [0.345.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.344.0...v0.345.0) (2026-12-21)
 
 

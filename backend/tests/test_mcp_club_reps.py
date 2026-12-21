@@ -1,14 +1,15 @@
+import uuid
+
 import pytest
 from audit.models import AuditLogEntry
 from community.models import Club
 from users.models import MembershipStatus
 from users.permissions import PermissionKey
 
-from tests._mcp_tool_helpers import run_tool, tool_error, tool_names
+from tests._mcp_tool_helpers import run_tool, tool_error
 from tests._users import make_user
 
 pytestmark = pytest.mark.django_db
-REP_TOOLS = {"list_club_reps", "set_club_reps"}
 
 
 @pytest.fixture
@@ -33,21 +34,18 @@ def ids(entries):
 
 
 class TestClubRepTools:
-    def test_tools_need_manage_events(self, manager):
-        assert not REP_TOOLS & tool_names(make_user())
-        assert REP_TOOLS <= tool_names(manager)
+    def test_list_clubs_shows_reps_only_to_event_managers(self, manager, book, a):
+        (club,) = run_tool(manager, "list_clubs")["result"]
+        assert club["name"] == "book club"
+        assert [r["id"] for r in club["reps"]] == [str(a.id)]
 
-    def test_list_club_reps(self, manager, book, a):
-        (item,) = run_tool(manager, "list_club_reps")["result"]
-
-        assert item["club_id"] == str(book.id)
-        assert item["club_name"] == "book club"
-        assert [r["id"] for r in item["reps"]] == [str(a.id)]
+        (club,) = run_tool(make_user(), "list_clubs")["result"]
+        assert "reps" not in club
 
     def test_preview_changes_nothing(self, manager, book, a):
         b = make_user()
         preview = run_tool(
-            manager, "set_club_reps", club_id=str(book.id), add_member_ids=[str(b.id)]
+            manager, "edit_club", club_id=str(book.id), reps={"add_ids": [str(b.id)]}
         )
 
         assert preview["club"] == {"id": str(book.id), "name": "book club"}
@@ -60,11 +58,10 @@ class TestClubRepTools:
         b = make_user()
         args = {
             "club_id": str(book.id),
-            "add_member_ids": [str(b.id)],
-            "remove_member_ids": [str(a.id)],
+            "reps": {"add_ids": [str(b.id)], "remove_ids": [str(a.id)]},
         }
-        preview = run_tool(manager, "set_club_reps", **args)
-        result = run_tool(manager, "set_club_reps", confirm_token=preview["confirm_token"], **args)
+        preview = run_tool(manager, "edit_club", **args)
+        result = run_tool(manager, "edit_club", confirm_token=preview["confirm_token"], **args)
 
         assert ids(result["reps"]) == {str(b.id)}
         assert set(book.reps.all()) == {b}
@@ -73,19 +70,19 @@ class TestClubRepTools:
     def test_add_keeps_archived_existing_rep(self, manager, book, a):
         a.save(update_fields=a.archive(by=None))
         b = make_user()
-        args = {"club_id": str(book.id), "add_member_ids": [str(b.id)]}
-        preview = run_tool(manager, "set_club_reps", **args)
-        run_tool(manager, "set_club_reps", confirm_token=preview["confirm_token"], **args)
+        args = {"club_id": str(book.id), "reps": {"add_ids": [str(b.id)]}}
+        preview = run_tool(manager, "edit_club", **args)
+        run_tool(manager, "edit_club", confirm_token=preview["confirm_token"], **args)
 
         assert set(book.reps.all()) == {a, b}
 
     def test_token_rejected_after_reps_change_elsewhere(self, manager, book, a):
         b, c = make_user(), make_user()
-        args = {"club_id": str(book.id), "add_member_ids": [str(b.id)]}
-        preview = run_tool(manager, "set_club_reps", **args)
+        args = {"club_id": str(book.id), "reps": {"add_ids": [str(b.id)]}}
+        preview = run_tool(manager, "edit_club", **args)
         book.reps.add(c)
 
-        tool_error(manager, "set_club_reps", confirm_token=preview["confirm_token"], **args)
+        tool_error(manager, "edit_club", confirm_token=preview["confirm_token"], **args)
 
         assert set(book.reps.all()) == {a, c}
 
@@ -94,16 +91,26 @@ class TestClubRepTools:
         club = str(book.id)
 
         assert "not members" in tool_error(
-            manager, "set_club_reps", club_id=club, add_member_ids=[str(gone.id)]
+            manager, "edit_club", club_id=club, reps={"add_ids": [str(gone.id)]}
         )
         assert "can't be both" in tool_error(
             manager,
-            "set_club_reps",
+            "edit_club",
             club_id=club,
-            add_member_ids=[str(a.id)],
-            remove_member_ids=[str(a.id)],
+            reps={"add_ids": [str(a.id)], "remove_ids": [str(a.id)]},
         )
         assert "nothing to do" in tool_error(
-            manager, "set_club_reps", club_id=club, add_member_ids=[str(a.id)]
+            manager, "edit_club", club_id=club, reps={"add_ids": [str(a.id)]}
         )
-        assert "give add_member_ids" in tool_error(manager, "set_club_reps", club_id=club)
+        assert "one thing per call" in tool_error(manager, "edit_club", club_id=club)
+
+    @pytest.mark.parametrize("extra", [{"delete": True}, {"details": {"name": "books"}}])
+    def test_refuses_two_changes_in_one_call(self, manager, book, a, extra):
+        error = tool_error(
+            manager, "edit_club", club_id=str(book.id), reps={"remove_ids": [str(a.id)]}, **extra
+        )
+        assert "one thing per call" in error
+
+    @pytest.mark.parametrize("args", [{"delete": True}, {"reps": {"add_ids": [str(uuid.uuid4())]}}])
+    def test_reps_and_delete_need_a_club(self, manager, args):
+        assert "give club_id" in tool_error(manager, "edit_club", **args)

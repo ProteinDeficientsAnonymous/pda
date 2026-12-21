@@ -6,13 +6,13 @@ from community.models import Survey, SurveyQuestion, SurveyQuestionType, SurveyR
 from mcp.server.mcpserver.exceptions import ToolError
 from users.helpers import visible_display_name
 
-from tests._mcp_tool_helpers import run_tool, tool_names
+from tests._mcp_tool_helpers import run_tool
 
 pytestmark = pytest.mark.django_db
 
 
 def _call(user, **arguments):
-    return run_tool(user, "get_survey_responses", **arguments)
+    return run_tool(user, "get_survey", include_responses=True, **arguments)["responses"]
 
 
 def _survey(**fields):
@@ -37,12 +37,11 @@ def _respond(survey, answers, user=None):
     )
 
 
-def test_tool_needs_manage_surveys(test_user, surveys_admin):
-    survey, *_ = _survey()
-    assert "get_survey_responses" not in tool_names(test_user)
-    assert "get_survey_responses" in tool_names(surveys_admin)
-    with pytest.raises(ToolError, match="permission"):
-        _call(test_user, survey=survey.slug)
+def test_responses_left_out_unless_asked(surveys_admin):
+    survey, text, _ = _survey()
+    _respond(survey, {text: "great"})
+    body = run_tool(surveys_admin, "get_survey", survey=survey.slug)
+    assert (body["response_count"], "responses" in body) == (1, False)
 
 
 def test_admin_gets_responses_grouped_per_question(surveys_admin, test_user):
@@ -51,13 +50,7 @@ def test_admin_gets_responses_grouped_per_question(surveys_admin, test_user):
     _respond(survey, {text: "meh"})
     body = _call(surveys_admin, survey=survey.slug)
     assert _call(surveys_admin, survey=str(survey.id)) == body
-    assert body["survey"] == {
-        "id": str(survey.id),
-        "slug": "feedback",
-        "title": "feedback",
-        "anonymous": False,
-    }
-    assert (body["response_count"], body["next_offset"]) == (2, None)
+    assert body["next_offset"] is None
     assert [q["label"] for q in body["questions"]] == ["how was it", "rating"]
     answers = body["questions"][0]["answers"]
     assert sorted(a["answer"] for a in answers) == ["great", "meh"]

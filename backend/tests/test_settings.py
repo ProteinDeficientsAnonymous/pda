@@ -60,17 +60,6 @@ class TestEmailBackendConfig:
         assert settings_module.DEFAULT_FROM_EMAIL == "pda@example.com"
 
 
-@pytest.fixture
-def reload_settings(monkeypatch):
-    import importlib
-
-    import config.settings as settings_module
-
-    yield lambda: importlib.reload(settings_module)
-    monkeypatch.undo()
-    importlib.reload(settings_module)
-
-
 @pytest.mark.unit
 class TestDatabaseConfig:
     def test_postgres_uses_connection_pool(self, monkeypatch, reload_settings):

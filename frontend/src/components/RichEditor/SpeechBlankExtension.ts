@@ -8,7 +8,8 @@ export type SpeechBlankKey =
   | 'front_walker'
   | 'back_walker'
   | 'walk_details'
-  | 'restaurant';
+  | 'restaurant'
+  | 'restaurant_notes';
 
 export const SPEECH_BLANKS: Record<SpeechBlankKey, { label: string; isList: boolean }> = {
   facilitators: { label: 'facilitators', isList: false },
@@ -19,6 +20,7 @@ export const SPEECH_BLANKS: Record<SpeechBlankKey, { label: string; isList: bool
   back_walker: { label: 'back walker', isList: false },
   walk_details: { label: 'walk details', isList: false },
   restaurant: { label: 'restaurant', isList: false },
+  restaurant_notes: { label: 'restaurant notes', isList: false },
 };
 
 export type ClubVariableKey = 'club_name';

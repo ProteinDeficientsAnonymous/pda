@@ -25,7 +25,7 @@ pytestmark = pytest.mark.django_db
 def test_hidden_and_forbidden_without_manage_users(test_user):
     token = signed_in(test_user)
     try:
-        assert "member_totals" not in {t.name for t in async_to_sync(pda_mcp.list_tools)()}
+        assert "find_members" not in {t.name for t in async_to_sync(pda_mcp.list_tools)()}
     finally:
         auth_context_var.reset(token)
     with pytest.raises(ToolError, match="permission"):
@@ -102,8 +102,8 @@ def test_new_in_period_boundary(manage_users_user):
     body = member_totals(manage_users_user)
     assert body["new_in_period"] == 2
     assert body["period_days"] == 30
-    assert member_totals(manage_users_user, period_days=7)["new_in_period"] == 1
-    assert member_totals(manage_users_user, period_days=365)["new_in_period"] == 3
+    assert member_totals(manage_users_user, joined_within_days=7)["new_in_period"] == 1
+    assert member_totals(manage_users_user, joined_within_days=365)["new_in_period"] == 3
 
 
 def test_new_in_period_counts_from_membership_approval(manage_users_user):
@@ -131,7 +131,12 @@ def test_linked_request_does_not_count_for_member_sharing_its_phone(manage_users
     assert member_totals(manage_users_user)["new_in_period"] == 1
 
 
-@pytest.mark.parametrize("period_days", [0, 366])
+@pytest.mark.parametrize("period_days", [0, -1])
 def test_period_days_is_bounded(manage_users_user, period_days):
     with pytest.raises(ToolError):
-        member_totals(manage_users_user, period_days=period_days)
+        member_totals(manage_users_user, joined_within_days=period_days)
+
+
+def test_counts_refuse_other_filters(manage_users_user):
+    with pytest.raises(ToolError, match="counts only take"):
+        member_totals(manage_users_user, roles=["admin"])

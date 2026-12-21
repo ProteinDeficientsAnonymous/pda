@@ -98,7 +98,7 @@ def test_rendered_walk_speech_uses_walk_content_only():
     seed_default_template(SpeechTemplate)
     html = render_speech_html(SpeechTemplate.get(), "walk", {})
     assert "social means SLOW" in html
-    assert "buffet" not in html
+    assert "shuffle" not in html
 
 
 @pytest.mark.django_db
@@ -106,7 +106,7 @@ def test_rendered_restaurant_speech_uses_restaurant_content_only():
     _reset()
     seed_default_template(SpeechTemplate)
     html = render_speech_html(SpeechTemplate.get(), "restaurant", {"restaurant": "veggie place"})
-    assert "buffet" in html
+    assert "shuffle" in html
     assert "veggie place" in html
     assert "social means SLOW" not in html
 
