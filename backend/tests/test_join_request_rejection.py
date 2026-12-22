@@ -144,6 +144,8 @@ class TestRejectWithReason:
     def test_no_email_on_file_skips_send(
         self, api_client, vettor_headers, sample_join_request, fake_email_sender
     ):
+        sample_join_request.email = ""
+        sample_join_request.save(update_fields=["email"])
         response = _reject(api_client, vettor_headers, sample_join_request)
         assert response.status_code == 200
         assert fake_email_sender.send.call_count == 0
