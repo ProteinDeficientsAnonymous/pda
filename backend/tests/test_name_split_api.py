@@ -154,7 +154,10 @@ class TestApprovalCopiesNames:
     def test_new_user_gets_first_last_from_join_request(self, manage_users_user):
 
         jr = JoinRequest.objects.create(
-            first_name="Grace", last_name="Hopper", phone_number="+12025551212"
+            first_name="Grace",
+            last_name="Hopper",
+            phone_number="+12025551212",
+            email="grace@example.com",
         )
         provisioned = provision_approved_user(jr, manage_users_user, was_tentative=False)
         assert provisioned.user_created is True

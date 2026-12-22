@@ -76,20 +76,6 @@ class TestJoinRequestManagement:
         assert data["status"] == JoinRequestStatus.APPROVED
         assert data["id"] == str(sample_join_request.id)
 
-    def test_approve_without_an_email_is_refused(
-        self, api_client, vettor_headers, sample_join_request
-    ):
-        type(sample_join_request).objects.update(email="")
-        list_in_whatsapp(sample_join_request)
-        response = api_client.patch(
-            f"/api/community/join-requests/{sample_join_request.id}/",
-            {"event": JoinRequestEvent.APPROVE},
-            content_type="application/json",
-            **vettor_headers,
-        )
-        assert_error_code(response, Code.Email.REQUIRED)
-        assert not User.objects.filter(phone_number=sample_join_request.phone_number).exists()
-
     def test_approve_creates_user(self, api_client, vettor_headers, sample_join_request):
         list_in_whatsapp(sample_join_request)
         response = api_client.patch(

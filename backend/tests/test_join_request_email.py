@@ -2,9 +2,14 @@
 
 import pytest
 from community.join_requests.submit import send_join_request_email
-from community.models import JoinFormQuestion, JoinRequest
+from community.models import JoinFormQuestion, JoinRequest, JoinRequestEvent
 from community.shared import flatten_to_single_line
+from community.validation import Code
 from django.core import mail
+from users.models import User
+
+from tests._asserts import assert_error_code
+from tests._whatsapp import list_in_whatsapp
 
 
 @pytest.fixture
@@ -88,3 +93,20 @@ class TestVettingEmailHeaderInjection:
         subject = mail.outbox[0].subject
         assert "\n" not in subject
         assert "\r" not in subject
+
+
+@pytest.mark.django_db
+class TestApprovalWithoutEmail:
+    def test_approve_without_an_email_is_refused(
+        self, api_client, vettor_headers, sample_join_request
+    ):
+        type(sample_join_request).objects.update(email="")
+        list_in_whatsapp(sample_join_request)
+        response = api_client.patch(
+            f"/api/community/join-requests/{sample_join_request.id}/",
+            {"event": JoinRequestEvent.APPROVE},
+            content_type="application/json",
+            **vettor_headers,
+        )
+        assert_error_code(response, Code.Email.REQUIRED)
+        assert not User.objects.filter(phone_number=sample_join_request.phone_number).exists()
