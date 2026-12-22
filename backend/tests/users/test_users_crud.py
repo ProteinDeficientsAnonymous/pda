@@ -1,6 +1,7 @@
-"""Tests for user search."""
+"""Tests for user search and contact edits."""
 
 import pytest
+from tests._users import make_user
 from users.models import MembershipStatus, User
 
 
@@ -62,3 +63,17 @@ class TestSearchUsers:
         assert response.status_code == 200
         ids = [u["id"] for u in response.json()]
         assert str(other_user.pk) not in ids
+
+
+@pytest.mark.django_db
+class TestUpdateUserContact:
+    def test_can_resave_own_phone_and_email(self, api_client, manage_users_headers):
+        user = make_user(email="own@example.com")
+        response = api_client.patch(
+            f"/api/auth/users/{user.pk}/",
+            {"phone_number": user.phone_number, "email": "OWN@example.com"},
+            content_type="application/json",
+            **manage_users_headers,
+        )
+        assert response.status_code == 200
+        assert response.json()["email"] == "own@example.com"
