@@ -109,16 +109,13 @@ export interface User {
  *
  *   - needsOnboarding (admin-created, first-time) or needsPasswordReset
  *     (consumed a self-service login link) → must set a password.
- *   - /new-password only works when name AND email are already on file (it
- *     collects neither). Anyone missing either goes to /onboarding, which
- *     collects whatever's missing (legacy accounts approved before email was
- *     required land here).
+ *   - /new-password doesn't collect a name, so anyone without one goes to
+ *     /onboarding.
  */
 export function passwordSetupRedirect(user: User | null): '/new-password' | '/onboarding' | null {
   if (!user) return null;
   if (!user.needsOnboarding && !user.needsPasswordReset) return null;
-  const hasNameAndEmail = user.firstName.length > 0 && !!user.email;
-  return hasNameAndEmail ? '/new-password' : '/onboarding';
+  return user.firstName.length > 0 ? '/new-password' : '/onboarding';
 }
 
 export function consentRedirect(user: User | null): '/consent' | null {

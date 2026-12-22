@@ -244,10 +244,4 @@ describe('MonthPanel', () => {
     await openAdd();
     expect(screen.queryByText('biannual: maybe')).not.toBeInTheDocument();
   });
-
-  it('flags planners with no email', async () => {
-    renderPanel(makeGrid([], { planners: [planner('ada', { hasEmail: false })] }));
-    await openAdd();
-    expect(within(row('ada')).getByText('no email')).toBeInTheDocument();
-  });
 });

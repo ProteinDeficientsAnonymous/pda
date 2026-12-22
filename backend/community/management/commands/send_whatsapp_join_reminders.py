@@ -20,9 +20,7 @@ def _recipients():
         .filter(
             has_joined_whatsapp=False,
             whatsapp_reminder_opt_out=False,
-            email__isnull=False,
         )
-        .exclude(email="")
         .annotate(
             reminder_count=Count("whatsapp_join_reminders"),
             last_reminder_at=Max("whatsapp_join_reminders__sent_at"),

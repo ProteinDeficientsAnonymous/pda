@@ -14,7 +14,7 @@ from users.models import MembershipStatus, PublicRsvpToken
 from users.permissions import PermissionKey
 from users.roles import Role
 
-from tests._public_rsvp_helpers import make_official_event, post
+from tests._public_rsvp_helpers import make_official_event
 from tests._users import grant, make_user
 
 PHONE = "+14155550123"
@@ -71,17 +71,6 @@ def _assert_guest_view(body, host):
 @HOST_ACCESS
 @pytest.mark.django_db
 class TestArchivedHostSeesOnlyTheGuestView:
-    def test_public_submit(self, api_client, fake_email_sender, access):
-        event, _ = _host(access, email="")
-
-        response = post(api_client, event)
-
-        assert response.status_code == 200, response.content
-        body = response.json()["event"]
-        assert body["guests"] == []
-        assert body["invited_user_names"] == []
-        assert body["pending_cohost_invites"] == []
-
     def test_my_rsvps(self, api_client, access):
         event, host = _host(access)
         token = _rsvp_and_token(event, host)

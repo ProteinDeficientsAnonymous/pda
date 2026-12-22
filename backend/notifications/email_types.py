@@ -13,6 +13,8 @@ from pydantic import BaseModel
 
 # Seeded staging users use this domain; RoutingEmailSender sends them to console.
 TEST_EMAIL_DOMAIN = "staging.example"
+# Accounts with no real address got one here in migration users/0068; mail to it is refused.
+PLACEHOLDER_EMAIL_DOMAIN = "example.invalid"
 
 
 class SendResult(BaseModel):

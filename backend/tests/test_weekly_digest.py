@@ -90,12 +90,6 @@ class TestSendWeeklyDigestCommand:
         assert "potluck" in text
         assert "film night" in text
 
-    def test_skips_member_with_no_email(self, fake_email_sender):
-        make_user(phone_number="+12025550206", email="")
-        make_event("potluck", 2)
-        call_command("send_weekly_digest")
-        fake_email_sender.send.assert_not_called()
-
     def test_excludes_cancelled_and_deleted_events(self, fake_email_sender):
         make_user(phone_number="+12025550207")
         make_event("cancelled potluck", 2, status=EventStatus.CANCELLED)

@@ -149,6 +149,7 @@ _SCREEN_PHONES = (
 _SCREEN_EMAILS = (
     "member@pda.test",
     "jamie@pda.test",
+    "ash@example.com",
     "river@example.com",
     "ada@pda.test",
     "remy@example.com",
@@ -232,9 +233,9 @@ def _seed_member_screens() -> dict:
     )
     _screen_user(
         phone_number="+17025550004",
-        first_name="Ash",
+        first_name="",
         last_name="Smith",
-        email=None,
+        email="ash@example.com",
         needs_onboarding=True,
     )
     guest = User.objects.create_user(
@@ -381,7 +382,7 @@ def _seed_waitlist_screens() -> dict:
         caches["ratelimit"].clear()
     Event.objects.filter(slug="supper").delete()
     User.objects.filter(phone_number__in=_WAITLIST_PHONES).delete()
-    User.objects.filter(email__in=("hollis@pda.test", "wren@pda.test")).delete()
+    User.objects.filter(email__in=("hollis@pda.test", "wren@pda.test", "pat@example.com")).delete()
     host = _screen_user(
         phone_number="+17025550010",
         first_name="Hollis",
@@ -400,7 +401,7 @@ def _seed_waitlist_screens() -> dict:
         phone_number="+17025550012",
         first_name="Pat",
         last_name="Guest",
-        email=None,
+        email="pat@example.com",
         membership_status=MembershipStatus.NONE,
     )
     event = Event.objects.create(

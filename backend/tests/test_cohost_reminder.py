@@ -73,16 +73,6 @@ class TestSendDueCohostReminders:
         event.refresh_from_db()
         assert event.cohost_reminder_sent_at is not None
 
-    def test_skips_host_without_email(self, test_user, fake_email_sender):
-        event = make_event(created_by=test_user)
-        test_user.email = ""
-        test_user.save(update_fields=["email"])
-
-        assert send_due_cohost_reminders() == 1
-        fake_email_sender.send.assert_not_called()
-        event.refresh_from_db()
-        assert event.cohost_reminder_sent_at is not None
-
 
 @pytest.mark.django_db
 def test_command_reports_count(host, fake_email_sender, capsys):

@@ -31,16 +31,6 @@ class TestOnboardingFirstNameRequired:
 
 @pytest.mark.django_db
 class TestOnboardingEmail:
-    def test_missing_email_rejected(self, api_client, needs_onboarding_auth_headers):
-        resp = api_client.post(
-            "/api/auth/complete-onboarding/",
-            data={"new_password": "abcd1234ABCD!", "first_name": "Newby"},
-            content_type="application/json",
-            **needs_onboarding_auth_headers,
-        )
-        assert resp.status_code == 422
-        assert resp.json()["detail"][0]["code"] == "email.required"
-
     def test_malformed_email_rejected(self, api_client, needs_onboarding_auth_headers):
         resp = api_client.post(
             "/api/auth/complete-onboarding/",

@@ -76,30 +76,9 @@ class TestEmailOnFile:
     ):
         _rsvper(email="sam@example.com")
 
-        with patch("community.rsvps.public_submit._refuse_phone_with_email"):
+        with patch("community.rsvps.public_submit._refuse_known_phone"):
             response = post(api_client, official_event)
 
         assert response.status_code == 409
         assert first_code(response) == Code.Event.RSVP_LINK_EMAILED
         assert not EventRSVP.objects.exists()
-
-
-@pytest.mark.django_db
-class TestNoEmailOnFile:
-    def test_submit_works_but_shows_only_the_visitor_view(
-        self, api_client, official_event, fake_email_sender
-    ):
-        owner = _rsvper(email="")
-        rsvp = _going(official_event, owner)
-
-        response = post(api_client, official_event, status=RSVPStatus.MAYBE)
-
-        assert response.status_code == 200
-        body = response.json()
-        assert body["rsvp"]["status"] == RSVPStatus.MAYBE
-        assert body["rsvp_token"] == ""
-        assert body["event"]["guests"] == []
-        assert body["event"]["my_questionnaire_responses"] == {}
-        assert body["event"]["location"] == ""
-        rsvp.refresh_from_db()
-        assert rsvp.status == RSVPStatus.MAYBE

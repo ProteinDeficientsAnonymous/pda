@@ -328,8 +328,6 @@ def complete_onboarding(request, payload: OnboardingIn):
     require_first_name(user)
     if payload.email is not None:
         check_and_set_email(user, payload.email, exclude_pk=user.pk)
-    elif not user.email:
-        raise_validation(Code.Email.REQUIRED, field="email", status_code=422)
     if payload.pronouns is not None:
         user.pronouns = payload.pronouns.strip()
     user.set_password(payload.new_password)

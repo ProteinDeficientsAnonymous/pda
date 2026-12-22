@@ -25,7 +25,7 @@ PAID = {"price": "10", "venmo_link": "https://venmo.com/x"}
 
 @pytest.fixture
 def host(db) -> User:
-    return make_user(PermissionKey.TAG_OFFICIAL_EVENT, PermissionKey.TAG_CLUB_EVENT, email="")
+    return make_user(PermissionKey.TAG_OFFICIAL_EVENT, PermissionKey.TAG_CLUB_EVENT)
 
 
 @pytest.fixture

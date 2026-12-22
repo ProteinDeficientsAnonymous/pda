@@ -17,12 +17,11 @@ from users.models import MembershipStatus, PublicRsvpToken, User
 from tests._whatsapp import list_in_whatsapp
 
 
-def _public_rsvper(phone, email=""):
-
+def _public_rsvper(phone, email):
     return User.objects.create_user(
         phone_number=phone,
         first_name="Rsvper",
-        email=email or None,
+        email=email,
         membership_status=MembershipStatus.NONE,
     )
 
@@ -115,12 +114,6 @@ class TestSubmissionPublicRsvperAttach:
         jr = JoinRequest.objects.get(phone_number="+12025551412")
         assert jr.user_id == existing.id
 
-    def test_attach_backfills_missing_email(self, api_client, why_join_id):
-        existing = _public_rsvper("+12025551413")  # no email saved
-        _submit(api_client, why_join_id, "+12025551413", "now-known@example.com")
-        existing.refresh_from_db()
-        assert existing.email == "now-known@example.com"
-
     def test_attach_does_not_overwrite_existing_email(self, api_client, why_join_id):
         existing = _public_rsvper("+12025551414", email="original@example.com")
         _submit(api_client, why_join_id, "+12025551414", "different@example.com")
@@ -133,29 +126,6 @@ class TestSubmissionPublicRsvperAttach:
         assert resp.status_code == 201
         jr = JoinRequest.objects.get(phone_number="+12025551415")
         assert jr.user_id is None
-
-    def test_phone_match_with_email_claimed_by_other_skips_backfill(self, api_client, why_join_id):
-        # Phone matches an emailless non-member; the submitted email already
-        # belongs to a different non-member. We attach by phone but must NOT
-        # backfill the email (would break the unique-email constraint → 500).
-        phone_match = _public_rsvper("+12025551416")  # no email
-        _public_rsvper("+12025551417", email="claimed@example.com")
-        resp = _submit(api_client, why_join_id, "+12025551416", "claimed@example.com")
-        assert resp.status_code == 201
-        phone_match.refresh_from_db()
-        assert phone_match.email is None  # left untouched
-
-    def test_phone_match_with_email_held_by_archived_skips_backfill(self, api_client, why_join_id):
-        # The unique-email constraint ignores archived_at, so an archived row's
-        # email still collides. Backfilling it would 500 — must be skipped.
-        phone_match = _public_rsvper("+12025551418")  # no email
-        archived = _public_rsvper("+12025551419", email="archived@example.com")
-        archived.archived_at = timezone.now()
-        archived.save(update_fields=["archived_at"])
-        resp = _submit(api_client, why_join_id, "+12025551418", "archived@example.com")
-        assert resp.status_code == 201
-        phone_match.refresh_from_db()
-        assert phone_match.email is None  # left untouched
 
 
 @pytest.mark.django_db

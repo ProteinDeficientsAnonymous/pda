@@ -39,7 +39,7 @@ class TestGrid:
 
     def test_columns_cover_planners_and_submissions(self, api_client, year):
         slot = year.slots.first()
-        viewer = make_user(VIEW, first_name="bea", email="")
+        viewer = make_user(VIEW, first_name="bea")
         availability(year, viewer, [slot], BiannualInterest.MAYBE, 3)
         silent = make_user(VIEW, first_name="al")
         data = get_grid(api_client, headers_for(MANAGE)).json()
@@ -48,7 +48,6 @@ class TestGrid:
             "user_id": str(viewer.id),
             "name": "bea",
             "is_planner": True,
-            "has_email": False,
             "submitted": True,
             "biannual_interest": BiannualInterest.MAYBE,
             "monthly_count": 3,
@@ -56,7 +55,6 @@ class TestGrid:
         }
         assert by_id[str(silent.id)]["submitted"] is False
         assert by_id[str(silent.id)]["available_slot_ids"] == []
-        assert by_id[str(silent.id)]["has_email"] is True
         assert [s["label"] for s in data["slots"]][0] == "january"
 
     def test_columns_ordered_by_name(self, api_client, year):

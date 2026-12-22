@@ -102,8 +102,6 @@ def _send_manage_rsvp_email(
     A send failure must NOT roll back the RSVP. Returns the exception on failure, for the
     caller to audit-log (keeps this helper request-agnostic).
     """
-    if not user.email:
-        return None
     details = email_details(event, user, token_str)
     try:
         if created:
@@ -143,7 +141,7 @@ def list_my_rsvps(request, token: str = ""):
         PublicRsvpManageOut(
             user=PublicRsvpManageUserOut(
                 display_name=user.full_name,
-                email=user.email or "",
+                email=user.email,
                 phone_number=user.phone_number,
             ),
             rsvps=items,

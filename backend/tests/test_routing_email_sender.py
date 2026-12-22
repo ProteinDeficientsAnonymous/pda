@@ -61,3 +61,17 @@ def test_routing_batch_leaves_validation_to_the_senders():
 def test_resend_batch_not_supported():
     with pytest.raises(NotImplementedError):
         ResendSender.send_batch(Mock(), ["a@example.com"], "s", "h", "t")
+
+
+def test_routing_refuses_a_placeholder_address():
+    router, provider = _router()
+    result = router.send("no-email-1@example.invalid", "s", "<p>h</p>", "t")
+    provider.send.assert_not_called()
+    assert result.success is False
+
+
+def test_routing_batch_counts_placeholder_addresses_failed():
+    router, provider = _router()
+    result = router.send_batch(["a@example.com", "no-email-1@Example.invalid"], "s", "h", "t")
+    assert provider.send_batch.call_args.args[0] == ["a@example.com"]
+    assert result == BatchSendResult(accepted=1, failed=1)

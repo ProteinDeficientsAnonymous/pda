@@ -34,15 +34,13 @@ def waiting(db):
 class TestAvailabilityOpenNotice:
     def test_every_planner_gets_a_notice_and_an_email(self, year, waiting, fake_email_sender):
         coordinator = make_user(PermissionKey.MANAGE_EVENT_PLANNING)
-        no_email = make_user(VIEW, email="")
         make_user(email="member@example.com")
 
         with TestCase.captureOnCommitCallbacks(execute=True):
             notify_availability_open(year, coordinator)
 
-        notices = Notification.objects.order_by("recipient__email")
-        assert [n.recipient for n in notices] == [no_email, waiting]
-        notice = notices[0]
+        notice = Notification.objects.get()
+        assert notice.recipient == waiting
         assert notice.notification_type == NotificationType.PLANNING_AVAILABILITY
         assert notice.message == "when can you plan in 2027? 🌱 tap to fill in your availability"
         assert notice.related_user == coordinator
@@ -88,11 +86,6 @@ class TestAvailabilityReminders:
     def test_stops_once_the_year_starts(self, opened, waiting, fake_email_sender):
         assert send_availability_reminders(YEAR_STARTS - timedelta(minutes=1)) == 1
         assert send_availability_reminders(YEAR_STARTS + 7 * DAY) == 0
-
-    @pytest.mark.parametrize("fields", [{"email": ""}, {"email": None}])
-    def test_skips_planners_without_email(self, opened, fake_email_sender, fields):
-        make_user(VIEW, **fields)
-        assert send_availability_reminders(OPENED_AT + 7 * DAY) == 0
 
     def test_skips_non_planners(self, opened, fake_email_sender):
         make_user(email="member@example.com")

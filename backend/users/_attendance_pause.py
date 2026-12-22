@@ -35,7 +35,7 @@ from users._archive import (
     upcoming_hosted_events,
 )
 from users.helpers import elevated_roles, strip_elevated_roles
-from users.models import HAS_EMAIL, MembershipEvent, MembershipStatus, User
+from users.models import MembershipEvent, MembershipStatus, User
 
 logger = logging.getLogger(__name__)
 
@@ -213,9 +213,9 @@ def _notify_unpublished(event: Event, guest_ids: list[str]) -> None:
         logger.warning("event_unpublished_notifications_failed", exc_info=True)
     sender = get_email_sender()
     event_when = format_event_when(event, tbd="")
-    for guest in User.objects.filter(pk__in=guest_ids).filter(HAS_EMAIL):
+    for guest in User.objects.filter(pk__in=guest_ids):
         details = EventUnpublishedEmailDetails(
-            to=guest.email or "",
+            to=guest.email,
             display_name=guest.first_name,
             event_title=event.title,
             event_when=event_when,

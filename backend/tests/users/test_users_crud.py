@@ -38,6 +38,7 @@ class TestSearchUsers:
         users = [
             User(
                 phone_number=f"+1555001{i:04d}",
+                email=f"searchable{i}@example.test",
                 first_name=f"Searchable User {i}",
                 membership_status=MembershipStatus.ACTIVE_MEMBER,
             )

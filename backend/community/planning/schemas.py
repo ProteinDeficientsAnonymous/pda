@@ -90,7 +90,6 @@ class PlannerColumnOut(BaseModel):
     user_id: str
     name: str
     is_planner: bool
-    has_email: bool
     submitted: bool
     biannual_interest: BiannualInterest | None
     monthly_count: int

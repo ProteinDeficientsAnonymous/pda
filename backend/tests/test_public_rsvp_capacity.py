@@ -44,19 +44,17 @@ class TestPublicRsvpCapacity:
 
     def test_spot_freed_promotes_and_emails_non_member(self, api_client, fake_email_sender):
         event = _capped_event(max_attendees=1)
-        attendee = make_public_rsvper("+14155550101", "")
+        attendee = make_public_rsvper("+14155550101", "a@e.com")
         EventRSVP.objects.create(event=event, user=attendee, status=RSVPStatus.ATTENDING)
         waited = make_public_rsvper("+14155550102", "b@e.com", name="Waited")
         EventRSVP.objects.create(event=event, user=waited, status=RSVPStatus.WAITLISTED)
 
-        # Attendee changes to can't-go via the public endpoint → frees the spot.
-        response = post(
-            api_client,
-            event,
-            first_name="A",
-            phone_number="+14155550101",
-            email="a@e.com",
-            status=RSVPStatus.CANT_GO,
+        # Attendee changes to can't-go via their manage link → frees the spot.
+        token = PublicRsvpToken.issue(attendee).token
+        response = api_client.post(
+            f"/api/community/public/my-rsvps/{event.id}/?token={token}",
+            {"status": RSVPStatus.CANT_GO},
+            content_type="application/json",
         )
         assert response.status_code == 200
 

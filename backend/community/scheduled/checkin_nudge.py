@@ -79,8 +79,6 @@ def send_checkin_nudge(event: Event) -> bool:
     event_url = f"{settings.FRONTEND_BASE_URL}/events/{event.pk}/check-in"
     speech_url = _speech_url(event)
     for user in event.co_hosts.all():
-        if not user.email:
-            continue
         try:
             result = send_checkin_reminder_email(
                 sender=sender,

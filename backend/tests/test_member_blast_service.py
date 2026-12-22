@@ -34,13 +34,6 @@ def test_recipients_are_members_with_email():
     assert skipped == 0
 
 
-def test_member_without_email_is_skipped():
-    make_user(membership_status=MembershipStatus.ACTIVE_MEMBER, email="")
-    user = make_user(membership_status=MembershipStatus.ACTIVE_MEMBER)
-    User.objects.filter(pk=user.pk).update(email=None)
-    assert collect_recipients() == ([], 2)
-
-
 def test_malformed_email_is_skipped():
     user = make_user(membership_status=MembershipStatus.ACTIVE_MEMBER)
     User.objects.filter(pk=user.pk).update(email="bad@@x")
@@ -210,15 +203,6 @@ def test_concurrent_duplicate_is_refused(admin, two_members, sender_mock):
 def test_no_recipients_raises(sender_mock):
     lone = make_user(membership_status=MembershipStatus.NONE, email="n@x.org")
     _assert_refused(Code.Notification.BLAST_NO_RECIPIENTS, lone)
-    sender_mock.assert_not_called()
-
-
-def test_send_test_requires_own_email(sender_mock):
-    user = make_user(membership_status=MembershipStatus.ACTIVE_MEMBER, email="")
-    with pytest.raises(ValidationException) as exc:
-        send_test_blast(user=user, subject="s", body_html="<p>hi</p>")
-    assert exc.value.code == Code.Notification.BLAST_NO_OWN_EMAIL
-    assert exc.value.status_code == 400
     sender_mock.assert_not_called()
 
 

@@ -20,30 +20,22 @@ describe('passwordSetupRedirect', () => {
     expect(passwordSetupRedirect(makeUser())).toBeNull();
   });
 
-  it('returns /new-password for a reset user with name + email', () => {
+  it('returns /new-password for a reset user with a name', () => {
     expect(passwordSetupRedirect(makeUser({ needsPasswordReset: true }))).toBe('/new-password');
-  });
-
-  it('returns /onboarding when name or email is missing', () => {
-    expect(passwordSetupRedirect(makeUser({ needsOnboarding: true, email: '' }))).toBe(
-      '/onboarding',
-    );
   });
 
   it('uses firstName presence for the name check', () => {
     const noFirstName = makeUser({
       firstName: '',
-      email: 'a@b.c',
       needsOnboarding: true,
     });
     expect(passwordSetupRedirect(noFirstName)).toBe('/onboarding'); // no first name → onboarding
     const named = makeUser({
       firstName: 'Ada',
-      email: 'a@b.c',
       needsOnboarding: true,
       needsPasswordReset: false,
     });
-    expect(passwordSetupRedirect(named)).toBe('/new-password'); // has name + email
+    expect(passwordSetupRedirect(named)).toBe('/new-password'); // has a name
   });
 });
 
@@ -98,7 +90,7 @@ describe('postAuthRedirect', () => {
     expect(target).toBe('/onboarding');
   });
 
-  it('prioritises /new-password over consent for a reset user with name + email', () => {
+  it('prioritises /new-password over consent for a reset user with a name', () => {
     const target = postAuthRedirect(
       makeUser({ needsPasswordReset: true, needsGuidelinesConsent: true }),
     );

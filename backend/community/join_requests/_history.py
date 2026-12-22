@@ -56,7 +56,7 @@ def phone_lookups(join_requests: list[JoinRequest]) -> PhoneLookups:
         rejections[rejection.phone_number].append(rejection)
     return PhoneLookups(
         users_by_phone={u.phone_number: u for u in users},
-        archived_by_email={u.email: u for u in users if u.email and u.archived_at is not None},
+        archived_by_email={u.email: u for u in users if u.archived_at is not None},
         rejections_by_phone=rejections,
         whatsapp_phones=whatsapp_group_phones(phones),
     )

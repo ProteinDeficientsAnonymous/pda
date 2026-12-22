@@ -65,10 +65,8 @@ class Command(BaseCommand):
         self._print_summary()
 
     def _backfill_user(self, user: User, data: "SeedUser") -> None:
-        """Fill in email/bio/consent on existing users so reseeding picks up changes."""
+        """Fill in bio/consent on existing users so reseeding picks up changes."""
         updates: dict[str, object] = {}
-        if data.email and not user.email:
-            updates["email"] = data.email
         if data.bio and not user.bio:
             updates["bio"] = data.bio
         if user.guidelines_consent_at is None:

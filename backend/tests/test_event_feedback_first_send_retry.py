@@ -91,16 +91,6 @@ def test_overlapping_run_cannot_double_send(event, fake_email_sender):
     assert fake_email_sender.send.call_count == 1
 
 
-def test_user_without_email_is_never_attempted(event, fake_email_sender):
-    user = _attendee(event, 1)
-    User.objects.filter(pk=user.pk).update(email="")
-
-    assert send_first_requests(NOW)[0] == 0
-    assert send_first_requests(NOW + timedelta(days=1))[0] == 0
-    fake_email_sender.send.assert_not_called()
-    assert EventFeedbackRequest.objects.get().first_sent_at is None
-
-
 @pytest.mark.parametrize("extra", [{"is_active": False}, {"archived_at": timezone.now()}])
 def test_archived_or_inactive_attendee_not_emailed(event, fake_email_sender, extra):
     _attendee(event, 1, **extra)

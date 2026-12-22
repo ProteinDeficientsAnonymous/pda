@@ -83,13 +83,19 @@ MEMBER_RSVP_SPECS = [
         _rsvps(
             (OFFICIAL_PAST_TITLE, _A, _NO_SHOW),
             (OFFICIAL_TODAY_TITLE, _A, {_TRAVEL_Q: "bike"}),
+            (OFFICIAL_FULL_TITLE, _W),
         ),
     ),
     # Can't-go on today has no questionnaire — questions only apply when going.
-    MemberRsvpSpec(2, _rsvps((OFFICIAL_PAST_TITLE, _M), (OFFICIAL_TODAY_TITLE, _C))),
+    MemberRsvpSpec(
+        2,
+        _rsvps(
+            (OFFICIAL_PAST_TITLE, _M),
+            (OFFICIAL_TODAY_TITLE, _C),
+            (OFFICIAL_FULL_TITLE, _A),
+        ),
+    ),
     MemberRsvpSpec(3, _rsvps((OFFICIAL_PAST_TITLE, _A, _ATTENDED), (OFFICIAL_FULL_TITLE, _A))),
-    MemberRsvpSpec(4, _rsvps((OFFICIAL_FULL_TITLE, _A))),
-    MemberRsvpSpec(5, _rsvps((OFFICIAL_FULL_TITLE, _W))),
 ]
 
 
@@ -97,15 +103,12 @@ MEMBER_RSVP_SPECS = [
 class NonMemberSpec:
     label: str
     rsvps: list[RsvpOnEvent]
-    has_email: bool = True
     token_state: str = TOKEN_VALID
 
 
 NON_MEMBER_SPECS = [
-    NonMemberSpec("attending (valid token, email)", _rsvps((NON_MEMBER_EVENT_TITLE, _A))),
-    NonMemberSpec(
-        "maybe (valid token, no email)", _rsvps((NON_MEMBER_EVENT_TITLE, _M)), has_email=False
-    ),
+    NonMemberSpec("attending (valid token)", _rsvps((NON_MEMBER_EVENT_TITLE, _A))),
+    NonMemberSpec("maybe (valid token)", _rsvps((NON_MEMBER_EVENT_TITLE, _M))),
     NonMemberSpec(
         "can't-go (expired token)",
         _rsvps((NON_MEMBER_EVENT_TITLE, _C)),

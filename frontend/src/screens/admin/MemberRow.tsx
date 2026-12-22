@@ -71,13 +71,7 @@ function MemberRowBody({ member, initials }: { member: Member; initials: string 
           <p className="text-foreground-tertiary truncate text-xs">
             {formatPhone(member.phoneNumber)}
           </p>
-          {member.email ? (
-            <p className="text-foreground-tertiary truncate text-xs">
-              {member.email.toLowerCase()}
-            </p>
-          ) : (
-            <p className="text-foreground-tertiary/60 truncate text-xs italic">no email</p>
-          )}
+          <p className="text-foreground-tertiary truncate text-xs">{member.email.toLowerCase()}</p>
           <p className="text-foreground-tertiary/80 truncate text-xs">
             {member.lastAttendedAt
               ? `${attendedCountLabel(member.attendedCount)} · last attended ${format(member.lastAttendedAt, 'MMM d, yyyy').toLowerCase()}`

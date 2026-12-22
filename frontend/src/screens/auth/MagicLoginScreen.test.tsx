@@ -130,19 +130,6 @@ describe('MagicLoginScreen', () => {
     expect(await screen.findByText('new password page')).toBeInTheDocument();
   });
 
-  it('routes a needsPasswordReset user with NO email to /onboarding (matches the gate)', async () => {
-    // Regression: MagicLoginScreen used to send any named user to /new-password,
-    // which the gate then bounced to /onboarding. Both must now agree.
-    currentUser = makeUser({
-      needsPasswordReset: true,
-      firstName: 'Alice',
-      fullName: 'Alice',
-      email: '',
-    });
-    renderAt('tok-noemail');
-    expect(await screen.findByText('onboarding page')).toBeInTheDocument();
-  });
-
   it('routes a needsGuidelinesConsent user to /consent', async () => {
     currentUser = makeUser({ needsGuidelinesConsent: true });
     renderAt('tok-consent');

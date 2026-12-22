@@ -40,6 +40,7 @@ from community.models import (
 )
 from django.contrib.auth.hashers import check_password
 from django.core.management import call_command
+from django.db.models import Q
 from django.utils import timezone
 from users.models import MEMBER_STATUSES, MembershipStatus, PublicRsvpToken, User
 from users.permissions import PermissionKey
@@ -72,19 +73,18 @@ def test_perm_and_cond_blocks_are_disjoint():
     assert all(not p.startswith("+1702555000") for p in perm | cond)
 
 
-def test_condition_combinations_are_all_eight_unique():
+def test_condition_combinations_are_all_four_unique():
     combos = condition_combinations()
-    assert len(combos) == 8
-    assert len(set(combos)) == 8
-    assert (True, True, True) in combos
-    assert (False, False, False) in combos
+    assert len(combos) == 4
+    assert len(set(combos)) == 4
+    assert (True, True) in combos
+    assert (False, False) in combos
 
 
 def test_condition_label_is_deterministic_and_descriptive():
-    assert condition_label((True, True, True)) == "cond: complete"
-    label = condition_label((False, True, False))
+    assert condition_label((True, True)) == "cond: complete"
+    label = condition_label((True, False))
     assert label.startswith("cond: ")
-    assert "no-email" in label
     assert "needs-sms" in label
 
 
@@ -136,10 +136,10 @@ def test_seed_staging_perm_users_hold_their_role_and_member_and_are_onboarded():
 
 
 @pytest.mark.django_db
-def test_seed_staging_creates_eight_member_only_condition_users():
+def test_seed_staging_creates_member_only_condition_users():
     call_command("seed_staging")
     combos_seen = set()
-    for index in range(8):
+    for index in range(len(condition_combinations())):
         user = User.objects.get(phone_number=cond_phone(index))
         assert user.is_member is True
         assert user.needs_onboarding is False
@@ -148,7 +148,6 @@ def test_seed_staging_creates_eight_member_only_condition_users():
         assert role_names == {"member"}
         combos_seen.add(
             (
-                user.email is not None and user.email != "",
                 user.guidelines_consent_at is not None,
                 user.sms_consent_at is not None,
             )
@@ -170,7 +169,7 @@ def test_seed_staging_perm_and_condition_users_are_disjoint():
         )
     )
     assert len(perm) == len(PermissionKey.values)
-    assert len(cond) == 8
+    assert len(cond) == len(condition_combinations())
     assert perm.isdisjoint(cond)
 
 
@@ -203,7 +202,9 @@ def test_seed_staging_is_idempotent():
     assert User.objects.filter(phone_number__startswith="+170255501").count() == len(
         PermissionKey.values
     )
-    assert User.objects.filter(phone_number__startswith="+170255502").count() == 8
+    assert User.objects.filter(phone_number__startswith="+170255502").count() == len(
+        condition_combinations()
+    )
     assert Role.objects.filter(name__startswith="perm: ").count() == len(PermissionKey.values)
     assert Event.objects.filter(title__startswith="[staging] ").count() == len(STAGING_EVENTS)
     assert EventRSVP.objects.count() == rsvps
@@ -223,7 +224,15 @@ def test_seed_staging_reset_removes_only_scoped_rows():
     assert User.objects.filter(phone_number__startswith="+170255501").count() == len(
         PermissionKey.values
     )
-    assert User.objects.filter(phone_number__startswith="+170255502").count() == 8
+    assert User.objects.filter(phone_number__startswith="+170255502").count() == len(
+        condition_combinations()
+    )
+
+
+@pytest.mark.django_db
+def test_seed_staging_gives_every_account_an_email():
+    call_command("seed_staging")
+    assert not User.objects.filter(Q(email__isnull=True) | Q(email="")).exists()
 
 
 @pytest.mark.django_db
@@ -240,12 +249,11 @@ def test_seed_staging_non_member_lifecycle_matches_specs():
     assert User.objects.filter(phone_number__startswith="+170255503").count() == len(
         NON_MEMBER_SPECS
     )
-    states = {TOKEN_VALID: 0, TOKEN_EXPIRED: 0, TOKEN_NONE: 0, "with_email": 0, "no_email": 0}
+    states = {TOKEN_VALID: 0, TOKEN_EXPIRED: 0, TOKEN_NONE: 0}
     for index, spec in enumerate(NON_MEMBER_SPECS):
         user = User.objects.get(phone_number=f"+170255503{index:02d}")
         assert user.is_member is False and not user.has_usable_password()
-        assert bool(user.email) is spec.has_email
-        states["with_email" if spec.has_email else "no_email"] += 1
+        assert user.email
         states[spec.token_state] += 1
         token = PublicRsvpToken.objects.filter(user=user).first()
         if spec.token_state == TOKEN_NONE:
@@ -281,9 +289,7 @@ def test_seed_staging_reset_removes_approval_created_join_request_users():
     # approving a join request creates a member user at the request's phone, which
     # then collides with the reseeded pending request and suppresses the welcome
     # modal (no token minted). --reset must clear the join-request band's users too.
-    orphan = User.objects.create(
-        phone_number=joinreq_phone(0), membership_status=MembershipStatus.ACTIVE_MEMBER
-    )
+    orphan = make_user(phone_number=joinreq_phone(0))
     call_command("seed_staging", "--reset")
     assert not User.objects.filter(phone_number=joinreq_phone(0)).exists()
     assert orphan.pk not in User.objects.values_list("pk", flat=True)
@@ -373,8 +379,6 @@ def test_join_request_specs_span_all_statuses():
         JoinRequestStatus.APPROVED,
         JoinRequestStatus.REJECTED,
     }
-    assert any(not spec.has_email for spec in JOIN_REQUEST_SPECS)
-    assert any(spec.has_email for spec in JOIN_REQUEST_SPECS)
 
 
 @pytest.mark.django_db
@@ -386,7 +390,7 @@ def test_seed_staging_creates_join_requests_matching_specs():
     for index, spec in enumerate(JOIN_REQUEST_SPECS):
         jr = JoinRequest.objects.get(phone_number=joinreq_phone(index))
         assert jr.status == spec.status
-        assert bool(jr.email) is spec.has_email
+        assert jr.email
         assert jr.sms_consent_at is not None
         assert jr.guidelines_consent_at is not None
         decided = spec.status in (JoinRequestStatus.APPROVED, JoinRequestStatus.REJECTED)

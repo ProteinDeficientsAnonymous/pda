@@ -22,7 +22,6 @@ def _column(
         user_id=str(user.id),
         name=visible_display_name(user, viewer),
         is_planner=is_planner,
-        has_email=bool(user.email),
         submitted=row is not None,
         biannual_interest=row.biannual_interest if row else None,
         monthly_count=row.monthly_count if row else 0,

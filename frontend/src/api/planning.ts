@@ -54,7 +54,6 @@ export interface PlannerColumn {
   userId: string;
   name: string;
   isPlanner: boolean;
-  hasEmail: boolean;
   submitted: boolean;
   biannualInterest: BiannualInterest | null;
   monthlyCount: number;
@@ -116,7 +115,6 @@ function mapGrid(year: number, w: WireGrid): PlanningGrid {
       userId: p.user_id,
       name: p.name,
       isPlanner: p.is_planner,
-      hasEmail: p.has_email,
       submitted: p.submitted,
       biannualInterest: p.biannual_interest,
       monthlyCount: p.monthly_count,

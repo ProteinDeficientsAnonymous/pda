@@ -65,7 +65,7 @@ def _send(sender: EmailSender, rsvp: EventRSVP, calendar_url: str) -> bool:
     try:
         result = send_no_show_email(
             sender=sender,
-            to=rsvp.user.email or "",
+            to=rsvp.user.email,
             mail=NoShowMail(
                 display_name=rsvp.user.first_name or "",
                 event_title=rsvp.event.title,
@@ -88,7 +88,7 @@ def send_no_show_emails(now: datetime) -> tuple[int, int]:
     calendar_url = f"{settings.FRONTEND_BASE_URL}/calendar"
     sent = failed = 0
     for rsvp in due_no_show_rsvps(now):
-        if not rsvp.user.email or not _claim(rsvp, now):
+        if not _claim(rsvp, now):
             continue
         if _send(sender, rsvp, calendar_url):
             sent += 1

@@ -101,7 +101,7 @@ def resend_manage_link(request, payload: ResendManageLinkIn):
         return _neutral()
 
     user = _find_public_rsvper(validated_phone)
-    if user is not None and user.email:
+    if user is not None:
         _send_manage_link(request, user)
         audit_log(
             logging.INFO,

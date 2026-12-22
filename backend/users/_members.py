@@ -56,7 +56,7 @@ def list_member_directory(request):
                 last_name=last_name,
                 full_name=full_name,
                 phone_number=u.phone_number if u.show_phone else "",
-                email=(u.email or "") if u.show_email else "",
+                email=u.email if u.show_email else "",
                 profile_photo_url=media_path(u.profile_photo),
             )
         )
@@ -90,7 +90,7 @@ def get_member_profile(request, user_id: str):
             full_name=full_name,
             nickname=user.nickname or "",
             phone_number=user.phone_number if user.show_phone else "",
-            email=(user.email or "") if user.show_email else "",
+            email=user.email if user.show_email else "",
             bio=user.bio or "",
             pronouns=user.pronouns or "",
             birthday=_birthday_for_profile(user),

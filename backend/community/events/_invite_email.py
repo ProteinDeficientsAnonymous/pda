@@ -16,13 +16,8 @@ from community.shared import logger
 
 
 def email_invited_members(request, event: Event, new_user_ids: list[str], inviter) -> None:
-    """Best-effort email to each newly invited member with an address on file.
-
-    Legacy accounts may have no email on file — those are skipped rather than raising.
-    """
-    recipients = (
-        UserModel.objects.filter(pk__in=new_user_ids).exclude(email__isnull=True).exclude(email="")
-    )
+    """Best-effort email to each newly invited member."""
+    recipients = UserModel.objects.filter(pk__in=new_user_ids)
     if not recipients:
         return
 

@@ -36,6 +36,7 @@ def events(db):
 def _subscribe(membership_status):
     return User.objects.create(
         phone_number="+16505551234",
+        email="sub@example.test",
         first_name="Sub",
         membership_status=membership_status,
         calendar_token="feed-token",

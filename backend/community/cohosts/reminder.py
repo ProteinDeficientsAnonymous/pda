@@ -51,8 +51,6 @@ def send_cohost_reminder(event: Event) -> bool:
     sender = get_email_sender()
     edit_url = f"{settings.FRONTEND_BASE_URL}/events/{event.pk}/edit"
     for host in hosts:
-        if not host.email:
-            continue
         details = CohostReminderEmailDetails(
             to=host.email,
             display_name=host.first_name or "",

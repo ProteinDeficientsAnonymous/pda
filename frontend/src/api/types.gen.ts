@@ -4173,8 +4173,6 @@ export interface components {
             failed_count: number;
             /** Sent Count */
             sent_count: number;
-            /** Skipped No Email Count */
-            skipped_no_email_count: number;
         };
         /** ErrorOut */
         ErrorOut: {
@@ -6224,8 +6222,6 @@ export interface components {
             /** Available Slot Ids */
             available_slot_ids: string[];
             biannual_interest: components["schemas"]["BiannualInterest"] | null;
-            /** Has Email */
-            has_email: boolean;
             /** Is Planner */
             is_planner: boolean;
             /** Monthly Count */

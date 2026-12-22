@@ -22,7 +22,5 @@ def sync_tentative_join_request(user: User) -> None:
     ).exists():
         raise_validation(Code.Phone.ALREADY_EXISTS, field="phone_number", status_code=409)
     for field in _CONTACT_FIELDS:
-        # The request's email is required, so a cleared account email doesn't blank it.
-        if field != "email" or user.email:
-            setattr(join_request, field, getattr(user, field))
+        setattr(join_request, field, getattr(user, field))
     join_request.save(update_fields=list(_CONTACT_FIELDS))

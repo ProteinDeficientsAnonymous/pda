@@ -41,9 +41,6 @@ def collect_recipients() -> tuple[list[str], int]:
     emails: list[str] = []
     skipped = 0
     for email in User.objects.members().order_by("created_at").values_list("email", flat=True):
-        if not email:
-            skipped += 1
-            continue
         try:
             validate_recipient(email)
         except ValueError:
@@ -158,8 +155,6 @@ def _finalize(blast: MemberEmailBlast, result: BatchSendResult) -> None:
 
 
 def send_test_blast(*, user: User, subject: str, body_html: str) -> BatchSendResult:
-    if not user.email:
-        raise_validation(Code.Notification.BLAST_NO_OWN_EMAIL, status_code=400)
     rendered = render_blast(subject, body_html)
     return get_email_sender(EmailStream.BULK).send_batch(
         [user.email], subject, rendered.html, rendered.text

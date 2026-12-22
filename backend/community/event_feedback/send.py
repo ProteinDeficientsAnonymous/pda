@@ -72,7 +72,7 @@ def _send(
     try:
         result = send_event_feedback_email(
             sender=sender,
-            to=user.email or "",
+            to=user.email,
             mail=EventFeedbackMail(
                 display_name=user.first_name or "",
                 event_title=request.event.title,
@@ -126,7 +126,7 @@ def _send_first_for_event(sender: EmailSender, event: Event, now: datetime) -> t
     sent = failed = 0
     for rsvp in rsvps:
         request = requests.get(rsvp.user_id)
-        if request is None or request.first_sent_at is not None or not rsvp.user.email:
+        if request is None or request.first_sent_at is not None:
             continue
         request.event, request.user = event, rsvp.user
         if not _claim_first_send(request, now):
@@ -165,8 +165,6 @@ def send_reminders(now: datetime) -> tuple[int, int]:
     sender = get_email_sender(EmailStream.BULK)
     sent = failed = 0
     for request in due:
-        if not request.user.email:
-            continue
         claimed = EventFeedbackRequest.objects.filter(
             pk=request.pk, reminder_sent_at__isnull=True
         ).update(reminder_sent_at=now)

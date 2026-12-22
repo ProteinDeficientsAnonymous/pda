@@ -60,6 +60,7 @@ class TestDuplicateSubmission:
     def test_tentative_request_blocks_even_with_linked_non_member(self, api_client, why_join_id):
         user = User.objects.create(
             phone_number=PHONE,
+            email="sprout@example.test",
             first_name="Sprout",
             membership_status=MembershipStatus.NONE,
         )

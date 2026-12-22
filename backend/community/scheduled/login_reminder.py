@@ -7,7 +7,7 @@ from notifications.email_helpers import LoginLinkEmail, send_magic_login_email
 from notifications.email_sender import EmailSender
 from users.helpers import magic_login_url
 from users.member_status import NOT_SET_UP
-from users.models import HAS_EMAIL, MagicLoginToken, MagicLoginTokenSource, User
+from users.models import MagicLoginToken, MagicLoginTokenSource, User
 
 from community.models import LoginReminder
 
@@ -24,7 +24,7 @@ def _due_for_reminder(qs: QuerySet, now: datetime) -> QuerySet:
         user=OuterRef("pk"), used=False, created_at__gte=now - _WEEKLY_GAP
     ).exclude(source=MagicLoginTokenSource.REMINDER)
     return (
-        qs.filter(NOT_SET_UP, HAS_EMAIL)
+        qs.filter(NOT_SET_UP)
         .exclude(Exists(recent_admin_link))
         .annotate(
             reminder_count=Count("login_reminders", distinct=True),

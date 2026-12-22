@@ -41,7 +41,7 @@ export default function ProfileScreen() {
             <p className="text-muted text-sm">🌱 {formatVeganniversary(user.veganniversary)}</p>
           ) : null}
           <ContactLine value={formatPhone(user.phoneNumber)} visible={user.showPhone} />
-          {user.email ? <ContactLine value={user.email} visible={user.showEmail} /> : null}
+          <ContactLine value={user.email} visible={user.showEmail} />
         </div>
       </header>
 

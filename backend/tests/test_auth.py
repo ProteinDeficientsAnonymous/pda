@@ -477,13 +477,3 @@ class TestCompleteOnboarding:
             **onboarding_headers,
         )
         assert response.status_code == 422
-
-    def test_complete_onboarding_empty_email_rejected(self, api_client, onboarding_headers):
-        # email is now required; empty string is invalid
-        response = api_client.post(
-            "/api/auth/complete-onboarding/",
-            {"first_name": "Named", "last_name": "", "new_password": "SecurePass99!", "email": ""},
-            content_type="application/json",
-            **onboarding_headers,
-        )
-        assert response.status_code == 422

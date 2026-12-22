@@ -53,13 +53,12 @@ def test_emails_every_active_rep_of_uncovered_club(fake_email_sender):
 
 
 @pytest.mark.django_db
-def test_skips_paused_archived_and_emailless_reps(fake_email_sender):
+def test_skips_paused_and_archived_reps(fake_email_sender):
     ok = make_user(email="ok@example.test")
     paused = make_attendance_paused()
     archived = make_user()
     archived.save(update_fields=archived.archive(by=None))
-    no_email = make_user(email="")
-    _club("book club", ok, paused, archived, no_email)
+    _club("book club", ok, paused, archived)
     assert send_club_event_reminders(_now(2026, 11, 10)) == 1
     assert [s["to"] for s in _sent(fake_email_sender)] == ["ok@example.test"]
 
@@ -107,14 +106,6 @@ def test_final_subject(fake_email_sender):
 @pytest.mark.django_db
 def test_command_runs(fake_email_sender):
     call_command("send_club_event_reminders")
-
-
-@pytest.mark.django_db
-def test_club_with_only_emailless_reps_sends_nothing_but_records_reminder(fake_email_sender):
-    _club("book club", make_user(email=""))
-    assert send_club_event_reminders(_now(2026, 11, 10)) == 0
-    fake_email_sender.send.assert_not_called()
-    assert ClubEventReminder.objects.count() == 1
 
 
 @pytest.mark.django_db

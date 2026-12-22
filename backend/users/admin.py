@@ -40,7 +40,14 @@ class UserAdmin(BaseUserAdmin):
             None,
             {
                 "classes": ("wide",),
-                "fields": ("phone_number", "first_name", "last_name", "password1", "password2"),
+                "fields": (
+                    "phone_number",
+                    "email",
+                    "first_name",
+                    "last_name",
+                    "password1",
+                    "password2",
+                ),
             },
         ),
     )

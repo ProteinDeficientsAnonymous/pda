@@ -171,6 +171,7 @@ class TestCheckInPromotion:
     ):
         non_member = User.objects.create(
             phone_number="+12025557111",
+            email="plain@example.test",
             first_name="Plain",
             membership_status=MembershipStatus.NONE,
         )

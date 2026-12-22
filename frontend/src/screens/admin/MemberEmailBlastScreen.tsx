@@ -155,7 +155,7 @@ export default function MemberEmailBlastScreen() {
           <>
             <p className="text-muted text-sm">
               this will go to {preview.recipient_count} members ({preview.skipped_count} skipped —
-              no or invalid email)
+              invalid email)
             </p>
             <iframe
               sandbox=""

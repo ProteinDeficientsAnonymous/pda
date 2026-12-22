@@ -33,7 +33,7 @@ class NewMemberFields:
     phone: str
     first_name: str
     last_name: str
-    email: str | None
+    email: str
     role_id: str | None = None
 
 
@@ -175,28 +175,28 @@ def _name_or_fallback(target: User, name: str) -> str:
     return target.phone_number if target.show_phone else "member"
 
 
+def _available_email(raw: str, *, exclude_pk: uuid.UUID | str | None = None) -> str:
+    """The normalized email; raises REQUIRED if blank, ALREADY_EXISTS if another account has it."""
+    email = normalize_email(raw)
+    if not email:
+        raise_validation(Code.Email.REQUIRED, field="email")
+    if User.objects.filter(email=email).exclude(pk=exclude_pk).exists():
+        raise_validation(Code.Email.ALREADY_EXISTS, field="email", status_code=409)
+    return email
+
+
 def check_and_set_email(
     user: User,
-    raw: str | None,
+    raw: str,
     *,
     exclude_pk: uuid.UUID | str | None = None,
 ) -> None:
-    """Normalize email, enforce uniqueness, and assign to user.email.
-
-    Raises ValidationException(409, "email.already_exists") on collision.
-    Passes the normalized value (possibly None) through to ``user.email``.
+    """Normalize email, refuse a blank or taken one, and assign to user.email.
 
     Pass ``exclude_pk`` for the self-update case so users can re-submit
     their own current email without a false collision.
     """
-    normalized = normalize_email(raw)
-    if normalized:
-        qs = User.objects.filter(email=normalized)
-        if exclude_pk is not None:
-            qs = qs.exclude(pk=exclude_pk)
-        if qs.exists():
-            raise_validation(Code.Email.ALREADY_EXISTS, field="email", status_code=409)
-    user.email = normalized
+    user.email = _available_email(raw, exclude_pk=exclude_pk)
 
 
 def _guard_admin_role_grant(role_id: str | None, requesting_user: User) -> None:
@@ -231,15 +231,13 @@ def create_user_with_role(
     validated_phone = validate_phone(fields.phone, ADMIN_ENTERED_PHONE_REGION)
     if User.objects.filter(phone_number=validated_phone).exists():
         raise_validation(Code.Phone.ALREADY_EXISTS, field="phone_number", status_code=409)
-    normalized_email = normalize_email(fields.email)
-    if normalized_email and User.objects.filter(email=normalized_email).exists():
-        raise_validation(Code.Email.ALREADY_EXISTS, field="email", status_code=409)
+    email = _available_email(fields.email)
     _guard_admin_role_grant(fields.role_id, requesting_user)
     user = User.objects.create_user(
         phone_number=validated_phone,
         first_name=fields.first_name,
         last_name=fields.last_name,
-        email=normalized_email,
+        email=email,
         membership_status=MembershipStatus.ACTIVE_MEMBER,
         **status_change_stamp(requesting_user),
         needs_onboarding=True,

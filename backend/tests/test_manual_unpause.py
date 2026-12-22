@@ -79,12 +79,6 @@ class TestManualUnpause:
         patch_user(user, payload)
         assert user.unpaused_at is None
 
-    def test_member_without_email_is_stamped_but_not_emailed(self, patch_user, fake_email_sender):
-        user = _member(**GUIDELINES, email="")
-        patch_user(user, {"guidelines_paused": False})
-        assert user.unpaused_at is not None
-        fake_email_sender.send.assert_not_called()
-
     def test_send_error_does_not_fail_the_unpause(self, patch_user, fake_email_sender):
         fake_email_sender.send.side_effect = RuntimeError("provider down")
         user = _member(**GUIDELINES)

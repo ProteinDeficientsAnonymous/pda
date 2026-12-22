@@ -74,28 +74,6 @@ class TestArchivedCanRsvp:
         assert response.status_code == 200
         assert EventRSVP.objects.get(user=user).status == RSVPStatus.ATTENDING
 
-    @ARCHIVED_WITHOUT_GUIDELINES_PAUSE
-    def test_submit_without_an_email_on_file_leaves_them_archived(
-        self, api_client, official_event, fake_email_sender, before
-    ):
-        user = _archived(before, email="")
-
-        assert post(api_client, official_event).status_code == 200
-
-        assert EventRSVP.objects.get(event=official_event).user_id == user.pk
-        user.refresh_from_db()
-        assert user.membership_status == MembershipStatus.ARCHIVED
-
-    def test_without_an_email_on_file_they_get_the_form(
-        self, api_client, official_event, fake_email_sender
-    ):
-        user = _archived(email="")
-
-        assert _check_phone(api_client, official_event) == "new"
-        assert post(api_client, official_event).status_code == 200
-        assert EventRSVP.objects.filter(event=official_event, user=user).exists()
-        fake_email_sender.send.assert_not_called()
-
     def test_their_email_with_another_phone_is_refused(
         self, api_client, official_event, fake_email_sender
     ):

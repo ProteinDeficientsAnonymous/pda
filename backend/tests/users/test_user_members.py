@@ -1,4 +1,4 @@
-"""Tests for User.is_member, the members() manager, and the email partial-unique index."""
+"""Tests for User.is_member, the members() manager, and the unique email constraint."""
 
 from importlib import import_module
 
@@ -23,7 +23,7 @@ class TestMembersManager:
         ],
     )
     def test_is_member_follows_status(self, fields, expected):
-        user = User.objects.create(phone_number="+12025550201", **fields)
+        user = User(phone_number="+12025550201", **fields)
         assert user.is_member is expected
 
     def test_members_returns_only_members(self, member, non_member):
@@ -119,18 +119,8 @@ class TestMembersBackfillMigration:
 
 
 @pytest.mark.django_db
-class TestEmailPartialUniqueIndex:
-    def test_allows_multiple_null_emails(self):
-        User.objects.create_user(phone_number="+12025550209", password="x", email=None)
-        User.objects.create_user(phone_number="+12025550210", password="x", email=None)
-        assert User.objects.filter(email__isnull=True).count() == 2
-
-    def test_allows_multiple_blank_emails(self):
-        User.objects.create_user(phone_number="+12025550211", password="x", email="")
-        User.objects.create_user(phone_number="+12025550212", password="x", email="")
-        assert User.objects.filter(email="").count() == 2
-
-    def test_rejects_duplicate_non_blank_email(self):
+class TestEmailUniqueConstraint:
+    def test_rejects_duplicate_email(self):
         User.objects.create_user(
             phone_number="+12025550213", password="x", email="dupe@example.com"
         )

@@ -88,11 +88,7 @@ def eligible_events(run_started_at: datetime) -> QuerySet[Event]:
 
 def digest_recipients(run_started_at: datetime) -> QuerySet[User]:
     hosts_eligible_event = Exists(_eligible(run_started_at).filter(co_hosts=OuterRef("pk")))
-    return (
-        User.objects.active_members()
-        .filter(hosts_eligible_event, email__isnull=False, host_digest_opt_out=False)
-        .exclude(email="")
-    )
+    return User.objects.active_members().filter(hosts_eligible_event, host_digest_opt_out=False)
 
 
 def capacity_line(event: Event) -> str:

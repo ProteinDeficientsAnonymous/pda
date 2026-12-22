@@ -20,7 +20,7 @@ def survey(db):
 
 @pytest.fixture
 def survey_manager(db):
-    return make_user(PermissionKey.MANAGE_SURVEYS, email="")
+    return make_user(PermissionKey.MANAGE_SURVEYS)
 
 
 @pytest.fixture

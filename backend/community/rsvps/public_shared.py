@@ -70,7 +70,7 @@ def remindable_rsvp_q() -> Q:
     )
     # Older ones survive on cancelled events, which can be uncancelled.
     current = Q(user__archived_at__isnull=True) | Q(status_changed_at__gte=F("user__archived_at"))
-    return Q(user__is_active=True, user__email__gt="") & current & ~paused
+    return Q(user__is_active=True) & current & ~paused
 
 
 def manage_rsvp_url(token: str) -> str:

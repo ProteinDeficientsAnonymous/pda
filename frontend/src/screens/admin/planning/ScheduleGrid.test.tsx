@@ -19,7 +19,7 @@ const grid = makePlanningGrid({
   ],
   planners: [
     planner('u1', 'ada', { availableSlotIds: ['s1'] }),
-    planner('u3', 'cy', { submitted: false, monthlyCount: 0, hasEmail: false }),
+    planner('u3', 'cy', { submitted: false, monthlyCount: 0 }),
     planner('u2', 'bo', { isPlanner: false, monthlyCount: 1, biannualInterest: 'maybe' }),
   ],
   assignments: [

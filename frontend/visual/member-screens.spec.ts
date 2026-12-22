@@ -106,7 +106,7 @@ test('onboarding profile', async ({ page }) => {
   const data = seed('member-screens');
   await prepare(page);
   await signIn(page, data.ash_phone, data.password);
-  await expect(page.getByLabel('first name')).toHaveValue('Ash');
+  await page.getByLabel('first name').fill('Ash');
   await page.getByLabel('email').fill('ash@example.com');
   await page.getByRole('textbox', { name: 'password' }).fill(ONBOARDING_PASSWORD);
   await page.getByRole('button', { name: 'continue' }).click();

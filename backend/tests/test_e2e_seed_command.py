@@ -24,6 +24,7 @@ from community.models import (
 )
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.db.models import Q
 from ninja_jwt.tokens import RefreshToken
 from users.models import PublicRsvpToken, User
 from users.permissions import PermissionKey
@@ -124,9 +125,9 @@ def test_e2e_seed_member_screens_fixed_copy(capsys):
     assert (jamie.birthday_month, jamie.birthday_day, jamie.birthday_year) == (3, 2, 1991)
     assert out["jamie_id"] == str(jamie.id)
     ash = User.objects.get(phone_number="+17025550004")
-    assert ash.first_name == "Ash"
+    assert ash.first_name == ""
     assert ash.last_name == "Smith"
-    assert ash.email in (None, "")
+    assert ash.email == "ash@example.com"
     assert ash.needs_onboarding is True
     assert "potluck" in out["digest_html"]
     assert "see the full calendar" in out["digest_html"]
@@ -336,3 +337,10 @@ def test_random_phone_skips_numbers_already_taken(monkeypatch):
         "community.management.commands._e2e_common.secrets.randbelow", lambda _n: next(picks)
     )
     assert random_phone() == "+12025550002"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("scenario", ["member-screens", "waitlist-screens"])
+def test_e2e_seed_gives_every_account_an_email(scenario):
+    call_command("e2e_seed", scenario)
+    assert not User.objects.filter(Q(email__isnull=True) | Q(email="")).exists()

@@ -90,7 +90,6 @@ describe('EmailBlastDialog', () => {
   it('requires a confirmation step before sending', async () => {
     mutateAsyncMock.mockResolvedValue({
       sent_count: 3,
-      skipped_no_email_count: 0,
       failed_count: 0,
     });
     renderDialog(makeEvent(THREE_GUESTS));
@@ -113,7 +112,6 @@ describe('EmailBlastDialog', () => {
   it('sends the chosen audience statuses when narrowed', async () => {
     mutateAsyncMock.mockResolvedValue({
       sent_count: 1,
-      skipped_no_email_count: 0,
       failed_count: 0,
     });
     renderDialog(makeEvent(THREE_GUESTS));
@@ -136,7 +134,6 @@ describe('EmailBlastDialog', () => {
   it('treats waitlisted as its own audience separate from going', async () => {
     mutateAsyncMock.mockResolvedValue({
       sent_count: 1,
-      skipped_no_email_count: 0,
       failed_count: 0,
     });
     renderDialog(makeEvent([...THREE_GUESTS, guest('waitlisted', 4)]));
@@ -161,7 +158,6 @@ describe('EmailBlastDialog', () => {
   it("targets the can't-go audience", async () => {
     mutateAsyncMock.mockResolvedValue({
       sent_count: 1,
-      skipped_no_email_count: 0,
       failed_count: 0,
     });
     renderDialog(makeEvent(THREE_GUESTS));
@@ -192,7 +188,6 @@ describe('EmailBlastDialog', () => {
   it('sends include_signoff false when unchecked', async () => {
     mutateAsyncMock.mockResolvedValue({
       sent_count: 3,
-      skipped_no_email_count: 0,
       failed_count: 0,
     });
     renderDialog(makeEvent(THREE_GUESTS));
@@ -208,10 +203,9 @@ describe('EmailBlastDialog', () => {
     });
   });
 
-  it('shows a success toast with sent and skipped counts', async () => {
+  it('shows a success toast with the sent count', async () => {
     mutateAsyncMock.mockResolvedValue({
       sent_count: 2,
-      skipped_no_email_count: 1,
       failed_count: 0,
     });
     const { onClose } = renderDialog(makeEvent(THREE_GUESTS));
@@ -220,9 +214,8 @@ describe('EmailBlastDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: /next/i }));
     await userEvent.click(screen.getByRole('button', { name: /^send$/i }));
     await waitFor(() => {
-      expect(toastSuccessMock).toHaveBeenCalledWith(expect.stringContaining('sent to 2 attendees'));
+      expect(toastSuccessMock).toHaveBeenCalledWith('sent to 2 attendees 🌱');
     });
-    expect(toastSuccessMock).toHaveBeenCalledWith(expect.stringContaining('1 skipped (no email)'));
     expect(onClose).toHaveBeenCalled();
   });
 });

@@ -55,7 +55,7 @@ def _send(sender: EmailSender, rsvp: EventRSVP, deadline: datetime) -> bool:
         lambda: send_rsvp_deadline_reminder_email(
             sender=sender,
             details=RsvpDeadlineReminderEmailDetails(
-                to=rsvp.user.email or "",
+                to=rsvp.user.email,
                 display_name=rsvp.user.first_name,
                 event_title=rsvp.event.title,
                 deadline=format_eastern_datetime(deadline),

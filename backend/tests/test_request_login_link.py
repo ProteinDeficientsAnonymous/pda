@@ -57,7 +57,8 @@ class TestRequestLoginLink:
         api_client.post(_URL, {"phone_number": "+12025559998"}, content_type="application/json")
         assert MagicLoginToken.objects.count() == 0
 
-    def test_creates_notification_for_user_managers(self, api_client):
+    def test_creates_notification_for_user_managers(self, api_client, fake_email_sender):
+        fake_email_sender.send.return_value = SendResult(success=False, error="bounced")
         user = User.objects.create_user(
             phone_number=_PHONE, password="pass", first_name="Invited", last_name="Person"
         )
@@ -184,15 +185,6 @@ class TestRequestLoginLink:
         # The newest unused token is the only valid one.
         assert MagicLoginToken.objects.filter(user=user, used=False).count() == 1
 
-    def test_sets_login_link_requested_flag(self, api_client):
-        user = User.objects.create_user(phone_number=_PHONE, password="pass")
-        assert user.login_link_requested is False
-
-        api_client.post(_URL, {"phone_number": _PHONE}, content_type="application/json")
-
-        user.refresh_from_db()
-        assert user.login_link_requested is True
-
     def test_rate_limited_after_five_requests_per_minute(self, api_client):
         caches["ratelimit"].clear()
         for _ in range(5):
@@ -248,12 +240,12 @@ class TestRequestLoginLinkEmailDelivery:
         assert user.login_link_requested is False
 
     def test_admin_fallback_sets_login_link_requested(self, api_client, fake_email_sender):
-        """No-email fallback dedupes admin notifications via login_link_requested."""
+        """A failed send dedupes admin notifications via login_link_requested."""
+        fake_email_sender.send.return_value = SendResult(success=False, error="bounced")
         make_user(PermissionKey.MANAGE_USERS)
         user = User.objects.create_user(
             phone_number="+12025550102",
-            first_name="NoEmail",
-            email=None,
+            first_name="Bounced",
         )
         api_client.post(
             "/api/community/request-login-link/",
@@ -301,28 +293,6 @@ class TestRequestLoginLinkEmailDelivery:
         assert resp.status_code == 200
         fake_email_sender.send.assert_called_once()
         # Admin notification fallback SHOULD fire on email send failure
-        notif = Notification.objects.get(
-            recipient=manager, notification_type=NotificationType.MAGIC_LINK_REQUEST
-        )
-        assert notif.related_user_id == user.pk  # ty: ignore[unresolved-attribute]
-
-    def test_user_with_no_email_skips_send(self, api_client, fake_email_sender):
-        manager = make_user(PermissionKey.MANAGE_USERS)
-        user = User.objects.create_user(
-            phone_number="+12025550101",
-            first_name="Sam",
-            email=None,
-        )
-        resp = api_client.post(
-            "/api/community/request-login-link/",
-            data={"phone_number": "+12025550101"},
-            content_type="application/json",
-        )
-        assert resp.status_code == 200
-        assert resp.json()["delivery"] == "admin"
-        assert "admin will follow up" in resp.json()["detail"]
-        fake_email_sender.send.assert_not_called()
-        # Admin notification still fires — no-email path is unchanged
         notif = Notification.objects.get(
             recipient=manager, notification_type=NotificationType.MAGIC_LINK_REQUEST
         )

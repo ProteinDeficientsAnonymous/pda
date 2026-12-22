@@ -47,8 +47,6 @@ __all__ = [
     "status_change_stamp",
 ]
 
-HAS_EMAIL = Q(email__isnull=False) & ~Q(email="")
-
 
 def can_sign_in_q() -> Q:
     """Members, plus tentative and attendance-paused non-members."""
@@ -117,10 +115,12 @@ class UserManager(BaseUserManager):
         """Members granted `key` via role permissions, honoring the admin-default rule."""
         return self.members().filter(roles__id__in=Role.ids_with_permission(key)).distinct()
 
-    def create_user(self, phone_number, password=None, **extra_fields):
+    def create_user(self, phone_number, password=None, *, email=None, **extra_fields):
         if not phone_number:
             raise ValueError("Phone number is required")
-        user = self.model(phone_number=phone_number, **extra_fields)
+        if not (email or "").strip():
+            raise ValueError("Email is required")
+        user = self.model(phone_number=phone_number, email=email, **extra_fields)
         user.set_password(password)
         user.save(using=self._db)
         return user
@@ -147,9 +147,7 @@ class User(AbstractUser):
     membership_status_changed_by = models.ForeignKey(
         "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
-    # Uniqueness enforced by a partial constraint (see Meta) so multiple
-    # members can share a null/blank email.
-    email = models.EmailField(null=True, blank=True)
+    email = models.EmailField()
     roles = models.ManyToManyField(Role, blank=True, related_name="users")
     needs_onboarding = models.BooleanField(default=False)
     onboarded_at = models.DateTimeField(null=True, blank=True)
@@ -212,17 +210,13 @@ class User(AbstractUser):
     username = None
 
     USERNAME_FIELD = "phone_number"
-    REQUIRED_FIELDS = ["first_name"]
+    REQUIRED_FIELDS = ["first_name", "email"]
     objects = UserManager()
 
     class Meta:
         constraints = [
-            # Unique email only when set — allows many users with null/blank email.
-            models.UniqueConstraint(
-                Lower("email"),
-                condition=models.Q(email__isnull=False) & ~models.Q(email=""),
-                name="unique_non_blank_email_ci",
-            ),
+            models.UniqueConstraint(Lower("email"), name="unique_email_ci"),
+            models.CheckConstraint(condition=~Q(email=""), name="user_email_not_blank"),
         ]
 
     def mark_tentative(self, *, by: "User | None") -> list[str]:
@@ -300,7 +294,7 @@ class User(AbstractUser):
         if self.phone_number:
             self.phone_number = normalize_phone_number(self.phone_number)
         if self.email:
-            self.email = normalize_email(self.email) or ""
+            self.email = normalize_email(self.email)
         super().save(*args, **kwargs)
 
     def __str__(self):

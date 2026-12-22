@@ -2,7 +2,7 @@ import importlib
 
 import pytest
 from django.apps import apps
-from users.models import User
+from tests._users import make_user
 
 pytestmark = pytest.mark.django_db
 
@@ -10,8 +10,8 @@ backfill = importlib.import_module("users.migrations.0053_carry_weekly_digest_op
 
 
 def test_carries_weekly_opt_out_to_monthly():
-    out = User.objects.create(phone_number="+12025550401", weekly_digest_opt_out=True)
-    stays = User.objects.create(phone_number="+12025550402")
+    out = make_user(weekly_digest_opt_out=True)
+    stays = make_user()
     backfill.carry_over_opt_outs(apps, None)
     out.refresh_from_db()
     stays.refresh_from_db()

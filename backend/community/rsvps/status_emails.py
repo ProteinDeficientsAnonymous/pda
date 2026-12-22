@@ -32,7 +32,7 @@ def member_email_ids(user_ids: list[str]) -> set[str]:
 
 def _member_email_details(event: Event, user: User) -> MemberRsvpEmailDetails:
     return MemberRsvpEmailDetails(
-        to=user.email or "",
+        to=user.email,
         display_name=user.first_name,
         event_title=event.title,
         event_when=format_event_when(event),
@@ -68,7 +68,7 @@ def _send_member_email(request, event: Event, user: User, kind: str, payment_pen
 
 def email_member_rsvp_status(request, event: Event, user: User, status: str) -> None:
     """Email a member "you're in" when they become attending. Best-effort; never raises."""
-    if status != RSVPStatus.ATTENDING or not user.email:
+    if status != RSVPStatus.ATTENDING:
         return
     _send_member_email(request, event, user, "attending")
 
@@ -89,7 +89,7 @@ def email_host_set_rsvp_status(
     request, event: Event, user: User, previous_status: str | None, status: str
 ) -> None:
     """Email a guest "you're in" when a host sets them to attending. Best-effort; never raises."""
-    if status == previous_status or status != RSVPStatus.ATTENDING or not user.email:
+    if status == previous_status or status != RSVPStatus.ATTENDING:
         return
     if str(user.pk) in member_email_ids([str(user.pk)]):
         _send_member_email(request, event, user, "attending")
@@ -119,12 +119,10 @@ def email_promoted_users(request, event: Event, promoted_user_ids: list[str]) ->
     """Email everyone promoted off the waitlist. Best-effort per user."""
     if not promoted_user_ids:
         return
-    promoted = User.objects.filter(id__in=promoted_user_ids).exclude(email__isnull=True)
+    promoted = User.objects.filter(id__in=promoted_user_ids)
     unpaid = unpaid_user_ids(event, promoted_user_ids)
     member_ids = member_email_ids(promoted_user_ids)
     for user in promoted:
-        if not user.email:
-            continue
         payment_pending = str(user.id) in unpaid
         if str(user.id) in member_ids:
             _send_member_email(request, event, user, "promoted", payment_pending)

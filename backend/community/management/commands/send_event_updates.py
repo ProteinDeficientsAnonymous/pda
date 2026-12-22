@@ -5,7 +5,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 from notifications.email_sender import EmailStream, get_email_sender
 from notifications.event_update_email import send_event_update_email
-from users.models import HAS_EMAIL, User
+from users.models import User
 from users.permissions import PermissionKey
 from users.roles import Role
 
@@ -44,7 +44,7 @@ class Command(BaseCommand):
         role_ids = Role.ids_granting_explicitly(PermissionKey.SEND_EVENT_UPDATES)
         recipients = (
             User.objects.members()
-            .filter(HAS_EMAIL, roles__id__in=role_ids, is_active=True, archived_at__isnull=True)
+            .filter(roles__id__in=role_ids, is_active=True, archived_at__isnull=True)
             # A cron re-run on the same day retries only the failures.
             .exclude(event_update_sent_on=today)
             .distinct()

@@ -27,9 +27,9 @@ COOKING_WORKSHOP_TITLE = "Plant-Based Cooking Workshop · rsvp questions"
 class SeedUser:
     phone_number: str
     first_name: str
+    email: str
     is_superuser: bool
     last_name: str = ""
-    email: str = ""
     bio: str = ""
 
     @property
@@ -41,8 +41,8 @@ class SeedUser:
 class SeedNonMember:
     phone_number: str
     first_name: str
+    email: str
     last_name: str = ""
-    email: str = ""
 
 
 @dataclass
