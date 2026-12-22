@@ -83,13 +83,13 @@ stateDiagram-v2
 
 ## Banning someone
 
-There is no separate ban status: a guidelines pause is the ban. For a current member, pause them. For someone already archived (something bad comes out after they leave), put the guidelines pause on the archived account. That is intended, so don't block it.
+There is no separate ban status: a guidelines pause is the ban. For a current member, pause them. For someone already archived (something bad comes out after they leave), put the guidelines pause on the archived account: members screen → archived tab → the person → guidelines violation pause. Lift it from the same place. That is intended, so don't block it.
 
 It holds because the pause sits in `status_before_archive` and vetting never lifts it. They can submit the join form again, but nothing a vetter does with that request gets them signed in. Only a `manage_users` admin lifting the pause lets them back in, as attendance-paused.
 
 Limits:
 
-- The members screen leaves archived people out, so pausing or unpausing an archived account takes `PATCH /api/auth/users/{id}/` with `guidelines_paused`; the app and the MCP tools have no way to do it.
+- The MCP tools can't pause or unpause an archived account.
 - Someone who was tentative when archived can't be paused (400 `user.invalid_status_transition`).
 - The ban is on the account, matched by phone. A join request from a new phone number isn't linked to it or flagged to the vetter, even with the same email.
 

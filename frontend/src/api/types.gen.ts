@@ -7500,6 +7500,7 @@ export interface components {
              * @default true
              */
             show_veganniversary: boolean;
+            status_before_archive?: components["schemas"]["MembershipStatus"] | null;
             /** Unpaused At */
             unpaused_at?: string | null;
             veganniversary?: components["schemas"]["VeganniversaryOut"] | null;
@@ -8312,6 +8313,7 @@ export interface operations {
         parameters: {
             query?: {
                 include_non_members?: boolean;
+                archived?: boolean;
             };
             header?: never;
             path?: never;

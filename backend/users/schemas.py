@@ -146,6 +146,8 @@ class UserOut(BaseModel):
     veganniversary: VeganniversaryOut | None = None
     is_member: bool = True
     membership_status: MembershipStatus = MembershipStatus.ACTIVE_MEMBER
+    # Set only while archived; a guidelines pause parked here is a ban.
+    status_before_archive: MembershipStatus | None = None
     is_superuser: bool = False
     needs_onboarding: bool = False
     needs_password_reset: bool = False
@@ -207,6 +209,7 @@ class UserOut(BaseModel):
             veganniversary=VeganniversaryOut.from_user(user),
             is_member=user.is_member,
             membership_status=MembershipStatus(user.membership_status),
+            status_before_archive=user.status_before_archive or None,
             is_superuser=user.is_superuser,
             needs_onboarding=user.needs_onboarding,
             needs_password_reset=user.needs_password_reset,

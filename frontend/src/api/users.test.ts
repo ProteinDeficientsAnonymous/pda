@@ -97,7 +97,7 @@ describe('useUsers', () => {
     });
 
     const qc = makeQueryClient();
-    const { result } = renderHook(() => useUsers(true), { wrapper: queryWrapper(qc) });
+    const { result } = renderHook(() => useUsers('non-members'), { wrapper: queryWrapper(qc) });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -105,6 +105,31 @@ describe('useUsers', () => {
       params: { include_non_members: true },
     });
     expect(result.current.data?.[0]?.isMember).toBe(false);
+  });
+
+  it('requests archived accounts and maps the status they were archived from', async () => {
+    mockedGet.mockResolvedValueOnce({
+      data: [
+        {
+          id: 'u3',
+          full_name: 'Sam',
+          phone_number: '+15551230003',
+          membership_status: 'archived',
+          status_before_archive: 'guidelines_paused',
+          date_joined: '2026-01-01T00:00:00Z',
+          roles: [],
+        },
+      ],
+    });
+
+    const { result } = renderHook(() => useUsers('archived'), {
+      wrapper: queryWrapper(makeQueryClient()),
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(mockedGet).toHaveBeenCalledWith('/api/auth/users/', { params: { archived: true } });
+    expect(result.current.data?.[0]?.statusBeforeArchive).toBe('guidelines_paused');
   });
 
   it('propagates errors from the API', async () => {

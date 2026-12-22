@@ -6,6 +6,7 @@ import { formatPhone } from '@/utils/formatPhone';
 
 import { attendedCountLabel } from './attendedCountLabel';
 import {
+  isArchived,
   isAttendancePaused,
   isGuidelinesPaused,
   isManagedMember,
@@ -17,7 +18,7 @@ export function MemberRow({ member }: { member: Member }) {
   const initials = (member.fullName || member.phoneNumber).slice(0, 2).toLowerCase();
 
   // Unmanaged non-members have no detail page, so the row is a plain div, not a link.
-  if (!isManagedMember(member)) {
+  if (!isManagedMember(member) && !isArchived(member)) {
     return (
       <div className="border-border bg-surface flex flex-col gap-2 rounded-lg border p-3">
         <MemberRowBody member={member} initials={initials} />
@@ -36,10 +37,13 @@ export function MemberRow({ member }: { member: Member }) {
 }
 
 function MemberRowBody({ member, initials }: { member: Member; initials: string }) {
-  const managed = isManagedMember(member);
+  const archived = isArchived(member);
+  const managed = isManagedMember(member) || archived;
+  const roles = archived ? [] : member.roles;
   const hasTags =
     !managed ||
-    member.roles.length > 0 ||
+    archived ||
+    roles.length > 0 ||
     isGuidelinesPaused(member) ||
     isAttendancePaused(member) ||
     isTentative(member);
@@ -83,7 +87,7 @@ function MemberRowBody({ member, initials }: { member: Member; initials: string 
       </div>
       {hasTags ? (
         <div className="flex flex-wrap gap-1 pl-13">
-          {member.roles.map((role) => (
+          {roles.map((role) => (
             <span
               key={role.id}
               className="bg-surface-dim text-foreground-secondary rounded-full px-2 py-0.5 text-xs"

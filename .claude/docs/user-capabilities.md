@@ -61,7 +61,7 @@ Granted through roles; only members can hold roles. The admin role has every per
 
 | Permission | Unlocks |
 |---|---|
-| `manage_users` | edit, pause, attendance-pause, archive and hard-delete members; ban an ex-member by guidelines-pausing their archived account (API only); archive tentative people, which closes their join request; assign roles |
+| `manage_users` | edit, pause, attendance-pause, archive and hard-delete members; ban an ex-member by guidelines-pausing their archived account from the archived tab; archive tentative people, which closes their join request; assign roles |
 | `manage_roles` | create, edit and delete roles |
 | `view_audit_log` | read the audit log (`GET /api/audit/`) |
 | `approve_join_requests` | vet join requests: tentative, approve, reject, un-reject |
