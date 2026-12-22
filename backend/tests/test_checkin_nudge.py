@@ -107,17 +107,6 @@ class TestSendCheckinNudge:
         event.refresh_from_db()
         assert event.checkin_nudge_sent_at is not None
 
-    def test_skips_recipients_with_no_email(self, test_user, fake_email_sender, db):
-        test_user.email = ""
-        test_user.save(update_fields=["email"])
-        event = _make_event(created_by=test_user)
-
-        send_checkin_nudge(event)
-
-        fake_email_sender.send.assert_not_called()
-        event.refresh_from_db()
-        assert event.checkin_nudge_sent_at is not None
-
     def test_does_not_notify_non_host_users(self, test_user, fake_email_sender, db):
         other = User.objects.create_user(
             phone_number="+12025556002", password="pw", first_name="Other", last_name=""

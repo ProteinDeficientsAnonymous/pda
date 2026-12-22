@@ -74,14 +74,6 @@ class TestMemberRsvpStatusEmail:
         assert EventRSVP.objects.get(event=event, user=member).status == RSVPStatus.WAITLISTED
         assert _subjects(fake_email_sender, "member@e.com") == []
 
-    def test_member_without_email_is_skipped(self, test_user, fake_email_sender):
-        member = make_user(email=None)
-        event = _event(test_user)
-
-        assert _rsvp(Client(), event, member, RSVPStatus.ATTENDING).status_code == 200
-
-        fake_email_sender.send.assert_not_called()
-
     def test_send_failure_does_not_fail_rsvp(self, test_user, fake_email_sender):
         fake_email_sender.send.side_effect = RuntimeError("boom")
         member = make_user(email="member@e.com")

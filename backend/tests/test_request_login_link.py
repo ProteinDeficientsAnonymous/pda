@@ -298,28 +298,6 @@ class TestRequestLoginLinkEmailDelivery:
         )
         assert notif.related_user_id == user.pk  # ty: ignore[unresolved-attribute]
 
-    def test_user_with_no_email_skips_send(self, api_client, fake_email_sender):
-        manager = make_user(PermissionKey.MANAGE_USERS)
-        user = User.objects.create_user(
-            phone_number="+12025550101",
-            first_name="Sam",
-            email=None,
-        )
-        resp = api_client.post(
-            "/api/community/request-login-link/",
-            data={"phone_number": "+12025550101"},
-            content_type="application/json",
-        )
-        assert resp.status_code == 200
-        assert resp.json()["delivery"] == "admin"
-        assert "admin will follow up" in resp.json()["detail"]
-        fake_email_sender.send.assert_not_called()
-        # Admin notification still fires — no-email path is unchanged
-        notif = Notification.objects.get(
-            recipient=manager, notification_type=NotificationType.MAGIC_LINK_REQUEST
-        )
-        assert notif.related_user_id == user.pk  # ty: ignore[unresolved-attribute]
-
     def test_unexpected_email_error_falls_through(self, api_client, fake_email_sender):
         """If something unexpected raises inside the email branch (template missing,
         bug in helper, etc.), the endpoint still returns 200 and the admin

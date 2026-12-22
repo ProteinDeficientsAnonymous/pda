@@ -74,12 +74,6 @@ class TestSendAttendanceRemindersCommand:
             call_command("send_attendance_reminders")
         fake_sender.send.assert_not_called()
 
-    def test_excludes_member_with_no_email(self, fake_sender):
-        _make_member("+12025550117", email="")
-        with override_settings(ATTENDANCE_CLOCK_FLOOR=_PAST_JOINED.date()):
-            call_command("send_attendance_reminders")
-        fake_sender.send.assert_not_called()
-
     def test_skips_member_not_yet_due(self, fake_sender):
         _make_member("+12025550118")
         with override_settings(ATTENDANCE_CLOCK_FLOOR=datetime.now(tz=UTC).date()):

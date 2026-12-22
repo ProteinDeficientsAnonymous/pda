@@ -58,13 +58,7 @@ def other_headers(other_user):
 
 @pytest.fixture
 def event_with_attendees(db, host_user):
-    """An event hosted by ``host_user`` with a spread of RSVP statuses.
-
-    - attending_one: has email
-    - attending_two: NO email (should be skipped)
-    - maybe_member: has email
-    - cant_go_member: has email
-    """
+    """An event hosted by ``host_user`` with a spread of RSVP statuses."""
 
     event = Event.objects.create(
         title="Potluck in the Park",
@@ -87,7 +81,7 @@ def event_with_attendees(db, host_user):
         password="x",
         first_name="Attend",
         last_name="Two",
-        email="",
+        email="a2@example.com",
     )
     maybe_member = User.objects.create_user(
         phone_number="+14155550303",
@@ -183,7 +177,7 @@ class TestEmailBlastAuth:
 
 @pytest.mark.django_db
 class TestEmailBlastSending:
-    def test_default_audience_includes_cant_go_and_skips_no_email(
+    def test_default_audience_includes_cant_go(
         self, api_client, event_with_attendees, host_headers, sender
     ):
         response = api_client.post(
@@ -194,12 +188,11 @@ class TestEmailBlastSending:
         )
         assert response.status_code == 200
         data = response.json()
-        # attending_one + maybe + cant_go = 3 sent; attending_two has no email.
-        assert data["sent_count"] == 3
-        assert data["skipped_no_email_count"] == 1
+        assert data["sent_count"] == 4
         assert data["failed_count"] == 0
         assert sorted(_batch_recipients(sender)) == [
             "a1@example.com",
+            "a2@example.com",
             "cant@example.com",
             "maybe@example.com",
         ]
@@ -252,7 +245,7 @@ class TestEmailBlastSending:
             content_type="application/json",
             **host_headers,
         )
-        assert response.json()["sent_count"] == 4
+        assert response.json()["sent_count"] == 5
         assert provider.send_batch.call_count == 1
         assert f"seed@{TEST_EMAIL_DOMAIN}" not in provider.send_batch.call_args.args[0]
 
@@ -267,10 +260,8 @@ class TestEmailBlastSending:
         )
         assert response.status_code == 200
         data = response.json()
-        # Only the two attending RSVPs match; one of them has no email.
-        assert data["sent_count"] == 1
-        assert data["skipped_no_email_count"] == 1
-        assert _batch_recipients(sender) == ["a1@example.com"]
+        assert data["sent_count"] == 2
+        assert sorted(_batch_recipients(sender)) == ["a1@example.com", "a2@example.com"]
 
     def test_invalid_audience_400(self, api_client, event_with_attendees, host_headers, sender):
         response = api_client.post(
@@ -373,10 +364,10 @@ class TestEmailBlastSending:
         assert response.status_code == 200
         data = response.json()
         assert data["sent_count"] == 1
-        assert data["failed_count"] == 2
+        assert data["failed_count"] == 3
         blast = EventEmailBlast.objects.get(event=event_with_attendees)
         assert blast.recipient_count == 1
-        assert blast.failed_count == 2
+        assert blast.failed_count == 3
 
     def test_send_exception_counts_all_as_failed(
         self, api_client, event_with_attendees, host_headers, sender
@@ -390,7 +381,7 @@ class TestEmailBlastSending:
         )
         assert response.status_code == 200
         data = response.json()
-        assert data["failed_count"] == 3
+        assert data["failed_count"] == 4
         assert data["sent_count"] == 0
 
 
@@ -409,8 +400,7 @@ class TestEmailBlastRecordAndAudit:
         assert blast.sender_id == host_user.id
         assert blast.subject == "big news"
         assert blast.body == "read me"
-        assert blast.recipient_count == 3
-        assert blast.skipped_no_email_count == 1
+        assert blast.recipient_count == 4
         assert blast.failed_count == 0
 
     def test_audit_log_written(self, api_client, event_with_attendees, host_headers, sender):
@@ -440,7 +430,7 @@ class TestEmailBlastRecordAndAudit:
         )
         assert match is not None
         assert match.target_id == str(event_with_attendees.id)
-        assert match.details["sent_count"] == 3
+        assert match.details["sent_count"] == 4
 
 
 @pytest.mark.django_db

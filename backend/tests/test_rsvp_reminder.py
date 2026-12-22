@@ -49,7 +49,6 @@ class TestSendDueRsvpReminders:
         event = _event()
         for status in RSVPStatus:
             make_rsvp(event, make_user(), status)
-        make_rsvp(event, make_user(email=""))
 
         assert send_due_rsvp_reminders(NOW) == 3
         assert send_due_rsvp_reminders(NOW) == 0

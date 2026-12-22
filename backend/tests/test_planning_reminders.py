@@ -73,16 +73,10 @@ class TestProposalReminders:
         assert send_proposal_reminders(PROPOSED_AT + 3 * DAY) == 0
         fake_email_sender.send.assert_not_called()
 
-    @pytest.mark.parametrize(
-        "fields",
-        [
-            {"membership_status": MembershipStatus.ATTENDANCE_PAUSED},
-            {"email": ""},
-            {"email": None},
-        ],
-    )
-    def test_paused_or_emailless_planner_skipped(self, proposed, fields, fake_email_sender):
-        type(proposed.user).objects.filter(pk=proposed.user_id).update(**fields)
+    def test_paused_planner_skipped(self, proposed, fake_email_sender):
+        type(proposed.user).objects.filter(pk=proposed.user_id).update(
+            membership_status=MembershipStatus.ATTENDANCE_PAUSED
+        )
         assert send_proposal_reminders(PROPOSED_AT + 3 * DAY) == 0
 
     def test_failed_send_is_retried_next_run(self, proposed, fake_email_sender):
@@ -193,12 +187,6 @@ class TestUpcomingNotices:
         assert kwargs["subject"] == f"{slot.label} is coming up: create the event by dec 14"
         assert "on the calendar by dec 14 so it's in the dec 15 announcement" in kwargs["text"]
         assert "create the event" in kwargs["html"]
-
-    def test_no_email_address_still_notifies_in_app(self, committed, fake_email_sender):
-        type(committed.user).objects.filter(pk=committed.user_id).update(email="")
-        assert send_upcoming_notices(WINDOW_OPENS) == 1
-        assert Notification.objects.filter(recipient=committed.user).count() == 1
-        fake_email_sender.send.assert_not_called()
 
     def test_notice_failure_rolls_back_stamp_and_batch_continues(self, committed, slot):
         other = make_user(VIEW, email="other@example.com")

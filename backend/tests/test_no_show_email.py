@@ -102,11 +102,6 @@ class TestSendNoShowEmails:
         _no_show(archived_at=timezone.now())
         assert send_no_show_emails(NOW) == (0, 0)
 
-    def test_member_without_email_skipped(self, fake_email_sender):
-        _no_show(email="")
-        assert send_no_show_emails(NOW) == (0, 0)
-        fake_email_sender.send.assert_not_called()
-
     def test_failed_send_releases_claim_for_retry(self, fake_email_sender):
         rsvp = _no_show()
         fake_email_sender.send.return_value = SendResult(success=False, error="boom")

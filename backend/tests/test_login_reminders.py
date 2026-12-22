@@ -119,8 +119,6 @@ class TestWeeklyLoginReminder:
             {"archived_at": timezone.now(), "membership_status": MembershipStatus.ARCHIVED},
             {"membership_status": MembershipStatus.GUIDELINES_PAUSED},
             {"is_active": False},
-            {"email": ""},
-            {"email": None},
             {"membership_status": MembershipStatus.NONE},
         ],
         ids=[
@@ -129,8 +127,6 @@ class TestWeeklyLoginReminder:
             "archived",
             "paused",
             "inactive",
-            "blank_email",
-            "no_email",
             "public_rsvp_non_member",
         ],
     )

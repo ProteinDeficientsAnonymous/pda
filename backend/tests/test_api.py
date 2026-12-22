@@ -259,7 +259,7 @@ class TestCreateUserWithRole:
         User.objects.create_user(phone_number="+12025557777", password="pass123")
         with pytest.raises(ValidationException) as exc_info:
             create_user_with_role(
-                NewMemberFields("+12025557777", "Dup", "", None),
+                NewMemberFields("+12025557777", "Dup", "", "new@example.com"),
                 requesting_user=self._requester(),
             )
         assert exc_info.value.code == Code.Phone.ALREADY_EXISTS
@@ -267,7 +267,7 @@ class TestCreateUserWithRole:
     def test_raises_on_invalid_phone(self):
         with pytest.raises(ValidationException) as exc_info:
             create_user_with_role(
-                NewMemberFields("not-a-phone", "Bad", "Phone", None),
+                NewMemberFields("not-a-phone", "Bad", "Phone", "new@example.com"),
                 requesting_user=self._requester(),
             )
         assert exc_info.value.code == Code.Phone.INVALID
@@ -292,7 +292,9 @@ class TestCreateUserWithRole:
         non_admin = self._requester()
         with pytest.raises(ValidationException) as exc_info:
             create_user_with_role(
-                NewMemberFields("+12025554444", "Sneaky", "Admin", None, str(admin_role.pk)),
+                NewMemberFields(
+                    "+12025554444", "Sneaky", "Admin", "new@example.com", str(admin_role.pk)
+                ),
                 requesting_user=non_admin,
             )
         assert exc_info.value.code == Code.Role.CANNOT_GRANT_ADMIN
@@ -304,7 +306,7 @@ class TestCreateUserWithRole:
         requester = self._requester()
         requester.roles.add(admin_role)
         user, _ = create_user_with_role(
-            NewMemberFields("+12025553333", "New", "Admin", None, str(admin_role.pk)),
+            NewMemberFields("+12025553333", "New", "Admin", "new@example.com", str(admin_role.pk)),
             requesting_user=requester,
         )
         assert user.roles.filter(pk=admin_role.pk).exists()

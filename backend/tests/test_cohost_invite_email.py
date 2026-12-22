@@ -50,17 +50,6 @@ class TestCohostInviteEmail:
         assert "community potluck" in call_kwargs["text"].lower()
         assert "creator" in call_kwargs["text"].lower()
 
-    def test_no_email_attempted_when_invitee_has_no_email(
-        self, api_client, creator, fake_email_sender
-    ):
-        invitee = make_user(first_name="Invitee", email="")
-
-        response_data = _create_event_via_api(api_client, creator, co_host_ids=[str(invitee.pk)])
-
-        fake_email_sender.send.assert_not_called()
-        # Invite flow itself still succeeds — email is best-effort, not required.
-        assert response_data["id"]
-
     def test_does_not_crash_when_send_fails(self, api_client, creator, fake_email_sender):
 
         fake_email_sender.send.side_effect = Exception("smtp exploded")

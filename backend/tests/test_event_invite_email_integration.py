@@ -23,11 +23,6 @@ def invitee_with_email(db) -> User:
 
 
 @pytest.fixture
-def invitee_without_email(db) -> User:
-    return make_user(first_name="Carol", email="")
-
-
-@pytest.fixture
 def sample_event(inviter) -> Event:
     event = make_event(created_by=inviter, rsvp_enabled=True)
     event.co_hosts.add(inviter)
@@ -50,19 +45,6 @@ class TestEventInviteEmailIntegration:
         assert response.status_code == 200
         mock_send.assert_called_once()
         assert mock_send.call_args.kwargs["details"].to == "bob@example.com"
-
-    def test_skips_email_for_invitee_without_email(
-        self, api_client, inviter, invitee_without_email, sample_event
-    ):
-        with patch("community.events._invite_email.send_event_invite_email") as mock_send:
-            response = api_client.post(
-                f"/api/community/events/{sample_event.id}/invitations/",
-                {"user_ids": [str(invitee_without_email.pk)]},
-                content_type="application/json",
-                **auth_headers_for(inviter),
-            )
-        assert response.status_code == 200
-        mock_send.assert_not_called()
 
     def test_endpoint_succeeds_even_if_email_send_raises(
         self, api_client, inviter, invitee_with_email, sample_event

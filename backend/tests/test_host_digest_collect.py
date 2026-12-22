@@ -162,8 +162,6 @@ def test_recipients_filter(run_at):
     _event(included, "first")
     eligible = _event(included, "second")
     eligible.co_hosts.add(
-        make_user(first_name="no email", email=None),
-        make_user(first_name="blank email", email=""),
         make_user(first_name="opted out", host_digest_opt_out=True),
         make_user(first_name="paused", membership_status=MembershipStatus.GUIDELINES_PAUSED),
         make_user(first_name="archived", archived_at=run_at),

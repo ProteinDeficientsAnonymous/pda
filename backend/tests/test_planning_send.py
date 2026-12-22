@@ -92,13 +92,6 @@ class TestSendProposals:
         assert Notification.objects.count() == 1
         fake_email_sender.send.assert_called_once()
 
-    def test_no_email_address_skips_email(self, api_client, slot, coordinator, fake_email_sender):
-        planner = make_user(VIEW, email="")
-        assign(slot, planner, DRAFT)
-        assert send_proposals(api_client, coordinator).status_code == 200
-        assert Notification.objects.filter(recipient=planner).exists()
-        fake_email_sender.send.assert_not_called()
-
     @pytest.mark.parametrize("failure", ["raises", "unsuccessful"])
     def test_email_failure_does_not_fail_request(
         self, api_client, slot, coordinator, fake_email_sender, failure

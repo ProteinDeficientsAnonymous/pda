@@ -299,6 +299,7 @@ def sample_join_request(db):
         first_name="Sprout",
         last_name="Seedling",
         phone_number="+16505551234",
+        email="sprout@example.com",
         custom_answers=answers,
     )
 

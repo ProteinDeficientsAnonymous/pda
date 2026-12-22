@@ -91,17 +91,6 @@ class TestResendManageLink:
         fake_email_sender.send.assert_not_called()
         assert not PublicRsvpToken.objects.filter(user=limited).exists()
 
-    def test_matching_non_member_without_email_gets_nothing(self, api_client, fake_email_sender):
-        # No email on file → nothing to send to, still neutral.
-        user = make_public_rsvper(PHONE, "")
-        user.email = None
-        user.save(update_fields=["email"])
-
-        response = post(api_client)
-
-        assert response.status_code == 200
-        fake_email_sender.send.assert_not_called()
-
     def test_send_failure_still_returns_neutral(self, api_client, fake_email_sender):
         make_public_rsvper(PHONE, EMAIL)
         fake_email_sender.send.return_value = SendResult(success=False, error="boom")

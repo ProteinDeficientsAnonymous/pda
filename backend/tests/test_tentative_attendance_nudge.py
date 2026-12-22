@@ -139,9 +139,8 @@ class TestTentativeAttendanceNudge:
             {"archived_at": timezone.now()},
             {"membership_status": MembershipStatus.GUIDELINES_PAUSED},
             {"is_active": False},
-            {"email": ""},
         ],
-        ids=["opted_out", "not_set_up", "archived", "paused", "inactive", "no_email"],
+        ids=["opted_out", "not_set_up", "archived", "paused", "inactive"],
     )
     def test_skips_users_who_should_not_be_nudged(self, fake_email_sender, extra):
         _make_tentative("+12025550408", **extra)

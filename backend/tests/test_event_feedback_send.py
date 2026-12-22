@@ -193,12 +193,6 @@ class TestFirstRequests:
         assert fake_email_sender.send.call_count == 2
         assert EventFeedbackRequest.objects.count() == 2
 
-    def test_user_without_email_gets_request_but_no_send(self, feedback_survey, fake_email_sender):
-        make_rsvp(make_ended_event(), make_user(email=None))
-        assert send_first_requests(NOW)[0] == 0
-        fake_email_sender.send.assert_not_called()
-        assert EventFeedbackRequest.objects.get().first_sent_at is None
-
     def test_failed_send_does_not_abort_batch_and_leaves_first_sent_null(
         self, feedback_survey, fake_email_sender
     ):

@@ -179,7 +179,6 @@ class TestSurviveRollback:
 
     def test_public_rsvp_email_collision_audit_persists(self, db, api_client):
         event = make_official_event()
-        make_public_rsvper("+14155550123", "", name="Phone Row")
         make_public_rsvper("+14155550888", "sam@example.com", name="Email Row")
 
         response = post(api_client, event)
