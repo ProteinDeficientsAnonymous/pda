@@ -184,6 +184,11 @@
         "params": []
       },
       {
+        "name": "RSVP_LINK_EMAILED",
+        "value": "event.rsvp_link_emailed",
+        "params": []
+      },
+      {
         "name": "ATTENDANCE_OPENS_LATER",
         "value": "event.attendance_opens_later",
         "params": []

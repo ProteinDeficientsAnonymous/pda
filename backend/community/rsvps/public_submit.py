@@ -168,8 +168,13 @@ def _resolve_public_rsvper(
         _reject_email_collision(request, email)
 
     if phone_match:
-        return phone_match, False
-    return _create_public_rsvper(request, first_name, last_name, email, phone)
+        user, created = phone_match, False
+    else:
+        user, created = _create_public_rsvper(request, first_name, last_name, email, phone)
+    # A concurrent submit can create the account after _refuse_phone_with_email looked.
+    if not created and user.email:
+        raise_validation(Code.Event.RSVP_LINK_EMAILED, status_code=409)
+    return user, created
 
 
 def _send_confirmation_email(
@@ -240,6 +245,15 @@ def _send_recognized_login_link(request, user: User) -> None:
                 type=AuditTargetType.USER, id=str(user.pk), details={"error": str(exc)}
             ),
         )
+
+
+def _refuse_phone_with_email(request, phone: str) -> None:
+    """Email the phone's owner their manage link instead; runs before the RSVP transaction so the token survives the 409."""
+    user = User.objects.filter(phone_number=phone).first()
+    if user is None or not user.can_use_public_rsvp or not user.email:
+        return
+    _send_recognized_login_link(request, user)
+    raise_validation(Code.Event.RSVP_LINK_EMAILED, status_code=409)
 
 
 @router.post(
@@ -321,6 +335,7 @@ def submit_public_rsvp(request, event_id, payload: PublicRsvpIn):
     normalized_email = payload.email.strip().lower()
     validate_rsvp_status(payload.status)
     reject_if_rejected_applicant(request, validated_phone, event.id)
+    _refuse_phone_with_email(request, validated_phone)
     _redirect_email_collision(request, normalized_email, validated_phone)
 
     with transaction.atomic():
@@ -372,12 +387,12 @@ def submit_public_rsvp(request, event_id, payload: PublicRsvpIn):
         notify_rsvp_status_changed(fresh_event, user, final_status)
     broadcast_capacity_change(event.id)
     final_rsvp = user.event_rsvps.get(event=fresh_event)
-    # Withhold token for a pre-existing row; the confirmation email carries it instead.
+    # A known phone proves nothing about who is submitting, so they get the visitor view and no token.
     returned_token = token.token if created else ""
     return Status(
         200,
         PublicRsvpOut(
-            event=event_out(fresh_event, user),
+            event=event_out(fresh_event, user if created else None),
             rsvp=PublicRsvpStateOut(status=final_rsvp.status, has_plus_one=final_rsvp.has_plus_one),
             rsvp_token=returned_token,
         ),

@@ -43,6 +43,7 @@ class Code:
         RSVP_COULD_NOT_BE_CREATED = "event.rsvp_could_not_be_created"  # generic, no-oracle
         EMAIL_HAS_ACCOUNT = "event.email_has_account"
         EMAIL_ON_OTHER_RSVP = "event.email_on_other_rsvp"
+        RSVP_LINK_EMAILED = "event.rsvp_link_emailed"
         ATTENDANCE_OPENS_LATER = "event.attendance_opens_later"
         NO_PLUS_ONE_TO_CHECK_IN = "event.no_plus_one_to_check_in"
         DIDNT_GO_REQUIRES_GOING = "event.didnt_go_requires_going"

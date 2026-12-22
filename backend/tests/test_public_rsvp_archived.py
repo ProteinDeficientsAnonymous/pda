@@ -75,15 +75,13 @@ class TestArchivedCanRsvp:
         assert EventRSVP.objects.get(user=user).status == RSVPStatus.ATTENDING
 
     @ARCHIVED_WITHOUT_GUIDELINES_PAUSE
-    def test_submit_rsvps_the_existing_account_and_leaves_it_archived(
+    def test_submit_without_an_email_on_file_leaves_them_archived(
         self, api_client, official_event, fake_email_sender, before
     ):
-        user = _archived(before)
+        user = _archived(before, email="")
 
-        response = post(api_client, official_event)
+        assert post(api_client, official_event).status_code == 200
 
-        assert response.status_code == 200
-        assert response.json()["rsvp_token"] == ""
         assert EventRSVP.objects.get(event=official_event).user_id == user.pk
         user.refresh_from_db()
         assert user.membership_status == MembershipStatus.ARCHIVED

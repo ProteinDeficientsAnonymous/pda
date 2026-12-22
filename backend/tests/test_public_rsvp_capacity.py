@@ -44,7 +44,7 @@ class TestPublicRsvpCapacity:
 
     def test_spot_freed_promotes_and_emails_non_member(self, api_client, fake_email_sender):
         event = _capped_event(max_attendees=1)
-        attendee = make_public_rsvper("+14155550101", "a@e.com")
+        attendee = make_public_rsvper("+14155550101", "")
         EventRSVP.objects.create(event=event, user=attendee, status=RSVPStatus.ATTENDING)
         waited = make_public_rsvper("+14155550102", "b@e.com", name="Waited")
         EventRSVP.objects.create(event=event, user=waited, status=RSVPStatus.WAITLISTED)
