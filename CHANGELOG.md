@@ -1,3 +1,11 @@
+# [0.353.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.352.0...v0.353.0) (2026-12-22)
+
+
+### Features
+
+* 2115 - event_trends MCP tool for admin attendance trends ([#2635](https://github.com/ProteinDeficientsAnonymous/pda/issues/2635)) ([984d3b5](https://github.com/ProteinDeficientsAnonymous/pda/commit/984d3b5a292cb606dfa358e7170acca94371f1b5))
+* **mcp:** 2115 - tag filter and admin attendance counts in list_events ([#2898](https://github.com/ProteinDeficientsAnonymous/pda/issues/2898)) ([74fbd36](https://github.com/ProteinDeficientsAnonymous/pda/commit/74fbd36ea20c9822843f8a5f147c69ff8945777c))
+
 # [0.352.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.351.1...v0.352.0) (2026-12-22)
 
 
