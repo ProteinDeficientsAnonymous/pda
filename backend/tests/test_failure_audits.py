@@ -73,7 +73,7 @@ class TestPublicRsvpFailedIdentity:
 def test_rejected_onboarding_is_audited(
     api_client, needs_onboarding_user, needs_onboarding_auth_headers
 ):
-    taken = make_user()
+    taken = make_user(email="taken@example.com")
     response = api_client.post(
         "/api/auth/complete-onboarding/",
         data={"new_password": "abcd1234ABCD!", "first_name": "Newby", "email": taken.email},
