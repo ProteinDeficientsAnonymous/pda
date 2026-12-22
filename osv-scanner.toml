@@ -1,0 +1,4 @@
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+ignoreUntil = 2027-01-09
+reason = "No fixed Pillow release yet, and we never use ImageMath. Upgrade tracked in #2902."
