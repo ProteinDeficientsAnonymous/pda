@@ -1,3 +1,10 @@
+# [0.354.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.353.0...v0.354.0) (2026-12-22)
+
+
+### Features
+
+* **mcp:** 2115 - official and club crossover in event_trends ([#2897](https://github.com/ProteinDeficientsAnonymous/pda/issues/2897)) ([9c314af](https://github.com/ProteinDeficientsAnonymous/pda/commit/9c314af203b5b46d92686b311861f0fcf4772d36))
+
 # [0.353.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.352.0...v0.353.0) (2026-12-22)
 
 
