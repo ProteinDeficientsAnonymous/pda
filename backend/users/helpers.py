@@ -136,8 +136,10 @@ def pause_refusal(user: User, requester: User) -> str | None:
 
 
 def _sees_full_name(target: User, viewer: User | None) -> bool:
-    """Admins and the target themself always see the full name; None viewer is anonymous."""
-    return viewer is not None and (target.id == viewer.id or is_admin(viewer))
+    """Unarchived admins and the target themself always see the full name; None viewer is anonymous."""
+    if viewer is None:
+        return False
+    return target.id == viewer.id or (not viewer.is_archived and is_admin(viewer))
 
 
 def visible_name(target: User, viewer: User | None) -> tuple[str, str]:

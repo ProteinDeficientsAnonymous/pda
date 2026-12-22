@@ -12,6 +12,7 @@ from community.validation import ValidationException
 from django.utils import timezone
 from users.models import MembershipStatus, PublicRsvpToken
 from users.permissions import PermissionKey
+from users.roles import Role
 
 from tests._public_rsvp_helpers import make_official_event, post
 from tests._users import grant, make_user
@@ -167,3 +168,15 @@ def test_archived_host_cannot_read_an_invite_only_event(access):
 
     with pytest.raises(ValidationException):
         enforce_event_read_visibility(event, host)
+
+
+@pytest.mark.django_db
+def test_archived_admin_does_not_see_hidden_last_names(api_client):
+    event, admin = _host("none")
+    admin.roles.add(Role.objects.get(name="admin", is_default=True))
+    token = _rsvp_and_token(event, admin)
+
+    response = api_client.get(f"/api/community/events/{event.id}/", {"token": token})
+
+    names = [g["name"] for g in response.json()["guests"] if g["user_id"] != str(admin.pk)]
+    assert names == ["Guest"]
