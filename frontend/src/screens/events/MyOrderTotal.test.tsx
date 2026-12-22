@@ -18,14 +18,14 @@ const meal = {
 const myAnswer = { meal: { label: 'meal', answer: 'plate', priceCents: 1850 } };
 
 describe('MyOrderTotal', () => {
-  it('shows the total of what i ordered', () => {
+  it('names my pick when only one can be made', () => {
     const event = makeEvent({
       myRsvp: RsvpServerStatus.Attending,
       rsvpQuestions: [meal],
       myQuestionnaireResponses: myAnswer,
     });
     render(<MyOrderTotal event={event} />);
-    expect(screen.getByText('your order: $18.50')).toBeInTheDocument();
+    expect(screen.getByText('plate · $18.50')).toBeInTheDocument();
   });
 
   it("hides once i can't go", () => {

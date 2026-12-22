@@ -25,7 +25,7 @@ import {
   ValidationMessage,
 } from '@/utils/validators';
 
-import { orderTotalCents } from './orderTotal';
+import { orderLabel, orderTotalCents } from './orderTotal';
 import { PaymentConfirmStep } from './PaymentConfirmStep';
 import { PublicRsvpPhoneStep } from './PublicRsvpPhoneStep';
 import { RsvpCommentField } from './RsvpCommentField';
@@ -243,6 +243,7 @@ export function PublicRsvpForm({ event, onSuccess }: Props) {
           event={event}
           busy={submit.isPending}
           orderTotalCents={orderTotalCents(questions, answers)}
+          orderLabel={orderLabel(questions, answers)}
           onConfirm={() => {
             void onSubmit(true);
           }}

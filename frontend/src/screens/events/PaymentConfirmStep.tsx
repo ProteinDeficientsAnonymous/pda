@@ -3,8 +3,10 @@ import { buttonClass } from '@/components/ui/buttonClass';
 import type { Event } from '@/models/event';
 import { cn } from '@/utils/cn';
 import { formatPriceWithNote } from '@/utils/eventCost';
-import { centsToDollars, formatCents } from '@/utils/orderPrice';
+import { centsToDollars } from '@/utils/orderPrice';
 import { toCashAppPayUrl, toVenmoUrl } from '@/utils/paymentHandle';
+
+import { totalLabel } from './orderTotal';
 
 const PAYMENT_LINK_CLASS = buttonClass('primary', 'w-full');
 
@@ -13,6 +15,7 @@ interface Props {
   busy?: boolean;
   /** Set for order events: what the guest's picks add up to, used in place of the event price. */
   orderTotalCents?: number | null;
+  orderLabel?: string | null;
   onConfirm: () => void;
   onBack: () => void;
 }
@@ -21,6 +24,7 @@ export function PaymentConfirmStep({
   event,
   busy = false,
   orderTotalCents = null,
+  orderLabel = null,
   onConfirm,
   onBack,
 }: Props) {
@@ -41,7 +45,7 @@ export function PaymentConfirmStep({
         <p className="text-foreground text-sm font-medium">
           {orderTotalCents === null
             ? formatPriceWithNote(event)
-            : `your total: ${formatCents(orderTotalCents)}`}
+            : (orderLabel ?? totalLabel(orderTotalCents))}
         </p>
         <p className="text-foreground-secondary mt-1 text-sm">
           pay the host before you rsvp — then confirm below

@@ -29,6 +29,7 @@ import type { User } from '@/models/user';
 
 import { EventHostSection } from '../EventHostSection';
 import { eventMemberSectionFlags } from '../eventMemberFlags';
+import { isPricedQuestion } from '../orderTotal';
 import type { RsvpQuestionDraft } from '../rsvpQuestions';
 import { withDescriptionTemplate } from './descriptionTemplate';
 import { EventFormBasics } from './EventFormBasics';
@@ -470,7 +471,12 @@ export function EventForm({ existing, initial, onCreated }: Props) {
         </CollapsibleCard>
 
         <CollapsibleCard title="money" summary={moneyFilled ? 'added' : undefined}>
-          <EventFormMoney values={values} onChange={patch} errors={errors} />
+          <EventFormMoney
+            values={values}
+            onChange={patch}
+            errors={errors}
+            optionsPriced={rsvpQuestions.some(isPricedQuestion)}
+          />
         </CollapsibleCard>
 
         {serverError ? (

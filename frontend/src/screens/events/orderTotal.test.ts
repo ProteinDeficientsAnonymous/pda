@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { QuestionType } from '@/api/questionTypes';
 import type { EventRsvpQuestion } from '@/models/event';
 
-import { orderTotalCents, savedOrderTotalCents } from './orderTotal';
+import { orderLabel, orderTotalCents, savedOrderLabel, savedOrderTotalCents } from './orderTotal';
 
 const meal: EventRsvpQuestion = {
   id: 'meal',
@@ -64,5 +64,39 @@ describe('savedOrderTotalCents', () => {
 
   it('is null when nothing is priced', () => {
     expect(savedOrderTotalCents([notes], { notes: { label: 'notes', answer: 'hi' } })).toBeNull();
+  });
+});
+
+describe('orderLabel', () => {
+  it('names a single pick, and totals several', () => {
+    expect(orderLabel([meal, notes], { meal: 'bowl' })).toBe('bowl · $12');
+    expect(orderLabel([extras], { extras: ['drink', 'dessert'] })).toBe('total: $7.50');
+    expect(orderLabel([meal, extras], { meal: 'bowl' })).toBe('total: $12');
+  });
+
+  it('is empty until something priced is picked', () => {
+    expect(orderLabel([meal, notes], { notes: 'hi' })).toBeNull();
+    expect(orderLabel([extras], { extras: [] })).toBeNull();
+  });
+});
+
+describe('savedOrderLabel', () => {
+  const saved = (label: string, answer: string, priceCents?: number) => ({
+    label,
+    answer,
+    ...(priceCents === undefined ? {} : { priceCents }),
+  });
+
+  it('keeps the price a single pick was ordered at', () => {
+    expect(savedOrderLabel([meal], { meal: saved('meal', 'bowl', 900) })).toBe('bowl · $9');
+  });
+
+  it('totals an order that includes a since-removed question', () => {
+    const responses = { meal: saved('meal', 'bowl', 1200), old: saved('old', 'x', 500) };
+    expect(savedOrderLabel([meal], responses)).toBe('total: $17');
+  });
+
+  it('is empty when nothing priced was picked', () => {
+    expect(savedOrderLabel([extras, notes], { notes: saved('notes', 'hi') })).toBeNull();
   });
 });
