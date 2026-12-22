@@ -22,10 +22,19 @@ interface Props {
   onChange: (v: AnswerValue) => void;
   error?: string | undefined;
   readOnly?: boolean;
+  /** Display text for a select/checkbox option; the saved answer stays the raw option. */
+  optionLabel?: (option: string) => string;
 }
 
 /** Shared answer field for surveys and join form questions. */
-export function QuestionField({ question, value, onChange, error, readOnly }: Props) {
+export function QuestionField({
+  question,
+  value,
+  onChange,
+  error,
+  readOnly,
+  optionLabel = (option) => option,
+}: Props) {
   const { label } = question;
   const labelSuffix = question.required ? '· required' : undefined;
   const common = { label, labelSuffix, error, disabled: readOnly };
@@ -76,7 +85,7 @@ export function QuestionField({ question, value, onChange, error, readOnly }: Pr
           onChange={(e) => {
             onChange(e.target.value);
           }}
-          options={question.options.map((o) => ({ value: o, label: o }))}
+          options={question.options.map((o) => ({ value: o, label: optionLabel(o) }))}
           placeholder="select one"
         />
       );
@@ -85,6 +94,7 @@ export function QuestionField({ question, value, onChange, error, readOnly }: Pr
         <CheckboxGroup
           {...common}
           options={question.options}
+          optionLabel={optionLabel}
           value={checkboxValues(value)}
           onChange={onChange}
         />
@@ -204,6 +214,7 @@ function CheckboxGroup({
   label,
   labelSuffix,
   options,
+  optionLabel,
   value,
   onChange,
   error,
@@ -212,6 +223,7 @@ function CheckboxGroup({
   label: string;
   labelSuffix: string | undefined;
   options: string[];
+  optionLabel: (option: string) => string;
   value: string[];
   onChange: (v: string[]) => void;
   error?: string | undefined;
@@ -238,7 +250,7 @@ function CheckboxGroup({
               toggle(o);
             }}
           />
-          <span>{o}</span>
+          <span>{optionLabel(o)}</span>
         </label>
       ))}
       <FieldError error={error} />
