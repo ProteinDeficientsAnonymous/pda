@@ -107,6 +107,7 @@ class TestAttendancePausePreview:
     def test_unknown_user_is_404(self, api_client, manage_users_headers, non_member):
         response = _preview(api_client, non_member, manage_users_headers)
         assert response.status_code == 404
+        assert_error_code(response, Code.User.NOT_FOUND)
 
 
 @pytest.mark.django_db

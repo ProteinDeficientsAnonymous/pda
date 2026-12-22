@@ -1,8 +1,10 @@
 import pytest
 from audit.models import AuditLogEntry, AuditTargetType
+from community.validation import Code
 from django.test import TestCase
 from tests._auth import auth_headers_for
 from users.models import User
+from users.roles import Role
 
 pytestmark = pytest.mark.django_db
 
@@ -39,6 +41,34 @@ def test_attendance_pause(api_client, manage_users_user, manage_users_headers, m
     entry = _assert_entry("user_attendance_paused", manage_users_user, member)
     assert entry.details["full_name"] == member.full_name
     assert "removed_role_ids" in entry.details
+
+
+@pytest.mark.parametrize("via", ["save", "preview"])
+@pytest.mark.parametrize(
+    ("kind", "event"),
+    [("guidelines", "pause_for_guidelines"), ("attendance", "pause_for_attendance")],
+)
+def test_refused_pause(
+    api_client, manage_users_user, manage_users_headers, member, kind, event, via
+):
+    member.roles.add(Role.objects.get_or_create(name="admin", is_default=True)[0])
+    url = f"/api/auth/users/{member.pk}/"
+    if via == "save":
+        body = {f"{kind}_paused": True}
+        response = api_client.patch(
+            url, body, content_type="application/json", **manage_users_headers
+        )
+    else:
+        response = api_client.get(f"{url}{kind}-pause-preview/", **manage_users_headers)
+
+    assert response.status_code == 400
+    entry = _assert_entry("user_transition_rejected", manage_users_user, member)
+    assert entry.details == {
+        "event": event,
+        "from": "active_member",
+        "to": f"{kind}_paused",
+        "code": Code.User.CANNOT_PAUSE_ADMIN,
+    }
 
 
 def test_archived(api_client, manage_users_user, manage_users_headers, member):

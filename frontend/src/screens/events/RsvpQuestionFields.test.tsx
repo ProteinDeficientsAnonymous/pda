@@ -74,7 +74,7 @@ describe('RsvpQuestionFields', () => {
     expect(screen.getByText('required', { selector: 'p' })).toBeInTheDocument();
   });
 
-  it('lists option prices and the live total for priced questions', () => {
+  it('shows each price on its own option, with the live total', () => {
     const priced: RsvpQuestionDraft[] = [
       { ...questions[1]!, optionPrices: [500, 250] },
       { ...questions[2]!, optionPrices: [1000, 1250] },
@@ -88,8 +88,25 @@ describe('RsvpQuestionFields', () => {
       />,
     );
 
-    expect(screen.getByText('car $5 · bus $2.50')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'car · $5' })).toHaveValue('car');
+    expect(screen.getByRole('option', { name: 'bus · $2.50' })).toHaveValue('bus');
+    expect(screen.getByRole('checkbox', { name: 'setup · $10' })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'cleanup · $12.50' })).toBeInTheDocument();
     expect(screen.getByText('your total: $27.50')).toBeInTheDocument();
+  });
+
+  it('saves the option without its price', () => {
+    const onChange = vi.fn();
+    render(
+      <RsvpQuestionFields
+        questions={[{ ...questions[2]!, optionPrices: [1000, 1250] }]}
+        answers={{}}
+        onChange={onChange}
+        errors={{}}
+      />,
+    );
+    fireEvent.click(screen.getByRole('checkbox', { name: 'cleanup · $12.50' }));
+    expect(onChange).toHaveBeenCalledWith('q-multi', ['cleanup']);
   });
 
   it('shows no total without priced questions', () => {
