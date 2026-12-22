@@ -1,3 +1,15 @@
+# [0.351.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.350.2...v0.351.0) (2026-12-22)
+
+
+### Bug Fixes
+
+* **join-requests:** handle an archived account's email on a new phone ([#2890](https://github.com/ProteinDeficientsAnonymous/pda/issues/2890)) ([da080e6](https://github.com/ProteinDeficientsAnonymous/pda/commit/da080e6187909f9ce2d22848d64175a0b8e865b7))
+
+
+### Features
+
+* 2383 - pause and unpause archived members from the members screen ([#2893](https://github.com/ProteinDeficientsAnonymous/pda/issues/2893)) ([e18268b](https://github.com/ProteinDeficientsAnonymous/pda/commit/e18268b8b87118abdfad9d2d7bdbe0808d944128))
+
 ## [0.350.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.350.1...v0.350.2) (2026-12-22)
 
 
