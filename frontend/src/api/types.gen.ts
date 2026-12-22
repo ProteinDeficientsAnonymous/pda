@@ -4263,6 +4263,8 @@ export interface components {
         EventCommentOut: {
             /** Author Display Name */
             author_display_name: string;
+            /** Author Has Profile */
+            author_has_profile: boolean;
             /** Author Id */
             author_id: string;
             /** Author Photo Url */
@@ -4289,6 +4291,8 @@ export interface components {
         EventCommentReplyOut: {
             /** Author Display Name */
             author_display_name: string;
+            /** Author Has Profile */
+            author_has_profile: boolean;
             /** Author Id */
             author_id: string;
             /** Author Photo Url */
@@ -5698,6 +5702,7 @@ export interface components {
              * @default
              */
             email: string;
+            email_archive?: components["schemas"]["PreviousArchiveOut"] | null;
             /**
              * First Name
              * @default
@@ -7495,6 +7500,7 @@ export interface components {
              * @default true
              */
             show_veganniversary: boolean;
+            status_before_archive?: components["schemas"]["MembershipStatus"] | null;
             /** Unpaused At */
             unpaused_at?: string | null;
             veganniversary?: components["schemas"]["VeganniversaryOut"] | null;
@@ -8307,6 +8313,7 @@ export interface operations {
         parameters: {
             query?: {
                 include_non_members?: boolean;
+                archived?: boolean;
             };
             header?: never;
             path?: never;

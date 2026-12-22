@@ -163,6 +163,7 @@ export interface JoinRequestSummary {
   userId: string | null;
   previouslyArchived: boolean;
   previousArchive: PreviousArchive | null;
+  emailArchive: PreviousArchive | null;
   previouslyRejected: boolean;
   previousRejection: PreviousRejection | null;
   statusChangedAt: string | null;
@@ -237,6 +238,7 @@ interface WireJoinRequest {
   user_id: string | null;
   previously_archived?: boolean;
   previous_archive?: WirePreviousArchive | null;
+  email_archive?: WirePreviousArchive | null;
   previously_rejected?: boolean;
   previous_rejection?: WirePreviousRejection | null;
   status_changed_at?: string | null;
@@ -256,6 +258,14 @@ interface WireJoinRequest {
   attended_events?: WireAttendedEvent[];
 }
 
+function mapPreviousArchive(w: WirePreviousArchive): PreviousArchive {
+  return {
+    archivedAt: w.archived_at ?? null,
+    archivedByName: w.archived_by_name ?? null,
+    pausedStatus: w.paused_status ?? null,
+  };
+}
+
 function mapJoinRequest(w: WireJoinRequest): JoinRequestSummary {
   return {
     id: w.id,
@@ -271,13 +281,8 @@ function mapJoinRequest(w: WireJoinRequest): JoinRequestSummary {
     status: w.status,
     userId: w.user_id,
     previouslyArchived: w.previously_archived ?? false,
-    previousArchive: w.previous_archive
-      ? {
-          archivedAt: w.previous_archive.archived_at ?? null,
-          archivedByName: w.previous_archive.archived_by_name ?? null,
-          pausedStatus: w.previous_archive.paused_status ?? null,
-        }
-      : null,
+    previousArchive: w.previous_archive ? mapPreviousArchive(w.previous_archive) : null,
+    emailArchive: w.email_archive ? mapPreviousArchive(w.email_archive) : null,
     previouslyRejected: w.previously_rejected ?? false,
     previousRejection: w.previous_rejection ? mapPreviousRejection(w.previous_rejection) : null,
     statusChangedAt: w.status_changed_at ?? null,

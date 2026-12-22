@@ -36,6 +36,7 @@ export interface EventCommentReply {
   authorId: string;
   authorDisplayName: string;
   authorPhotoUrl: string;
+  authorHasProfile: boolean;
   body: string;
   isDeleted: boolean;
   createdAt: string; // ISO string

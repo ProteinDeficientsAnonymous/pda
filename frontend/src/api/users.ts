@@ -34,6 +34,8 @@ export interface Member {
   showEmail: boolean;
   isMember: boolean;
   membershipStatus: MembershipStatusValue;
+  // null unless archived.
+  statusBeforeArchive: MembershipStatusValue | null;
   isSuperuser: boolean;
   hasJoinedWhatsapp: boolean;
   needsOnboarding: boolean;
@@ -67,6 +69,7 @@ interface WireMember {
   show_email?: boolean;
   is_member?: boolean;
   membership_status?: MembershipStatusValue;
+  status_before_archive?: MembershipStatusValue | null;
   is_superuser?: boolean;
   has_joined_whatsapp?: boolean;
   needs_onboarding?: boolean;
@@ -100,6 +103,7 @@ function fromWire(w: WireMember): Member {
     showEmail: w.show_email ?? true,
     isMember: w.is_member ?? true,
     membershipStatus: w.membership_status ?? MembershipStatus.ActiveMember,
+    statusBeforeArchive: w.status_before_archive ?? null,
     isSuperuser: w.is_superuser ?? false,
     hasJoinedWhatsapp: w.has_joined_whatsapp ?? false,
     needsOnboarding: w.needs_onboarding ?? false,
@@ -115,11 +119,19 @@ function fromWire(w: WireMember): Member {
 
 export const USERS_KEY = ['users'] as const;
 
-export function useUsers(includeNonMembers = false) {
+export type UsersScope = 'members' | 'non-members' | 'archived';
+
+const USERS_SCOPE_CONFIG = {
+  members: undefined,
+  'non-members': { params: { include_non_members: true } },
+  archived: { params: { archived: true } },
+} as const;
+
+export function useUsers(scope: UsersScope = 'members') {
   return useQuery({
-    queryKey: [...USERS_KEY, { includeNonMembers }] as const,
+    queryKey: [...USERS_KEY, { scope }] as const,
     queryFn: async () => {
-      const config = includeNonMembers ? { params: { include_non_members: true } } : undefined;
+      const config = USERS_SCOPE_CONFIG[scope];
       const { data } = await apiClient.get<WireMember[]>('/api/auth/users/', config);
       return data.map(fromWire);
     },

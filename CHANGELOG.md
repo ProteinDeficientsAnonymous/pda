@@ -1,3 +1,36 @@
+## [0.351.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.351.0...v0.351.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* 2114 - stack survey list rows on mobile ([#2632](https://github.com/ProteinDeficientsAnonymous/pda/issues/2632)) ([0739b99](https://github.com/ProteinDeficientsAnonymous/pda/commit/0739b99ee0d04b5ee3ba0b85f4cf38641e8498e1))
+
+# [0.351.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.350.2...v0.351.0) (2026-12-22)
+
+
+### Bug Fixes
+
+* **join-requests:** handle an archived account's email on a new phone ([#2890](https://github.com/ProteinDeficientsAnonymous/pda/issues/2890)) ([da080e6](https://github.com/ProteinDeficientsAnonymous/pda/commit/da080e6187909f9ce2d22848d64175a0b8e865b7))
+
+
+### Features
+
+* 2383 - pause and unpause archived members from the members screen ([#2893](https://github.com/ProteinDeficientsAnonymous/pda/issues/2893)) ([e18268b](https://github.com/ProteinDeficientsAnonymous/pda/commit/e18268b8b87118abdfad9d2d7bdbe0808d944128))
+
+## [0.350.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.350.1...v0.350.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* 2872 - link comment authors to their profiles ([#2881](https://github.com/ProteinDeficientsAnonymous/pda/issues/2881)) ([d17b060](https://github.com/ProteinDeficientsAnonymous/pda/commit/d17b06023fe5e91b3e11ae1a6c95e6c58840007a))
+
+## [0.350.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.350.0...v0.350.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* 2425 - hide pause controls for admins and yourself ([#2884](https://github.com/ProteinDeficientsAnonymous/pda/issues/2884)) ([80b3cea](https://github.com/ProteinDeficientsAnonymous/pda/commit/80b3cea70860a006c10216cd21d989fe3bb1aa7c))
+
 # [0.350.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.349.1...v0.350.0) (2026-12-21)
 
 

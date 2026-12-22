@@ -146,6 +146,36 @@ describe('JoinRequestCard previous archive', () => {
   );
 });
 
+describe('JoinRequestCard archived email', () => {
+  const emailArchive = {
+    archivedAt: '2025-08-14T18:00:00Z',
+    archivedByName: 'Robin Admin',
+    pausedStatus: MembershipStatus.GuidelinesPaused,
+  };
+
+  it.each([true, false])('blocks approval and names the pause (whatsapp: %s)', (inWhatsapp) => {
+    renderCard(makeRequest({ alreadyInWhatsapp: inWhatsapp, userId: null, emailArchive }));
+
+    expect(
+      screen.getByText(
+        'this email belongs to an account with a different phone number, archived on aug 14, 2025 by robin admin while guidelines-paused',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/can’t be approved while that account/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'tentatively approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'reject' })).toBeEnabled();
+  });
+
+  it('only informs when the request already has an account', () => {
+    renderCard(makeRequest({ userId: 'user-1', emailArchive }));
+
+    expect(screen.getByText(/this email belongs to an account/)).toBeInTheDocument();
+    expect(screen.queryByText(/can’t be approved/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'tentatively approve' })).toBeEnabled();
+  });
+});
+
 describe('JoinRequestCard previous rejection', () => {
   it('shows who rejected the earlier request, when, and why', () => {
     renderCard(

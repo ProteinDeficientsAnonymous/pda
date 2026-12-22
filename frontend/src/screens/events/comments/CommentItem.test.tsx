@@ -1,13 +1,16 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { EventComment } from '@/models/eventComment';
 import { renderWithProviders } from '@/test/render';
 
 import { CommentItem } from './CommentItem';
 
-const { mockPost } = vi.hoisted(() => ({ mockPost: vi.fn().mockResolvedValue({ data: {} }) }));
+const { mockPost, authStatus } = vi.hoisted(() => ({
+  mockPost: vi.fn().mockResolvedValue({ data: {} }),
+  authStatus: { value: 'authed' },
+}));
 
 vi.mock('@/api/client', () => ({
   apiClient: {
@@ -18,7 +21,8 @@ vi.mock('@/api/client', () => ({
 }));
 
 vi.mock('@/auth/store', () => ({
-  useAuthStore: (selector: (s: { status: string }) => unknown) => selector({ status: 'authed' }),
+  useAuthStore: (selector: (s: { status: string }) => unknown) =>
+    selector({ status: authStatus.value }),
 }));
 
 const baseComment: EventComment = {
@@ -26,6 +30,7 @@ const baseComment: EventComment = {
   authorId: 'u1',
   authorDisplayName: 'Alice',
   authorPhotoUrl: '',
+  authorHasProfile: true,
   body: 'hello',
   isDeleted: false,
   createdAt: '2026-01-01T00:00:00Z',
@@ -34,7 +39,38 @@ const baseComment: EventComment = {
   replies: [],
 };
 
+const withReply: EventComment = {
+  ...baseComment,
+  replies: [{ ...baseComment, id: 'r1', authorId: 'u2', authorDisplayName: 'Robin' }],
+};
+
+beforeEach(() => {
+  authStatus.value = 'authed';
+});
+
 describe('CommentItem', () => {
+  it('links comment and reply authors to their own profiles', () => {
+    renderWithProviders(<CommentItem comment={withReply} eventId="evt" />);
+    expect(screen.getByRole('link', { name: 'Alice' })).toHaveAttribute('href', '/members/u1');
+    expect(screen.getByRole('link', { name: 'Robin' })).toHaveAttribute('href', '/members/u2');
+  });
+
+  it('shows author names as plain text to logged-out viewers', () => {
+    authStatus.value = 'unauthed';
+    renderWithProviders(<CommentItem comment={withReply} eventId="evt" token="rsvp-token" />);
+    expect(screen.getByText('Alice')).toBeInTheDocument();
+    expect(screen.getByText('Robin')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('does not link an author without a viewable profile', () => {
+    renderWithProviders(
+      <CommentItem comment={{ ...baseComment, authorHasProfile: false }} eventId="evt" />,
+    );
+    expect(screen.getByText('Alice')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
   it('renders the body and author', () => {
     renderWithProviders(<CommentItem comment={baseComment} eventId="evt" />);
     expect(screen.getByText('hello')).toBeInTheDocument();

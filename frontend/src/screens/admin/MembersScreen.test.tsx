@@ -160,7 +160,9 @@ describe('MembersScreen', () => {
 
     renderScreen();
 
-    const group = screen.getByRole('radiogroup', { name: /members, non-members, or roles/i });
+    const group = screen.getByRole('radiogroup', {
+      name: /members, non-members, archived, or roles/i,
+    });
     expect(group).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'members' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'non-members' })).toBeInTheDocument();
@@ -225,6 +227,33 @@ describe('MembersScreen', () => {
     await user.click(screen.getByRole('radio', { name: 'non-members' }));
 
     expect(screen.getByText(/no non-members yet/i)).toBeInTheDocument();
+  });
+
+  it('lists archived people with their pause, linked and without selection or filters', async () => {
+    mockUsersResult({
+      data: [
+        makeMember({
+          id: 'm9',
+          fullName: 'Sam Example',
+          isMember: false,
+          membershipStatus: MembershipStatus.Archived,
+          statusBeforeArchive: MembershipStatus.GuidelinesPaused,
+        }),
+      ],
+    });
+
+    renderScreen();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('radio', { name: 'archived' }));
+
+    expect(mockUseUsers).toHaveBeenLastCalledWith('archived');
+    const row = screen.getByRole('link', { name: /sam example/i });
+    expect(row).toHaveAttribute('href', '/admin/members/m9');
+    expect(row).toHaveTextContent('archived');
+    expect(row).toHaveTextContent('paused · guidelines');
+    expect(screen.queryByText('non-member')).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.queryByText('filter by')).not.toBeInTheDocument();
   });
 
   it('shows last-attended date for a member who has attended', () => {

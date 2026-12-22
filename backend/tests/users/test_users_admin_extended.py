@@ -215,6 +215,23 @@ class TestUpdateUser:
         ids = [u["id"] for u in response.json()]
         assert (str(other_user.pk) in ids) is not archived
 
+    def test_admin_list_archived_returns_only_archived_accounts(
+        self, api_client, manage_users_headers, test_user, other_user
+    ):
+        other_user.save(update_fields=other_user.archive(by=None))
+        other_user.save(update_fields=other_user.apply_guidelines_pause(by=None))
+        response = api_client.get("/api/auth/users/?archived=true", **manage_users_headers)
+        assert response.status_code == 200
+        rows = {u["id"]: u for u in response.json()}
+        assert list(rows) == [str(other_user.pk)]
+        row = rows[str(other_user.pk)]
+        assert row["membership_status"] == MembershipStatus.ARCHIVED
+        assert row["status_before_archive"] == MembershipStatus.GUIDELINES_PAUSED
+
+    def test_admin_list_archived_requires_manage_users(self, api_client, auth_headers):
+        response = api_client.get("/api/auth/users/?archived=true", **auth_headers)
+        assert response.status_code == 403
+
     def test_admin_list_includes_non_members_when_opted_in(
         self, api_client, manage_users_headers, other_user
     ):

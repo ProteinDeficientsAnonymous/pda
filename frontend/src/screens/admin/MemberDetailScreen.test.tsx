@@ -59,6 +59,7 @@ const member: Member = {
   showEmail: true,
   isMember: true,
   membershipStatus: MembershipStatus.ActiveMember,
+  statusBeforeArchive: null,
   isSuperuser: false,
   hasJoinedWhatsapp: false,
   needsOnboarding: false,

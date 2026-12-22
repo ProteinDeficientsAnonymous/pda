@@ -329,3 +329,13 @@ def revoke_public_rsvp_tokens(user: User) -> None:
     PublicRsvpToken.objects.filter(user=user, revoked_at__isnull=True).update(
         revoked_at=timezone.now()
     )
+
+
+def has_profile(user: User) -> bool:
+    """True when members can open this user's profile; mirrors the filter in get_member_profile."""
+    return (
+        user.membership_status == MembershipStatus.ACTIVE_MEMBER
+        and user.is_active
+        and not user.is_archived
+        and not user.needs_onboarding
+    )
