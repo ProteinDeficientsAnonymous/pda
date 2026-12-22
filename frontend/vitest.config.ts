@@ -14,6 +14,8 @@ export default defineConfig({
     // (calling Playwright's test() under Vitest throws).
     include: ['src/**/*.{test,spec}.{ts,tsx}', 'visual/**/*.test.ts'],
     environment: 'jsdom',
+    // jsdom defaults to localhost:3000, so unmocked API calls would reach a running dev server.
+    environmentOptions: { jsdom: { url: 'http://localhost:1' } },
     globals: true,
     setupFiles: ['./src/test/isolateFile.ts', './src/test/setup.ts'],
     css: true,

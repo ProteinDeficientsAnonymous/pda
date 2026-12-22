@@ -207,6 +207,12 @@ class CoupledJoinAndUserMachine(RuleBasedStateMachine):
     @rule(event=sampled_from(list(JoinRequestEvent)))
     def step_join_request(self, event: JoinRequestEvent):
         jr, meta = self.requests[-1]
+        # The API refuses these before either machine saves (applicant_guidelines_paused).
+        if (
+            event in (JoinRequestEvent.MARK_TENTATIVE, JoinRequestEvent.APPROVE)
+            and self.user.is_guidelines_paused
+        ):
+            return
         jr_before = _jr_snapshot(jr)
         if (
             event == JoinRequestEvent.CLOSE
@@ -280,6 +286,24 @@ class CoupledJoinAndUserMachine(RuleBasedStateMachine):
 
 
 TestCoupledJoinAndUserStateful = pytest.mark.unit(CoupledJoinAndUserMachine.TestCase)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("event", [JoinRequestEvent.MARK_TENTATIVE, JoinRequestEvent.APPROVE])
+def test_coupled_model_refuses_admitting_reapplicant_paused_while_archived(event):
+    machine = CoupledJoinAndUserMachine()
+    machine.step_join_request(event=JoinRequestEvent.MARK_TENTATIVE)
+    machine.step_user(event=MembershipEvent.ARCHIVE)
+    machine.reapply_when_no_open_request()
+    machine.step_user(event=MembershipEvent.PAUSE_FOR_GUIDELINES)
+
+    machine.step_join_request(event=event)
+
+    jr, _ = machine.requests[-1]
+    assert jr.status == JoinRequestStatus.PENDING
+    assert machine.user.is_archived
+    assert machine.user.is_guidelines_paused
+    machine.coupled_invariants_hold()
 
 
 def _submit_join_form(api_client, phone: str, email: str, why_join_id: str) -> str:

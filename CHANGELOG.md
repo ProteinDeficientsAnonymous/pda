@@ -1,3 +1,10 @@
+## [0.354.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.354.1...v0.354.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* 2117 - show each option's price on the option itself ([#2911](https://github.com/ProteinDeficientsAnonymous/pda/issues/2911)) ([8502cab](https://github.com/ProteinDeficientsAnonymous/pda/commit/8502cab551790575ceec72e15268d96b0cc35d7d))
+
 ## [0.354.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.354.0...v0.354.1) (2026-12-22)
 
 
