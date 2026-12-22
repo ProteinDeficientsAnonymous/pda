@@ -83,6 +83,21 @@ def test_marking_tentative_unarchives(
     assert login.status_code == 200
 
 
+def test_marking_tentative_unarchives_linked_account_with_other_phone(
+    api_client, vettor_headers, sample_join_request
+):
+    linked = make_user(phone_number="+16505559999", archived_at=timezone.now())
+    sample_join_request.user = linked
+    sample_join_request.save(update_fields=["user"])
+
+    body = _decide(api_client, vettor_headers, sample_join_request, JoinRequestStatus.TENTATIVE)
+
+    linked.refresh_from_db()
+    assert (linked.membership_status, linked.archived_at) == (MembershipStatus.TENTATIVE, None)
+    assert body["user_id"] == str(linked.pk)
+    assert not User.objects.filter(phone_number=PHONE).exists()
+
+
 def test_tentative_then_approved_is_a_member(
     api_client, vettor_headers, sample_join_request, archived_member
 ):
