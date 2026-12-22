@@ -5702,6 +5702,7 @@ export interface components {
              * @default
              */
             email: string;
+            email_archive?: components["schemas"]["PreviousArchiveOut"] | null;
             /**
              * First Name
              * @default

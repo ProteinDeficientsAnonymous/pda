@@ -84,6 +84,7 @@ class JoinRequestOut(BaseModel):
     user_id: str | None = None
     previously_archived: bool = False
     previous_archive: PreviousArchiveOut | None = None
+    email_archive: PreviousArchiveOut | None = None
     # A prior request from this number was rejected — rejected applicants may
     # re-apply, so vettors need the history on the fresh request.
     previously_rejected: bool = False
@@ -271,6 +272,7 @@ def join_request_out(
         user_id=str(user.id) if user else None,
         previously_archived=history.previous_archive is not None,
         previous_archive=history.previous_archive,
+        email_archive=history.email_archive,
         previously_rejected=history.previous_rejection is not None,
         previous_rejection=previous_rejection_out(history.previous_rejection),
         status_changed_at=jr.status_changed_at,

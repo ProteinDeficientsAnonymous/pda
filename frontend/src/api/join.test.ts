@@ -115,6 +115,7 @@ describe('useJoinRequests', () => {
         userId: null,
         previouslyArchived: false,
         previousArchive: null,
+        emailArchive: null,
         previouslyRejected: false,
         previousRejection: null,
         statusChangedAt: null,
@@ -221,7 +222,12 @@ describe('useJoinRequests', () => {
           },
           previous_rejection: {},
         },
-        { ...wire, id: 'jr-7', previous_archive: {} },
+        {
+          ...wire,
+          id: 'jr-7',
+          previous_archive: {},
+          email_archive: { paused_status: 'guidelines_paused' },
+        },
       ],
     });
 
@@ -244,6 +250,11 @@ describe('useJoinRequests', () => {
       archivedAt: null,
       archivedByName: null,
       pausedStatus: null,
+    });
+    expect(result.current.data?.[1]?.emailArchive).toEqual({
+      archivedAt: null,
+      archivedByName: null,
+      pausedStatus: 'guidelines_paused',
     });
   });
 

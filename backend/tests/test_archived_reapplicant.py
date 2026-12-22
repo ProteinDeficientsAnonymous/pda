@@ -227,3 +227,65 @@ def test_check_in_does_not_promote_a_guidelines_paused_tentative(
     sample_join_request.save(update_fields=["status", "user"])
     assert not maybe_promote_tentative(paused, open_official_event, vettor_user)
     assert paused.membership_status == MembershipStatus.GUIDELINES_PAUSED
+
+
+OLD_PHONE = "+16505559999"
+SHARED_EMAIL = "sprout@example.com"
+
+
+@pytest.fixture
+def new_phone_old_email(sample_join_request):
+    sample_join_request.email = SHARED_EMAIL
+    sample_join_request.save(update_fields=["email"])
+    return sample_join_request
+
+
+@pytest.mark.parametrize("decision", [JoinRequestStatus.TENTATIVE, JoinRequestStatus.APPROVED])
+def test_vetting_refuses_a_new_phone_with_an_archived_accounts_email(
+    api_client, vettor_headers, new_phone_old_email, decision
+):
+    archived = make_user(phone_number=OLD_PHONE, email=SHARED_EMAIL, archived_at=timezone.now())
+    response = _patch_status(api_client, vettor_headers, new_phone_old_email, decision)
+    assert response.status_code == 409
+    assert_error_code(response, Code.Email.ALREADY_EXISTS)
+    new_phone_old_email.refresh_from_db()
+    assert new_phone_old_email.status == JoinRequestStatus.PENDING
+    assert new_phone_old_email.user is None
+    assert not User.objects.filter(phone_number=PHONE).exists()
+    archived.refresh_from_db()
+    assert archived.archived_at is not None
+
+
+@pytest.mark.parametrize("paused_status", [None, MembershipStatus.GUIDELINES_PAUSED])
+def test_card_shows_the_archived_account_holding_the_email(
+    api_client, vettor_headers, vettor_user, new_phone_old_email, paused_status
+):
+    make_user(
+        phone_number=OLD_PHONE,
+        email=SHARED_EMAIL,
+        archived_at=timezone.now(),
+        status_before_archive=paused_status,
+        membership_status_changed_by=vettor_user,
+    )
+    row = _listed(api_client, vettor_headers, new_phone_old_email)
+    assert row["email_archive"]["archived_by_name"] == "Vettor"
+    assert row["email_archive"]["paused_status"] == paused_status
+    assert row["previous_archive"] is None
+    assert row["user_id"] is None
+
+
+def test_card_shows_one_archive_when_phone_and_email_match_the_same_account(
+    api_client, vettor_headers, new_phone_old_email
+):
+    make_user(phone_number=PHONE, email=SHARED_EMAIL, archived_at=timezone.now())
+    row = _listed(api_client, vettor_headers, new_phone_old_email)
+    assert row["previous_archive"] is not None
+    assert row["email_archive"] is None
+
+
+def test_card_ignores_an_email_held_by_an_account_that_is_not_archived(
+    api_client, vettor_headers, new_phone_old_email
+):
+    make_user(phone_number=OLD_PHONE, email=SHARED_EMAIL)
+    row = _listed(api_client, vettor_headers, new_phone_old_email)
+    assert row["email_archive"] is None
