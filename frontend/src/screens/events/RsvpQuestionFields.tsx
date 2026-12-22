@@ -26,20 +26,17 @@ export function RsvpQuestionFields({
   return (
     <div className="flex flex-col gap-4">
       {questions.map((question) => (
-        <div key={question.id} className="flex flex-col gap-1">
-          <QuestionField
-            question={question}
-            value={answers[question.id] ?? ''}
-            onChange={(v) => {
-              onChange(question.id, typeof v === 'string' || Array.isArray(v) ? v : '');
-            }}
-            error={errors[question.id]}
-            readOnly={disabled}
-          />
-          {isPricedQuestion(question) ? (
-            <p className="text-muted text-xs">{optionPriceList(question)}</p>
-          ) : null}
-        </div>
+        <QuestionField
+          key={question.id}
+          question={question}
+          value={answers[question.id] ?? ''}
+          onChange={(v) => {
+            onChange(question.id, typeof v === 'string' || Array.isArray(v) ? v : '');
+          }}
+          error={errors[question.id]}
+          readOnly={disabled}
+          optionLabel={(option) => optionWithPrice(question, option)}
+        />
       ))}
       {total === null ? null : (
         <p className="text-foreground text-sm font-medium">your total: {formatCents(total)}</p>
@@ -48,8 +45,8 @@ export function RsvpQuestionFields({
   );
 }
 
-function optionPriceList(question: RsvpQuestionDraft): string {
-  return question.options
-    .map((option, i) => `${option} ${formatCents(question.optionPrices?.[i] ?? 0)}`)
-    .join(' · ');
+function optionWithPrice(question: RsvpQuestionDraft, option: string): string {
+  if (!isPricedQuestion(question)) return option;
+  const cents = question.optionPrices?.[question.options.indexOf(option)] ?? 0;
+  return `${option} · ${formatCents(cents)}`;
 }
