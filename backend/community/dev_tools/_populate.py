@@ -1,6 +1,7 @@
 import secrets
 from dataclasses import dataclass
 
+from notifications.email_types import TEST_EMAIL_DOMAIN
 from users.models import MembershipStatus, User
 
 from community.dev_tools._content import pick_question_templates, random_answer
@@ -77,6 +78,7 @@ def _create_filler_user(*, membership_status: MembershipStatus) -> User:
         phone_number=phone_number,
         first_name=first_name,
         last_name=last_name,
+        email=f"filler{phone_number.lstrip('+')}@{TEST_EMAIL_DOMAIN}",
         membership_status=membership_status,
     )
 

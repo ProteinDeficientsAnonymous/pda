@@ -14,7 +14,7 @@ from tests._users import make_user
 
 @pytest.fixture
 def inviter(db) -> User:
-    return make_user(first_name="Alice", email="")
+    return make_user(first_name="Alice")
 
 
 @pytest.fixture

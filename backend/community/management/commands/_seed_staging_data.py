@@ -26,6 +26,10 @@ def privacy_phone(index: int) -> str:
     return f"+170255505{index:02d}"
 
 
+def privacy_email(index: int) -> str:
+    return f"privacy{index:02d}@{TEST_EMAIL_DOMAIN}"
+
+
 def reset_member_phone() -> str:
     return "+17025550600"
 
@@ -87,21 +91,18 @@ OFFICIAL_TODAY_TITLE = "[staging] official today · rsvp questions"
 OFFICIAL_FULL_TITLE = "[staging] official over-capacity waitlist"
 
 
-def condition_combinations() -> list[tuple[bool, bool, bool]]:
-    """All 8 (has_email, guidelines_done, sms_done) patterns, fixed order."""
+def condition_combinations() -> list[tuple[bool, bool]]:
+    """All 4 (guidelines_done, sms_done) patterns, fixed order."""
     return [
-        (has_email, guidelines_done, sms_done)
-        for has_email in (True, False)
+        (guidelines_done, sms_done)
         for guidelines_done in (True, False)
         for sms_done in (True, False)
     ]
 
 
-def condition_label(combo: tuple[bool, bool, bool]) -> str:
-    has_email, guidelines_done, sms_done = combo
+def condition_label(combo: tuple[bool, bool]) -> str:
+    guidelines_done, sms_done = combo
     parts: list[str] = []
-    if not has_email:
-        parts.append("no-email")
     if not guidelines_done:
         parts.append("needs-guidelines")
     if not sms_done:
@@ -267,7 +268,6 @@ STAGING_EVENTS = [
 class JoinRequestSpec:
     first_name: str
     last_name: str
-    has_email: bool
     status: str
     days_ago: int
     answers: dict[str, str]
@@ -277,7 +277,6 @@ JOIN_REQUEST_SPECS = [
     JoinRequestSpec(
         first_name="Sage",
         last_name="Blackwood",
-        has_email=True,
         status=JoinRequestStatus.PENDING,
         days_ago=0,
         answers={
@@ -291,7 +290,6 @@ JOIN_REQUEST_SPECS = [
     JoinRequestSpec(
         first_name="Rowan",
         last_name="Ashfield",
-        has_email=True,
         status=JoinRequestStatus.PENDING,
         days_ago=1,
         answers={
@@ -305,7 +303,6 @@ JOIN_REQUEST_SPECS = [
     JoinRequestSpec(
         first_name="Fern",
         last_name="Whitaker",
-        has_email=False,
         status=JoinRequestStatus.PENDING,
         days_ago=2,
         answers={
@@ -319,7 +316,6 @@ JOIN_REQUEST_SPECS = [
     JoinRequestSpec(
         first_name="River",
         last_name="Okafor",
-        has_email=True,
         status=JoinRequestStatus.PENDING,
         days_ago=3,
         answers={
@@ -331,7 +327,6 @@ JOIN_REQUEST_SPECS = [
     JoinRequestSpec(
         first_name="Wren",
         last_name="Castellano",
-        has_email=True,
         status=JoinRequestStatus.PENDING,
         days_ago=5,
         answers={
@@ -345,7 +340,6 @@ JOIN_REQUEST_SPECS = [
     JoinRequestSpec(
         first_name="Ash",
         last_name="Delgado",
-        has_email=False,
         status=JoinRequestStatus.PENDING,
         days_ago=8,
         answers={
@@ -357,7 +351,6 @@ JOIN_REQUEST_SPECS = [
     JoinRequestSpec(
         first_name="Juniper",
         last_name="Osei",
-        has_email=True,
         status=JoinRequestStatus.APPROVED,
         days_ago=14,
         answers={
@@ -371,7 +364,6 @@ JOIN_REQUEST_SPECS = [
     JoinRequestSpec(
         first_name="Marlowe",
         last_name="Fontaine",
-        has_email=True,
         status=JoinRequestStatus.APPROVED,
         days_ago=20,
         answers={
@@ -383,7 +375,6 @@ JOIN_REQUEST_SPECS = [
     JoinRequestSpec(
         first_name="Briar",
         last_name="Nakamura",
-        has_email=True,
         status=JoinRequestStatus.APPROVED,
         days_ago=30,
         answers={
@@ -397,7 +388,6 @@ JOIN_REQUEST_SPECS = [
     JoinRequestSpec(
         first_name="Sparrow",
         last_name="Reyes",
-        has_email=False,
         status=JoinRequestStatus.REJECTED,
         days_ago=12,
         answers={
@@ -409,7 +399,6 @@ JOIN_REQUEST_SPECS = [
     JoinRequestSpec(
         first_name="Indigo",
         last_name="Marchetti",
-        has_email=True,
         status=JoinRequestStatus.REJECTED,
         days_ago=25,
         answers={

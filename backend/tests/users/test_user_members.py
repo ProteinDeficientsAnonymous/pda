@@ -23,7 +23,7 @@ class TestMembersManager:
         ],
     )
     def test_is_member_follows_status(self, fields, expected):
-        user = User.objects.create(phone_number="+12025550201", **fields)
+        user = User(phone_number="+12025550201", **fields)
         assert user.is_member is expected
 
     def test_members_returns_only_members(self, member, non_member):

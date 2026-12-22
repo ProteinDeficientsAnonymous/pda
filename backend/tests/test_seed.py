@@ -8,6 +8,7 @@ from community.management.commands._seed_event_feedback import FEEDBACK_EVENT_TI
 from community.models import Club, Event, EventRSVP, EventType, JoinRequest, RSVPStatus, Survey
 from community.models.choices import AttendanceStatus, SurveyQuestionType
 from django.core.management import call_command
+from django.db.models import Q
 from django.utils import timezone
 from users.models import MembershipStatus, User
 
@@ -189,3 +190,9 @@ def test_seed_creates_clubs_once():
         "outdoor adventures": "",
         "queer and vegan": "must identify as queer // 2slgbtqia+",
     }
+
+
+@pytest.mark.django_db
+def test_seed_gives_every_account_an_email():
+    call_command("seed")
+    assert not User.objects.filter(Q(email__isnull=True) | Q(email="")).exists()

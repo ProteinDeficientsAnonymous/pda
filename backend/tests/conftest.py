@@ -133,6 +133,7 @@ def _default_test_users_consented(monkeypatch):
     original = UserManager.create_user
 
     def create_user(self, phone_number, password=None, **extra_fields):
+        extra_fields.setdefault("email", f"{phone_number}@example.test")
         extra_fields.setdefault("guidelines_consent_at", timezone.now())
         extra_fields.setdefault("membership_status", _default_status(extra_fields))
         return original(self, phone_number, password=password, **extra_fields)

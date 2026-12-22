@@ -60,6 +60,7 @@ def tentative_user(db):
 def attendance_paused_member(db):
     return User.objects.create(
         phone_number="+16505551235",
+        email="paused@example.test",
         first_name="Paused",
         membership_status=MembershipStatus.ATTENDANCE_PAUSED,
         attendance_paused_at=timezone.now(),
@@ -100,6 +101,7 @@ class TestCheckPhoneTentative:
     def test_plain_non_member_without_tentative_request_stays_unknown(self, api_client, db):
         User.objects.create(
             phone_number="+16505559999",
+            email="guest@example.test",
             first_name="Guest",
             membership_status=MembershipStatus.NONE,
         )

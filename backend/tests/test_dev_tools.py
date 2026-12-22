@@ -4,6 +4,7 @@ import pytest
 from community.models import Event, EventStatus, EventType, PageVisibility, RSVPStatus
 from community.rsvps.answers import build_rsvp_answers
 from django.utils import timezone
+from notifications.email_types import TEST_EMAIL_DOMAIN
 from users.models import User
 from users.permissions import PermissionKey
 
@@ -330,6 +331,8 @@ class TestCreateDevTestEvent:
         assert event.invited_users.count() == 2
         rsvp_user_ids = set(event.rsvps.values_list("user_id", flat=True))
         assert len(rsvp_user_ids) == 6
+        emails = event.rsvps.values_list("user__email", flat=True)
+        assert all(email.endswith(f"@{TEST_EMAIL_DOMAIN}") for email in emails)
 
     def test_cohost_counts_populate_accepted_and_pending(
         self, api_client, dev_tools_headers, monkeypatch

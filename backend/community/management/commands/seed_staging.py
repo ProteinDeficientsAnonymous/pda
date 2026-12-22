@@ -40,6 +40,7 @@ from ._seed_staging_data import (
     onboarded_member_defaults,
     perm_email,
     perm_phone,
+    privacy_email,
     privacy_phone,
     reset_member_email,
     reset_member_phone,
@@ -169,8 +170,8 @@ class Command(BaseCommand):
         raise CommandError("no free seeded permission phone numbers left")
 
     def _apply_condition_user_fields(self, user, combo, index, now) -> None:
-        has_email, guidelines_done, sms_done = combo
-        user.email = cond_email(index) if has_email else None
+        guidelines_done, sms_done = combo
+        user.email = cond_email(index)
         user.guidelines_consent_at = now if guidelines_done else None
         user.sms_consent_at = now if sms_done else None
         user.needs_onboarding = False
@@ -198,6 +199,7 @@ class Command(BaseCommand):
                 phone_number=cond_phone(index),
                 defaults={
                     "first_name": condition_label(combo),
+                    "email": cond_email(index),
                     "membership_status": MembershipStatus.ACTIVE_MEMBER,
                 },
             )
@@ -217,8 +219,12 @@ class Command(BaseCommand):
         for index, spec in enumerate(PRIVACY_SPECS):
             user, created = User.objects.get_or_create(
                 phone_number=privacy_phone(index),
-                defaults={"membership_status": MembershipStatus.ACTIVE_MEMBER},
+                defaults={
+                    "email": privacy_email(index),
+                    "membership_status": MembershipStatus.ACTIVE_MEMBER,
+                },
             )
+            user.email = privacy_email(index)
             user.first_name = spec.label
             user.last_name = ""
             user.pronouns = spec.pronouns
@@ -302,11 +308,11 @@ class Command(BaseCommand):
             phone_number=nonmember_phone(index),
             defaults={
                 "first_name": spec.label,
-                "email": nonmember_email(index) if spec.has_email else None,
+                "email": nonmember_email(index),
                 "membership_status": MembershipStatus.NONE,
             },
         )
-        user.email = nonmember_email(index) if spec.has_email else None
+        user.email = nonmember_email(index)
         user.save(update_fields=["email"])
         if created:
             user.set_unusable_password()

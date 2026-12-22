@@ -421,7 +421,7 @@ class TestJoinRequestSubmission:
         assert response.json()["status"] == JoinRequestStatus.PENDING
 
     def test_submit_creates_notifications_for_approvers(self, api_client, why_join_id, db):
-        approver = make_user(PermissionKey.APPROVE_JOIN_REQUESTS, email="")
+        approver = make_user(PermissionKey.APPROVE_JOIN_REQUESTS)
 
         response = api_client.post(
             "/api/community/join-request/",

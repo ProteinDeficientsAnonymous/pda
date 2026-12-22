@@ -64,7 +64,7 @@ def seed_join_requests(
             defaults={
                 "first_name": spec.first_name,
                 "last_name": spec.last_name,
-                "email": joinreq_email(index) if spec.has_email else "",
+                "email": joinreq_email(index),
                 "custom_answers": answers,
                 "status": spec.status,
                 "sms_consent_at": submitted_at,
