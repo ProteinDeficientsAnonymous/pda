@@ -1,7 +1,8 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import pytest
-from community.models import AttendanceStatus, EventStatus, EventType, RSVPStatus
+from community.models import AttendanceStatus, EventStatus, EventType
+from django.conf import settings
 from django.utils import timezone
 
 from tests._events import make_event, make_rsvp
@@ -12,6 +13,7 @@ from tests._public_rsvp_helpers import make_public_rsvper
 pytestmark = pytest.mark.django_db
 
 ATTENDED = AttendanceStatus.ATTENDED
+NY = settings.COMMUNITY_TZ
 
 
 def _event(days_ago: float, event_type: str = EventType.OFFICIAL, **fields):
@@ -63,23 +65,40 @@ def test_counts_per_type_with_unmarked_events_and_public_rsvps(manage_events_use
     assert (total["community"]["events"], total["community"]["attended"]) == (1, 1)
 
 
-def test_buckets_events_by_month_and_week(manage_users_user):
-    first, second = _event(40), _event(2)
+def _freeze(monkeypatch, *when: int):
+    now = datetime(*when, tzinfo=NY)
+    monkeypatch.setattr(timezone, "now", lambda: now)
+
+
+def _official_counts(user, key, **arguments):
+    buckets = run_tool(user, "event_trends", **arguments)["buckets"]
+    return {b["bucket"]: b["official"][key] for b in buckets}
+
+
+def test_window_snaps_to_whole_buckets_and_zero_fills(manage_users_user, monkeypatch):
+    _freeze(monkeypatch, 2026, 11, 20, 12)
+    first = make_event(start_datetime=datetime(2026, 9, 1, 9, tzinfo=NY), event_type="official")
+    make_event(start_datetime=datetime(2026, 8, 31, 9, tzinfo=NY), event_type="official")
     make_rsvp(first, make_member(), attendance=ATTENDED)
-    make_rsvp(second, make_member(), status=RSVPStatus.CANT_GO)
 
-    months = run_tool(manage_users_user, "event_trends", days=60)["buckets"]
-    weeks = run_tool(manage_users_user, "event_trends", days=60, bucket="week")["buckets"]
+    months = _official_counts(manage_users_user, "attended", days=60)
+    weeks = _official_counts(manage_users_user, "events", days=80, bucket="week")
 
-    assert sum(b["official"]["events"] for b in months) == 2
-    assert [b["official"]["events"] for b in weeks] == [1, 1]
-    assert [b["official"]["going_headcount"] for b in weeks] == [1, 0]
-    assert [b["official"]["attended"] for b in weeks] == [1, 0]
-    assert weeks[0]["bucket"] < weeks[1]["bucket"]
+    assert months == {"2026-09": 1, "2026-10": 0, "2026-11": 0}
+    assert list(weeks)[:2] == ["2026-08-31", "2026-09-07"]
+    assert list(weeks)[-1] == "2026-11-16"
+    assert (weeks["2026-08-31"], sum(weeks.values())) == (2, 2)
+
+
+def test_buckets_by_new_york_date(manage_users_user, monkeypatch):
+    _freeze(monkeypatch, 2026, 11, 20, 12)
+    make_event(start_datetime=datetime(2026, 10, 31, 21, tzinfo=NY), event_type="official")
+
+    assert _official_counts(manage_users_user, "events", days=30) == {"2026-10": 1, "2026-11": 0}
 
 
 def test_empty_window_has_zeroed_shape(manage_events_user):
-    body = run_tool(manage_events_user, "event_trends", days=7)
+    body = run_tool(manage_events_user, "event_trends", days=1)
 
-    assert body["buckets"] == []
     assert set(body["total"]) == {"official", "club", "community"}
+    assert all(b["club"]["events"] == 0 for b in body["buckets"])

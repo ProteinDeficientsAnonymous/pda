@@ -14,8 +14,9 @@ from mcp_gateway.server import pda_tool
     name="event_trends",
     description=(
         "event and attendance trends across all events, counts only (no names), for comparing "
-        "official, club and community events over the last n days. per bucket (week or month, "
-        "by local start date) and event type: events, events_without_attendance_marked (a host "
+        "official, club and community events over the last n days, stretched back to a whole first "
+        "bucket. the last bucket is still in progress, so don't read it as a drop. per bucket "
+        "(week or month, by new york start date) and event type: events, events_without_attendance_marked (a host "
         "never marked anyone, so attended undercounts them), attended (host-marked attended "
         "rsvps, the primary number), unique_attended_members, avg_attended_per_marked_event, "
         "going_headcount (going rsvps, a fallback when attendance wasn't marked). attended and "
