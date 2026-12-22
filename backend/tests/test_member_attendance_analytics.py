@@ -123,6 +123,7 @@ class TestMemberAttendanceAnalyticsEndpoint:
         assert row["qualifying_count_12mo"] == 0
         # last_qualifying_at is not window-bound — it's the true last attendance.
         assert row["last_qualifying_at"] is not None
+        assert row["months_since_last_qualifying"] == 13
         assert row["is_pause_candidate"] is True
 
     def test_didnt_go_and_cancel_counts(self, api_client, host_user, member, events_admin):

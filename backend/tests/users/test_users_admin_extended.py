@@ -45,6 +45,17 @@ class TestUpdateUser:
         assert response.status_code == 409
         assert_error_code(response, Code.Phone.ALREADY_EXISTS, "phone_number")
 
+    def test_can_resave_own_phone_and_email(self, api_client, manage_users_headers):
+        user = make_user(email="own@example.com")
+        response = api_client.patch(
+            f"/api/auth/users/{user.pk}/",
+            {"phone_number": user.phone_number, "email": "OWN@example.com"},
+            content_type="application/json",
+            **manage_users_headers,
+        )
+        assert response.status_code == 200
+        assert response.json()["email"] == "own@example.com"
+
     def test_update_user_invalid_phone(self, api_client, manage_users_headers, other_user):
         response = api_client.patch(
             f"/api/auth/users/{other_user.pk}/",
