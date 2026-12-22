@@ -1,8 +1,9 @@
 import pytest
 from community.models import EventRSVP, EventType, RSVPStatus
 from community.validation import Code
+from django.utils import timezone
 from notifications.email_sender import SendResult
-from users.models import User
+from users.models import MembershipStatus, User
 
 from tests._asserts import assert_error_code
 from tests._public_rsvp_helpers import (
@@ -10,6 +11,7 @@ from tests._public_rsvp_helpers import (
     make_official_event,
     make_public_rsvper,
 )
+from tests._users import make_user
 
 
 def _patch_official_off(api_client, event, headers, **extra):
@@ -212,3 +214,29 @@ class TestLimitedUserOnIneligibleEvent:
         assert response.status_code == 200
         assert EventRSVP.objects.get(event=event, user=limited).status == RSVPStatus.REMOVED
         assert _emails_to(fake_email_sender, "signed_in3@e.com") == []
+
+
+@pytest.mark.django_db
+class TestArchivedGuestOnIneligibleEvent:
+    @pytest.mark.parametrize(
+        ("status", "after"),
+        [
+            (RSVPStatus.ATTENDING, RSVPStatus.REMOVED),
+            (RSVPStatus.CANT_GO, RSVPStatus.CANT_GO),
+        ],
+    )
+    def test_removes_an_archived_guest_who_is_still_going(
+        self, api_client, manage_events_headers, fake_email_sender, status, after
+    ):
+        event = make_official_event()
+        archived = make_user(
+            archived_at=timezone.now(), status_before_archive=MembershipStatus.ACTIVE_MEMBER
+        )
+        rsvp = EventRSVP.objects.create(event=event, user=archived, status=status)
+
+        response = _patch_official_off(api_client, event, manage_events_headers, force=True)
+
+        assert response.status_code == 200
+        rsvp.refresh_from_db()
+        assert rsvp.status == after
+        assert fake_email_sender.send.called is (after == RSVPStatus.REMOVED)

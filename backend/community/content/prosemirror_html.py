@@ -6,7 +6,7 @@ import json
 from html import escape
 from typing import Any
 
-from community.speech.blanks import BLANKS
+from community.speech.blanks import BLANKS, CLUB_VARIABLES
 
 
 def parse_prosemirror_doc(pm_json: str) -> dict | None:
@@ -119,7 +119,8 @@ def _render_inline(nodes: list[Any]) -> str:
 
 
 def _render_speech_blank(attrs: dict) -> str:
-    blank = BLANKS.get(attrs.get("key", ""))
+    key = attrs.get("key", "")
+    blank = BLANKS.get(key) or CLUB_VARIABLES.get(key)
     if blank is None:
         return ""
     return f'<span class="speech-blank">{escape(blank.label)}</span>'

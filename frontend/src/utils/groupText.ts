@@ -58,3 +58,26 @@ export function buildSmsUri(phones: string[]): string | null {
   const list = phones.join(',');
   return isApplePlatform() ? `sms:/open?addresses=${list}` : `sms:${list}`;
 }
+
+// carriers cap sms group texts, commonly at 20 recipients and some at 10
+export const DEFAULT_BATCH_SIZE = 20;
+
+export function parseBatchSize(input: string): number {
+  const n = Number(input.replace(/\D/g, ''));
+  return n >= 1 ? n : DEFAULT_BATCH_SIZE;
+}
+
+export interface PhoneBatch {
+  start: number;
+  end: number;
+  phones: string[];
+}
+
+export function batchPhones(phones: string[], size = DEFAULT_BATCH_SIZE): PhoneBatch[] {
+  const batches: PhoneBatch[] = [];
+  for (let i = 0; i < phones.length; i += size) {
+    const slice = phones.slice(i, i + size);
+    batches.push({ start: i + 1, end: i + slice.length, phones: slice });
+  }
+  return batches;
+}

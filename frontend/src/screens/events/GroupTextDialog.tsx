@@ -7,11 +7,16 @@ import { buttonClass } from '@/components/ui/buttonClass';
 import { Dialog } from '@/components/ui/Dialog';
 import {
   availableGroups,
+  batchPhones,
   buildSmsUri,
   collectPhones,
+  DEFAULT_BATCH_SIZE,
+  parseBatchSize,
   RecipientGroup,
   type RecipientGroupValue,
 } from '@/utils/groupText';
+
+import { BatchLinks, SplitOptions } from './GroupTextBatches';
 
 const DEFAULT_GROUPS: RecipientGroupValue[] = [RecipientGroup.Going, RecipientGroup.Maybe];
 
@@ -47,6 +52,8 @@ function RecipientPicker({
   onClose: () => void;
 }) {
   const [selected, setSelected] = useState<Set<RecipientGroupValue>>(() => new Set(DEFAULT_GROUPS));
+  const [splitOn, setSplitOn] = useState(false);
+  const [sizeInput, setSizeInput] = useState(String(DEFAULT_BATCH_SIZE));
 
   function onToggle(value: RecipientGroupValue) {
     setSelected((prev) => {
@@ -61,6 +68,8 @@ function RecipientPicker({
   const phones = collectPhones(recipients, selected);
   const smsUri = buildSmsUri(phones);
   const disabled = phones.length === 0;
+  const batches = batchPhones(phones, parseBatchSize(sizeInput));
+  const split = splitOn && batches.length > 1;
 
   function handleCopy() {
     if (disabled) return;
@@ -101,6 +110,17 @@ function RecipientPicker({
           : `${String(phones.length)} ${phones.length === 1 ? 'number' : 'numbers'} selected`}
         {recipients.coHosts.length > 0 && ' · co-hosts are always included'}
       </p>
+      {phones.length > 1 && (
+        <SplitOptions
+          split={splitOn}
+          onSplitChange={setSplitOn}
+          sizeInput={sizeInput}
+          onSizeInputChange={setSizeInput}
+        />
+      )}
+      {split && (
+        <BatchLinks key={batches.map((b) => b.phones.join(',')).join('|')} batches={batches} />
+      )}
       <div className="mt-4 flex items-center justify-between gap-2">
         <button
           type="button"
@@ -112,20 +132,21 @@ function RecipientPicker({
         </button>
         <div className="flex gap-2">
           <Button variant="secondary" onClick={onClose}>
-            cancel
+            {split ? 'done' : 'cancel'}
           </Button>
-          {disabled || !smsUri ? (
-            <span
-              aria-disabled="true"
-              className="bg-toggle-off text-brand-on inline-flex h-10 cursor-not-allowed items-center justify-center rounded-md px-4 text-sm font-medium"
-            >
-              text
-            </span>
-          ) : (
-            <a href={smsUri} onClick={onClose} aria-label="text them" className={buttonClass()}>
-              text {String(phones.length)}
-            </a>
-          )}
+          {!split &&
+            (disabled || !smsUri ? (
+              <span
+                aria-disabled="true"
+                className="bg-toggle-off text-brand-on inline-flex h-10 cursor-not-allowed items-center justify-center rounded-md px-4 text-sm font-medium"
+              >
+                text
+              </span>
+            ) : (
+              <a href={smsUri} onClick={onClose} aria-label="text them" className={buttonClass()}>
+                text {String(phones.length)}
+              </a>
+            ))}
         </div>
       </div>
     </>

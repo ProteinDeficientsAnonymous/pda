@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Event, EventGuest } from '@/models/event';
-import { makeEvent as makeEventFixture, makeGuest } from '@/test/fixtures';
+import { setAuthed } from '@/test/auth';
+import { makeEvent as makeEventFixture, makeGuest, makeUser } from '@/test/fixtures';
 import { renderWithProviders } from '@/test/render';
 
 import { EmailBlastDialog } from './EmailBlastDialog';
@@ -104,6 +105,7 @@ describe('EmailBlastDialog', () => {
         subject: 'schedule update',
         message: 'we moved to 6pm',
         audience: ['attending', 'maybe', 'cant_go'],
+        include_signoff: true,
       });
     });
   });
@@ -126,6 +128,7 @@ describe('EmailBlastDialog', () => {
         subject: 'hi',
         message: 'going folks only',
         audience: ['attending'],
+        include_signoff: true,
       });
     });
   });
@@ -150,6 +153,7 @@ describe('EmailBlastDialog', () => {
         subject: 'hi',
         message: 'waitlist only',
         audience: ['waitlisted'],
+        include_signoff: true,
       });
     });
   });
@@ -172,7 +176,35 @@ describe('EmailBlastDialog', () => {
         subject: 'hi',
         message: 'sorry you missed it',
         audience: ['cant_go'],
+        include_signoff: true,
       });
+    });
+  });
+
+  it('shows the sender name next to the sign-off checkbox, checked by default', () => {
+    setAuthed(makeUser({ fullName: 'Tim Smith' }));
+    renderDialog(makeEvent(THREE_GUESTS));
+    const box = screen.getByRole('checkbox', { name: /include my name at the bottom/i });
+    expect(box).toBeChecked();
+    expect(screen.getByText(/— tim smith/)).toBeInTheDocument();
+  });
+
+  it('sends include_signoff false when unchecked', async () => {
+    mutateAsyncMock.mockResolvedValue({
+      sent_count: 3,
+      skipped_no_email_count: 0,
+      failed_count: 0,
+    });
+    renderDialog(makeEvent(THREE_GUESTS));
+    await userEvent.type(screen.getByLabelText('subject'), 'hi');
+    await userEvent.type(screen.getByLabelText('message'), 'body');
+    await userEvent.click(screen.getByRole('checkbox', { name: /include my name/i }));
+    await userEvent.click(screen.getByRole('button', { name: /next/i }));
+    await userEvent.click(screen.getByRole('button', { name: /^send$/i }));
+    await waitFor(() => {
+      expect(mutateAsyncMock).toHaveBeenCalledWith(
+        expect.objectContaining({ include_signoff: false }),
+      );
     });
   });
 

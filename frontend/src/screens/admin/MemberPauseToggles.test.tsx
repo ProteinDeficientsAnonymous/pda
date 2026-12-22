@@ -28,10 +28,21 @@ const previewOf = (events: PauseImpactEvent[], extra: Partial<PausePreview> = {}
 });
 const guidelinesPreview = vi.mocked(fetchGuidelinesPausePreview);
 
-function Harness({ guidelinesPaused = false, attendancePaused = false }: Partial<PauseState>) {
+function Harness({
+  guidelinesPaused = false,
+  attendancePaused = false,
+  targetIsAdmin = false,
+  targetIsSelf = false,
+}: Partial<PauseState> & { targetIsAdmin?: boolean; targetIsSelf?: boolean }) {
   const [value, setValue] = useState<PauseState>({ guidelinesPaused, attendancePaused });
   return (
-    <MemberPauseToggles memberId="m1" value={value} onChange={setValue} targetIsAdmin={false} />
+    <MemberPauseToggles
+      memberId="m1"
+      value={value}
+      onChange={setValue}
+      targetIsAdmin={targetIsAdmin}
+      targetIsSelf={targetIsSelf}
+    />
   );
 }
 
@@ -189,6 +200,25 @@ describe('MemberPauseToggles guidelines preview', () => {
 
     expect(guidelinesSwitch()).toHaveAttribute('aria-checked', 'true');
     expect(eventRqmtSwitch()).toHaveAttribute('aria-checked', 'false');
+    expect(eventRqmtSwitch()).toBeDisabled();
+  });
+});
+
+describe('MemberPauseToggles targets that cannot be paused', () => {
+  it.each([
+    ['an admin', { targetIsAdmin: true }, "admins can't be paused"],
+    ['yourself', { targetIsSelf: true }, "you can't pause yourself"],
+  ])('disables both toggles for %s', (_label, target, hint) => {
+    render(<Harness {...target} />);
+    expect(guidelinesSwitch()).toBeDisabled();
+    expect(eventRqmtSwitch()).toBeDisabled();
+    expect(screen.getByText(hint)).toBeInTheDocument();
+  });
+
+  it('still lets a guidelines pause be lifted from an admin', async () => {
+    render(<Harness guidelinesPaused targetIsAdmin />);
+    await userEvent.click(guidelinesSwitch());
+    expect(guidelinesSwitch()).toHaveAttribute('aria-checked', 'false');
     expect(eventRqmtSwitch()).toBeDisabled();
   });
 });

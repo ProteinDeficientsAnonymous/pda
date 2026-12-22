@@ -1,30 +1,21 @@
 """Admin survey response listing and deletion endpoints."""
 
 import logging
-from datetime import datetime
 from uuid import UUID
 
 from config.audit import AuditTarget, AuditTargetType, audit_log
 from config.auth import gated_jwt
-from django.conf import settings
-from django.utils import timezone
 from ninja import Router
 from ninja.responses import Status
 from users.helpers import visible_display_name
 from users.permissions import PermissionKey
 
 from community.models import Survey, SurveyResponse
-from community.shared import ErrorOut
+from community.shared import ErrorOut, day_only, require_permission, sort_by_day_then_id
 from community.surveys.schemas import SurveyResponseOut
 from community.validation import Code, raise_validation
 
 router = Router()
-
-
-def day_only(dt: datetime) -> datetime:
-    return timezone.localtime(dt, settings.COMMUNITY_TZ).replace(
-        hour=0, minute=0, second=0, microsecond=0
-    )
 
 
 def ordered_responses(survey: Survey, event_id: UUID | None = None) -> list[SurveyResponse]:
@@ -33,9 +24,7 @@ def ordered_responses(survey: Survey, event_id: UUID | None = None) -> list[Surv
         qs = qs.filter(event_id=event_id)
     responses = list(qs)
     if survey.anonymous:
-        # Exact submit order would let someone who saw a member submit pick out their row.
-        responses.sort(key=lambda r: str(r.id))
-        responses.sort(key=lambda r: day_only(r.submitted_at), reverse=True)
+        sort_by_day_then_id(responses, lambda r: r.submitted_at)
     return responses
 
 
@@ -47,22 +36,9 @@ def load_survey_for_responses(request, survey_id: UUID, endpoint: str) -> Survey
     endpoint(str): operation name recorded in the permission-denied audit entry.
     return(Survey): the survey, with questions prefetched.
     """
-    if not request.auth.has_permission(PermissionKey.MANAGE_SURVEYS):
-        audit_log(
-            logging.WARNING,
-            "permission_denied",
-            request,
-            persist=False,
-            target=AuditTarget(
-                type=AuditTargetType.SURVEY,
-                id=str(survey_id),
-                details={
-                    "endpoint": endpoint,
-                    "required_permission": PermissionKey.MANAGE_SURVEYS,
-                },
-            ),
-        )
-        raise_validation(Code.Perm.DENIED, status_code=403, action="manage_surveys")
+    target = AuditTarget(AuditTargetType.SURVEY, str(survey_id))
+    key = PermissionKey.MANAGE_SURVEYS
+    require_permission(request, key, endpoint=endpoint, action="manage_surveys", target=target)
     try:
         return Survey.objects.prefetch_related("questions").get(id=survey_id)
     except Survey.DoesNotExist:
@@ -102,23 +78,9 @@ def list_survey_responses(request, survey_id: UUID, event_id: UUID | None = None
     auth=gated_jwt,
 )
 def delete_survey_response(request, survey_id: UUID, response_id: UUID):
-    if not request.auth.has_permission(PermissionKey.MANAGE_SURVEYS):
-        audit_log(
-            logging.WARNING,
-            "permission_denied",
-            request,
-            persist=False,
-            target=AuditTarget(
-                type=AuditTargetType.SURVEY,
-                id=str(survey_id),
-                details={
-                    "endpoint": "delete_survey_response",
-                    "response_id": str(response_id),
-                    "required_permission": PermissionKey.MANAGE_SURVEYS,
-                },
-            ),
-        )
-        raise_validation(Code.Perm.DENIED, status_code=403, action="manage_surveys")
+    target = AuditTarget(AuditTargetType.SURVEY, str(survey_id), {"response_id": str(response_id)})
+    key, endpoint = PermissionKey.MANAGE_SURVEYS, "delete_survey_response"
+    require_permission(request, key, endpoint=endpoint, action="manage_surveys", target=target)
     try:
         response = SurveyResponse.objects.get(id=response_id, survey_id=survey_id)
     except SurveyResponse.DoesNotExist:

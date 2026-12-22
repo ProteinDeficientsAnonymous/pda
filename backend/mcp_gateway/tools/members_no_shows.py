@@ -21,7 +21,7 @@ def repeated_no_shows_list() -> dict[str, Any]:
     description=(
         f"list members with {REPEATED_NO_SHOW_MIN} or more no-shows, for check-in outreach. a "
         "no-show is a host marking the member didn't go at a qualifying event: an official or "
-        "club event (community events don't count), as on the members analytics screen; "
+        "club event (side quests, event_type community, don't count), as on the members analytics screen; "
         "cancelled, draft and deleted events and events with no start time never count. archived "
         "members are left out. most no-shows first. each row has user_id, full_name, "
         "no_show_count, last_no_show (their latest no-show event) and recent_rsvps: their last "

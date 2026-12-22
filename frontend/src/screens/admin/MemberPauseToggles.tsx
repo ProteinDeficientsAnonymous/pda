@@ -14,11 +14,19 @@ interface Props {
   value: PauseState;
   onChange: (next: PauseState) => void;
   targetIsAdmin: boolean;
+  targetIsSelf: boolean;
 }
 
-export function MemberPauseToggles({ memberId, value, onChange, targetIsAdmin }: Props) {
+export function MemberPauseToggles({
+  memberId,
+  value,
+  onChange,
+  targetIsAdmin,
+  targetIsSelf,
+}: Props) {
   const [initial] = useState(value);
   const { confirmPause, loading, element: confirmElement } = usePauseConfirm();
+  const cannotPause = targetIsAdmin || targetIsSelf;
 
   async function onToggle(field: keyof PauseState, next: boolean) {
     // A guidelines pause replaces an event rqmt pause, so drop any pending event rqmt change.
@@ -37,15 +45,19 @@ export function MemberPauseToggles({ memberId, value, onChange, targetIsAdmin }:
         label="guidelines violation pause"
         checked={value.guidelinesPaused}
         onChange={(next) => void onToggle('guidelinesPaused', next)}
-        disabled={targetIsAdmin || loading}
+        disabled={loading || (cannotPause && !initial.guidelinesPaused)}
       />
       <Toggle
         label="event rqmt pause"
         checked={value.attendancePaused}
         onChange={(next) => void onToggle('attendancePaused', next)}
-        disabled={targetIsAdmin || loading || value.guidelinesPaused || initial.attendancePaused}
+        disabled={cannotPause || loading || value.guidelinesPaused || initial.attendancePaused}
       />
-      {targetIsAdmin ? <p className="text-muted text-xs">admins can't be paused</p> : null}
+      {cannotPause ? (
+        <p className="text-muted text-xs">
+          {targetIsSelf ? "you can't pause yourself" : "admins can't be paused"}
+        </p>
+      ) : null}
       {initial.attendancePaused ? (
         <p className="text-muted text-xs">
           lifts when they check in at an official or club event and meet the event rqmt

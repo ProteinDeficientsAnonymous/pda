@@ -1,5 +1,6 @@
 import inspect
 import ipaddress
+import logging
 from functools import wraps
 
 from community.validation import Code, raise_validation
@@ -98,6 +99,9 @@ def rate_limit(*, key_func, rate: str):
             cache_key = f"rl:{view_func.__name__}:{key}"
             current = cache.get(cache_key, 0)
             if current >= count:
+                # One row per window: a flood past the limit must not turn into a flood of writes.
+                if cache.add(f"{cache_key}:audited", True, period):
+                    _audit_rate_limited(request, view_func.__name__, kwargs)
                 raise_validation(Code.Rate.LIMITED, status_code=429)
             cache.set(cache_key, current + 1, period)
             return view_func(request, *args, **kwargs)
@@ -105,6 +109,23 @@ def rate_limit(*, key_func, rate: str):
         return wrapper
 
     return decorator
+
+
+def _audit_rate_limited(request, endpoint: str, view_kwargs: dict) -> None:
+    # Deferred: config.audit imports client_ip from this module.
+    from config.audit import AuditTarget, AuditTargetType, audit_log_before_raise
+
+    details = {"endpoint": endpoint}
+    user_id = getattr(getattr(request, "auth", None), "pk", None)
+    if user_id is not None:
+        details["user_id"] = str(user_id)
+    event_id = view_kwargs.get("event_id")
+    target = (
+        AuditTarget(type=AuditTargetType.EVENT, id=str(event_id), details=details)
+        if event_id is not None
+        else AuditTarget(details=details)
+    )
+    audit_log_before_raise(logging.WARNING, "rate_limited", request, target=target)
 
 
 def _key_func_wants_kwargs(key_func) -> bool:

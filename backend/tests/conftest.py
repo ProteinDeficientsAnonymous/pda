@@ -1,3 +1,4 @@
+import os
 from unittest.mock import MagicMock
 
 import pytest
@@ -22,21 +23,39 @@ def pytest_configure() -> None:
     django_settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 
+if _MUTATION_DB_TEMPLATE := os.environ.get("PDA_MUTATION_DB_TEMPLATE"):
+    # mutmut runs one pytest session per mutant, in parallel: clone a pre-migrated DB per process
+    @pytest.fixture(scope="session")
+    def django_db_modify_db_settings() -> None:
+        for db in django_settings.DATABASES.values():
+            db["TEST"] = {
+                **db.get("TEST", {}),
+                "NAME": f"{_MUTATION_DB_TEMPLATE}_{os.getpid()}",
+                "TEMPLATE": _MUTATION_DB_TEMPLATE,
+            }
+
+
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_teardown(item, nextitem):
     # transaction=True tests flush the whole DB in teardown — restore the seed-migration rows so later tests and --reuse-db runs see post-migration state.
     yield
+    # After the last test the test DB is already dropped, so this would write to the configured DB.
+    if nextitem is None and not item.config.getoption("reuse_db"):
+        return
     marker = item.get_closest_marker("django_db")
     if marker is not None and marker.kwargs.get("transaction"):
-        blocker = item.funcargs.get("django_db_blocker")
         # Skipped tests never get the fixture, so blocker is missing.
-        if blocker is None:
-            return
-        with blocker.unblock():
-            for conn in connections.all():
-                contents = getattr(conn, "_test_serialized_contents", None)
-                if contents:
-                    conn.creation.deserialize_db_from_string(contents)
+        blocker = item.funcargs.get("django_db_blocker")
+        if blocker is not None:
+            _restore_seed_rows(blocker)
+
+
+def _restore_seed_rows(blocker) -> None:
+    with blocker.unblock():
+        for conn in connections.all():
+            contents = getattr(conn, "_test_serialized_contents", None)
+            if contents:
+                conn.creation.deserialize_db_from_string(contents)
 
 
 def _default_status(fields: dict) -> MembershipStatus:
@@ -59,6 +78,17 @@ def use_plain_staticfiles(settings):
 @pytest.fixture
 def api_client():
     return Client()
+
+
+@pytest.fixture
+def reload_settings(monkeypatch):
+    import importlib
+
+    import config.settings as settings_module
+
+    yield lambda: importlib.reload(settings_module)
+    monkeypatch.undo()
+    importlib.reload(settings_module)
 
 
 @pytest.fixture

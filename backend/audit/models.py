@@ -5,6 +5,7 @@ from django.db import models
 
 
 class AuditTargetType(models.TextChoices):
+    CLUB = "club", "Club"
     DOC_FOLDER = "doc_folder", "Doc folder"
     DOCUMENT = "document", "Document"
     EDITABLE_PAGE = "editable_page", "Editable page"
@@ -15,9 +16,11 @@ class AuditTargetType(models.TextChoices):
     FEATURE_FLAG = "feature_flag", "Feature flag"
     GUIDELINES = "guidelines", "Guidelines"
     HOMEPAGE = "homepage", "Homepage"
+    IN_PERSON_POLICY = "in_person_policy", "In-person policy"
     JOIN_FORM_QUESTION = "join_form_question", "Join form question"
     JOIN_REQUEST = "join_request", "Join request"
     MCP_CONNECTION = "mcp_connection", "MCP connection"
+    MEMBER_EMAIL_BLAST = "member_email_blast", "Member email blast"
     MEMBER_PROMOTION_EMAIL = "member_promotion_email", "Member promotion email"
     MEMBER_PROMOTION_MESSAGE = "member_promotion_message", "Member promotion message"
     MEMBER_RESTORED_EMAIL = "member_restored_email", "Member restored email"
@@ -26,11 +29,13 @@ class AuditTargetType(models.TextChoices):
     ROLE = "role", "Role"
     SLOT_ASSIGNMENT = "slot_assignment", "Slot assignment"
     SPEECH_TEMPLATE = "speech_template", "Speech template"
+    SUGGESTION_QUESTION = "suggestion_question", "Suggestion question"
     SURVEY = "survey", "Survey"
     SURVEY_QUESTION = "survey_question", "Survey question"
     TENTATIVE_APPROVAL_MESSAGE = "tentative_approval_message", "Tentative approval message"
     USER = "user", "User"
     WELCOME_TEMPLATE = "welcome_template", "Welcome template"
+    WHATSAPP_GROUP_NUMBER = "whatsapp_group_number", "WhatsApp group number"
     WHATSAPP_LINK = "whatsapp_link", "WhatsApp link"
 
 

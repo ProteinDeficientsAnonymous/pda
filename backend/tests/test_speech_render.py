@@ -106,6 +106,27 @@ class TestListBlank:
         assert "<b>" not in html
 
 
+class TestOptionalBlank:
+    @pytest.mark.parametrize("values", [{}, {"restaurant_notes": ""}])
+    def test_empty_blocks_are_left_out(self, values):
+        item = {"type": "listItem", "content": [_para(_blank("restaurant_notes"))]}
+        other = {"type": "listItem", "content": [_para(_text("walk slow"))]}
+        t = _template(
+            walk=[
+                {"type": "bulletList", "content": [other, item]},
+                _para(_blank("restaurant_notes")),
+            ]
+        )
+        assert render_speech_html(t, "walk", values) == "<ul><li>walk slow</li></ul>"
+
+    def test_line_breaks_are_kept(self):
+        t = _template(restaurant=[_para(_blank("restaurant_notes"))])
+        html = render_speech_html(
+            t, "restaurant", {"restaurant_notes": "cash only\norder at the counter"}
+        )
+        assert html == "<p>cash only<br>order at the counter</p>"
+
+
 class TestStructure:
     def test_blockquote_passes_through(self):
         t = _template(shared=[{"type": "blockquote", "content": [_para(_text("speaker note"))]}])

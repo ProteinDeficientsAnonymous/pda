@@ -34,3 +34,12 @@ describe('event detail — long user content wraps (issue 1131)', () => {
     );
   });
 });
+
+describe('location section — map links (issue 2838)', () => {
+  it('opens a pasted map link directly instead of searching for it', () => {
+    const location = 'https://maps.app.goo.gl/bzRY2igHNzcbdH1s9?g_st=ic';
+    renderWithProviders(<LocationSection event={{ location } as Event} />);
+    const link = screen.getByRole('link', { name: 'open in google maps' });
+    expect(link).toHaveAttribute('href', location);
+  });
+});

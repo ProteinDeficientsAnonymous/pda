@@ -17,6 +17,7 @@ from users.models import MembershipStatus, PublicRsvpToken, User
 from tests._asserts import assert_error_code
 from tests._auth import auth_headers_for
 from tests._tentative_helpers import open_official_event, tentative_user_with_rsvp
+from tests._whatsapp import list_in_whatsapp
 
 __all__ = ["open_official_event"]
 
@@ -249,6 +250,7 @@ class TestManualFullApproveFromTentative:
         fake_email_sender.send.assert_not_called()
 
     def test_approved_cannot_be_redecided(self, api_client, vettor_headers, sample_join_request):
+        list_in_whatsapp(sample_join_request)
         api_client.patch(
             f"/api/community/join-requests/{sample_join_request.id}/",
             {"event": JoinRequestEvent.APPROVE},

@@ -65,7 +65,7 @@ class TestDueDeadlineReminders:
         "user_fields",
         [
             pytest.param({"email": ""}, id="no-email"),
-            pytest.param({"archived_at": SENT_AT}, id="archived"),
+            pytest.param({"archived_at": timezone.now() + H}, id="archived-since"),
             pytest.param({"membership_status": MembershipStatus.GUIDELINES_PAUSED}, id="paused"),
         ],
     )

@@ -19,6 +19,7 @@ from ninja_jwt.tokens import RefreshToken
 
 from users._consents import ConsentType, stamp_consents
 from users._login_blocks import reject_blocked_login
+from users._onboarding_audit import audit_onboarding_failure
 from users._password_validation import validate_password
 from users.helpers import (
     check_and_set_email,
@@ -26,6 +27,7 @@ from users.helpers import (
     resolve_name_fields,
 )
 from users.models import User
+from users.phone import normalize_phone_number
 from users.refresh_cookie import (
     clear_refresh_cookie,
     read_refresh_cookie,
@@ -61,6 +63,14 @@ _ALLOWED_IMAGE_TYPES = {
 }
 
 
+def _login_failed_details(phone_number: str) -> dict:
+    """Name the member whose sign-in failed, by id only, so stuck members can be spotted."""
+    phone = normalize_phone_number(phone_number)
+    user_id = User.objects.filter(phone_number=phone).values_list("pk", flat=True).first()
+    details = {"reason": "invalid_credentials"}
+    return {**details, "user_id": str(user_id)} if user_id else details
+
+
 @router.post(
     "/login/", response={200: TokenOut, 401: ErrorOut, 403: ErrorOut, 429: ErrorOut}, auth=None
 )
@@ -73,7 +83,7 @@ def login(request, payload: LoginIn, response: HttpResponse):
             logging.WARNING,
             "login_failed",
             request,
-            target=AuditTarget(details={"reason": "invalid_credentials"}),
+            target=AuditTarget(details=_login_failed_details(payload.phone_number)),
         )
         raise_validation(Code.Auth.INVALID_CREDENTIALS, status_code=401)
     user = User.objects.get(pk=auth_user.pk)
@@ -125,7 +135,7 @@ def me(request):
     user = request.auth
     if user.is_guidelines_paused:
         raise_validation(Code.Auth.ACCOUNT_GUIDELINES_PAUSED, status_code=403)
-    return Status(200, UserOut.from_user(user))
+    return Status(200, UserOut.for_self(user))
 
 
 # Fields copied straight from payload to user with no extra validation.
@@ -242,7 +252,7 @@ def update_me(request, payload: MePatchIn):
                 type=AuditTargetType.USER, id=str(user.pk), details={"fields_changed": changed}
             ),
         )
-    return Status(200, UserOut.from_user(user))
+    return Status(200, UserOut.for_self(user))
 
 
 @router.post("/me/photo/", response={200: UserOut, 400: ErrorOut, 429: ErrorOut}, auth=gated_jwt)
@@ -274,7 +284,7 @@ def upload_photo(request, photo: UploadedFile = File(...)):  # ty: ignore[call-n
         request,
         target=AuditTarget(type=AuditTargetType.USER, id=str(user.pk)),
     )
-    return Status(200, UserOut.from_user(user))
+    return Status(200, UserOut.for_self(user))
 
 
 @router.delete("/me/photo/", response={200: UserOut}, auth=gated_jwt)
@@ -291,7 +301,7 @@ def delete_photo(request):
         request,
         target=AuditTarget(type=AuditTargetType.USER, id=str(user.pk)),
     )
-    return Status(200, UserOut.from_user(user))
+    return Status(200, UserOut.for_self(user))
 
 
 @router.post(
@@ -299,6 +309,7 @@ def delete_photo(request):
     response={200: UserOut, 400: ErrorOut, 409: ErrorOut, 422: ErrorOut},
     auth=gated_jwt,
 )
+@audit_onboarding_failure
 def complete_onboarding(request, payload: OnboardingIn):
     pw_errors = validate_password(payload.new_password)
     if pw_errors:
@@ -335,7 +346,7 @@ def complete_onboarding(request, payload: OnboardingIn):
         request,
         target=AuditTarget(type=AuditTargetType.USER, id=str(user.pk)),
     )
-    return Status(200, UserOut.from_user(user))
+    return Status(200, UserOut.for_self(user))
 
 
 @router.post("/accept-consents/", response={200: UserOut}, auth=gated_jwt)
@@ -356,7 +367,7 @@ def accept_consents(request, payload: AcceptConsentsIn):
             details={"consent_types": [str(c) for c in payload.consent_types]},
         ),
     )
-    return Status(200, UserOut.from_user(user))
+    return Status(200, UserOut.for_self(user))
 
 
 @router.post("/change-password/", response={200: ErrorOut, 400: ErrorOut}, auth=gated_jwt)

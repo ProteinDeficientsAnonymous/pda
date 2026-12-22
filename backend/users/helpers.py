@@ -13,6 +13,7 @@ from django.conf import settings
 from django.db.models import prefetch_related_objects
 from django.utils import timezone
 
+from users.email_utils import normalize_email
 from users.models import (
     MagicLoginToken,
     MagicLoginTokenSource,
@@ -125,6 +126,15 @@ def is_admin(user: User) -> bool:
     return any(r.name == "admin" and r.is_default for r in user.roles.all())
 
 
+def pause_refusal(user: User, requester: User) -> str | None:
+    """Error code refusing any pause of this user by the requester, or None if it is allowed."""
+    if user.pk == requester.pk:
+        return Code.User.CANNOT_PAUSE_SELF
+    if is_admin(user):
+        return Code.User.CANNOT_PAUSE_ADMIN
+    return None
+
+
 def _sees_full_name(target: User, viewer: User | None) -> bool:
     """Admins and the target themself always see the full name; None viewer is anonymous."""
     return viewer is not None and (target.id == viewer.id or is_admin(viewer))
@@ -149,21 +159,18 @@ def visible_display_name(target: User, viewer: User | None) -> str:
         name = target.first_name.strip()
     else:
         name = target.full_name
+    return _name_or_fallback(target, name)
+
+
+def full_display_name(target: User) -> str:
+    """Display name that ignores hide_last_name; callers must check the viewer may see it."""
+    return _name_or_fallback(target, target.full_name)
+
+
+def _name_or_fallback(target: User, name: str) -> str:
     if name:
         return name
     return target.phone_number if target.show_phone else "member"
-
-
-def normalize_email(raw: str | None) -> str | None:
-    """Lowercase + strip an email. Returns None for blank input.
-
-    Centralized so server-side enforcement is consistent across endpoints.
-    Frontend should NOT rely on this — normalize there too.
-    """
-    if not raw:
-        return None
-    cleaned = raw.strip().lower()
-    return cleaned or None
 
 
 def check_and_set_email(
@@ -319,4 +326,14 @@ def revoke_public_rsvp_tokens(user: User) -> None:
     """Kill the user's live /my-rsvps links once they can sign in instead."""
     PublicRsvpToken.objects.filter(user=user, revoked_at__isnull=True).update(
         revoked_at=timezone.now()
+    )
+
+
+def has_profile(user: User) -> bool:
+    """True when members can open this user's profile; mirrors the filter in get_member_profile."""
+    return (
+        user.membership_status == MembershipStatus.ACTIVE_MEMBER
+        and user.is_active
+        and not user.is_archived
+        and not user.needs_onboarding
     )

@@ -13,13 +13,13 @@ import {
   useUpdateSurvey,
 } from '@/api/surveyAdmin';
 import { DEFAULT_SURVEY_QUESTION_TYPE } from '@/api/surveys';
+import { CopyLinkButton } from '@/components/CopyLinkButton';
 import { SortableList } from '@/components/SortableList';
 import { Button } from '@/components/ui/Button';
 import { useConfirm } from '@/components/ui/useConfirm';
 import { surveyVisibilityLabel } from '@/models/survey';
 import { ContentContainer, ContentError, ContentLoading } from '@/screens/public/ContentContainer';
 
-import { SurveyCopyLinkButton } from './SurveyCopyLinkButton';
 import { SurveyDescriptionCard } from './SurveyDescriptionCard';
 import { SurveyQuestionCard } from './SurveyQuestionCard';
 import { SurveySettingsDialog } from './SurveySettingsDialog';
@@ -143,7 +143,7 @@ export default function SurveyBuilderScreen() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <SurveyCopyLinkButton slug={currentSurvey.slug} />
+          <CopyLinkButton path={`/surveys/${currentSurvey.slug}`} />
           <Link
             to={`/admin/surveys/${surveyId}/preview`}
             className="text-foreground-secondary hover:bg-surface-dim inline-flex h-10 items-center rounded-md px-4 text-sm"

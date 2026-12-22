@@ -35,11 +35,11 @@ def make_event(test_user):
 
 
 def _publish(user, event, **arguments) -> dict:
-    return run_tool(user, "publish_event", event=str(event.pk), **arguments)
+    return run_tool(user, "edit_event", event=str(event.pk), action="publish", **arguments)
 
 
 def _publish_refused(user, event, **arguments) -> str:
-    return tool_error(user, "publish_event", event=str(event.pk), **arguments)
+    return tool_error(user, "edit_event", event=str(event.pk), action="publish", **arguments)
 
 
 def test_publish_refuses_official_draft_with_unfilled_slots(test_user, make_event):
@@ -104,11 +104,11 @@ def test_publish_refuses_non_draft(test_user, make_event):
 
 
 def _update(user, event, changes=PRICE, **arguments) -> dict:
-    return run_tool(user, "update_event", event=str(event.pk), changes=changes, **arguments)
+    return run_tool(user, "edit_event", event=str(event.pk), changes=changes, **arguments)
 
 
 def _update_refused(user, event, changes=PRICE, **arguments) -> str:
-    return tool_error(user, "update_event", event=str(event.pk), changes=changes, **arguments)
+    return tool_error(user, "edit_event", event=str(event.pk), changes=changes, **arguments)
 
 
 def test_draft_edit_applies_directly(test_user, make_event):
@@ -261,5 +261,20 @@ def test_changes_schema_has_no_null_defaults(test_user):
     reset = signed_in(test_user)
     tools = {tool.name: tool for tool in async_to_sync(pda_mcp.list_tools)()}
     auth_context_var.reset(reset)
-    schema = tools["update_event"].input_schema["$defs"]["EventChanges"]["properties"]
+    schema = tools["edit_event"].input_schema["$defs"]["EventChanges"]["properties"]
     assert not [name for name, field in schema.items() if "default" in field]
+
+
+@pytest.mark.parametrize(
+    ("args", "message"),
+    [
+        ({"action": "publish"}, "save the draft first"),
+        ({"action": "publish", "event": "walk", "changes": PRICE}, "save the draft first"),
+        ({"event": "walk"}, "no changes given"),
+        ({"event": "walk", "changes": PRICE, "action": "backfill_legacy"}, "only for creating"),
+        ({"changes": PRICE}, "a new event needs a title"),
+    ],
+)
+def test_refuses_mixed_up_arguments(test_user, args, message):
+    assert message in tool_error(test_user, "edit_event", **args)
+    assert not Event.objects.exists()

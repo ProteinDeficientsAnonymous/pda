@@ -5,12 +5,13 @@ from typing import Annotated
 from community.attendance.analytics import QUALIFYING_WINDOW_DAYS, qualifying_attendance_q
 from community.models import EventRSVP
 from django.db import models
-from django.db.models import Count, F, IntegerField, OuterRef, Q, QuerySet, Subquery, Value
+from django.db.models import Count, Exists, F, IntegerField, OuterRef, Q, QuerySet, Subquery, Value
 from django.db.models.functions import Coalesce
 from pydantic import BaseModel, ConfigDict, Field
 
 from users.member_status import MemberStatus, with_member_since, with_status
 from users.models import User
+from users.roles import Role
 
 Days = Annotated[int | None, Field(ge=1, le=3650)]
 _SIGN_IN = (
@@ -35,7 +36,8 @@ class MemberFilters(BaseModel):
         (MemberStatus.ACTIVE, MemberStatus.STILL_ONBOARDING),
         min_length=1,
         description="statuses to include; default active and still_onboarding (everyone who can "
-        "sign in); add paused for everyone not archived",
+        "sign in); add paused for every member not archived. tentative = tentatively approved, not "
+        "yet a member; their member_since is when the account was created",
     )
     name: str | None = Field(
         None,
@@ -43,6 +45,12 @@ class MemberFilters(BaseModel):
         max_length=100,
         description="every word appears in their first or last name, ignoring case, so "
         "'sam' or 'sam lee' both find sam lee",
+    )
+    roles: tuple[str, ...] | None = Field(
+        None,
+        min_length=1,
+        description="role names, ignoring case; members holding any of them, "
+        "e.g. ['event planner'] or ['vetter', 'admin']",
     )
     joined_within_days: Days = Field(None, description="membership started in the last n days")
     never_logged_in: bool | None = Field(
@@ -71,10 +79,12 @@ class MemberFilters(BaseModel):
     )
 
 
-def _conditions(f: MemberFilters, now: datetime) -> Iterator[Q]:
+def _conditions(f: MemberFilters, now: datetime) -> Iterator[Q | Exists]:
     yield Q(status__in=f.status)
     for word in (f.name or "").split():
         yield Q(first_name__icontains=word) | Q(last_name__icontains=word)
+    if f.roles:
+        yield Exists(_holders(f.roles))
     if f.joined_within_days is not None:
         yield Q(member_since__gte=now - timedelta(days=f.joined_within_days))
     if f.never_logged_in is not None:
@@ -91,6 +101,19 @@ def _conditions(f: MemberFilters, now: datetime) -> Iterator[Q]:
         yield Q(has_joined_whatsapp=f.whatsapp_joined)
     if f.whatsapp_reminder_opt_out is not None:
         yield Q(whatsapp_reminder_opt_out=f.whatsapp_reminder_opt_out)
+
+
+def _holders(names: tuple[str, ...]) -> QuerySet:
+    # Exists, not a roles join, so a member holding several matching roles stays one row.
+    named = Q()
+    for name in names:
+        named |= Q(role__name__iexact=name)
+    return User.roles.through.objects.filter(named, user=OuterRef("pk"))
+
+
+def unknown_roles(names: tuple[str, ...]) -> list[str]:
+    known = {n.lower() for n in Role.objects.values_list("name", flat=True)}
+    return sorted({n for n in names if n.lower() not in known})
 
 
 def qualifying_rsvps() -> QuerySet[EventRSVP]:
@@ -137,12 +160,12 @@ _ORDERING = {
 def members_matching(
     filters: MemberFilters, now: datetime, sort: MemberSort = MemberSort.NEWEST_MEMBER
 ) -> QuerySet[User]:
-    """Members matching every filter, in sort order with id as the final tiebreak.
+    """Members and tentative people matching every filter, in sort order with id as the final tiebreak.
 
     param(filters): conditions to AND together
     param(now): reference time for the day-count filters
     param(sort): newest membership first, or longest since last qualifying event or joining
     return(QuerySet[User]): annotated with status, member_since and last_qualifying_at
     """
-    qs = with_last_qualifying_at(with_member_since(with_status(User.objects.members_or_archived())))
+    qs = with_last_qualifying_at(with_member_since(with_status(User.objects.managed_or_archived())))
     return qs.filter(*_conditions(filters, now)).order_by(*_ORDERING[sort])

@@ -34,7 +34,11 @@ from community.models import (
     SurveyQuestionType,
 )
 
-from ._e2e_attendance import seed_attendance_analytics, seed_attendance_report
+from ._e2e_attendance import (
+    seed_attendance_analytics,
+    seed_attendance_report,
+    seed_report_sections,
+)
 from ._e2e_common import (
     E2E_PASSWORD,
     issue_access_token,
@@ -44,6 +48,8 @@ from ._e2e_common import (
     random_phone,
 )
 from ._e2e_planning import seed_view_planner
+from ._e2e_reserve import seed_reserve
+from ._e2e_suggestions import seed_suggestion_questions
 
 
 def _seed_member() -> dict:
@@ -153,7 +159,7 @@ _RECORD_AT = datetime(2026, 6, 1, 18, 0, tzinfo=UTC)
 _WAITLIST_PHONES = ("+17025550010", "+17025550011", "+17025550012")
 _WAITLIST_AT = datetime(2030, 6, 14, 22, 0, tzinfo=UTC)
 _SCREEN_SLUGS = ("potluck", "hike", "picnic")
-_CONSENT_AT = datetime(2020, 1, 1, tzinfo=UTC)
+_CONSENT_AT = datetime.now(UTC)
 
 
 def month_end(now: datetime, *, months_ago: int = 0) -> datetime:
@@ -170,11 +176,13 @@ def _screen_user(**fields) -> User:
     user.guidelines_consent_at = _CONSENT_AT
     user.sms_consent_at = _CONSENT_AT
     user.contact_privacy_consent_at = _CONSENT_AT
+    user.attendance_policy_consent_at = _CONSENT_AT
     user.save(
         update_fields=[
             "guidelines_consent_at",
             "sms_consent_at",
             "contact_privacy_consent_at",
+            "attendance_policy_consent_at",
         ]
     )
     return user
@@ -184,6 +192,8 @@ def _seed_member_screens() -> dict:
     # Login is capped at 5/minute per IP. Pytest's database has no cache table.
     if "django_cache" in connection.introspection.table_names():
         caches["ratelimit"].clear()
+    seed_suggestion_questions()
+    seed_reserve()
     Event.objects.filter(slug__in=_SCREEN_SLUGS).delete()
     now = timezone.now()
     potluck_at = month_end(now)
@@ -290,7 +300,7 @@ def _seed_member_screens() -> dict:
         has_seen_veganniversary=True,
     )
     ada.roles.add(Role.objects.get(name="admin", is_default=True))
-    _screen_user(
+    remy = _screen_user(
         phone_number="+17025550008",
         first_name="Remy",
         last_name="Reset",
@@ -298,7 +308,7 @@ def _seed_member_screens() -> dict:
         needs_password_reset=True,
         has_seen_veganniversary=True,
     )
-    User.objects.create_user(
+    casey = User.objects.create_user(
         phone_number="+17025550009",
         first_name="Casey",
         last_name="Consent",
@@ -308,6 +318,7 @@ def _seed_member_screens() -> dict:
         guidelines_consent_at=None,
         password=E2E_PASSWORD,
     )
+    seed_report_sections(hike, (jamie, ada, remy, casey, guest))
     survey = Survey.objects.create(
         title="potluck feedback",
         slug="potluck-feedback",

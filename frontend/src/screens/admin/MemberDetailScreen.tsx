@@ -20,16 +20,18 @@ import { buttonClass } from '@/components/ui/buttonClass';
 import { TextField } from '@/components/ui/TextField';
 import { Toggle } from '@/components/ui/Toggle';
 import { useConfirm } from '@/components/ui/useConfirm';
+import { eventTypeLabel } from '@/models/event';
 import { ADMIN_ROLE_NAME, isAdmin } from '@/models/permissions';
 import { ContentContainer, ContentError, ContentLoading } from '@/screens/public/ContentContainer';
 import { formatPhone } from '@/utils/formatPhone';
 import { buildMagicLinkUrl, buildSmsHref, buildWelcomeMessage } from '@/utils/welcomeMessage';
 
+import { ArchivedMemberDetail } from './ArchivedMemberDetail';
 import { attendedCountLabel } from './attendedCountLabel';
 import { MemberConnectedApps } from './MemberConnectedApps';
+import { MemberDetailHeader } from './MemberDetailHeader';
 import { isAttendancePaused, isGuidelinesPaused, isTentative } from './memberPause';
 import { MemberPauseToggles } from './MemberPauseToggles';
-import { PauseBadges } from './PauseBadges';
 
 export default function MemberDetailScreen() {
   const { id = '' } = useParams<{ id: string }>();
@@ -39,7 +41,7 @@ export default function MemberDetailScreen() {
   if (isError) return <ContentError message="couldn't load members — try refreshing" />;
 
   const member = data.find((m) => m.id === id);
-  if (!member) return <ContentError message="member not found" />;
+  if (!member) return <ArchivedMemberDetail id={id} />;
 
   return <MemberDetailView member={member} />;
 }
@@ -73,26 +75,7 @@ function MemberDetailView({ member }: { member: Member }) {
 
   return (
     <ContentContainer>
-      <Link to="/admin/members" className="text-muted mb-4 inline-block text-sm hover:underline">
-        ← back to members
-      </Link>
-
-      <header className="mb-6 flex flex-col items-center gap-3 text-center">
-        <MemberAvatar member={member} />
-        <div className="flex flex-col items-center gap-1">
-          <h1 className="text-2xl font-medium tracking-tight">
-            {member.fullName || formatPhone(member.phoneNumber)}
-          </h1>
-          <p className="text-foreground-secondary text-sm">{formatPhone(member.phoneNumber)}</p>
-          {member.email ? (
-            <p className="text-foreground-secondary text-sm">{member.email}</p>
-          ) : null}
-          <div className="mt-1 flex flex-wrap justify-center gap-1">
-            <PauseBadges member={member} />
-          </div>
-        </div>
-      </header>
-
+      <MemberDetailHeader member={member} />
       {tentative ? (
         <p className="text-muted mb-4 text-sm">
           tentative: approve them from join requests, or archive them here
@@ -333,7 +316,7 @@ function MemberAttendedEventsSection({ memberId }: { memberId: string }) {
             <span className="text-foreground-tertiary text-xs">
               {e.startDatetime ? format(e.startDatetime, 'MMM d, yyyy').toLowerCase() : 'date tbd'}
               {' · '}
-              {e.eventType}
+              {eventTypeLabel(e.eventType)}
             </span>
           </li>
         ))}
@@ -347,23 +330,6 @@ function MemberAttendedEventsSection({ memberId }: { memberId: string }) {
       </h2>
       {body}
     </section>
-  );
-}
-
-function MemberAvatar({ member }: { member: Member }) {
-  const initials = (member.fullName || member.phoneNumber).slice(0, 2).toLowerCase() || '?';
-  if (member.profilePhotoUrl) {
-    return (
-      <img src={member.profilePhotoUrl} alt="" className="h-28 w-28 rounded-full object-cover" />
-    );
-  }
-  return (
-    <span
-      aria-hidden="true"
-      className="bg-surface-dim text-foreground-secondary flex h-28 w-28 items-center justify-center rounded-full text-3xl"
-    >
-      {initials}
-    </span>
   );
 }
 
@@ -386,6 +352,7 @@ function MemberEditForm({
     attendancePaused: isAttendancePaused(member),
   });
   const [error, setError] = useState<string | null>(null);
+  const targetIsSelf = useAuthStore((s) => s.user?.id) === member.id;
   const targetIsAdmin = member.roles.some((r) => r.name === ADMIN_ROLE_NAME && r.isDefault);
 
   async function onSubmit(e: SyntheticEvent) {
@@ -467,6 +434,7 @@ function MemberEditForm({
         value={pause}
         onChange={setPause}
         targetIsAdmin={targetIsAdmin}
+        targetIsSelf={targetIsSelf}
       />
 
       {error ? (

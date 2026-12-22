@@ -83,6 +83,26 @@ describe('EventManageRsvpsPanel', () => {
     expect(screen.getByText('Sam')).toBeInTheDocument();
   });
 
+  it('shows the full name even when the last name is hidden', () => {
+    renderPanel(
+      makeEvent({
+        guests: [
+          makeGuest({
+            userId: 'u1',
+            name: 'Ada',
+            fullName: 'Ada Lovelace',
+            status: RsvpServerStatus.Attending,
+          }),
+        ],
+      }),
+    );
+    expect(screen.getByText('Ada Lovelace')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('searchbox', { name: 'search guests' }), {
+      target: { value: 'lovelace' },
+    });
+    expect(screen.getByText('Ada Lovelace')).toBeInTheDocument();
+  });
+
   it('changes a guest status via the picker', () => {
     renderPanel(
       makeEvent({
@@ -99,6 +119,7 @@ describe('EventManageRsvpsPanel', () => {
   it('toggles a guest +1', () => {
     renderPanel(
       makeEvent({
+        allowPlusOnes: true,
         guests: [
           makeGuest({
             userId: 'u1',
@@ -112,6 +133,37 @@ describe('EventManageRsvpsPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: /add \+1/i }));
     expect(setGuestRsvpMutate).toHaveBeenCalledWith(
       { userId: 'u1', status: 'attending', hasPlusOne: true },
+      expect.objectContaining({ onError: expect.any(Function) }),
+    );
+  });
+
+  it('hides the +1 button when the event does not allow plus-ones', () => {
+    renderPanel(
+      makeEvent({
+        allowPlusOnes: false,
+        guests: [makeGuest({ userId: 'u1', name: 'Alex', status: RsvpServerStatus.Attending })],
+      }),
+    );
+    expect(screen.queryByRole('button', { name: /add \+1/i })).not.toBeInTheDocument();
+  });
+
+  it('still lets the host remove an existing +1 when plus-ones are off', () => {
+    renderPanel(
+      makeEvent({
+        allowPlusOnes: false,
+        guests: [
+          makeGuest({
+            userId: 'u1',
+            name: 'Alex',
+            status: RsvpServerStatus.Attending,
+            hasPlusOne: true,
+          }),
+        ],
+      }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: "remove Alex's +1" }));
+    expect(setGuestRsvpMutate).toHaveBeenCalledWith(
+      { userId: 'u1', status: 'attending', hasPlusOne: false },
       expect.objectContaining({ onError: expect.any(Function) }),
     );
   });
@@ -231,10 +283,10 @@ describe('EventManageRsvpsPanel', () => {
     expect(toggle).toHaveTextContent('says paid');
   });
 
-  it('shows verified for a host-verified guest', () => {
+  it('shows payment verified for a host-verified guest', () => {
     renderPanel(paidEvent({ paidConfirmed: true, paymentVerified: true }));
-    const toggle = screen.getByRole('button', { name: 'verified, unverify payment' });
-    expect(toggle).toHaveTextContent('verified');
+    const toggle = screen.getByRole('button', { name: 'payment verified, unverify payment' });
+    expect(toggle).toHaveTextContent('payment verified');
   });
 
   it('marks an unpaid guest verified when the toggle is clicked', () => {
@@ -257,7 +309,7 @@ describe('EventManageRsvpsPanel', () => {
 
   it('unverifies a verified guest when the toggle is clicked', () => {
     renderPanel(paidEvent({ paidConfirmed: true, paymentVerified: true }));
-    fireEvent.click(screen.getByRole('button', { name: 'verified, unverify payment' }));
+    fireEvent.click(screen.getByRole('button', { name: 'payment verified, unverify payment' }));
     expect(setGuestPaymentMutate).toHaveBeenCalledWith(
       { userId: 'u1', verified: false },
       expect.objectContaining({ onError: expect.any(Function) }),
@@ -266,7 +318,9 @@ describe('EventManageRsvpsPanel', () => {
 
   it('shows the payment toggle for non-member guests on a paid event', () => {
     renderPanel(paidEvent({ name: 'Walkin', isMember: false, paymentVerified: true }));
-    expect(screen.getByRole('button', { name: 'verified, unverify payment' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'payment verified, unverify payment' }),
+    ).toBeInTheDocument();
   });
 
   describe('waitlist order', () => {
@@ -305,6 +359,50 @@ describe('EventManageRsvpsPanel', () => {
       renderPanel({ ...waitlistEvent(), isPast: true });
       expect(screen.queryByRole('list', { name: /order$/ })).not.toBeInTheDocument();
       expect(screen.getByText('Alex')).toBeInTheDocument();
+    });
+  });
+
+  describe('search', () => {
+    const searchEvent = () =>
+      makeEvent({
+        guests: [
+          makeGuest({ userId: 'u1', name: 'Alex Rivera', status: RsvpServerStatus.Attending }),
+          makeGuest({ userId: 'u2', name: 'Sam Lee', status: RsvpServerStatus.Maybe }),
+          makeGuest({ userId: 'w1', name: 'Jo Alexander', status: RsvpServerStatus.Waitlisted }),
+          makeGuest({ userId: 'w2', name: 'Pat Kim', status: RsvpServerStatus.Waitlisted }),
+        ],
+      });
+    const search = (value: string) => {
+      fireEvent.change(screen.getByRole('searchbox', { name: 'search guests' }), {
+        target: { value },
+      });
+    };
+
+    it('filters guests by name, case-insensitively, across groups', () => {
+      renderPanel(searchEvent());
+      search('  ALEX ');
+      expect(screen.getByText('Alex Rivera')).toBeInTheDocument();
+      expect(screen.getByText('Jo Alexander')).toBeInTheDocument();
+      expect(screen.queryByText('Sam Lee')).not.toBeInTheDocument();
+      expect(screen.queryByText('Pat Kim')).not.toBeInTheDocument();
+    });
+
+    it('shows an empty state when no one matches', () => {
+      renderPanel(searchEvent());
+      search('zzz');
+      expect(screen.getByText('no one matches')).toBeInTheDocument();
+    });
+
+    it('turns off waitlist reordering while filtered', () => {
+      renderPanel(searchEvent());
+      expect(screen.getByRole('list', { name: 'waitlisted order' })).toBeInTheDocument();
+      search('jo');
+      expect(screen.queryByRole('list', { name: 'waitlisted order' })).not.toBeInTheDocument();
+    });
+
+    it('hides the search box when there are no guests', () => {
+      renderPanel(makeEvent({ guests: [] }));
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
     });
   });
 });

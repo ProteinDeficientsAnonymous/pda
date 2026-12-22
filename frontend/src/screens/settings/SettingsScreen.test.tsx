@@ -113,7 +113,7 @@ describe('SettingsScreen', () => {
   it('renders every event type as checked when nothing is excluded', () => {
     renderSettings();
 
-    for (const label of [/official events/i, /club events/i, /community events/i]) {
+    for (const label of [/official events/i, /club events/i, /side quests/i]) {
       expect(screen.getByRole('switch', { name: label })).toHaveAttribute('aria-checked', 'true');
     }
   });

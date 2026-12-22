@@ -6,9 +6,10 @@ from users.models import MembershipStatus, User
 from users.roles import Role
 
 from community.models import Event, EventRSVP, EventTag, JoinRequest
-from community.models.content import FAQ, CommunityGuidelines, HomePage
+from community.models.content import FAQ, CommunityGuidelines, HomePage, InPersonPolicy
 from community.models.join_form import JoinFormQuestion
 
+from ._seed_clubs import seed_clubs
 from ._seed_data import (
     PASSWORD,
     SEED_EVENT_RSVP_QUESTIONS,
@@ -16,6 +17,7 @@ from ._seed_data import (
     SEED_FAQ,
     SEED_GUIDELINES,
     SEED_HOME_PAGE,
+    SEED_IN_PERSON_POLICY,
     SEED_JOIN_REQUESTS,
     SEED_NON_MEMBERS,
     SEED_RSVPS,
@@ -53,6 +55,7 @@ class Command(BaseCommand):
         self._seed_non_members()
         questions = self._seed_join_form_questions()
         self._seed_event_tags()
+        seed_clubs(self.stdout)
         events = self._seed_events(admin_user)
         rsvp_questions = self._seed_event_rsvp_questions(events)
         self._seed_rsvps(events, rsvp_questions)
@@ -74,6 +77,8 @@ class Command(BaseCommand):
             updates["sms_consent_at"] = timezone.now()
         if user.contact_privacy_consent_at is None:
             updates["contact_privacy_consent_at"] = timezone.now()
+        if user.attendance_policy_consent_at is None:
+            updates["attendance_policy_consent_at"] = timezone.now()
         if not updates:
             self.stdout.write(f"  Already exists: {user.full_name}")
             return
@@ -94,6 +99,7 @@ class Command(BaseCommand):
             "guidelines_consent_at": now,
             "sms_consent_at": now,
             "contact_privacy_consent_at": now,
+            "attendance_policy_consent_at": now,
         }
         if data.is_superuser:
             defaults["is_superuser"] = True
@@ -221,6 +227,7 @@ class Command(BaseCommand):
         _seed_singleton(HomePage, SEED_HOME_PAGE, ("content_html",), self)
         _seed_singleton(CommunityGuidelines, SEED_GUIDELINES, ("content_html",), self)
         _seed_singleton(FAQ, SEED_FAQ, ("content_html",), self)
+        _seed_singleton(InPersonPolicy, SEED_IN_PERSON_POLICY, ("content_html",), self)
 
     def _print_summary(self) -> None:
         self.stdout.write("")

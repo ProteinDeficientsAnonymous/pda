@@ -20,6 +20,8 @@ export interface JoinQuestion {
   options: string[];
   required: boolean;
   displayOrder: number;
+  /** Built-in question owned by another admin screen (the clubs question); not editable here. */
+  managed: boolean;
 }
 
 interface WireQuestion {
@@ -29,20 +31,12 @@ interface WireQuestion {
   options?: string[];
   required?: boolean;
   display_order: number;
+  managed?: boolean;
 }
 
 async function fetchJoinQuestions(): Promise<JoinQuestion[]> {
   const { data } = await apiClient.get<WireQuestion[]>('/api/community/join-form/');
-  return data
-    .map((q) => ({
-      id: q.id,
-      label: q.label,
-      fieldType: q.field_type,
-      options: q.options ?? [],
-      required: q.required ?? false,
-      displayOrder: q.display_order,
-    }))
-    .sort((a, b) => a.displayOrder - b.displayOrder);
+  return data.map(fromWire).sort((a, b) => a.displayOrder - b.displayOrder);
 }
 
 export function useJoinQuestions() {
@@ -169,6 +163,7 @@ export interface JoinRequestSummary {
   userId: string | null;
   previouslyArchived: boolean;
   previousArchive: PreviousArchive | null;
+  emailArchive: PreviousArchive | null;
   previouslyRejected: boolean;
   previousRejection: PreviousRejection | null;
   statusChangedAt: string | null;
@@ -179,6 +174,7 @@ export interface JoinRequestSummary {
   rejectionNote: string;
   onboardedAt: string | null;
   userHasJoinedWhatsapp: boolean;
+  alreadyInWhatsapp: boolean;
   rsvpBreakdown: RsvpBreakdown;
   rsvpEvents: JoinRequestRsvpEvent[];
   attendedEvents: AttendedEvent[];
@@ -242,6 +238,7 @@ interface WireJoinRequest {
   user_id: string | null;
   previously_archived?: boolean;
   previous_archive?: WirePreviousArchive | null;
+  email_archive?: WirePreviousArchive | null;
   previously_rejected?: boolean;
   previous_rejection?: WirePreviousRejection | null;
   status_changed_at?: string | null;
@@ -252,12 +249,21 @@ interface WireJoinRequest {
   rejection_note?: string;
   onboarded_at?: string | null;
   user_has_joined_whatsapp?: boolean;
+  already_in_whatsapp?: boolean;
   attended_official_count?: number;
   attended_club_count?: number;
   upcoming_official_count?: number;
   upcoming_club_count?: number;
   rsvp_events?: WireRsvpEvent[];
   attended_events?: WireAttendedEvent[];
+}
+
+function mapPreviousArchive(w: WirePreviousArchive): PreviousArchive {
+  return {
+    archivedAt: w.archived_at ?? null,
+    archivedByName: w.archived_by_name ?? null,
+    pausedStatus: w.paused_status ?? null,
+  };
 }
 
 function mapJoinRequest(w: WireJoinRequest): JoinRequestSummary {
@@ -275,13 +281,8 @@ function mapJoinRequest(w: WireJoinRequest): JoinRequestSummary {
     status: w.status,
     userId: w.user_id,
     previouslyArchived: w.previously_archived ?? false,
-    previousArchive: w.previous_archive
-      ? {
-          archivedAt: w.previous_archive.archived_at ?? null,
-          archivedByName: w.previous_archive.archived_by_name ?? null,
-          pausedStatus: w.previous_archive.paused_status ?? null,
-        }
-      : null,
+    previousArchive: w.previous_archive ? mapPreviousArchive(w.previous_archive) : null,
+    emailArchive: w.email_archive ? mapPreviousArchive(w.email_archive) : null,
     previouslyRejected: w.previously_rejected ?? false,
     previousRejection: w.previous_rejection ? mapPreviousRejection(w.previous_rejection) : null,
     statusChangedAt: w.status_changed_at ?? null,
@@ -292,6 +293,7 @@ function mapJoinRequest(w: WireJoinRequest): JoinRequestSummary {
     rejectionNote: w.rejection_note ?? '',
     onboardedAt: w.onboarded_at ?? null,
     userHasJoinedWhatsapp: w.user_has_joined_whatsapp ?? false,
+    alreadyInWhatsapp: w.already_in_whatsapp ?? false,
     rsvpBreakdown: {
       attendedOfficial: w.attended_official_count ?? 0,
       attendedClub: w.attended_club_count ?? 0,
@@ -334,6 +336,7 @@ function fromWire(w: WireQuestion): JoinQuestion {
     options: w.options ?? [],
     required: w.required ?? false,
     displayOrder: w.display_order,
+    managed: w.managed ?? false,
   };
 }
 

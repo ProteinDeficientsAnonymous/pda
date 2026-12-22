@@ -7,6 +7,7 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 
 from notifications.email_sender import EmailSender, SendResult
+from notifications.email_types import BatchSendResult
 
 if TYPE_CHECKING:
     from community.models import Event
@@ -393,9 +394,9 @@ def send_checkin_reminder_email(
 
 @dataclass(frozen=True)
 class EventBlastEmailDetails:
-    """Recipient + event details for a host email-blast message."""
+    """Recipients + event details for a host email-blast message."""
 
-    to: str
+    recipients: list[str]
     event_title: str
     event_url: str
     subject: str
@@ -406,8 +407,8 @@ def send_event_blast_email(
     *,
     sender: EmailSender,
     details: EventBlastEmailDetails,
-) -> SendResult:
-    """Render and send one event email-blast message to a single recipient."""
+) -> BatchSendResult:
+    """Render once and batch-send so each recipient gets their own copy."""
     context = {
         "event_title": details.event_title,
         "event_url": details.event_url,
@@ -415,12 +416,7 @@ def send_event_blast_email(
     }
     html = render_to_string("emails/event_blast.html", context)
     text = render_to_string("emails/event_blast.txt", context)
-    return sender.send(
-        to=details.to,
-        subject=details.subject,
-        html=html,
-        text=text,
-    )
+    return sender.send_batch(details.recipients, details.subject, html, text)
 
 
 def send_whatsapp_join_reminder_email(

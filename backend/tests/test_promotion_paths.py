@@ -9,13 +9,15 @@ from tests._auth import auth_headers_for
 from tests._public_rsvp_helpers import make_official_event
 from tests._tentative_helpers import open_official_event, tentative_user_with_rsvp
 from tests._time import future_iso
+from tests._whatsapp import list_in_whatsapp
 
 __all__ = ["open_official_event"]
 
 
-def _approve(api_client, vettor_headers, jr_id):
+def _approve(api_client, vettor_headers, jr):
+    list_in_whatsapp(jr)
     return api_client.patch(
-        f"/api/community/join-requests/{jr_id}/",
+        f"/api/community/join-requests/{jr.id}/",
         {"event": JoinRequestEvent.APPROVE},
         content_type="application/json",
         **vettor_headers,
@@ -47,14 +49,14 @@ class TestPromotePublicRsvper:
     ):
         user, jr = self._public_rsvper_request()
         before = user.magic_tokens.count()
-        resp = _approve(api_client, vettor_headers, jr.id)
+        resp = _approve(api_client, vettor_headers, jr)
         assert resp.status_code == 200
         assert resp.json()["magic_link_token"] is not None
         assert user.magic_tokens.count() == before + 1
 
     def test_sends_them_through_onboarding(self, api_client, vettor_headers):
         user, jr = self._public_rsvper_request()
-        _approve(api_client, vettor_headers, jr.id)
+        _approve(api_client, vettor_headers, jr)
         user.refresh_from_db()
         assert user.is_member is True
         assert user.needs_onboarding is True
@@ -95,7 +97,7 @@ class TestPromoteTentativeMember:
     ):
         user, _ = onboarded_tentative
         join_request = user.join_requests.get()
-        resp = _approve(api_client, vettor_headers, join_request.id)
+        resp = _approve(api_client, vettor_headers, join_request)
         assert resp.status_code == 200
         assert resp.json()["magic_link_token"] is None
         user.refresh_from_db()

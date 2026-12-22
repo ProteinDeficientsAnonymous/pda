@@ -7,7 +7,6 @@ from config.ratelimit import rate_limit
 from django.db import transaction
 from ninja import Router
 from ninja.responses import Status
-from users.models import MembershipStatus
 from users.models import User as UserModel
 from users.permissions import PermissionKey
 
@@ -24,12 +23,14 @@ from community.events.schemas import (
     BulkPaymentVerifyIn,
     BulkPaymentVerifyOut,
     EventOut,
+    HostRSVPFundCoveredIn,
     HostRSVPIn,
     HostRSVPPaymentIn,
 )
 from community.models import MATCHABLE_RSVP_STATUSES, CancelReason, Event, EventRSVP, RSVPStatus
 from community.rsvps._payment_verification import (
     PaymentVerificationChange,
+    apply_fund_cover,
     apply_payment_verification,
     record_payment_verification,
     verify_payments,
@@ -200,6 +201,36 @@ def set_guest_payment(request, event_id: UUID, user_id: UUID, payload: HostRSVPP
     return Status(200, event_out(event, request.auth))
 
 
+@router.patch(
+    "/events/{event_id}/rsvps/{user_id}/fund-covered/",
+    response={200: EventOut, 403: ErrorOut, 404: ErrorOut, 429: ErrorOut},
+    auth=gated_jwt,
+)
+@rate_limit(key_func=lambda r: str(r.auth.pk), rate="30/m")
+def set_guest_fund_covered(request, event_id: UUID, user_id: UUID, payload: HostRSVPFundCoveredIn):
+    """Mark a guest as covered by the financial barriers fund; they read as plain payment verified."""
+    if not request.auth.has_permission(PermissionKey.MANAGE_USERS):
+        raise_validation(Code.Perm.DENIED, status_code=403)
+    event = load_event_with_stats_prefetch(event_id)
+    if event is None:
+        raise_validation(Code.Event.NOT_FOUND, status_code=404)
+
+    with transaction.atomic():
+        rsvp = (
+            EventRSVP.objects.select_for_update().filter(event_id=event_id, user_id=user_id).first()
+        )
+        if rsvp is None:
+            raise_validation(Code.Event.RSVP_NOT_FOUND, status_code=404)
+        change = apply_fund_cover(rsvp, covered=payload.covered, actor=request.auth)
+
+    if change.was_fund_covered or change.fund_covered:
+        record_payment_verification(request, event, change, rsvp=rsvp)
+    event = load_event_with_stats_prefetch(event_id)
+    if event is None:
+        raise_validation(Code.Event.NOT_FOUND, status_code=404)
+    return Status(200, event_out(event, request.auth))
+
+
 CASHAPP_IMPORT_SOURCE = "cashapp_import"
 
 
@@ -320,8 +351,10 @@ def _remove_guest_rsvp_in_transaction(event_id, target_user) -> list[str]:
 
 
 def _is_public_rsvper_guest(event: Event, user) -> bool:
-    """Hosts still manage a public rsvper who is already on the guest list."""
-    return (
-        user.membership_status == MembershipStatus.NONE
-        and EventRSVP.objects.filter(event=event, user=user).exists()
-    )
+    """Hosts still manage a public rsvper on the guest list; an archived one only since archiving."""
+    if not user.can_use_public_rsvp:
+        return False
+    rsvps = EventRSVP.objects.filter(event=event, user=user)
+    if user.is_archived:
+        rsvps = rsvps.filter(status_changed_at__gte=user.archived_at)
+    return rsvps.exists()

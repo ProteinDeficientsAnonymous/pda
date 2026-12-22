@@ -25,12 +25,15 @@ const PERMISSION_LABELS: Record<string, string> = {
   [Permission.EditJoinQuestions]: 'edit join questions',
   [Permission.EditSpeechTemplate]: 'edit event speech template',
   [Permission.ManageSurveys]: 'manage surveys',
+  [Permission.ManageSuggestions]: 'manage suggestions',
   [Permission.ManageEventPlanning]: 'manage event planning',
   [Permission.ViewEventPlanning]: 'view event planning',
   [Permission.TagOfficialEvent]: 'tag official events',
   [Permission.TagClubEvent]: 'tag club events',
+  [Permission.SendEventUpdates]: 'send event updates',
   [Permission.ManageDocuments]: 'manage documents',
   [Permission.ImportPayments]: 'import payments',
+  [Permission.SendEmailBlast]: 'send email blasts to all members',
 };
 
 export function RoleFormDialog({ open, onClose, initialRole: role }: Props) {

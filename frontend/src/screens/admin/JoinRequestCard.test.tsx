@@ -104,6 +104,76 @@ describe('JoinRequestCard previous archive', () => {
 
     expect(screen.queryByText(/previously archived on/)).not.toBeInTheDocument();
   });
+
+  it.each([true, false])('blocks a guidelines-paused applicant (whatsapp: %s)', (inWhatsapp) => {
+    renderCard(
+      makeRequest({
+        alreadyInWhatsapp: inWhatsapp,
+        previouslyArchived: true,
+        previousArchive: {
+          archivedAt: null,
+          archivedByName: null,
+          pausedStatus: MembershipStatus.GuidelinesPaused,
+        },
+      }),
+    );
+
+    expect(
+      screen.getByText(/they can’t be approved or sign in until an admin lifts it/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'tentatively approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'reject' })).toBeEnabled();
+  });
+
+  it.each([
+    { pausedStatus: MembershipStatus.AttendancePaused, inWhatsapp: true, button: 'approve' },
+    { pausedStatus: null, inWhatsapp: false, button: 'tentatively approve' },
+  ])(
+    'lets the vetter $button when archived as $pausedStatus',
+    ({ pausedStatus, inWhatsapp, button }) => {
+      renderCard(
+        makeRequest({
+          alreadyInWhatsapp: inWhatsapp,
+          previouslyArchived: true,
+          previousArchive: { archivedAt: null, archivedByName: null, pausedStatus },
+        }),
+      );
+
+      expect(screen.queryByText(/guidelines pause/)).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: button })).toBeEnabled();
+    },
+  );
+});
+
+describe('JoinRequestCard archived email', () => {
+  const emailArchive = {
+    archivedAt: '2025-08-14T18:00:00Z',
+    archivedByName: 'Robin Admin',
+    pausedStatus: MembershipStatus.GuidelinesPaused,
+  };
+
+  it.each([true, false])('blocks approval and names the pause (whatsapp: %s)', (inWhatsapp) => {
+    renderCard(makeRequest({ alreadyInWhatsapp: inWhatsapp, userId: null, emailArchive }));
+
+    expect(
+      screen.getByText(
+        'this email belongs to an account with a different phone number, archived on aug 14, 2025 by robin admin while guidelines-paused',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/can’t be approved while that account/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'tentatively approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'reject' })).toBeEnabled();
+  });
+
+  it('only informs when the request already has an account', () => {
+    renderCard(makeRequest({ userId: 'user-1', emailArchive }));
+
+    expect(screen.getByText(/this email belongs to an account/)).toBeInTheDocument();
+    expect(screen.queryByText(/can’t be approved/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'tentatively approve' })).toBeEnabled();
+  });
 });
 
 describe('JoinRequestCard previous rejection', () => {
@@ -142,5 +212,23 @@ describe('JoinRequestCard answers', () => {
     );
 
     expect(screen.getByText('how did you hear').nextSibling?.textContent).toBe('friend\ninstagram');
+  });
+});
+
+describe('JoinRequestCard already in whatsapp', () => {
+  it('flags the applicant and disables tentative approval', () => {
+    renderCard(makeRequest({ alreadyInWhatsapp: true }));
+
+    expect(screen.getByText('already in the whatsapp group')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'tentatively approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'approve' })).toBeEnabled();
+  });
+
+  it('disables approve and leaves tentative enabled otherwise', () => {
+    renderCard(makeRequest());
+
+    expect(screen.queryByText('already in the whatsapp group')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'tentatively approve' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'approve' })).toBeDisabled();
   });
 });

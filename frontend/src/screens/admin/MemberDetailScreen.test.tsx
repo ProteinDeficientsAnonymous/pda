@@ -59,6 +59,7 @@ const member: Member = {
   showEmail: true,
   isMember: true,
   membershipStatus: MembershipStatus.ActiveMember,
+  statusBeforeArchive: null,
   isSuperuser: false,
   hasJoinedWhatsapp: false,
   needsOnboarding: false,
@@ -92,6 +93,10 @@ function renderScreen() {
 
 describe('MemberDetailScreen edit form', () => {
   const updateMutateAsync = vi.fn();
+
+  afterEach(() => {
+    useAuthStore.setState({ status: 'idle', user: null, accessToken: null });
+  });
 
   beforeEach(() => {
     mockAttendedEvents();
@@ -231,6 +236,17 @@ describe('MemberDetailScreen edit form', () => {
     expect(screen.getByRole('switch', { name: 'guidelines violation pause' })).toBeDisabled();
     expect(screen.getByRole('switch', { name: 'event rqmt pause' })).toBeDisabled();
   });
+
+  it('disables both pause toggles on your own row', async () => {
+    useAuthStore.setState({
+      status: 'authed',
+      user: { id: member.id, roles: [] },
+    } as unknown as ReturnType<typeof useAuthStore.getState>);
+    renderScreen();
+    await userEvent.click(screen.getByRole('button', { name: /^edit$/i }));
+    expect(screen.getByRole('switch', { name: 'guidelines violation pause' })).toBeDisabled();
+    expect(screen.getByRole('switch', { name: 'event rqmt pause' })).toBeDisabled();
+  });
 });
 
 describe('MemberDetailScreen roles section admin lock', () => {
@@ -361,7 +377,7 @@ describe('MemberDetailScreen events attended', () => {
       'href',
       '/events/e2',
     );
-    expect(screen.getByText(/mar 15, 2026 · community/)).toBeInTheDocument();
+    expect(screen.getByText(/mar 15, 2026 · side quest/)).toBeInTheDocument();
   });
 
   it('shows an empty state when the member never attended', () => {
