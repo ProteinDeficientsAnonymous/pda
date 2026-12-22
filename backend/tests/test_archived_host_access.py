@@ -27,7 +27,6 @@ def _host(access, **fields):
     """An event and its archived host, holding on to exactly one kind of host access."""
     host = make_user(
         phone_number=PHONE,
-        email="sam@example.com",
         archived_at=timezone.now(),
         status_before_archive=MembershipStatus.ACTIVE_MEMBER,
         **fields,
@@ -73,13 +72,14 @@ def _assert_guest_view(body, host):
 @pytest.mark.django_db
 class TestArchivedHostSeesOnlyTheGuestView:
     def test_public_submit(self, api_client, fake_email_sender, access):
-        event, host = _host(access)
+        event, _ = _host(access, email="")
 
         response = post(api_client, event)
 
         assert response.status_code == 200, response.content
         body = response.json()["event"]
-        _assert_guest_view(body, host)
+        assert body["guests"] == []
+        assert body["invited_user_names"] == []
         assert body["pending_cohost_invites"] == []
 
     def test_my_rsvps(self, api_client, access):

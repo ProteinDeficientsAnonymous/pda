@@ -33,20 +33,6 @@ class TestSubmitTokenExposure:
         user = PublicRsvpToken.resolve_user(returned)
         assert user.phone_number == "+14155550123"
 
-    def test_phone_match_withholds_the_token_and_emails_it_instead(
-        self, api_client, official_event, fake_email_sender
-    ):
-        existing = make_public_rsvper("+14155550123", "old@example.com")
-
-        body = post(api_client, official_event, email="attacker@example.com").json()
-
-        assert body["rsvp_token"] == ""
-        token = PublicRsvpToken.objects.get(user=existing)
-        fake_email_sender.send.assert_called_once()
-        sent = fake_email_sender.send.call_args.kwargs
-        assert sent["to"] == "old@example.com"
-        assert token.token in sent["text"]
-
     def test_email_only_match_is_rejected_not_adopted(
         self, api_client, official_event, fake_email_sender
     ):

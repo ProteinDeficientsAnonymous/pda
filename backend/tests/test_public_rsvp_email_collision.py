@@ -67,12 +67,14 @@ class TestNonMemberEmailCollision:
         assert _collision_audits() == 1
         fake_email_sender.send.assert_not_called()
 
-    def test_known_phone_keeps_the_generic_code(
+    def test_known_phone_without_an_email_keeps_the_generic_code(
         self, api_client, official_event, fake_email_sender
     ):
-        make_public_rsvper("+14155550123", "phone@example.com")
+        make_public_rsvper("+14155550123", "")
         make_public_rsvper("+14155550999", "sam@example.com")
 
         response = post(api_client, official_event)
 
+        assert response.status_code == 409
         assert first_code(response) == Code.Event.RSVP_COULD_NOT_BE_CREATED
+        assert not EventRSVP.objects.exists()

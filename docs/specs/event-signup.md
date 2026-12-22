@@ -22,7 +22,8 @@ The public form only takes RSVPs for official events that are public, active, up
 
 Details that apply to more than one row:
 
-- **No email on file.** A returning non-member or archived person without an email gets the full form instead of a link. The email they type isn't saved to the existing account, since anyone could type their number, so they get no confirmation email.
+- **Email on file.** The server refuses a form submit for that phone (`rsvp_link_emailed`) and emails the link, so skipping the phone step doesn't get around it.
+- **No email on file.** A returning non-member or archived person without an email gets the full form instead of a link. The email they type isn't saved to the existing account, since anyone could type their number, so they get no confirmation email. The response shows only what a visitor sees, not their saved name or answers.
 - **Known email, new phone.** An archived person's email with a different phone gets the generic refusal. The form never says the email belongs to an archived account.
 - **Pausing someone archived.** A guidelines pause cancels their upcoming public RSVPs and their `/my-rsvps` link stops working. An attendance pause changes neither.
 - **Rejoining.** Coming back from archived keeps their RSVPs. Their `/my-rsvps` link is revoked because they can sign in.

@@ -23,7 +23,7 @@ from community.models import (
 )
 from community.validation import Code
 from notifications.models import Notification, NotificationType
-from users.models import MEMBER_STATUSES, MembershipStatus, PublicRsvpToken, User
+from users.models import MembershipStatus, PublicRsvpToken, User
 
 from tests._public_rsvp_helpers import (
     URL_TEMPLATE,
@@ -33,7 +33,7 @@ from tests._public_rsvp_helpers import (
     payload,
     post,
 )
-from tests._time import future_iso, past_iso
+from tests._time import past_iso
 from tests._users import make_user
 
 
@@ -104,19 +104,6 @@ class TestPublicRsvpHappyPath:
 
 @pytest.mark.django_db
 class TestPublicRsvpDedup:
-    def test_returning_by_phone_reuses_row(self, api_client, official_event, fake_email_sender):
-        existing = make_public_rsvper("+14155550123", "old@example.com")
-
-        response = post(api_client, official_event, email="new@example.com")
-
-        assert response.status_code == 200
-        assert response.json()["rsvp_token"] == ""
-        assert User.objects.filter(phone_number="+14155550123").count() == 1
-        existing.refresh_from_db()
-        # Email already set → never overwritten.
-        assert existing.email == "old@example.com"
-        assert PublicRsvpToken.objects.filter(user=existing).count() == 1
-
     def test_email_match_alone_is_not_adopted(self, api_client, official_event, fake_email_sender):
         existing = make_public_rsvper("+14155550999", "sam@example.com")
 
@@ -127,56 +114,17 @@ class TestPublicRsvpDedup:
         assert not User.objects.filter(phone_number="+14155550123").exists()
         assert not EventRSVP.objects.filter(user=existing).exists()
 
-    def test_both_match_same_row_no_change(self, api_client, official_event, fake_email_sender):
-        existing = make_public_rsvper("+14155550123", "sam@example.com")
-
-        response = post(api_client, official_event)
-
-        assert response.status_code == 200
-        assert response.json()["rsvp_token"] == ""
-        assert User.objects.exclude(membership_status__in=MEMBER_STATUSES).count() == 1
-        existing.refresh_from_db()
-        assert existing.email == "sam@example.com"
-
-    def test_phone_and_email_match_different_rows_is_email_collision(
+    def test_second_submit_is_refused_and_keeps_the_first_rsvp(
         self, api_client, official_event, fake_email_sender
     ):
-        phone_row = make_public_rsvper("+14155550123", "phone@example.com", name="Phone Row")
-        email_row = make_public_rsvper("+14155550888", "sam@example.com", name="Email Row")
+        post(api_client, official_event)
 
-        response = post(api_client, official_event)
+        response = post(api_client, official_event, status=RSVPStatus.MAYBE)
 
         assert response.status_code == 409
-        assert first_code(response) == Code.Event.RSVP_COULD_NOT_BE_CREATED
-        assert not EventRSVP.objects.filter(user=phone_row).exists()
-        assert not EventRSVP.objects.filter(user=email_row).exists()
-        phone_row.refresh_from_db()
-        assert phone_row.email == "phone@example.com"
-
-    def test_same_phone_twice_yields_one_user(self, api_client, official_event, fake_email_sender):
-        post(api_client, official_event)
-        post(api_client, official_event, status=RSVPStatus.MAYBE)
-
-        assert User.objects.filter(phone_number="+14155550123").count() == 1
+        assert first_code(response) == Code.Event.RSVP_LINK_EMAILED
         user = User.objects.get(phone_number="+14155550123")
-        assert EventRSVP.objects.filter(event=official_event, user=user).count() == 1
-        assert EventRSVP.objects.get(event=official_event, user=user).status == RSVPStatus.MAYBE
-
-    def test_multiple_rsvps_reuse_the_same_token(
-        self, api_client, official_event, fake_email_sender
-    ):
-        other_event = make_official_event(
-            title="Second Official", start_datetime=future_iso(days=20)
-        )
-        post(api_client, official_event)
-        first_token = PublicRsvpToken.objects.get(user__phone_number="+14155550123").token
-        post(api_client, other_event)
-
-        user = User.objects.get(phone_number="+14155550123")
-        assert EventRSVP.objects.filter(user=user).count() == 2
-        tokens = PublicRsvpToken.objects.filter(user=user)
-        assert tokens.count() == 1
-        assert tokens.first().token == first_token
+        assert EventRSVP.objects.get(user=user).status == RSVPStatus.ATTENDING
 
 
 @pytest.mark.django_db

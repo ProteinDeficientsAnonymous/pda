@@ -43,6 +43,7 @@ export const Code = {
     RsvpCouldNotBeCreated: 'event.rsvp_could_not_be_created',
     EmailHasAccount: 'event.email_has_account',
     EmailOnOtherRsvp: 'event.email_on_other_rsvp',
+    RsvpLinkEmailed: 'event.rsvp_link_emailed',
     AttendanceOpensLater: 'event.attendance_opens_later',
     NoPlusOneToCheckIn: 'event.no_plus_one_to_check_in',
     DidntGoRequiresGoing: 'event.didnt_go_requires_going',
@@ -403,6 +404,7 @@ export type ValidationCode =
   | 'event.rsvp_could_not_be_created'
   | 'event.email_has_account'
   | 'event.email_on_other_rsvp'
+  | 'event.rsvp_link_emailed'
   | 'event.attendance_opens_later'
   | 'event.no_plus_one_to_check_in'
   | 'event.didnt_go_requires_going'
@@ -679,6 +681,7 @@ export const CODE_PARAMS: Record<ValidationCode, readonly string[]> = {
   'event.rsvp_could_not_be_created': [],
   'event.email_has_account': [],
   'event.email_on_other_rsvp': [],
+  'event.rsvp_link_emailed': [],
   'event.attendance_opens_later': [],
   'event.no_plus_one_to_check_in': [],
   'event.didnt_go_requires_going': [],

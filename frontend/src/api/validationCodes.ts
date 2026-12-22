@@ -128,6 +128,8 @@ function messageForKnownCode(code: KnownCode, err: FieldError): string {
       return 'looks like you already have an account with this email — make sure your phone number is right';
     case Code.Event.EmailOnOtherRsvp:
       return 'this email is already on an rsvp with a different phone number — make sure your phone number is right';
+    case Code.Event.RsvpLinkEmailed:
+      return 'we recognized your number — check your email for a link to manage your rsvp';
     case Code.Event.AttendanceOpensLater:
       return 'check-in opens an hour before the event starts';
     case Code.Event.NoPlusOneToCheckIn:

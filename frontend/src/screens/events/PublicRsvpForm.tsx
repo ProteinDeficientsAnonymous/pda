@@ -168,6 +168,11 @@ export function PublicRsvpForm({ event, onSuccess }: Props) {
         setShowPayment(true);
         return;
       }
+      if (hasErrorCode(err, Code.Event.RsvpLinkEmailed)) {
+        setShowPayment(false);
+        setIsNonMember(true);
+        return;
+      }
       setSubmitError(messageForStatus(getApiStatus(err), err));
     }
   }

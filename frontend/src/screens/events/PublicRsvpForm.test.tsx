@@ -293,6 +293,18 @@ describe('PublicRsvpForm', () => {
     expect(screen.queryByRole('link', { name: 'sign in' })).not.toBeInTheDocument();
   });
 
+  it('tells someone whose number is already on file to check their email', async () => {
+    submitMutate.mockRejectedValue({
+      isAxiosError: true,
+      response: { status: 409, data: { detail: [{ code: 'event.rsvp_link_emailed' }] } },
+    });
+    renderForm();
+    await fillRequired();
+    fireEvent.click(screen.getByRole('button', { name: 'rsvp' }));
+    await screen.findByText(/we recognized your number — check your email for a link/);
+    expect(screen.queryByRole('link', { name: 'sign in' })).not.toBeInTheDocument();
+  });
+
   it('shows a 429 rate-limit error', async () => {
     submitMutate.mockRejectedValue({ isAxiosError: true, response: { status: 429 } });
     renderForm();
