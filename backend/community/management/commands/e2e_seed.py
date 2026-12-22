@@ -233,7 +233,7 @@ def _seed_member_screens() -> dict:
     )
     _screen_user(
         phone_number="+17025550004",
-        first_name="Ash",
+        first_name="",
         last_name="Smith",
         email="ash@example.com",
         needs_onboarding=True,

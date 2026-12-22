@@ -3,6 +3,7 @@ from audit.models import AuditLogEntry
 
 from tests._public_rsvp_helpers import make_official_event, payload, post
 from tests._time import past_iso
+from tests._users import make_user
 
 
 @pytest.fixture
@@ -72,14 +73,15 @@ class TestPublicRsvpFailedIdentity:
 def test_rejected_onboarding_is_audited(
     api_client, needs_onboarding_user, needs_onboarding_auth_headers
 ):
+    taken = make_user()
     response = api_client.post(
         "/api/auth/complete-onboarding/",
-        data={"new_password": "abcd1234ABCD!", "first_name": "Newby"},
+        data={"new_password": "abcd1234ABCD!", "first_name": "Newby", "email": taken.email},
         content_type="application/json",
         **needs_onboarding_auth_headers,
     )
 
-    assert response.status_code == 422
+    assert response.status_code == 409
     entry = AuditLogEntry.objects.get(action="onboarding_failed")
     assert entry.target_id == str(needs_onboarding_user.pk)
-    assert entry.details == {"code": "email.required", "field": "email"}
+    assert entry.details == {"code": "email.already_exists", "field": "email"}

@@ -125,7 +125,7 @@ def test_e2e_seed_member_screens_fixed_copy(capsys):
     assert (jamie.birthday_month, jamie.birthday_day, jamie.birthday_year) == (3, 2, 1991)
     assert out["jamie_id"] == str(jamie.id)
     ash = User.objects.get(phone_number="+17025550004")
-    assert ash.first_name == "Ash"
+    assert ash.first_name == ""
     assert ash.last_name == "Smith"
     assert ash.email == "ash@example.com"
     assert ash.needs_onboarding is True

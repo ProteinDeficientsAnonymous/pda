@@ -30,6 +30,7 @@ class TestUserModel:
         user = User.objects.create_user(
             phone_number="+15550001002",
             password="testpass123",
+            email=None,
         )
         assert user.email is None
         user.refresh_from_db()
