@@ -2496,6 +2496,10 @@
             "title": "Author Display Name",
             "type": "string"
           },
+          "author_has_profile": {
+            "title": "Author Has Profile",
+            "type": "boolean"
+          },
           "author_id": {
             "title": "Author Id",
             "type": "string"
@@ -2545,6 +2549,7 @@
           "author_id",
           "author_display_name",
           "author_photo_url",
+          "author_has_profile",
           "body",
           "is_deleted",
           "created_at",
@@ -2560,6 +2565,10 @@
           "author_display_name": {
             "title": "Author Display Name",
             "type": "string"
+          },
+          "author_has_profile": {
+            "title": "Author Has Profile",
+            "type": "boolean"
           },
           "author_id": {
             "title": "Author Id",
@@ -2603,6 +2612,7 @@
           "author_id",
           "author_display_name",
           "author_photo_url",
+          "author_has_profile",
           "body",
           "is_deleted",
           "created_at",

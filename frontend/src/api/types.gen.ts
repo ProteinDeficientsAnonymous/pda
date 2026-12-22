@@ -4263,6 +4263,8 @@ export interface components {
         EventCommentOut: {
             /** Author Display Name */
             author_display_name: string;
+            /** Author Has Profile */
+            author_has_profile: boolean;
             /** Author Id */
             author_id: string;
             /** Author Photo Url */
@@ -4289,6 +4291,8 @@ export interface components {
         EventCommentReplyOut: {
             /** Author Display Name */
             author_display_name: string;
+            /** Author Has Profile */
+            author_has_profile: boolean;
             /** Author Id */
             author_id: string;
             /** Author Photo Url */
