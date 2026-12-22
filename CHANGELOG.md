@@ -1,3 +1,10 @@
+## [0.351.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.351.0...v0.351.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* 2114 - stack survey list rows on mobile ([#2632](https://github.com/ProteinDeficientsAnonymous/pda/issues/2632)) ([0739b99](https://github.com/ProteinDeficientsAnonymous/pda/commit/0739b99ee0d04b5ee3ba0b85f4cf38641e8498e1))
+
 # [0.351.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.350.2...v0.351.0) (2026-12-22)
 
 
