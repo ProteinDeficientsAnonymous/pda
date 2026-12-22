@@ -26,7 +26,7 @@ def can_manage_cohost_invites(
     co_host_ids: set[str],
 ) -> bool:
     """Accepted co-hosts and manage_events holders can invite, see and rescind co-hosts."""
-    if requesting_user is None:
+    if requesting_user is None or requesting_user.is_archived:
         return False
     if str(requesting_user.pk) in co_host_ids:
         return True

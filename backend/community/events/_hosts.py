@@ -19,5 +19,7 @@ def draft_host_q(user):
 
 def is_draft_host(event: Event, user) -> bool:
     """`draft_host_q` for one loaded event; reads prefetched co_hosts when present."""
+    if user.is_archived:
+        return False
     co_host_ids = {c.pk for c in event.co_hosts.all()}
     return user.pk in co_host_ids or (event.created_by_id == user.pk and not co_host_ids)
