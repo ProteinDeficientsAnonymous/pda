@@ -4263,6 +4263,8 @@ export interface components {
         EventCommentOut: {
             /** Author Display Name */
             author_display_name: string;
+            /** Author Has Profile */
+            author_has_profile: boolean;
             /** Author Id */
             author_id: string;
             /** Author Photo Url */
@@ -4289,6 +4291,8 @@ export interface components {
         EventCommentReplyOut: {
             /** Author Display Name */
             author_display_name: string;
+            /** Author Has Profile */
+            author_has_profile: boolean;
             /** Author Id */
             author_id: string;
             /** Author Photo Url */
@@ -5698,6 +5702,7 @@ export interface components {
              * @default
              */
             email: string;
+            email_archive?: components["schemas"]["PreviousArchiveOut"] | null;
             /**
              * First Name
              * @default
@@ -5909,6 +5914,11 @@ export interface components {
          * @description One member's attendance analytics for the admin members tab.
          */
         MemberAttendanceRowOut: {
+            /**
+             * Can Be Paused
+             * @default false
+             */
+            can_be_paused: boolean;
             /**
              * Cancel Count
              * @default 0
@@ -8549,6 +8559,15 @@ export interface operations {
                     "application/json": components["schemas"]["PausePreviewOut"];
                 };
             };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
             /** @description Forbidden */
             403: {
                 headers: {
@@ -8627,6 +8646,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PausePreviewOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
             /** @description Forbidden */

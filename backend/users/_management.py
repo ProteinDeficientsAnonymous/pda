@@ -22,6 +22,7 @@ from users._unpause import email_unpaused
 from users.helpers import (
     check_and_set_email,
     is_admin,
+    pause_refusal,
     resolve_name_fields,
     validate_admin_role_change,
     validate_member_role_required,
@@ -256,10 +257,9 @@ def _patch_phone(user: User, user_id: str, phone_number: str) -> None:
     user.phone_number = validate_phone(phone_number, ADMIN_ENTERED_PHONE_REGION)
 
 
-def _validate_pause_change(
-    user: User, paused: bool | None, requester_id: str, event: MembershipEvent
-) -> None:
-    if not paused:
+def validate_pause_allowed(user: User, requester: User, event: MembershipEvent) -> None:
+    code = pause_refusal(user, requester)
+    if code is None:
         return
     to_status = (
         MembershipStatus.GUIDELINES_PAUSED
@@ -274,26 +274,24 @@ def _validate_pause_change(
         from_status=str(user.membership_status),
         to_status=to_status,
     )
-    if requester_id == str(user.pk):
-        raise InvalidStateTransition(Code.User.CANNOT_PAUSE_SELF, failure)
-    if is_admin(user):
-        raise InvalidStateTransition(Code.User.CANNOT_PAUSE_ADMIN, failure)
+    raise InvalidStateTransition(code, failure)
+
+
+def _validate_requested_pauses(user: User, payload: UserPatchIn, requester: User) -> None:
+    if payload.guidelines_paused:
+        validate_pause_allowed(user, requester, MembershipEvent.PAUSE_FOR_GUIDELINES)
+    if payload.attendance_paused:
+        validate_pause_allowed(user, requester, MembershipEvent.PAUSE_FOR_ATTENDANCE)
 
 
 def _apply_user_patch(user: User, user_id: str, payload: UserPatchIn, requester: User) -> None:
     """Apply UserPatchIn fields to user. Raises ValidationException on invalid input."""
-    requester_id = str(requester.pk)
     if payload.phone_number is not None:
         _patch_phone(user, user_id, payload.phone_number)
     resolve_name_fields(user, payload)
     if payload.email is not None:
         check_and_set_email(user, payload.email, exclude_pk=user_id)
-    _validate_pause_change(
-        user, payload.guidelines_paused, requester_id, MembershipEvent.PAUSE_FOR_GUIDELINES
-    )
-    _validate_pause_change(
-        user, payload.attendance_paused, requester_id, MembershipEvent.PAUSE_FOR_ATTENDANCE
-    )
+    _validate_requested_pauses(user, payload, requester)
     # WhatsApp before pause toggles so a pause in the same PATCH still clears it.
     if payload.has_joined_whatsapp is not None:
         user.has_joined_whatsapp = payload.has_joined_whatsapp

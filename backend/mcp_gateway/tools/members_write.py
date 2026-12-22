@@ -4,9 +4,9 @@ from uuid import UUID
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
 from users.api import (
+    archive_preview,
     attendance_pause_preview,
     delete_user,
-    guidelines_pause_preview,
     update_user,
 )
 from users.models import MembershipStatus, User
@@ -113,8 +113,7 @@ async def archive_member(
     if member.is_archived:
         raise ToolError(f"{member.full_name} is already archived; nothing to do")
 
-    # Archiving releases exactly what a guidelines pause does (pause_impact treats them alike).
-    preview = await call_view(guidelines_pause_preview, user, user_id=member.pk)
+    preview = await call_view(archive_preview, user, user_id=member.pk)
     impact = {"events": preview["events"], "stripped_roles": preview["stripped_roles"]}
     bound = Confirmed(
         user.pk, target_id=str(member.pk), action="archive_member", changes=True, state=impact

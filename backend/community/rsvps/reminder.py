@@ -9,7 +9,12 @@ from notifications.rsvp_reminder_email import RsvpReminderEmailDetails, send_rsv
 from users.models import PublicRsvpToken
 
 from community.models import Event, EventRSVP, EventStatus, EventType, RSVPStatus
-from community.rsvps.public_shared import event_page_url, format_event_when, manage_rsvp_url
+from community.rsvps.public_shared import (
+    event_page_url,
+    format_event_when,
+    manage_rsvp_url,
+    remindable_rsvp_q,
+)
 from community.rsvps.status_emails import member_email_ids
 from community.shared import local_midnight
 
@@ -69,11 +74,7 @@ def send_rsvp_reminders_for_event(sender: EmailSender, event: Event, now: dateti
         return 0
     rsvps = list(
         EventRSVP.objects.filter(
-            event=event,
-            status__in=REMINDED_STATUSES,
-            user__is_active=True,
-            user__archived_at__isnull=True,
-            user__email__gt="",
+            remindable_rsvp_q(), event=event, status__in=REMINDED_STATUSES
         ).select_related("user")
     )
     member_ids = member_email_ids([str(rsvp.user_id) for rsvp in rsvps])

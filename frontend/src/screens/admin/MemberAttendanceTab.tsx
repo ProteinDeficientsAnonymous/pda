@@ -161,7 +161,7 @@ function MemberAttendanceRowCard({ row }: { row: MemberAttendanceRow }) {
         <Stat label="cancels" value={row.cancelCount} />
       </div>
 
-      {canPause && !paused ? <PauseButton row={row} /> : null}
+      {canPause && row.canBePaused && !paused ? <PauseButton row={row} /> : null}
     </article>
   );
 }

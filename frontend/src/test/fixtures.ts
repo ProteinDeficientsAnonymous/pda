@@ -257,6 +257,7 @@ export function makeRequest(overrides: Partial<JoinRequestSummary> = {}): JoinRe
     userId: null,
     previouslyArchived: false,
     previousArchive: null,
+    emailArchive: null,
     previouslyRejected: false,
     previousRejection: null,
     statusChangedAt: null,
