@@ -67,12 +67,16 @@ def _stamp_status(user: "User", new_status: MembershipStatus, by: "User | None")
     return list(STATUS_CHANGE_FIELDS)
 
 
-def _unarchive_to(user: "User", fallback: MembershipStatus, by: "User | None") -> list[str]:
+def _unarchive_to(
+    user: "User", event: MembershipEvent, fallback: MembershipStatus, by: "User | None"
+) -> list[str]:
+    # Restoring this pause would make a never-approved person a member, so it's lifted first.
+    if user.tentative_before_pause:
+        _reject(user, event, Code.User.INVALID_STATUS_TRANSITION)
     before = user.status_before_archive
     target = MembershipStatus(before) if before in PAUSED_STATUSES else fallback
     user.archived_at = None
     user.status_before_archive = None
-    user.tentative_before_pause = False
     if target == MembershipStatus.ATTENDANCE_PAUSED:
         user.attendance_paused_at = user.attendance_paused_at or timezone.now()
     else:
@@ -81,7 +85,6 @@ def _unarchive_to(user: "User", fallback: MembershipStatus, by: "User | None") -
         "archived_at",
         "attendance_paused_at",
         "status_before_archive",
-        "tentative_before_pause",
         *_stamp_status(user, target, by),
     ]
 
@@ -117,9 +120,9 @@ def _park_archived_pause(user: "User", event: MembershipEvent) -> list[str]:
 
 def _handle_archived(user: "User", event: MembershipEvent, by: "User | None") -> list[str]:
     if event == MembershipEvent.MARK_TENTATIVE:
-        return _unarchive_to(user, MembershipStatus.TENTATIVE, by)
+        return _unarchive_to(user, event, MembershipStatus.TENTATIVE, by)
     if event == MembershipEvent.APPROVE:
-        return _unarchive_to(user, MembershipStatus.ACTIVE_MEMBER, by)
+        return _unarchive_to(user, event, MembershipStatus.ACTIVE_MEMBER, by)
     if event in _PAUSE_EVENTS:
         return _park_archived_pause(user, event)
     if event == MembershipEvent.ARCHIVE:

@@ -57,6 +57,20 @@ def test_lifting_an_archived_tentative_persons_pause_returns_them_to_tentative()
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize("event", ["mark_tentative", "approve_membership"])
+def test_someone_paused_from_tentative_stays_archived_until_the_pause_is_lifted(event):
+    user = _archived(MembershipStatus.TENTATIVE)
+    user.apply_guidelines_pause(by=None)
+
+    with pytest.raises(InvalidStateTransition) as exc_info:
+        getattr(user, event)(by=None)
+
+    assert exc_info.value.code == Code.User.INVALID_STATUS_TRANSITION
+    assert user.is_archived
+    assert user.is_guidelines_paused
+
+
+@pytest.mark.unit
 def test_lifting_an_archived_members_pause_leaves_an_attendance_pause():
     user = _archived(MembershipStatus.ACTIVE_MEMBER)
 
