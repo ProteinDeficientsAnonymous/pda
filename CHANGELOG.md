@@ -1,3 +1,10 @@
+## [0.354.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.354.0...v0.354.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* 2129 - enforce the emailed link for known phones ([#2899](https://github.com/ProteinDeficientsAnonymous/pda/issues/2899)) ([62e74a3](https://github.com/ProteinDeficientsAnonymous/pda/commit/62e74a3833a34dc1984cf6a42f95a123cd2facb5))
+
 # [0.354.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.353.0...v0.354.0) (2026-12-22)
 
 
