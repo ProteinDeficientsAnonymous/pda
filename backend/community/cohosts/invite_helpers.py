@@ -298,7 +298,7 @@ def get_pending_invites_for_event(event: Event) -> list[EventCoHostInvite]:
 
 def get_my_pending_invite(event: Event, user) -> EventCoHostInvite | None:
     """Return the requesting user's PENDING invite for this event, or None."""
-    if user is None:
+    if user is None or user.is_archived:
         return None
     expire_stale_cohost_invites(event)
     return EventCoHostInvite.objects.filter(
@@ -312,7 +312,7 @@ def has_pending_cohost_invite(event: Event, user) -> bool:
     Without this, a pending cohost invitee would 404 on the draft they were
     invited to and never get to the accept/decline banner.
     """
-    if user is None:
+    if user is None or user.is_archived:
         return False
     expire_stale_cohost_invites(event)
     return EventCoHostInvite.objects.filter(

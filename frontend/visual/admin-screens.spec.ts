@@ -28,4 +28,7 @@ test('admin screens', async ({ page }) => {
     screen('docs', '/docs', { heading: 'docs' }),
     screen('doc', `/docs/${data.doc_id}`, { heading: 'house rules' }),
   ]);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await shootAll(page, [screen('surveys-mobile', '/admin/surveys', { heading: 'surveys' })]);
 });

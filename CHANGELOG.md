@@ -1,3 +1,22 @@
+# [0.352.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.351.1...v0.352.0) (2026-12-22)
+
+
+### Bug Fixes
+
+* 2129 - treat archived accounts as guests on events ([#2895](https://github.com/ProteinDeficientsAnonymous/pda/issues/2895)) ([bc25f3e](https://github.com/ProteinDeficientsAnonymous/pda/commit/bc25f3ed9766b6c01a6f1098b3b16e88166dc0f8))
+
+
+### Features
+
+* 2383 - allow guidelines-pausing someone archived while tentative ([#2894](https://github.com/ProteinDeficientsAnonymous/pda/issues/2894)) ([9cc555b](https://github.com/ProteinDeficientsAnonymous/pda/commit/9cc555bf39cc4bb3f7c880a591018cc907298e90))
+
+## [0.351.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.351.0...v0.351.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* 2114 - stack survey list rows on mobile ([#2632](https://github.com/ProteinDeficientsAnonymous/pda/issues/2632)) ([0739b99](https://github.com/ProteinDeficientsAnonymous/pda/commit/0739b99ee0d04b5ee3ba0b85f4cf38641e8498e1))
+
 # [0.351.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.350.2...v0.351.0) (2026-12-22)
 
 

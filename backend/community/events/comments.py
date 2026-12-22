@@ -28,7 +28,7 @@ from community.events._comment_schemas import (
     ReactionToggleIn,
     ReactorOut,
 )
-from community.events.helpers import event_co_host_ids
+from community.events.helpers import event_co_host_ids, is_cohost
 from community.events.limited_access import enforce_limited_write_access, event_viewer_for
 from community.events.read_visibility import enforce_event_read_visibility
 from community.events.viewer import resolve_event_viewer
@@ -68,7 +68,7 @@ def can_post_comments(
         return False
     if user.has_permission(PermissionKey.MANAGE_EVENTS):
         return True
-    if str(user.pk) in (event_co_host_ids(event) if co_host_pks is None else co_host_pks):
+    if is_cohost(user, event_co_host_ids(event) if co_host_pks is None else co_host_pks):
         return True
     return _viewer_has_rsvp(event, user)
 
@@ -86,7 +86,7 @@ def _can_delete_comment(
         return True
     if user.has_permission(PermissionKey.MANAGE_EVENTS):
         return True
-    return str(user.pk) in (event_co_host_ids(event) if co_host_pks is None else co_host_pks)
+    return is_cohost(user, event_co_host_ids(event) if co_host_pks is None else co_host_pks)
 
 
 def _reactions_summary(

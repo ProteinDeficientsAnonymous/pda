@@ -194,6 +194,8 @@ class User(AbstractUser):
     status_before_archive = models.CharField(
         max_length=20, choices=MembershipStatus.choices, null=True, blank=True
     )
+    # Lifting a pause set while archived must not make a never-approved person a member.
+    tentative_before_pause = models.BooleanField(default=False)
     login_link_requested = models.BooleanField(default=False)
     week_start = models.CharField(
         max_length=10, choices=WeekStart.CHOICES, default=WeekStart.SUNDAY
@@ -305,7 +307,9 @@ class User(AbstractUser):
         return self.full_name or self.phone_number
 
     def has_permission(self, key: str) -> bool:
-        """Return True if any of the user's roles grants this permission key."""
+        """Return True if any of the user's roles grants this permission key; never when archived."""
+        if self.is_archived:
+            return False
         # Cached after the first call; roles.add/remove/set/clear invalidate it.
         if "roles" not in getattr(self, "_prefetched_objects_cache", {}):
             prefetch_related_objects([self], "roles")
