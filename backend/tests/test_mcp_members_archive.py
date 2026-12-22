@@ -1,6 +1,7 @@
 import pytest
 from community.models import EventStatus
 from users.models import MembershipStatus
+from users.roles import Role
 
 from tests._events import make_event
 from tests._mcp_tool_helpers import run_tool, tool_error, tool_names
@@ -51,6 +52,16 @@ class TestArchiveMember:
         assert member.membership_status_changed_by_id == manage_users_user.pk
         hosted.refresh_from_db()
         assert hosted.status == EventStatus.DRAFT
+
+    def test_can_archive_an_admin(self, manage_users_user, member):
+        admin_role, _ = Role.objects.get_or_create(name="admin", is_default=True)
+        member.roles.add(admin_role)
+        make_user(first_name="Other").roles.add(admin_role)
+        preview = _call(manage_users_user, member)
+
+        assert "admin" in preview["stripped_roles"]
+        result = _call(manage_users_user, member, confirm_token=preview["confirm_token"])
+        assert result["archived"] is True
 
     def test_refuses_an_already_archived_member(self, manage_users_user, member):
         member.save(update_fields=member.archive(by=manage_users_user))

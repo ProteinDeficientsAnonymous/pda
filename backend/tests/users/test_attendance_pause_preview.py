@@ -1,12 +1,15 @@
 import pytest
 from community.models import EventCoHostInvite, EventType
+from community.validation import Code
 from django.utils import timezone
+from tests._asserts import assert_error_code
 from tests._auth import auth_headers_for
 from tests._events import make_event, make_rsvp
 from tests._users import grant
 from users import _attendance_pause_api
 from users._attendance_pause import PauseImpact
 from users.models import User
+from users.roles import Role
 
 
 def _preview(api_client, user: User, headers: dict, kind: str = "attendance"):
@@ -127,3 +130,22 @@ class TestGuidelinesPausePreview:
     def test_requires_manage_users(self, api_client, member, other_user):
         response = _preview(api_client, member, auth_headers_for(other_user), "guidelines")
         assert response.status_code == 403
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("kind", ["attendance", "guidelines"])
+class TestPausePreviewRefusals:
+    def test_refuses_an_admin(self, api_client, manage_users_headers, member, kind):
+        admin_role, _ = Role.objects.get_or_create(name="admin", is_default=True)
+        member.roles.add(admin_role)
+
+        response = _preview(api_client, member, manage_users_headers, kind)
+
+        assert response.status_code == 400
+        assert_error_code(response, Code.User.CANNOT_PAUSE_ADMIN)
+
+    def test_refuses_yourself(self, api_client, manage_users_user, manage_users_headers, kind):
+        response = _preview(api_client, manage_users_user, manage_users_headers, kind)
+
+        assert response.status_code == 400
+        assert_error_code(response, Code.User.CANNOT_PAUSE_SELF)

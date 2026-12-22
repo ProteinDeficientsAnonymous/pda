@@ -387,6 +387,7 @@ function MemberEditForm({
     attendancePaused: isAttendancePaused(member),
   });
   const [error, setError] = useState<string | null>(null);
+  const targetIsSelf = useAuthStore((s) => s.user?.id) === member.id;
   const targetIsAdmin = member.roles.some((r) => r.name === ADMIN_ROLE_NAME && r.isDefault);
 
   async function onSubmit(e: SyntheticEvent) {
@@ -468,6 +469,7 @@ function MemberEditForm({
         value={pause}
         onChange={setPause}
         targetIsAdmin={targetIsAdmin}
+        targetIsSelf={targetIsSelf}
       />
 
       {error ? (

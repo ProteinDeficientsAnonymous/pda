@@ -16,6 +16,7 @@ from django.utils import timezone
 from users._attendance_pause import apply_attendance_pause
 from users.models import MembershipStatus, User
 from users.permissions import PermissionKey
+from users.roles import Role
 
 from tests._auth import auth_headers_for
 from tests._users import make_user
@@ -195,6 +196,20 @@ class TestMemberAttendanceAnalyticsEndpoint:
         row = next(r for r in response.json()["members"] if r["user_id"] == str(member.pk))
         assert row["last_qualifying_at"] is None
         assert row["is_pause_candidate"] is True
+
+    def test_admins_and_the_viewer_cannot_be_paused(self, api_client, member, events_admin):
+        admin = make_user(first_name="Boss")
+        admin.roles.add(Role.objects.get_or_create(name="admin", is_default=True)[0])
+
+        response = api_client.get(MEMBERS_URL, **auth_headers_for(events_admin))
+
+        rows = {
+            r["user_id"]: (r["can_be_paused"], r["is_pause_candidate"])
+            for r in response.json()["members"]
+        }
+        assert rows[str(member.pk)] == (True, True)
+        assert rows[str(admin.pk)] == (False, False)
+        assert rows[str(events_admin.pk)] == (False, False)
 
     def test_pause_candidates_sorted_first(self, api_client, host_user, events_admin):
 

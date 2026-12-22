@@ -7,6 +7,7 @@ from django.db.models import Count, Q
 from ninja import Router
 from ninja.responses import Status
 from pydantic import BaseModel
+from users.helpers import pause_refusal
 from users.models import MembershipStatus, User
 from users.permissions import PermissionKey
 
@@ -110,13 +111,17 @@ class MemberAttendanceRowOut(BaseModel):
     cancel_count: int = 0
     months_since_last_qualifying: int | None = None
     is_pause_candidate: bool = False
+    can_be_paused: bool = False
 
 
 class MemberAttendanceAnalyticsOut(BaseModel):
     members: list[MemberAttendanceRowOut] = []
 
 
-def _member_attendance_row(user: User, stats: MemberAttendanceStats) -> MemberAttendanceRowOut:
+def _member_attendance_row(
+    user: User, stats: MemberAttendanceStats, viewer: User
+) -> MemberAttendanceRowOut:
+    can_be_paused = pause_refusal(user, viewer) is None
     return MemberAttendanceRowOut(
         user_id=str(user.id),
         full_name=user.full_name,
@@ -130,8 +135,10 @@ def _member_attendance_row(user: User, stats: MemberAttendanceStats) -> MemberAt
         didnt_go_count=stats.didnt_go_count,
         cancel_count=stats.cancel_count,
         months_since_last_qualifying=months_since(stats.last_qualifying_at),
-        is_pause_candidate=user.membership_status == MembershipStatus.ACTIVE_MEMBER
+        is_pause_candidate=can_be_paused
+        and user.membership_status == MembershipStatus.ACTIVE_MEMBER
         and is_pause_candidate(stats),
+        can_be_paused=can_be_paused,
     )
 
 
@@ -152,8 +159,8 @@ def member_attendance_analytics(request):
     users = User.objects.members().filter(archived_at__isnull=True)
     stats = member_stats_by_user(users)
     rows = [
-        _member_attendance_row(u, stats.get(u.pk, EMPTY_MEMBER_STATS))
-        for u in users.order_by("first_name", "last_name")
+        _member_attendance_row(u, stats.get(u.pk, EMPTY_MEMBER_STATS), request.auth)
+        for u in users.prefetch_related("roles").order_by("first_name", "last_name")
     ]
     rows.sort(key=lambda r: not r.is_pause_candidate)
     return Status(200, MemberAttendanceAnalyticsOut(members=rows))

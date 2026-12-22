@@ -73,11 +73,6 @@ class TestSetAttendancePause:
         )
 
     def test_cannot_pause_yourself(self, manage_users_user):
-        token = _call(manage_users_user, manage_users_user)["confirm_token"]
         assert "cannot_pause_self" in tool_error(
-            manage_users_user,
-            TOOL,
-            member_id=str(manage_users_user.pk),
-            paused=True,
-            confirm_token=token,
+            manage_users_user, TOOL, member_id=str(manage_users_user.pk), paused=True
         )

@@ -6344,6 +6344,11 @@
       "MemberAttendanceRowOut": {
         "description": "One member's attendance analytics for the admin members tab.",
         "properties": {
+          "can_be_paused": {
+            "default": false,
+            "title": "Can Be Paused",
+            "type": "boolean"
+          },
           "cancel_count": {
             "default": 0,
             "title": "Cancel Count",
@@ -12054,6 +12059,16 @@
             },
             "description": "OK"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
           "403": {
             "content": {
               "application/json": {
@@ -12172,6 +12187,16 @@
               }
             },
             "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
           },
           "403": {
             "content": {
