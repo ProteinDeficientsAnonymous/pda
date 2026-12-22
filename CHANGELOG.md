@@ -1,3 +1,10 @@
+## [0.350.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.350.1...v0.350.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* 2872 - link comment authors to their profiles ([#2881](https://github.com/ProteinDeficientsAnonymous/pda/issues/2881)) ([d17b060](https://github.com/ProteinDeficientsAnonymous/pda/commit/d17b06023fe5e91b3e11ae1a6c95e6c58840007a))
+
 ## [0.350.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.350.0...v0.350.1) (2026-12-22)
 
 
