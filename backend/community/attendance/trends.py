@@ -12,13 +12,16 @@ from community.models.event import is_past_q
 from community.rsvps.counts import (
     attendance_q,
     going_headcount_expr,
+    going_q,
+    no_show_q,
     plus_one_attendance_q,
+    plus_one_no_show_q,
     reportable_events_q,
 )
 
 MAX_WINDOW_DAYS = 730
 _TRUNC = {"month": TruncMonth, "week": TruncWeek}
-_EMPTY = {"events": 0, "marked": 0, "attended": 0, "members": 0, "going": 0}
+_EMPTY = {"events": 0, "marked": 0, "markable": 0, "attended": 0, "members": 0, "going": 0}
 
 
 def _bucket_start(day: date, bucket: str) -> date:
@@ -37,12 +40,7 @@ def _tallies(events: QuerySet[Event], *group: str) -> dict[tuple, dict[str, int]
     """Tallies per event type, keyed by the `group` values then the type."""
     attended = attendance_q(AttendanceStatus.ATTENDED)
     guest_attended = plus_one_attendance_q(AttendanceStatus.ATTENDED)
-    marked = (
-        attended
-        | guest_attended
-        | attendance_q(AttendanceStatus.DIDNT_GO)
-        | plus_one_attendance_q(AttendanceStatus.DIDNT_GO)
-    )
+    marked = attended | guest_attended | no_show_q() | plus_one_no_show_q()
     member = Q(rsvps__user__membership_status__in=MEMBER_OR_ARCHIVED)
     keys = (*group, "event_type")
     rows = (
@@ -51,6 +49,7 @@ def _tallies(events: QuerySet[Event], *group: str) -> dict[tuple, dict[str, int]
         .annotate(
             events=Count("pk", distinct=True),
             marked=Count("pk", distinct=True, filter=marked),
+            markable=Count("pk", distinct=True, filter=marked | going_q()),
             attended=Count("rsvps", filter=attended) + Count("rsvps", filter=guest_attended),
             members=Count("rsvps__user", distinct=True, filter=attended & member),
             going=going_headcount_expr(),
@@ -67,7 +66,7 @@ def _render(row: dict[str, int]) -> dict[str, Any]:
     marked = row["marked"]
     return {
         "events": row["events"],
-        "events_without_attendance_marked": row["events"] - marked,
+        "events_without_attendance_marked": row["markable"] - marked,
         "attended": row["attended"],
         "unique_attended_members": row["members"],
         "avg_attended_per_marked_event": round(row["attended"] / marked, 1) if marked else None,
