@@ -77,9 +77,9 @@ describe('messageForCode', () => {
     );
   });
 
-  it("says only going guests can be marked didn't attend", () => {
+  it('says only going guests can be marked a no-show', () => {
     expect(messageForCode({ code: Code.Event.DidntGoRequiresGoing, field: null })).toBe(
-      "only guests who rsvp'd going can be marked didn't attend",
+      "only guests who rsvp'd going can be marked a no-show",
     );
   });
 
@@ -98,6 +98,12 @@ describe('messageForCode', () => {
   it('says a host-set guest who cannot sign in cannot be added', () => {
     expect(messageForCode({ code: Code.Event.GuestNotEligible, field: null })).toBe(
       "they can't be added to this event",
+    );
+  });
+
+  it('says a reopened login link means you are already signed in', () => {
+    expect(messageForCode({ code: Code.Auth.MagicLinkAlreadySignedIn, field: null })).toBe(
+      "you're already signed in",
     );
   });
 
@@ -244,10 +250,22 @@ describe('messageForCode', () => {
     );
   });
 
+  it('tells the vetter to lift a guidelines pause before approving', () => {
+    expect(messageForCode({ code: Code.JoinRequest.ApplicantGuidelinesPaused, field: null })).toBe(
+      "there's a guidelines pause on their account — an admin has to lift it before they can be approved",
+    );
+  });
+
   it('says a tentative request is archived, not rejected', () => {
     expect(
       messageForCode({ code: Code.JoinRequest.TentativeCannotBeRejected, field: null }),
     ).toMatch(/archive them from the members screen/);
+  });
+
+  it('points to tentative approval when the applicant is not on the whatsapp-only list', () => {
+    expect(messageForCode({ code: Code.JoinRequest.NotInWhatsapp, field: null })).toMatch(
+      /tentatively approve instead/,
+    );
   });
 
   it('points to the existing open join request', () => {
@@ -260,9 +278,29 @@ describe('messageForCode', () => {
     expect(messageForCode({ code, field: null })).not.toMatch(/double-check/i);
   });
 
+  it.each([
+    [Code.Suggestion.QuestionClosed, 'this question has closed'],
+    [Code.Suggestion.BodyRequired, 'write a little something first'],
+    [Code.Suggestion.BodyTooLong, 'keep it under 2000 characters'],
+  ])('gives suggestion box code %s its copy', (code, copy) => {
+    expect(messageForCode({ code, field: null })).toBe(copy);
+  });
+
   it('should return lowercase copy when user status transition is invalid', () => {
     expect(messageForCode({ code: Code.User.InvalidStatusTransition, field: null })).toBe(
       "that status change isn't allowed",
+    );
+  });
+
+  it('asks for a future close date on a suggestion question', () => {
+    expect(messageForCode({ code: Code.Suggestion.ClosesAtPast, field: 'closes_at' })).toBe(
+      'pick a close date in the future',
+    );
+  });
+
+  it('says a suggestion question is gone', () => {
+    expect(messageForCode({ code: Code.Suggestion.QuestionNotFound, field: null })).toBe(
+      "that question isn't around anymore",
     );
   });
 
@@ -292,5 +330,45 @@ describe('messagesFromFieldErrors', () => {
     ];
     const out = messagesFromFieldErrors(errors);
     expect(out).toBe('enter a valid url');
+  });
+});
+
+describe('club messages', () => {
+  it.each([
+    [Code.Event.ClubRequired, 'pick which club this event is for'],
+    [Code.Club.NotFound, 'club not found'],
+    [Code.Club.NameRequired, 'enter a club name'],
+    [Code.Club.NameAlreadyExists, 'a club with that name already exists'],
+    [Code.Club.RepNotEligible, 'only members can be club reps'],
+  ])('%s', (code, message) => {
+    expect(messageForCode({ code, field: null })).toBe(message);
+  });
+});
+
+describe('blast messages', () => {
+  it.each([
+    [Code.Notification.BlastNoRecipients, 'no members have an email to send to'],
+    [Code.Notification.BlastDuplicate, 'this was already sent in the last 15 minutes'],
+    [Code.Notification.BlastNoOwnEmail, 'add an email to your profile to send yourself a test'],
+  ])('%s', (code, message) => {
+    expect(messageForCode({ code, field: null })).toBe(message);
+  });
+});
+
+describe('blast messages', () => {
+  it.each([
+    [Code.Notification.BlastNoRecipients, 'no members have an email to send to'],
+    [Code.Notification.BlastDuplicate, 'this was already sent in the last 15 minutes'],
+    [Code.Notification.BlastNoOwnEmail, 'add an email to your profile to send yourself a test'],
+  ])('%s', (code, message) => {
+    expect(messageForCode({ code, field: null })).toBe(message);
+  });
+});
+
+describe('suggestion recap messages', () => {
+  it('asks to close the question before posting a recap', () => {
+    expect(messageForCode({ code: Code.Suggestion.RecapTargetOpen, field: null })).toBe(
+      'close the question before posting a recap',
+    );
   });
 });

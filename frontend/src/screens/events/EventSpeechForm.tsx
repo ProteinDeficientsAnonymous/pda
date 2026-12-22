@@ -16,15 +16,18 @@ const SHARED_KEYS: SpeechBlankKey[] = [
 ];
 
 const FORMAT_KEYS: Record<EventFormat, SpeechBlankKey[]> = {
-  walk: ['front_walker', 'back_walker', 'walk_details'],
-  restaurant: ['restaurant'],
+  walk: ['front_walker', 'back_walker', 'walk_details', 'restaurant_notes'],
+  restaurant: ['restaurant', 'restaurant_notes'],
 };
 
 const HINTS: Partial<Record<SpeechBlankKey, string>> = {
   front_walker: "who's the walk leader?",
   back_walker: "who's in the back of the group?",
   walk_details: 'route, distance, where we end up — anything else walkers should know',
+  restaurant_notes: 'optional — is the buffet included, are drinks extra, how to order and pay',
 };
+
+const MULTILINE_KEYS: SpeechBlankKey[] = ['restaurant_notes'];
 
 const FORMAT_OPTIONS = [
   { value: EventFormat.Walk, label: 'walk' },
@@ -128,11 +131,11 @@ function BlankField({
   onChange: (text: string) => void;
 }) {
   const { label, isList } = SPEECH_BLANKS[blankKey];
-  if (isList) {
+  if (isList || MULTILINE_KEYS.includes(blankKey)) {
     return (
       <Textarea
         label={label}
-        hint="one per line"
+        hint={isList ? 'one per line' : HINTS[blankKey]}
         value={value}
         onChange={(e) => {
           onChange(e.target.value);

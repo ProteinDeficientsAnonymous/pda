@@ -6,11 +6,16 @@ import { JoinRequestStatus, type JoinRequestSummary, type RsvpBreakdown } from '
 import { rejectionReasonText } from '@/api/rejectionEmail';
 import { renderAnswer } from '@/components/questions/renderAnswer';
 import { Button } from '@/components/ui/Button';
+import { MembershipStatus } from '@/models/user';
 import { cn } from '@/utils/cn';
 import { formatPhone } from '@/utils/formatPhone';
 
 import { AttendedEventsNote } from './AttendedEventsNote';
-import { PreviousArchiveNote, PreviousRejectionNote } from './JoinRequestPreviousRejection';
+import {
+  EmailArchiveNote,
+  PreviousArchiveNote,
+  PreviousRejectionNote,
+} from './JoinRequestPreviousRejection';
 import { TentativeActions } from './JoinRequestTentativeSection';
 import { JoinRequestWhatsappToggle } from './JoinRequestWhatsappToggle';
 import { SendMessageDialog } from './SendMessageDialog';
@@ -38,6 +43,11 @@ export function JoinRequestCard({
   const isTentative = request.status === JoinRequestStatus.TENTATIVE;
   const isRejected = request.status === JoinRequestStatus.REJECTED;
   const canResend = request.status === JoinRequestStatus.APPROVED && request.onboardedAt === null;
+  const guidelinesPaused =
+    request.previousArchive?.pausedStatus === MembershipStatus.GuidelinesPaused;
+  // Without an account to reuse, approval creates one, and the email is taken.
+  const emailBlocked = isPending && request.emailArchive !== null && request.userId === null;
+  const blocked = guidelinesPaused || emailBlocked;
   const [messageOpen, setMessageOpen] = useState(false);
   return (
     <article className="border-border bg-surface rounded-lg border p-4">
@@ -64,9 +74,21 @@ export function JoinRequestCard({
           {request.previouslyArchived ? (
             <span
               className="bg-warning-subtle text-warning rounded-full px-2 py-0.5 text-xs"
-              title="this phone number belongs to a previously archived account — approving or tentatively approving restores it"
+              title={
+                guidelinesPaused
+                  ? 'this phone number belongs to an archived account with a guidelines pause'
+                  : 'this phone number belongs to a previously archived account — approving or tentatively approving restores it'
+              }
             >
               previously archived
+            </span>
+          ) : null}
+          {request.alreadyInWhatsapp ? (
+            <span
+              className="bg-info-subtle text-info rounded-full px-2 py-0.5 text-xs"
+              title="they're already in the whatsapp group, so tentative approval isn't needed"
+            >
+              already in the whatsapp group
             </span>
           ) : null}
           {request.previouslyRejected ? (
@@ -81,6 +103,7 @@ export function JoinRequestCard({
         </div>
       </header>
       <PreviousArchiveNote archive={request.previousArchive} />
+      <EmailArchiveNote archive={request.emailArchive} blocked={emailBlocked} />
       <PreviousRejectionNote rejection={request.previousRejection} />
 
       {request.answers.length > 0 ? (
@@ -100,7 +123,12 @@ export function JoinRequestCard({
             onClick={() => {
               onDecide(JoinRequestStatus.APPROVED);
             }}
-            disabled={busy}
+            disabled={busy || blocked || !request.alreadyInWhatsapp}
+            title={
+              blocked || request.alreadyInWhatsapp
+                ? undefined
+                : 'not on the whatsapp-only list — tentatively approve instead'
+            }
           >
             approve
           </Button>
@@ -109,7 +137,12 @@ export function JoinRequestCard({
             onClick={() => {
               onDecide(JoinRequestStatus.TENTATIVE);
             }}
-            disabled={busy}
+            disabled={busy || blocked || request.alreadyInWhatsapp}
+            title={
+              !blocked && request.alreadyInWhatsapp
+                ? 'already in the whatsapp group — approve instead of tentative'
+                : undefined
+            }
           >
             tentatively approve
           </Button>

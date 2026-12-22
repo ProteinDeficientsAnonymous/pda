@@ -4,7 +4,9 @@ import { toast } from 'sonner';
 import { extractApiError } from '@/api/apiErrors';
 import { useDeleteComment, usePostReply, useToggleReaction } from '@/api/eventComments';
 import type { EventComment, ReactionEmojiValue } from '@/models/eventComment';
+import { linkifyText } from '@/utils/linkifyText';
 
+import { CommentAuthor } from './CommentAuthor';
 import { CommentComposer } from './CommentComposer';
 import { DeleteCommentDialog } from './DeleteCommentDialog';
 import { ReactionBar } from './ReactionBar';
@@ -51,10 +53,7 @@ export function CommentItem({ comment, eventId, token }: Props) {
   return (
     <article className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
-        {comment.authorPhotoUrl ? (
-          <img src={comment.authorPhotoUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
-        ) : null}
-        <span className="text-sm font-medium lowercase">{comment.authorDisplayName}</span>
+        <CommentAuthor comment={comment} avatarClassName="h-8 w-8" />
         <span className="text-foreground-tertiary text-xs">
           {formatRelative(comment.createdAt)}
         </span>
@@ -63,7 +62,7 @@ export function CommentItem({ comment, eventId, token }: Props) {
         <p className="text-foreground-tertiary text-sm italic">[deleted]</p>
       ) : (
         <p className="text-sm [overflow-wrap:anywhere] break-words whitespace-pre-wrap">
-          {comment.body}
+          {linkifyText(comment.body)}
         </p>
       )}
       {!comment.isDeleted ? (

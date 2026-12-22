@@ -24,6 +24,7 @@ from community.models.choices import (
     PlanningSlotKind,
     PollAvailability,
     QuestionType,
+    RecapItemStatus,
     RejectionReason,
     ReserveEntryKind,
     RsvpQuestionType,
@@ -33,6 +34,8 @@ from community.models.choices import (
     SurveyVisibility,
     is_official_or_club,
 )
+from community.models.club import Club
+from community.models.club_event_reminder import ClubEventReminder, ClubReminderStage
 from community.models.cohost_invite import EventCoHostInvite
 from community.models.comment import EventComment, EventCommentReaction, ReactionEmoji
 from community.models.content import (
@@ -40,6 +43,7 @@ from community.models.content import (
     CommunityGuidelines,
     EditablePage,
     HomePage,
+    InPersonPolicy,
     MemberPromotionEmailTemplate,
     MemberPromotionMessageTemplate,
     MemberRestoredEmailTemplate,
@@ -77,6 +81,7 @@ from community.models.planning import (
 from community.models.poll import EventPoll, PollOption, PollVote
 from community.models.reserve import ReserveEntry
 from community.models.speech import EventSpeech, SpeechTemplate
+from community.models.suggestion import Recap, RecapItem, Suggestion, SuggestionQuestion
 from community.models.survey import (
     Survey,
     SurveyQuestion,
@@ -84,6 +89,7 @@ from community.models.survey import (
 )
 from community.models.tag import EventTag
 from community.models.tentative_attendance_nudge import TentativeAttendanceNudge
+from community.models.whatsapp_group_number import WhatsAppGroupNumber
 from community.models.whatsapp_join_reminder import WhatsAppJoinReminder
 
 __all__ = [
@@ -124,6 +130,9 @@ __all__ = [
     "RsvpQuestionType",
     "EventRsvpQuestion",
     "RSVPStatus",
+    "RecapItemStatus",
+    "Recap",
+    "RecapItem",
     "CancelReason",
     "ShowIfOperator",
     "SurveyQuestionType",
@@ -134,6 +143,7 @@ __all__ = [
     "EditablePage",
     "FAQ",
     "HomePage",
+    "InPersonPolicy",
     "MemberPromotionEmailTemplate",
     "MemberPromotionMessageTemplate",
     "MemberRestoredEmailTemplate",
@@ -150,6 +160,9 @@ __all__ = [
     "EventSlugAlias",
     "EventRSVP",
     "EventTag",
+    "Club",
+    "ClubEventReminder",
+    "ClubReminderStage",
     "event_lookup_q",
     "parse_event_ref",
     "JoinFormQuestion",
@@ -165,9 +178,12 @@ __all__ = [
     "PollVote",
     "EventSpeech",
     "SpeechTemplate",
+    "Suggestion",
+    "SuggestionQuestion",
     "Survey",
     "SurveyQuestion",
     "SurveyResponse",
     "TentativeAttendanceNudge",
+    "WhatsAppGroupNumber",
     "WhatsAppJoinReminder",
 ]

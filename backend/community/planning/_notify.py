@@ -1,3 +1,4 @@
+from datetime import date, timedelta
 from uuid import UUID
 
 from django.conf import settings
@@ -45,7 +46,28 @@ def planning_url() -> str:
     return f"{settings.FRONTEND_BASE_URL}/admin/planning"
 
 
-def email_planner(user: User, slots: list[PlanningSlot], variant: PlanningEmailVariant) -> bool:
+def _day_label(day: date) -> str:
+    return f"{day:%b} {day.day}".lower()
+
+
+def teammate_names(assignment: SlotAssignment) -> tuple[str, ...]:
+    """return(tuple[str]): display names of the other committed planners on the same slot"""
+    others = (
+        SlotAssignment.objects.filter(slot_id=assignment.slot_id, status=AssignmentStatus.COMMITTED)
+        .exclude(user_id=assignment.user_id)
+        .select_related("user")
+    )
+    return tuple(visible_display_name(a.user, None).lower() for a in others)
+
+
+def email_planner(
+    user: User,
+    slots: list[PlanningSlot],
+    variant: PlanningEmailVariant,
+    *,
+    due: date | None = None,
+    teammates: tuple[str, ...] = (),
+) -> bool:
     if not user.email:
         return False
     details = PlanningEmailDetails(
@@ -54,6 +76,9 @@ def email_planner(user: User, slots: list[PlanningSlot], variant: PlanningEmailV
         slot_labels=tuple(slot.label for slot in slots),
         planning_url=planning_url(),
         variant=variant,
+        due_label=_day_label(due) if due else "",
+        announce_label=_day_label(due + timedelta(days=1)) if due else "",
+        teammates=teammates,
     )
     return send_best_effort(
         lambda: send_planning_email(sender=get_email_sender(), details=details),
@@ -115,17 +140,32 @@ def notify_confirmed(assignment: SlotAssignment, by: User) -> None:
         by,
     )
     user, slot = assignment.user, assignment.slot
-    transaction.on_commit(lambda: email_planner(user, [slot], PlanningEmailVariant.CONFIRMED))
+    teammates = teammate_names(assignment)
+    transaction.on_commit(
+        lambda: email_planner(user, [slot], PlanningEmailVariant.CONFIRMED, teammates=teammates)
+    )
 
 
-def notify_upcoming(assignment: SlotAssignment) -> None:
+def notify_upcoming(assignment: SlotAssignment, *, first: bool = True) -> None:
+    label, due = assignment.slot.label, assignment.slot.event_due()
+    message, variant = (
+        (f"{label} is coming up — create the event by", PlanningEmailVariant.UPCOMING)
+        if first
+        else (f"{label} still needs an event — it's due", PlanningEmailVariant.UPCOMING_REMINDER)
+    )
     _notify(
         assignment,
         NotificationType.PLANNING_UPCOMING,
-        f"{assignment.slot.label} is coming up — time to create the event",
+        f"{message} {_day_label(due)}",
         assignment.proposed_by,
     )
-    email_planner(assignment.user, [assignment.slot], PlanningEmailVariant.UPCOMING)
+    email_planner(
+        assignment.user,
+        [assignment.slot],
+        variant,
+        due=due,
+        teammates=teammate_names(assignment),
+    )
 
 
 def notify_withdrawn(assignment: SlotAssignment, by: User) -> None:

@@ -39,7 +39,7 @@ make agent-lint       # Run ruff (lint + format; minimal output)
 make agent-typecheck  # Run ty type checker (minimal output)
 make agent-complexity # Run cognitive complexity check (minimal output)
 make agent-check-private-modules # Fail on cross-package _module or cross-module _symbol imports
-make agent-ci         # Full pre-commit check (minimal output — prefer this in agents)
+make agent-ci         # Full check suite (minimal output) — CI runs it; don't run it locally
 make diff-coverage    # Tests + coverage; fail if lines changed vs origin/main are <80% covered
 make agent-frontend-test      # Run Vitest suite (minimal output)
 make agent-frontend-lint      # oxlint + oxfmt check (cheap pre-push)
@@ -68,7 +68,7 @@ User states and transitions (public rsvper → member → paused/archived): see 
 
 - **Dev database**: Prefer Docker-free per-worktree SQLite via `make dev-sqlite` / `make run-sqlite` (gitignored `dev.db` at the worktree root). Use per-worktree Postgres via `make dev-pg` / `make run-pg` **only when local verification depends on actual Postgres features** that SQLite cannot exercise — e.g. SSE live notifications (`/api/notifications/stream/` uses `pg_notify`; returns 503 on SQLite). One shared Docker Postgres container; each worktree gets its own database (name in gitignored `.dev-pg-db-name`). `make dev` / `make run` still use the shared `DATABASE_URL` from `.env` (typically `pda` on localhost:5432).
 - **Prod database**: PostgreSQL via `DATABASE_URL`
-- **Deployed on**: Railway. Web service settings (`pda` in production, `staging` in staging) live in `.railway/railway.ts` (Infrastructure as Code, partial `pda`). Until the cutover deletes `railway.json`, Railway still applies `railway.json` on every deploy, so change both together. Railway does **not** read `.railway/` on deploy — preview with `railway config plan`, push with `railway config apply` against the linked environment. Every `pda` env var must be listed in `PRESERVED_VARIABLES` there (add new ones too) or apply deletes it.
+- **Deployed on**: Railway. Web service settings (`pda` in production, `staging` in staging) live in `.railway/railway.ts` (Infrastructure as Code, partial `pda`). The `cron-*` services aren't in that file; their settings live in the Railway dashboard. Railway does **not** read `.railway/` on deploy — preview with `railway config plan`, push with `railway config apply` against the linked environment. Every `pda` env var must be listed in `PRESERVED_VARIABLES` there (add new ones too) or apply deletes it.
 - **Deploy flow:** `main` is the default branch. Pushes to `main` auto-deploy to Railway **staging** (Railway's GitHub integration watches `main` on the staging environment). Production deploys are **manual only** via GitHub Actions `workflow_dispatch` — Railway auto-deploy is disconnected on the production environment.
 - **Manual Railway deploy (GitHub Actions):** `.github/workflows/deploy-railway.yml` — `workflow_dispatch` with choice `staging` | `production`; only `refs/heads/main`. Uses dockerized CLI image (digest pinned in the workflow; bump when upgrading CLI). The workflow runs `railway --version`, `railway whoami --json`, and `railway up --ci --verbose` so logs show token identity and CLI detail; **404 on upload** usually means `RAILWAY_PROJECT_ID`, `RAILWAY_SERVICE_NAME`, or `RAILWAY_ENVIRONMENT_*` does not match the Railway **project token's** project/environment (or the service slug is wrong). **Repository secrets:** `RAILWAY_TOKEN_STAGING`, `RAILWAY_TOKEN_PRODUCTION` (Railway **project tokens**, one per environment). **Repository variables:** `RAILWAY_PROJECT_ID`, `RAILWAY_SERVICE_NAME`, `RAILWAY_ENVIRONMENT_STAGING`, `RAILWAY_ENVIRONMENT_PRODUCTION`. **GitHub Environments:** `railway-staging`, `railway-production` — add required reviewers on production. **Governance:** `workflow_dispatch` visibility follows GitHub repo permissions (often write+); protect workflow edits with branch protection **require code owner review** on `.github/workflows/**` plus CODEOWNERS (example: `.github/workflows/ @your-org/your-team`).
 - **Static files**: WhiteNoise
@@ -76,7 +76,7 @@ User states and transitions (public rsvper → member → paused/archived): see 
 
 ## Standards
 
-**Agents:** Run the full **`make agent-ci`** suite once as a **pre-PR gate** — before opening/updating a PR or claiming work complete — not on every commit (GitHub re-runs CI on every push). While iterating, run the cheap `make agent-*` steps for what you touched: **`make agent-frontend-lint`** (oxlint + oxfmt) and/or **`make agent-lint`** (ruff) before pushes, plus typecheck + relevant tests.
+**Agents:** Don't run `make agent-*` checks or test suites while iterating. That includes `make agent-ci` and bare `pytest`/`vitest`. GitHub CI runs the full suite on every push. When you need to verify a change, run only the test files for the code you changed (e.g. `uv run pytest backend/tests/test_foo.py`, `pnpm vitest run src/foo.test.tsx`).
 
 ### response style
 Be succinct — short, direct answers. Don't restate the task or summarize what you just did unless asked.

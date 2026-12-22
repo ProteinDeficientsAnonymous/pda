@@ -1,6 +1,6 @@
 import { AxiosError } from 'axios';
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import { extractApiError, hasErrorCode } from '@/api/apiErrors';
 import { Code } from '@/api/validationCodes.gen';
@@ -9,10 +9,19 @@ import { Button } from '@/components/ui/Button';
 import { postAuthRedirect } from '@/models/user';
 
 import { AuthLayout } from './AuthLayout';
+import { ExpiredLinkNewLink } from './ExpiredLinkNewLink';
+import { ExpiredLinkPhoneForm } from './ExpiredLinkPhoneForm';
 import { safeRedirect } from './redirect';
-import { RequestLoginLinkDialog } from './RequestLoginLinkDialog';
+import { RequestToJoinAgain } from './RequestToJoinAgain';
 
-type State = 'pending' | 'expired' | 'cross_user' | 'blocked' | 'rejected';
+type State =
+  | 'pending'
+  | 'expired'
+  | 'expired_no_password'
+  | 'cross_user'
+  | 'blocked'
+  | 'rejected'
+  | 'archived';
 
 export default function MagicLoginScreen() {
   const { token } = useParams();
@@ -21,7 +30,6 @@ export default function MagicLoginScreen() {
   const [params] = useSearchParams();
   const [state, setState] = useState<State>('pending');
   const [blockedMessage, setBlockedMessage] = useState('');
-  const [linkDialogOpen, setLinkDialogOpen] = useState(false);
   // Magic-login tokens are single-use. Guard against StrictMode double-fire
   // and any re-mount from upstream (e.g. AuthBoot) so we only spend the
   // token once per component lifetime.
@@ -48,13 +56,25 @@ export default function MagicLoginScreen() {
         void navigate(safeRedirect(params.get('redirect')), { replace: true });
       })
       .catch((err: unknown) => {
+        if (hasErrorCode(err, Code.Auth.MagicLinkAlreadySignedIn)) {
+          void navigate(safeRedirect(params.get('redirect')), { replace: true });
+          return;
+        }
+        // the backend sends this code only when the link's account has no password
+        if (hasErrorCode(err, Code.Auth.MagicLinkAlreadyUsed)) {
+          setState('expired_no_password');
+          return;
+        }
         if (hasErrorCode(err, Code.Auth.AccountRejected)) {
           setState('rejected');
           return;
         }
+        if (hasErrorCode(err, Code.Auth.AccountArchived)) {
+          setState('archived');
+          return;
+        }
         if (
           hasErrorCode(err, Code.Auth.AccountGuidelinesPaused) ||
-          hasErrorCode(err, Code.Auth.AccountArchived) ||
           hasErrorCode(err, Code.Auth.NotAMember)
         ) {
           setBlockedMessage(extractApiError(err) ?? '');
@@ -78,12 +98,15 @@ export default function MagicLoginScreen() {
   if (state === 'rejected') {
     return (
       <AuthLayout title="not approved" subtitle="your request to join wasn't approved">
-        <p className="text-foreground-tertiary text-sm">
-          you're welcome to{' '}
-          <Link to="/join" className="text-brand-700 hover:text-brand-900">
-            request to join again
-          </Link>
-        </p>
+        <RequestToJoinAgain />
+      </AuthLayout>
+    );
+  }
+
+  if (state === 'archived') {
+    return (
+      <AuthLayout title="can't sign in" subtitle="this account is no longer active">
+        <RequestToJoinAgain />
       </AuthLayout>
     );
   }
@@ -121,30 +144,18 @@ export default function MagicLoginScreen() {
     );
   }
 
-  if (state === 'expired') {
+  if (state === 'expired_no_password') {
     return (
       <AuthLayout title="link expired" subtitle="this login link didn't work">
-        <p className="text-foreground-tertiary text-sm">
-          grab a fresh one below, or{' '}
-          <a href="/login" className="text-brand-700 hover:text-brand-900">
-            sign in with your password
-          </a>
-        </p>
-        <Button
-          fullWidth
-          className="mt-4"
-          onClick={() => {
-            setLinkDialogOpen(true);
-          }}
-        >
-          send me a new link
-        </Button>
-        <RequestLoginLinkDialog
-          open={linkDialogOpen}
-          onClose={() => {
-            setLinkDialogOpen(false);
-          }}
-        />
+        <ExpiredLinkNewLink />
+      </AuthLayout>
+    );
+  }
+
+  if (state === 'expired') {
+    return (
+      <AuthLayout title="link expired" subtitle="pop in your number to sign in">
+        <ExpiredLinkPhoneForm />
       </AuthLayout>
     );
   }

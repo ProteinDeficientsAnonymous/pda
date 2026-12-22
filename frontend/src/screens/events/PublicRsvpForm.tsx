@@ -52,15 +52,18 @@ interface SubmitError {
 }
 
 function messageForStatus(status: number | null, err: unknown): SubmitError {
-  if (hasErrorCode(err, Code.Event.RsvpCouldNotBeCreated)) {
+  if (
+    hasErrorCode(err, Code.Event.EmailHasAccount) ||
+    hasErrorCode(err, Code.Event.EmailOnOtherRsvp)
+  ) {
     return {
-      text: "we couldn't set up your rsvp with those details — reach out and we'll help",
+      text: extractApiErrorOr(err, 'make sure your phone number is right'),
       showSignIn: false,
     };
   }
-  if (hasErrorCode(err, Code.Auth.AccountArchived)) {
+  if (hasErrorCode(err, Code.Event.RsvpCouldNotBeCreated)) {
     return {
-      text: "we couldn't set up your rsvp — reach out and we'll help",
+      text: "we couldn't set up your rsvp with those details — double-check your email and phone, or reach out and we'll help",
       showSignIn: false,
     };
   }

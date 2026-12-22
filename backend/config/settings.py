@@ -21,6 +21,9 @@ if not SECRET_KEY:
 DEBUG = os.environ.get("DEBUG", "False") == "True"
 
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "").split(",")
+if IS_PRODUCTION:
+    # Host header Railway sends on deploy healthchecks
+    ALLOWED_HOSTS.append("healthcheck.railway.app")
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -73,7 +76,11 @@ ASGI_APPLICATION = "config.asgi.application"
 
 AUTH_USER_MODEL = "users.User"
 
-DATABASES = {"default": dj_database_url.config(default="sqlite:///db.sqlite3")}
+# Django only passes psycopg's pool `check` when CONN_HEALTH_CHECKS is on; without it a
+# connection killed by a Postgres restart is handed to a request and 500s (#2813).
+DATABASES = {
+    "default": dj_database_url.config(default="sqlite:///db.sqlite3", conn_health_checks=True)
+}
 
 # ASGI runs each request on a fresh thread, so CONN_MAX_AGE never reuses a connection; pool instead.
 if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":

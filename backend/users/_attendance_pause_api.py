@@ -4,13 +4,14 @@ from uuid import UUID
 
 from community.validation import Code, raise_validation
 from config.auth import gated_jwt
+from django.db.models import QuerySet
 from ninja.responses import Status
 from pydantic import BaseModel
 
 from users._attendance_pause import PauseImpact, pause_impact
-from users._management import require_manage_users
+from users._management import require_manage_users, validate_pause_allowed
 from users._management import router as management_router
-from users.models import MembershipStatus, User
+from users.models import MembershipEvent, MembershipStatus, User
 from users.schemas import ErrorOut
 
 router = management_router
@@ -68,29 +69,43 @@ def _preview_events(impact: PauseImpact) -> list[PauseImpactEventOut]:
 
 @router.get(
     "/users/{user_id}/attendance-pause-preview/",
-    response={200: PausePreviewOut, 403: ErrorOut, 404: ErrorOut},
+    response={200: PausePreviewOut, 400: ErrorOut, 403: ErrorOut, 404: ErrorOut},
     auth=gated_jwt,
 )
 def attendance_pause_preview(request, user_id: UUID):
-    return _pause_preview(request, user_id, MembershipStatus.ATTENDANCE_PAUSED)
+    require_manage_users(request, "attendance_paused_preview", str(user_id))
+    user = _get_user(User.objects.members_or_archived(), user_id)
+    validate_pause_allowed(user, request.auth, MembershipEvent.PAUSE_FOR_ATTENDANCE)
+    return _preview(user, MembershipStatus.ATTENDANCE_PAUSED)
 
 
 @router.get(
     "/users/{user_id}/guidelines-pause-preview/",
-    response={200: PausePreviewOut, 403: ErrorOut, 404: ErrorOut},
+    response={200: PausePreviewOut, 400: ErrorOut, 403: ErrorOut, 404: ErrorOut},
     auth=gated_jwt,
 )
 def guidelines_pause_preview(request, user_id: UUID):
-    return _pause_preview(request, user_id, MembershipStatus.GUIDELINES_PAUSED)
+    require_manage_users(request, "guidelines_paused_preview", str(user_id))
+    user = _get_user(User.objects.managed_or_archived(), user_id)
+    validate_pause_allowed(user, request.auth, MembershipEvent.PAUSE_FOR_GUIDELINES)
+    return _preview(user, MembershipStatus.GUIDELINES_PAUSED)
 
 
-def _pause_preview(request, user_id: UUID, pause: MembershipStatus):
-    require_manage_users(request, f"{pause}_preview", str(user_id))
+def archive_preview(request, user_id: UUID):
+    """Archiving releases what a guidelines pause does, but admins can be archived."""
+    require_manage_users(request, "archive_preview", str(user_id))
+    user = _get_user(User.objects.managed_or_archived(), user_id)
+    return _preview(user, MembershipStatus.GUIDELINES_PAUSED)
+
+
+def _get_user(previewable: QuerySet[User], user_id: UUID) -> User:
     try:
-        user = User.objects.members_or_archived().get(pk=user_id)
+        return previewable.get(pk=user_id)
     except User.DoesNotExist:
         raise_validation(Code.User.NOT_FOUND, status_code=404)
 
+
+def _preview(user: User, pause: MembershipStatus) -> Status:
     impact = pause_impact(user, pause)
     return Status(
         200,

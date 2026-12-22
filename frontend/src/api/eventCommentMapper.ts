@@ -25,6 +25,7 @@ interface WireReply {
   author_id: string;
   author_display_name: string;
   author_photo_url: string;
+  author_has_profile: boolean;
   body: string;
   is_deleted: boolean;
   created_at: string;
@@ -65,6 +66,7 @@ export function mapReply(wire: WireReply): EventCommentReply {
     authorId: wire.author_id,
     authorDisplayName: wire.author_display_name,
     authorPhotoUrl: wire.author_photo_url,
+    authorHasProfile: wire.author_has_profile,
     body: wire.body,
     isDeleted: wire.is_deleted,
     createdAt: wire.created_at,

@@ -3,7 +3,14 @@ from io import StringIO
 
 import pytest
 from community.attendance.no_show_email import send_no_show_emails
-from community.models import AttendanceStatus, EventRSVP, EventStatus, EventType, RSVPStatus
+from community.models import (
+    AttendanceStatus,
+    CancelReason,
+    EventRSVP,
+    EventStatus,
+    EventType,
+    RSVPStatus,
+)
 from django.core.management import call_command
 from django.utils import timezone
 from notifications.email_sender import SendResult
@@ -16,6 +23,20 @@ def _no_show(event=None, **user_fields) -> EventRSVP:
     return make_rsvp(
         event or make_ended_event(), make_user(**user_fields), AttendanceStatus.DIDNT_GO
     )
+
+
+def _cancel(rsvp: EventRSVP, before_start: timedelta, **fields) -> EventRSVP:
+    fields = {
+        "status": RSVPStatus.CANT_GO,
+        "attendance": AttendanceStatus.UNKNOWN,
+        "cancel_reason": CancelReason.SELF,
+        "pre_cancel_status": RSVPStatus.ATTENDING,
+        "cancelled_at": rsvp.event.start_datetime - before_start,
+        **fields,
+    }
+    EventRSVP.objects.filter(pk=rsvp.pk).update(**fields)
+    rsvp.refresh_from_db()
+    return rsvp
 
 
 @pytest.mark.django_db
@@ -105,3 +126,43 @@ class TestSendNoShowEmails:
         out = StringIO()
         call_command("send_no_show_emails", stdout=out)
         assert "Sent 1 no-show email(s)." in out.getvalue()
+
+
+@pytest.mark.django_db
+class TestLateCancelNoShowEmails:
+    @pytest.mark.parametrize(
+        "before_start", [timedelta(hours=6), timedelta(hours=1), -timedelta(minutes=30)]
+    )
+    def test_cancel_within_six_hours_gets_email(self, fake_email_sender, before_start):
+        rsvp = _cancel(_no_show(), before_start)
+        assert send_no_show_emails(NOW) == (1, 0)
+        assert "less than 6 hours" in fake_email_sender.send.call_args.kwargs["text"]
+        rsvp.refresh_from_db()
+        assert rsvp.no_show_emailed_at == NOW
+
+    def test_cancel_earlier_than_six_hours_gets_nothing(self, fake_email_sender):
+        _cancel(_no_show(), timedelta(hours=6, minutes=1))
+        assert send_no_show_emails(NOW) == (0, 0)
+
+    def test_didnt_go_email_keeps_host_copy(self, fake_email_sender):
+        _no_show()
+        send_no_show_emails(NOW)
+        assert "your host marked you" in fake_email_sender.send.call_args.kwargs["text"]
+
+    @pytest.mark.parametrize(
+        "fields",
+        [
+            {"cancel_reason": CancelReason.HOST},
+            {"cancel_reason": CancelReason.PAUSE},
+            {"pre_cancel_status": RSVPStatus.WAITLISTED},
+            {"pre_cancel_status": None},
+            {"attendance": AttendanceStatus.ATTENDED},
+        ],
+    )
+    def test_non_self_or_not_going_cancel_gets_nothing(self, fake_email_sender, fields):
+        _cancel(_no_show(), timedelta(hours=1), **fields)
+        assert send_no_show_emails(NOW) == (0, 0)
+
+    def test_community_event_never_sends(self, fake_email_sender):
+        _cancel(_no_show(make_ended_event(event_type=EventType.COMMUNITY)), timedelta(hours=1))
+        assert send_no_show_emails(NOW) == (0, 0)

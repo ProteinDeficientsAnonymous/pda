@@ -7,6 +7,7 @@ import { queryWrapper } from '@/test/render';
 import {
   AlreadyHasAccountError,
   PendingJoinRequestError,
+  useJoinQuestions,
   useJoinRequests,
   useSubmitJoinRequest,
 } from './join';
@@ -26,6 +27,55 @@ function makeAxiosError(status: number, data: Record<string, unknown> = {}): Err
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+
+// ---------------------------------------------------------------------------
+// useJoinQuestions
+// ---------------------------------------------------------------------------
+
+describe('useJoinQuestions', () => {
+  it('maps questions, defaults optional fields, and sorts by display order', async () => {
+    mockedGet.mockResolvedValueOnce({
+      data: [
+        {
+          id: 'q2',
+          label: 'which clubs?',
+          field_type: 'checkbox',
+          options: ['book club'],
+          required: true,
+          display_order: 2,
+          managed: true,
+        },
+        { id: 'q1', label: 'why join?', field_type: 'text', display_order: 1 },
+      ],
+    });
+
+    const { result } = renderHook(() => useJoinQuestions(), { wrapper: queryWrapper() });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(mockedGet).toHaveBeenCalledWith('/api/community/join-form/');
+    expect(result.current.data).toEqual([
+      {
+        id: 'q1',
+        label: 'why join?',
+        fieldType: 'text',
+        options: [],
+        required: false,
+        displayOrder: 1,
+        managed: false,
+      },
+      {
+        id: 'q2',
+        label: 'which clubs?',
+        fieldType: 'checkbox',
+        options: ['book club'],
+        required: true,
+        displayOrder: 2,
+        managed: true,
+      },
+    ]);
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -65,6 +115,7 @@ describe('useJoinRequests', () => {
         userId: null,
         previouslyArchived: false,
         previousArchive: null,
+        emailArchive: null,
         previouslyRejected: false,
         previousRejection: null,
         statusChangedAt: null,
@@ -75,6 +126,7 @@ describe('useJoinRequests', () => {
         rejectionNote: '',
         onboardedAt: null,
         userHasJoinedWhatsapp: false,
+        alreadyInWhatsapp: false,
         rsvpBreakdown: {
           attendedOfficial: 0,
           attendedClub: 0,
@@ -170,7 +222,12 @@ describe('useJoinRequests', () => {
           },
           previous_rejection: {},
         },
-        { ...wire, id: 'jr-7', previous_archive: {} },
+        {
+          ...wire,
+          id: 'jr-7',
+          previous_archive: {},
+          email_archive: { paused_status: 'guidelines_paused' },
+        },
       ],
     });
 
@@ -193,6 +250,11 @@ describe('useJoinRequests', () => {
       archivedAt: null,
       archivedByName: null,
       pausedStatus: null,
+    });
+    expect(result.current.data?.[1]?.emailArchive).toEqual({
+      archivedAt: null,
+      archivedByName: null,
+      pausedStatus: 'guidelines_paused',
     });
   });
 

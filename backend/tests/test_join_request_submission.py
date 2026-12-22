@@ -29,9 +29,8 @@ class TestJoinRequestSubmission:
         assert response.status_code == 201
         data = response.json()
         assert data["full_name"] == "Leafy G"
-        # Consent timestamps recorded — sms proof for Twilio toll-free
-        # verification (automated send deferred, see #501), guidelines proof of
-        # agreement.
+        # Consent timestamps recorded — sms consent proof (automated send
+        # deferred, see #501), guidelines proof of agreement.
         jr = JoinRequest.objects.get(phone_number="+12025551234")
         assert jr.sms_consent_at is not None
         assert jr.guidelines_consent_at is not None

@@ -7,7 +7,7 @@ from ninja.responses import Status
 from notifications.email_helpers import send_rsvp_manage_link_email
 from notifications.email_sender import get_email_sender
 from pydantic import BaseModel, Field
-from users.models import SIGN_IN_STATUSES, PublicRsvpToken, User
+from users.models import PublicRsvpToken, User
 from users.phone import PUBLIC_FORM_PHONE_REGION, validate_phone
 
 from community.field_limits import FieldLimit
@@ -41,11 +41,9 @@ def _neutral() -> Status:
 
 
 def _find_public_rsvper(phone: str) -> User | None:
-    """Find the public rsvper matching this phone. None if no match, archived, or able to sign in."""
+    """Find who may public-RSVP with this phone, or None."""
     match = User.objects.filter(phone_number=phone).first()
-    if match and (match.membership_status in SIGN_IN_STATUSES or match.archived_at is not None):
-        return None
-    return match
+    return match if match and match.can_use_public_rsvp else None
 
 
 def _send_manage_link(request, user: User) -> None:

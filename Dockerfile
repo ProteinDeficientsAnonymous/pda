@@ -13,6 +13,9 @@ RUN pnpm build:docker
 FROM python:3.13-slim AS runtime
 
 RUN apt-get update && apt-get install -y --no-install-recommends nginx gettext-base procps && rm -rf /var/lib/apt/lists/*
+# Debian's "auto" forks one worker per host CPU (48 on Railway), ~1 MB each, for a handful of connections.
+RUN sed -i 's/^worker_processes .*/worker_processes 2;/' /etc/nginx/nginx.conf \
+    && grep -qx 'worker_processes 2;' /etc/nginx/nginx.conf
 
 # Caps glibc malloc arenas so freed memory is returned to the OS instead of held by the allocator.
 ENV MALLOC_ARENA_MAX=2

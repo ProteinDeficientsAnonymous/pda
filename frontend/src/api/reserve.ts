@@ -8,6 +8,7 @@ type WireReserve = components['schemas']['ReserveOut'];
 export interface ReserveEntry {
   id: string;
   label: string;
+  year: number;
   collected: number;
   paidOut: number;
   facilitatorDrinks: number;
@@ -24,6 +25,7 @@ function mapReserve(w: WireReserve): Reserve {
     entries: w.entries.map((e) => ({
       id: e.id,
       label: e.label,
+      year: Number(e.occurred_on.slice(0, 4)),
       collected: Number(e.collected),
       paidOut: Number(e.paid_out),
       facilitatorDrinks: Number(e.facilitator_drinks),

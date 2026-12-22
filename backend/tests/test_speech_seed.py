@@ -3,8 +3,14 @@ import json
 
 import pytest
 from community.models import SpeechTemplate
-from community.speech._render import render_speech_html
-from community.speech.seed import DEFAULT_OPEN_ROLES, default_template_docs, seed_default_template
+from community.speech._render import render_club_speech_html, render_speech_html
+from community.speech.seed import (
+    DEFAULT_OPEN_ROLES,
+    club_doc,
+    default_template_docs,
+    seed_club_template,
+    seed_default_template,
+)
 
 
 def _reset(**fields):
@@ -92,7 +98,7 @@ def test_rendered_walk_speech_uses_walk_content_only():
     seed_default_template(SpeechTemplate)
     html = render_speech_html(SpeechTemplate.get(), "walk", {})
     assert "social means SLOW" in html
-    assert "buffet" not in html
+    assert "shuffle" not in html
 
 
 @pytest.mark.django_db
@@ -100,7 +106,7 @@ def test_rendered_restaurant_speech_uses_restaurant_content_only():
     _reset()
     seed_default_template(SpeechTemplate)
     html = render_speech_html(SpeechTemplate.get(), "restaurant", {"restaurant": "veggie place"})
-    assert "buffet" in html
+    assert "shuffle" in html
     assert "veggie place" in html
     assert "social means SLOW" not in html
 
@@ -163,3 +169,19 @@ def test_migration_seeds_via_historical_model():
     migration = importlib.import_module("community.migrations.0128_seed_speech_template")
     migration._seed(apps, None)
     assert SpeechTemplate.get().open_roles == DEFAULT_OPEN_ROLES
+
+
+@pytest.mark.django_db
+def test_seed_club_template_fills_empty_club_pm():
+    _reset(club_pm="")
+    seed_club_template(SpeechTemplate)
+    club_pm = SpeechTemplate.get().club_pm
+    assert json.loads(club_pm) == club_doc()
+    assert "connection and community" in render_club_speech_html(SpeechTemplate.get(), "book club")
+
+
+@pytest.mark.django_db
+def test_seed_club_template_keeps_existing_club_pm():
+    _reset(club_pm='{"type": "doc", "content": []}')
+    seed_club_template(SpeechTemplate)
+    assert SpeechTemplate.get().club_pm == '{"type": "doc", "content": []}'

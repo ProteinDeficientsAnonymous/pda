@@ -3,7 +3,7 @@ import { cn } from '@/utils/cn';
 export type ButtonVariant = 'primary' | 'secondary' | 'destructive' | 'ghost';
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-600 text-brand-on hover:bg-brand-700 disabled:bg-toggle-off',
+  primary: 'bg-brand-600 text-brand-on enabled:hover:bg-brand-700 disabled:bg-toggle-off',
   secondary:
     'bg-surface text-foreground border border-border-strong hover:bg-background disabled:opacity-50',
   destructive:

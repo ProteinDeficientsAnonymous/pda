@@ -55,6 +55,28 @@ describe('AdminHubScreen', () => {
     expect(screen.queryByText('event speech')).not.toBeInTheDocument();
   });
 
+  it('shows the suggestions tile only with the manage_suggestions permission', () => {
+    setAuthed(makeUserWithPermissions([Permission.ManageSuggestions]));
+    const { unmount } = renderHub();
+    expect(screen.getByText('suggestions')).toBeInTheDocument();
+    unmount();
+
+    setAuthed(makeUser({ roles: [] }));
+    renderHub();
+    expect(screen.queryByText('suggestions')).not.toBeInTheDocument();
+  });
+
+  it('shows the email blast tile only with the send_email_blast permission', () => {
+    setAuthed(makeUserWithPermissions([Permission.SendEmailBlast]));
+    const { unmount } = renderHub();
+    expect(screen.getByText('email blast')).toBeInTheDocument();
+    unmount();
+
+    setAuthed(makeUser({ roles: [] }));
+    renderHub();
+    expect(screen.queryByText('email blast')).not.toBeInTheDocument();
+  });
+
   it.each([Permission.ViewEventPlanning, Permission.ManageEventPlanning])(
     'shows the event planning tile for a holder of only %s',
     (perm) => {
@@ -68,5 +90,13 @@ describe('AdminHubScreen', () => {
     setAuthed(makeUser({ roles: [] }));
     renderHub();
     expect(screen.queryByText('event planning')).not.toBeInTheDocument();
+  });
+
+  it('shows the clubs tile for manage_events', () => {
+    setAuthed(makeUserWithPermissions([Permission.ManageEvents]), 'tok-abc');
+
+    renderHub();
+
+    expect(screen.getByText('clubs')).toBeInTheDocument();
   });
 });

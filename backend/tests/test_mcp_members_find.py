@@ -9,6 +9,7 @@ from mcp_gateway.server import pda_mcp
 from mcp_gateway.tools.members_read import members_page
 from users.member_search import MemberFilters
 from users.models import MembershipStatus, User
+from users.roles import Role
 
 from tests._mcp_members_helpers import (
     BUCKETS,
@@ -107,7 +108,7 @@ def test_rows_leave_out_contact_unless_asked(admin):
     assert row["has_joined_whatsapp"] is row["whatsapp_reminder_opt_out"] is True
     assert row["last_login"] is None
     assert datetime.fromisoformat(row["member_since"])
-    contact = find_members(admin, filters={"whatsapp_joined": True}, include_contact=True)[
+    contact = find_members(admin, filters={"whatsapp_joined": True}, view="with_contact")[
         "members"
     ][0]
     assert contact == {**row, "phone_number": member.phone_number, "email": "m@e.com"}
@@ -178,3 +179,21 @@ def test_name_filter_matches_every_word_in_first_or_last_name(admin):
     assert member_ids(admin, name="lee") == ids_of(leeds)
     assert member_ids(admin, name="m LEEDS") == ids_of(leeds)
     assert member_ids(admin, name="sam") == ids_of(samuels)
+
+
+def test_roles_filter_matches_any_named_role_ignoring_case(admin):
+    planner, vetter = Role.objects.create(name="event planner"), Role.objects.create(name="Vetter")
+    both = make_member()
+    both.roles.add(planner, vetter)
+    only_vetter = make_member()
+    only_vetter.roles.add(vetter)
+    make_member()
+    assert member_ids(admin, roles=["EVENT PLANNER"]) == ids_of(both)
+    page = find_members(admin, filters={"roles": ["event planner", "vetter"]})
+    assert page["total"] == 2
+    assert {row["id"] for row in page["members"]} == ids_of(both, only_vetter)
+
+
+def test_unknown_role_is_rejected(admin):
+    with pytest.raises(ToolError, match=r"unknown roles: nope\. valid roles: "):
+        find_members(admin, filters={"roles": ["nope"]})

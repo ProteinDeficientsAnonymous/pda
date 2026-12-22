@@ -3,7 +3,7 @@ from typing import Any
 from community.content.html_sanitize import sanitize_content_html
 from community.content.prosemirror_html import parse_prosemirror_doc, render_nodes
 from community.models import EventFormat, SpeechTemplate
-from community.speech.blanks import BLANKS, SpeechValues
+from community.speech.blanks import BLANKS, CLUB_NAME, SpeechValues
 
 _PLACEHOLDER = "____"
 
@@ -43,6 +43,27 @@ def _inline_text(node: dict, values: SpeechValues) -> str:
     return value if isinstance(value, str) and value else _PLACEHOLDER
 
 
+def _inline_nodes(node: dict, values: SpeechValues) -> list[dict]:
+    nodes: list[dict] = []
+    for line in _inline_text(node, values).splitlines():
+        if nodes:
+            nodes.append({"type": "hardBreak"})
+        nodes.append(_text_node(line))
+    return nodes
+
+
+def _is_omitted(node: dict, values: SpeechValues) -> bool:
+    """True for an unfilled optional blank, or a block holding nothing else."""
+    if _is_blank(node):
+        key = _blank_key(node)
+        blank = BLANKS.get(key)
+        return blank is not None and blank.is_optional and not values.get(key)
+    children = node.get("content")
+    if not isinstance(children, list) or not children:
+        return False
+    return all(isinstance(c, dict) and _is_omitted(c, values) for c in children)
+
+
 def _list_blank_paragraph(node: dict, values: SpeechValues) -> dict | None:
     """A paragraph holding only a list blank becomes a bullet list (or a placeholder paragraph)."""
     content = node.get("content") or []
@@ -75,12 +96,19 @@ def _fill_node(node: dict, values: SpeechValues) -> dict:
     children = node.get("content")
     if not isinstance(children, list):
         return node
-    node["content"] = [
-        _text_node(_inline_text(c, values)) if _is_blank(c) else _fill_node(c, values)
-        for c in children
-        if isinstance(c, dict)
-    ]
+    node["content"] = _fill_nodes(children, values)
     return node
+
+
+def _fill_nodes(nodes: list, values: SpeechValues) -> list[dict]:
+    filled: list[dict] = []
+    for node in nodes:
+        if not isinstance(node, dict) or _is_omitted(node, values):
+            continue
+        filled.extend(
+            _inline_nodes(node, values) if _is_blank(node) else [_fill_node(node, values)]
+        )
+    return filled
 
 
 def render_speech_html(template: SpeechTemplate, event_format: str, values: SpeechValues) -> str:
@@ -88,5 +116,29 @@ def render_speech_html(template: SpeechTemplate, event_format: str, values: Spee
         template.restaurant_pm if event_format == EventFormat.RESTAURANT else template.walk_pm
     )
     content = _doc_content(template.shared_pm) + _doc_content(format_pm)
-    filled = [_fill_node(node, values) for node in content]
+    return sanitize_content_html(render_nodes(_fill_nodes(content, values)))
+
+
+def _club_chip_text(node: dict, club_name: str) -> dict:
+    text = _text_node(club_name if _blank_key(node) == CLUB_NAME else _PLACEHOLDER)
+    if node.get("marks"):
+        text["marks"] = node["marks"]
+    return text
+
+
+def _fill_club_node(node: dict, club_name: str) -> dict:
+    children = node.get("content")
+    if not isinstance(children, list):
+        return node
+    node["content"] = [
+        _club_chip_text(c, club_name) if _is_blank(c) else _fill_club_node(c, club_name)
+        for c in children
+        if isinstance(c, dict)
+    ]
+    return node
+
+
+def render_club_speech_html(template: SpeechTemplate, club_name: str) -> str:
+    content = _doc_content(template.club_pm)
+    filled = [_fill_club_node(node, club_name or _PLACEHOLDER) for node in content]
     return sanitize_content_html(render_nodes(filled))

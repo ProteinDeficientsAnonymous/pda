@@ -25,4 +25,5 @@ uv run --no-dev python manage.py createcachetable || true
 if [ "${PDA_MEMORY_PROFILE:-}" = "1" ]; then
   export PYTHONTRACEMALLOC="${PYTHONTRACEMALLOC:-1}"
 fi
-uv run --no-dev python -m config.run_gunicorn
+# exec the venv python: `uv run` stays resident as a ~20 MB parent, and gunicorn gets SIGTERM directly.
+exec /app/.venv/bin/python -m config.run_gunicorn

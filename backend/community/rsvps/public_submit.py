@@ -10,14 +10,17 @@ from ninja import Router
 from ninja.responses import Status
 from notifications.email_helpers import send_rsvp_confirmation_email, send_rsvp_manage_link_email
 from notifications.email_sender import get_email_sender
+from notifications.service import notify_rsvp_status_changed
 from pydantic import BaseModel, EmailStr, Field
 from users.models import SIGN_IN_STATUSES, PublicRsvpToken, User, status_change_stamp
 from users.phone import PUBLIC_FORM_PHONE_REGION, validate_phone
 
+from community._phone_check_audit import PhoneCheck, audit_phone_check
 from community.events.helpers import broadcast_capacity_change, event_out
 from community.events.rsvp_question_schemas import RsvpAnswer
 from community.field_limits import FieldLimit
 from community.models import Event, RSVPStatus
+from community.rsvps._failure_audit import audit_rsvp_failure
 from community.rsvps.member import (
     RsvpApply,
     apply_rsvp_in_transaction,
@@ -81,15 +84,49 @@ def _public_rsvp_decoy(event: Event, status: str, has_plus_one: bool) -> PublicR
     )
 
 
-def _reject_email_collision(request, email: str) -> NoReturn:
-    """Generic rejection — a distinct code here would be an account-existence oracle (Issue 1001)."""
+def _audit_email_collision(request, email: str) -> None:
     audit_log_before_raise(
         logging.WARNING,
         "public_rsvp_email_collision",
         request,
         target=AuditTarget(details={"email": email}),
     )
+
+
+def _reject_email_collision(request, email: str) -> NoReturn:
+    """Generic rejection — a distinct code here would be an account-existence oracle (Issue 1001)."""
+    _audit_email_collision(request, email)
     raise_validation(Code.Event.RSVP_COULD_NOT_BE_CREATED, status_code=409)
+
+
+_EMAIL_COLLISION_REVEALS_PER_HOUR = 3
+
+
+def _email_collision_reveal_allowed(owner: User) -> bool:
+    """Per-account cap on the specific collision codes, so the form can't sweep a list of emails."""
+    key = f"rsvp-email-collision:{owner.pk}"
+    try:
+        count = _ratelimit_cache.get(key, 0) + 1
+        _ratelimit_cache.set(key, count, timeout=3600)
+    except DatabaseError:
+        return False
+    return count <= _EMAIL_COLLISION_REVEALS_PER_HOUR
+
+
+def _redirect_email_collision(request, email: str, phone: str) -> None:
+    """A new phone with an email already on file: ask them to check the phone; a member can also sign in.
+
+    Runs before the RSVP transaction so the per-account count survives the 409.
+    """
+    if User.objects.filter(phone_number=phone).exists():
+        return
+    owner = User.objects.filter(email__iexact=email, archived_at__isnull=True).first()
+    if owner is None or not _email_collision_reveal_allowed(owner):
+        return
+    _audit_email_collision(request, email)
+    if owner.membership_status in SIGN_IN_STATUSES:
+        raise_validation(Code.Event.EMAIL_HAS_ACCOUNT, status_code=409)
+    raise_validation(Code.Event.EMAIL_ON_OTHER_RSVP, status_code=409)
 
 
 def _create_public_rsvper(
@@ -124,11 +161,8 @@ def _resolve_public_rsvper(
     phone_match = User.objects.filter(phone_number=phone).first()
     email_match = User.objects.filter(email__iexact=email).first() if email else None
 
-    if phone_match and phone_match.membership_status in SIGN_IN_STATUSES:
+    if phone_match and not phone_match.can_use_public_rsvp:
         raise_validation(Code.Event.MEMBER_CONTACT_MUST_SIGN_IN, status_code=409)
-
-    if phone_match and phone_match.archived_at:
-        raise_validation(Code.Auth.ACCOUNT_ARCHIVED, status_code=403)
 
     if email_match and email_match.pk != (phone_match.pk if phone_match else None):
         _reject_email_collision(request, email)
@@ -214,23 +248,40 @@ def _send_recognized_login_link(request, user: User) -> None:
     auth=None,
 )
 @rate_limit(key_func=client_ip, rate="20/h")
+@audit_rsvp_failure
 def check_public_rsvp_phone(request, event_id, payload: PublicRsvpPhoneCheckIn):
     """Resolve a phone number to member/non-member/new; non-members always get an emailed manage link so the response never reveals whether they attended."""
     load_public_rsvp_event(event_id)  # raises 404/400 if the event isn't open to public rsvp
     try:
         phone = validate_phone(payload.phone_number, PUBLIC_FORM_PHONE_REGION)
     except ValidationException:
-        return Status(200, PublicRsvpPhoneCheckOut(status=PublicRsvpPhoneStatus.NEW))
+        phone = None
+    status, user = _classify_public_rsvp_phone(request, phone)
+    audit_phone_check(
+        request,
+        "public_rsvp_phone_checked",
+        PhoneCheck(status, payload.phone_number, phone, user),
+        event_id=event_id,
+    )
+    return Status(200, PublicRsvpPhoneCheckOut(status=status))
 
-    user = User.objects.filter(phone_number=phone, archived_at__isnull=True).first()
+
+def _classify_public_rsvp_phone(
+    request, phone: str | None
+) -> tuple[PublicRsvpPhoneStatus, User | None]:
+    if phone is None:
+        return PublicRsvpPhoneStatus.NEW, None
+    user = User.objects.filter(phone_number=phone).first()
     if user is None:
-        return Status(200, PublicRsvpPhoneCheckOut(status=PublicRsvpPhoneStatus.NEW))
-    # Anyone who can sign in goes to login; login only reveals a guidelines pause after the right password.
-    if user.membership_status in SIGN_IN_STATUSES:
-        return Status(200, PublicRsvpPhoneCheckOut(status=PublicRsvpPhoneStatus.MEMBER))
-    if user.email:
-        _send_recognized_login_link(request, user)
-    return Status(200, PublicRsvpPhoneCheckOut(status=PublicRsvpPhoneStatus.NON_MEMBER))
+        return PublicRsvpPhoneStatus.NEW, None
+    # Login only reveals a guidelines pause after the right password, archived or not.
+    if not user.can_use_public_rsvp:
+        return PublicRsvpPhoneStatus.MEMBER, user
+    if not user.email:
+        # No inbox to send a manage link to, so they fill in the form instead.
+        return PublicRsvpPhoneStatus.NEW, user
+    _send_recognized_login_link(request, user)
+    return PublicRsvpPhoneStatus.NON_MEMBER, user
 
 
 @router.post(
@@ -246,6 +297,7 @@ def check_public_rsvp_phone(request, event_id, payload: PublicRsvpPhoneCheckIn):
     auth=None,
 )
 @rate_limit(key_func=client_ip, rate="5/h")
+@audit_rsvp_failure
 def submit_public_rsvp(request, event_id, payload: PublicRsvpIn):
     event = load_public_rsvp_event(event_id)
 
@@ -269,6 +321,7 @@ def submit_public_rsvp(request, event_id, payload: PublicRsvpIn):
     normalized_email = payload.email.strip().lower()
     validate_rsvp_status(payload.status)
     reject_if_rejected_applicant(request, validated_phone, event.id)
+    _redirect_email_collision(request, normalized_email, validated_phone)
 
     with transaction.atomic():
         user, created = _resolve_public_rsvper(
@@ -304,7 +357,7 @@ def submit_public_rsvp(request, event_id, payload: PublicRsvpIn):
         ),
     )
 
-    post_rsvp_comment(event.id, user, final_status, payload.comment)
+    sent_decline_note = post_rsvp_comment(event.id, user, final_status, payload.comment)
 
     waitlisted = final_status == RSVPStatus.WAITLISTED
     _send_confirmation_email(request, event, user, token.token, waitlisted)
@@ -315,6 +368,8 @@ def submit_public_rsvp(request, event_id, payload: PublicRsvpIn):
         .prefetch_related("co_hosts", "invited_users", "rsvps__user")
         .get(id=event.id)
     )
+    if not sent_decline_note:
+        notify_rsvp_status_changed(fresh_event, user, final_status)
     broadcast_capacity_change(event.id)
     final_rsvp = user.event_rsvps.get(event=fresh_event)
     # Withhold token for a pre-existing row; the confirmation email carries it instead.

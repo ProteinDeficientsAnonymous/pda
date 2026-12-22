@@ -13,16 +13,47 @@ const ARCHIVED_WHILE: Partial<Record<MembershipStatusValue, string>> = {
   [MembershipStatus.AttendancePaused]: ' while event rqmt paused',
 };
 
-export function PreviousArchiveNote({ archive }: { archive: PreviousArchive | null }) {
-  if (!archive) return null;
+function archiveDetails(archive: PreviousArchive): string {
   const who = archive.archivedByName ? ` by ${archive.archivedByName.toLowerCase()}` : '';
   const pause = archive.pausedStatus ? (ARCHIVED_WHILE[archive.pausedStatus] ?? '') : '';
+  return `${formatHistoryDate(archive.archivedAt)}${who}${pause}`;
+}
+
+export function PreviousArchiveNote({ archive }: { archive: PreviousArchive | null }) {
+  if (!archive) return null;
   return (
-    <p className="bg-warning-subtle text-warning mt-2 rounded-md px-3 py-2 text-xs">
-      previously archived{formatHistoryDate(archive.archivedAt)}
-      {who}
-      {pause}
-    </p>
+    <div className="bg-warning-subtle text-warning mt-2 rounded-md px-3 py-2 text-xs">
+      <p>previously archived{archiveDetails(archive)}</p>
+      {archive.pausedStatus === MembershipStatus.GuidelinesPaused ? (
+        <p className="mt-1 font-medium">
+          there&rsquo;s a guidelines pause on their account — they can&rsquo;t be approved or sign
+          in until an admin lifts it
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function EmailArchiveNote({
+  archive,
+  blocked,
+}: {
+  archive: PreviousArchive | null;
+  blocked: boolean;
+}) {
+  if (!archive) return null;
+  return (
+    <div className="bg-warning-subtle text-warning mt-2 rounded-md px-3 py-2 text-xs">
+      <p>
+        this email belongs to an account with a different phone number, archived
+        {archiveDetails(archive)}
+      </p>
+      {blocked ? (
+        <p className="mt-1 font-medium">
+          they can&rsquo;t be approved while that account has this email
+        </p>
+      ) : null}
+    </div>
   );
 }
 

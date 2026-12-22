@@ -113,6 +113,7 @@ def _walk_doc() -> dict:
                 "break to get a group photo!",
             ),
             (blank("walk_details"),),
+            (blank("restaurant_notes"),),
         ),
         p(
             t("Intros", bold=True),
@@ -141,10 +142,7 @@ def _walk_doc() -> dict:
 def _restaurant_doc() -> dict:
     return _doc(
         h("Restaurant stuff"),
-        p(
-            "A reminder that the buffet is included but any drinks you order will be extra and "
-            "you'll order and pay for those separately!"
-        ),
+        p(blank("restaurant_notes")),
         p(
             "About halfway through we'll prompt you to shuffle and mix up who you're talking "
             "to! It will be a little chaotic but i promise at the end you'll all have someone "
@@ -186,3 +184,67 @@ def seed_default_template(template_model) -> None:
     if not template.open_roles:
         template.open_roles = list(DEFAULT_OPEN_ROLES)
     template.save()
+
+
+def club_doc() -> dict:
+    return _doc(
+        p(
+            "PDA is all about connection and community. We believe that connection and community "
+            "are so important, especially within the vegan community since so many vegans say "
+            "they don't have other vegan friends."
+        ),
+        p(
+            "If this is your first PDA event, you’ll get an email afterwards inviting you to join "
+            "the WhatsApp if you would like to! Our WhatsApp is supplemental to in person "
+            "connection, and helps us stay in touch and plan gatherings."
+        ),
+        p(
+            "As a collective, PDA's stance is anti-oppression and pro-liberation for animals AND "
+            "for humans. Our stance is critical of ICE and supportive of Palestine, which you "
+            "will see reflected on our IG."
+        ),
+        p(
+            "To make sure we have a great time today, we have a few notes on how we'd like you to show up:"
+        ),
+        ul(
+            (
+                "Say hi to someone you don't know yet, and if you already know a lot of people, "
+                "talk to newer folks and make them feel welcome",
+            ),
+            ("Stay curious — ask questions and really listen to the answers",),
+            ("Stay off your phone so you can be present with the people around you",),
+            (
+                "If you're a cis man, and especially a white cis man, be mindful of the space you "
+                "take up. Let people finish their thoughts before jumping in, notice if you're "
+                "steering every conversation, and make room for others. If you see other men "
+                "cutting people off, be the one to ask them to let others finish.",
+            ),
+            (
+                "Be mindful of your privileged identities, such as race, gender, class, or "
+                "others, and watch for microaggressions. If someone names one, thank them and "
+                "listen rather than getting defensive or explaining yourself. If you see someone "
+                "else make one, say something or let the facilitators know.",
+            ),
+        ),
+        p(
+            "There's no staff behind PDA, it's run by all of us! Literally everything is done by "
+            "folks who love this lil vegan community and wanted to pitch in. If you ever thought "
+            "'someone should do X,' that someone can be you. There are lots of ways you can "
+            "help, so let us know if you’d like to get more involved or have ideas to "
+            "incorporate."
+        ),
+        p(
+            "Tomorrow you'll get an email asking you to fill out a survey about this meetup. "
+            "These feedback surveys really help us to get insight into how we're doing, so "
+            "please make sure to fill it out!"
+        ),
+    )
+
+
+def seed_club_template(template_model) -> None:
+    """Fill the singleton's club speech with the default, only when it has no content."""
+    template, _ = template_model.objects.get_or_create(pk=1)
+    if template.club_pm and template.club_pm.strip():
+        return
+    template.club_pm = json.dumps(club_doc())
+    template.save(update_fields=["club_pm"])

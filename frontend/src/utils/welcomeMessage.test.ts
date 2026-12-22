@@ -4,6 +4,7 @@ import {
   buildSmsHref,
   buildWelcomeMessage,
   buildWhatsAppHref,
+  formatSuggestedEvent,
   renderWelcomeMessage,
 } from './welcomeMessage';
 
@@ -131,5 +132,50 @@ describe('buildWhatsAppHref', () => {
 
   it('omits the text param entirely when no body is given', () => {
     expect(buildWhatsAppHref('+1 (202) 555-1234')).toBe('https://wa.me/12025551234');
+  });
+});
+
+describe('event placeholders', () => {
+  const event = {
+    id: 'e1',
+    slug: 'book-club',
+    title: 'December Book Club',
+    startDatetime: new Date('2026-12-10T23:30:00Z'),
+  };
+  const vars = { name: 'Sam', senderName: 'Vetter', whatsappLink: '' };
+
+  it('formats just the title with date and event link', () => {
+    expect(formatSuggestedEvent(event)).toBe(
+      `December Book Club — thu dec 10, 6:30 pm et\n${window.location.origin}/events/book-club`,
+    );
+  });
+
+  it('links by id when the event has no slug', () => {
+    expect(formatSuggestedEvent({ ...event, slug: '' })).toContain('/events/e1');
+  });
+
+  it('is empty without an event', () => {
+    expect(formatSuggestedEvent(null)).toBe('');
+  });
+
+  it("fills both event placeholders under the template's own lead-ins", () => {
+    const out = renderWelcomeMessage(
+      'hi\n\nnext official:\n${NEXT_OFFICIAL_EVENT}\n\nclub:\n${CLUB_EVENT}',
+      { ...vars, nextOfficialEvent: 'official event', clubEvent: 'club event' },
+    );
+    expect(out).toBe('hi\n\nnext official:\nofficial event\n\nclub:\nclub event');
+  });
+
+  it('drops the whole paragraph of an empty placeholder, lead-in included', () => {
+    const out = renderWelcomeMessage(
+      'hi\n\nnext official:\n${NEXT_OFFICIAL_EVENT}\n\nclub:\n${CLUB_EVENT}\n\nbye',
+      { ...vars, clubEvent: 'club event' },
+    );
+    expect(out).toBe('hi\n\nclub:\nclub event\n\nbye');
+    expect(renderWelcomeMessage('hi\n\nclub:\n${CLUB_EVENT}', vars)).toBe('hi');
+  });
+
+  it('leaves templates without event placeholders untouched', () => {
+    expect(renderWelcomeMessage('hi\n\n\nbye', vars)).toBe('hi\n\n\nbye');
   });
 });

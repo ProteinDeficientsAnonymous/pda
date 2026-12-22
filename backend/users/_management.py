@@ -7,6 +7,7 @@ from community.attendance.analytics import AttendedEventOut
 from community.events.limited_access import is_limited
 from community.models import AttendanceStatus, EventRSVP
 from community.rsvps.counts import attendance_q, reportable_events_q
+from community.shared import require_permission
 from community.validation import Code, InvalidStateTransition, TransitionFailure, raise_validation
 from config.audit import AuditTarget, AuditTargetType, audit_log
 from config.auth import gated_jwt
@@ -16,10 +17,12 @@ from ninja import Router
 from ninja.responses import Status
 
 from users._attendance_pause import apply_attendance_pause_patch, release_held_events
+from users._tentative_contact import sync_tentative_join_request
 from users._unpause import email_unpaused
 from users.helpers import (
     check_and_set_email,
     is_admin,
+    pause_refusal,
     resolve_name_fields,
     validate_admin_role_change,
     validate_member_role_required,
@@ -40,23 +43,9 @@ from users.schemas import (
 router = Router()
 
 
-def _require_permission(
-    request, key: PermissionKey, endpoint: str, user_id: str | None = None
-) -> None:
-    if request.auth.has_permission(key):
-        return
-    details = {"endpoint": endpoint, "required_permission": key}
-    target = (
-        AuditTarget(details=details)
-        if user_id is None
-        else AuditTarget(type=AuditTargetType.USER, id=user_id, details=details)
-    )
-    audit_log(logging.WARNING, "permission_denied", request, persist=False, target=target)
-    raise_validation(Code.Perm.DENIED, status_code=403, action=endpoint)
-
-
 def require_manage_users(request, endpoint: str, user_id: str | None = None) -> None:
-    _require_permission(request, PermissionKey.MANAGE_USERS, endpoint, user_id)
+    target = AuditTarget() if user_id is None else AuditTarget(AuditTargetType.USER, user_id)
+    require_permission(request, PermissionKey.MANAGE_USERS, endpoint=endpoint, target=target)
 
 
 def _matches_for_non_admin(u: User, q: str, digits: str) -> bool:
@@ -122,16 +111,19 @@ def search_users(request, q: str = ""):
     response={200: list[UserOut], 403: ErrorOut},
     auth=gated_jwt,
 )
-def list_users(request, include_non_members: bool = False):
+def list_users(request, include_non_members: bool = False, archived: bool = False):
     require_manage_users(request, "list_users")
     # shares attendance_q + reportable_events_q with the report so the surfaces can't drift.
     attended = attendance_q(AttendanceStatus.ATTENDED, prefix="event_rsvps")
     reportable = reportable_events_q(prefix="event_rsvps__event")
-    # The opt-in adds public-RSVP non-members.
-    base = User.objects.all() if include_non_members else User.objects.managed()
+    if archived:
+        base = User.objects.filter(membership_status=MembershipStatus.ARCHIVED)
+    else:
+        # The opt-in adds public-RSVP non-members.
+        everyone = User.objects.all() if include_non_members else User.objects.managed()
+        base = everyone.filter(archived_at__isnull=True)
     users = (
-        base.filter(archived_at__isnull=True)
-        .prefetch_related("roles")
+        base.prefetch_related("roles")
         .annotate(
             last_attended=dj_models.Max(
                 "event_rsvps__event__start_datetime",
@@ -174,7 +166,7 @@ def list_member_attended_events(request, user_id: str):
 )
 def update_user(request, user_id: str, payload: UserPatchIn):
     require_manage_users(request, "update_user", user_id)
-    editable = User.objects.members_or_archived().prefetch_related("roles")
+    editable = User.objects.managed_or_archived().prefetch_related("roles")
     with transaction.atomic():
         try:
             # Row lock: concurrent pause/archive can't overwrite a stale in-memory status.
@@ -188,6 +180,7 @@ def update_user(request, user_id: str, payload: UserPatchIn):
         )
         _apply_user_patch(user, user_id, payload, requester=request.auth)
         user.save()
+        sync_tentative_join_request(user)
         pause_details = _pause_transition_details(
             request, user, payload, was_guidelines_paused, before_status
         )
@@ -264,10 +257,9 @@ def _patch_phone(user: User, user_id: str, phone_number: str) -> None:
     user.phone_number = validate_phone(phone_number, ADMIN_ENTERED_PHONE_REGION)
 
 
-def _validate_pause_change(
-    user: User, paused: bool | None, requester_id: str, event: MembershipEvent
-) -> None:
-    if not paused:
+def validate_pause_allowed(user: User, requester: User, event: MembershipEvent) -> None:
+    code = pause_refusal(user, requester)
+    if code is None:
         return
     to_status = (
         MembershipStatus.GUIDELINES_PAUSED
@@ -282,26 +274,24 @@ def _validate_pause_change(
         from_status=str(user.membership_status),
         to_status=to_status,
     )
-    if requester_id == str(user.pk):
-        raise InvalidStateTransition(Code.User.CANNOT_PAUSE_SELF, failure)
-    if is_admin(user):
-        raise InvalidStateTransition(Code.User.CANNOT_PAUSE_ADMIN, failure)
+    raise InvalidStateTransition(code, failure)
+
+
+def _validate_requested_pauses(user: User, payload: UserPatchIn, requester: User) -> None:
+    if payload.guidelines_paused:
+        validate_pause_allowed(user, requester, MembershipEvent.PAUSE_FOR_GUIDELINES)
+    if payload.attendance_paused:
+        validate_pause_allowed(user, requester, MembershipEvent.PAUSE_FOR_ATTENDANCE)
 
 
 def _apply_user_patch(user: User, user_id: str, payload: UserPatchIn, requester: User) -> None:
     """Apply UserPatchIn fields to user. Raises ValidationException on invalid input."""
-    requester_id = str(requester.pk)
     if payload.phone_number is not None:
         _patch_phone(user, user_id, payload.phone_number)
     resolve_name_fields(user, payload)
     if payload.email is not None:
         check_and_set_email(user, payload.email, exclude_pk=user_id)
-    _validate_pause_change(
-        user, payload.guidelines_paused, requester_id, MembershipEvent.PAUSE_FOR_GUIDELINES
-    )
-    _validate_pause_change(
-        user, payload.attendance_paused, requester_id, MembershipEvent.PAUSE_FOR_ATTENDANCE
-    )
+    _validate_requested_pauses(user, payload, requester)
     # WhatsApp before pause toggles so a pause in the same PATCH still clears it.
     if payload.has_joined_whatsapp is not None:
         user.has_joined_whatsapp = payload.has_joined_whatsapp

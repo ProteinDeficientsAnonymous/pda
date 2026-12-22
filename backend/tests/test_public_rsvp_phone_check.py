@@ -113,7 +113,7 @@ class TestPublicRsvpPhoneCheck:
         token_after_first.refresh_from_db()
         assert token_after_first.expires_at == original_expires_at
 
-    def test_non_member_without_email_sends_no_email(
+    def test_non_member_without_email_gets_the_form(
         self, api_client, official_event, fake_email_sender
     ):
         make_public_rsvper("+14155550199", "")
@@ -121,7 +121,7 @@ class TestPublicRsvpPhoneCheck:
         response = post(api_client, official_event, phone_number="+14155550199")
 
         assert response.status_code == 200
-        assert response.json()["status"] == "non_member"
+        assert response.json()["status"] == "new"
         fake_email_sender.send.assert_not_called()
 
     def test_invalid_phone_is_new(self, api_client, official_event):

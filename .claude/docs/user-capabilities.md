@@ -7,9 +7,9 @@ What each user type can do, as the backend enforces it. For how people move betw
 - **limited** — signed in without full access: tentative or attendance-paused. Both get the same access, though attendance-paused users still hold membership (`is_member`) and the member role.
 - **member** — `membership_status=active_member`. Elevated roles add the permissions further down.
 
-Guidelines-paused, archived and `none` users can't sign in. They can still browse as a visitor. A member, limited or guidelines-paused number is sent to login from the public RSVP form and gets no `/my-rsvps` manage link; a guidelines-paused number is told "already a member" by the join form; login only says they're paused after the right password, so nobody learns it from a phone number alone.
+Guidelines-paused, archived and `none` users can't sign in. They can still browse as a visitor. A member, limited or guidelines-paused number is sent to login from the public RSVP form and gets no `/my-rsvps` manage link; a guidelines-paused number is told "already a member" by the join form; login only says they're paused after the right password, so nobody learns it from a phone number alone. A new number with an email already on file gets `email_has_account` when that account can sign in, or `email_on_other_rsvp` when it's a public rsvper, both asking them to make sure the phone number is right; nothing is emailed; past three of these an hour per account, and for archived accounts, the form falls back to the generic `rsvp_could_not_be_created`.
 
-A rejected applicant can't sign in or public-RSVP (the form and `/my-rsvps` both refuse with the generic `rsvp_could_not_be_created`) until they submit a new join request. From `/my-rsvps` they can still mark can't go or cancel. An archived user, including a tentative person an admin archived, can submit the join form again; marking that request tentative or approving it restores the account.
+A rejected applicant can't sign in or public-RSVP (the form and `/my-rsvps` both refuse with the generic `rsvp_could_not_be_created`) until they submit a new join request. From `/my-rsvps` they can still mark can't go or cancel. An archived user, including a tentative person an admin archived, can submit the join form again; marking that request tentative or approving it restores the account. A guidelines pause on the archived account survives a new join request, so they still can't sign in: that is how to [ban someone](user-states.md#banning-someone).
 
 ## Events
 
@@ -50,9 +50,10 @@ Directory and search both respect each member's `show_phone`, `show_email`, `sho
 | event feedback survey | per-attendee token link | per-attendee token link | per-attendee token link | per-attendee token link |
 | calendar subscription feed | ❌ | ❌ | ✅ | ✅ |
 | weekly / monthly digest emails | ❌ | ❌ | ✅ | ✅ |
+| suggestion box (`/suggestions`): send notes, answer open questions, read recaps | ❌ | ❌ | ✅ | ✅ |
 | hold roles | ❌ | ❌ | attendance-paused keep the member role | ✅ |
 
-"Members-only" pages and surveys only check that someone is signed in, so limited users see them too.
+"Members-only" pages and surveys only check that someone is signed in, so limited users see them too. The suggestion box is the same: any signed-in member or limited user can use it.
 
 ## Elevated permissions
 
@@ -60,18 +61,21 @@ Granted through roles; only members can hold roles. The admin role has every per
 
 | Permission | Unlocks |
 |---|---|
-| `manage_users` | edit, pause, attendance-pause, archive and hard-delete members; archive tentative people, which closes their join request; assign roles |
+| `manage_users` | edit, pause, attendance-pause, archive and hard-delete members; ban an ex-member by guidelines-pausing their archived account from the archived tab; archive tentative people, which closes their join request; assign roles |
 | `manage_roles` | create, edit and delete roles |
 | `view_audit_log` | read the audit log (`GET /api/audit/`) |
 | `approve_join_requests` | vet join requests: tentative, approve, reject, un-reject |
 | `manage_events` | edit any event, see every guest list and questionnaire response, comment anywhere |
 | `tag_official_event` / `tag_club_event` | create or retag official / club events |
-| `edit_guidelines`, `edit_faq`, `edit_homepage`, `edit_join_questions`, `edit_speech_template` | edit that content |
+| `edit_guidelines`, `edit_faq`, `edit_in_person_policy`, `edit_homepage`, `edit_join_questions`, `edit_speech_template` | edit that content |
 | `manage_surveys` | create and edit surveys |
+| `manage_suggestions` | read the suggestion box inbox, add and close box questions, publish recaps |
 | `manage_event_planning` | set up planning years and slots, see the planning grid, propose and withdraw planners; includes `view_event_planning` |
 | `view_event_planning` | fill in planning availability, commit to or decline proposed slots, see own slots and teammates, see the schedule grid read-only (minus drafts), commit to a proposed slot from their own grid row |
 | `manage_documents` | read and edit internal docs |
 | `import_payments` | import and verify cash app payments |
+
+Club reps (assigned on `/admin/clubs`) can create and retag club events for their own clubs without `tag_club_event`, and get monthly reminder emails.
 
 Source of truth: `backend/users/permissions.py` (`PermissionKey`), mirrored in `frontend/src/models/permissions.ts`.
 

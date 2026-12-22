@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import { useRoles } from '@/api/roles';
-import { useUsers } from '@/api/users';
+import { type UsersScope, useUsers } from '@/api/users';
 import { useAuthStore } from '@/auth/store';
 import { Select } from '@/components/ui/Select';
 import { TextField } from '@/components/ui/TextField';
@@ -22,13 +22,20 @@ import { MembersRoleFilter } from './MembersRoleFilter';
 import { MembersSelectionBar } from './MembersSelectionBar';
 import { MembersStatusFilter } from './MembersStatusFilter';
 
-export type MembersMode = 'members' | 'non-members';
+export type MembersMode = UsersScope;
+
+const LOAD_ERROR: Record<MembersMode, string> = {
+  members: "couldn't load members — try refreshing",
+  'non-members': "couldn't load non-members — try refreshing",
+  archived: "couldn't load archived members — try refreshing",
+};
 
 export function MembersTab({ mode }: { mode: MembersMode }) {
   const isNonMembers = mode === 'non-members';
+  const isArchivedMode = mode === 'archived';
   // The list endpoint returns members and tentative people by default and all users when
   // opted in; the non-members tab keeps only the unmanaged non-members.
-  const { data: fetched = [], isPending, isError } = useUsers(isNonMembers);
+  const { data: fetched = [], isPending, isError } = useUsers(mode);
   const data = useMemo(
     () => (isNonMembers ? fetched.filter((m) => !isManagedMember(m)) : fetched),
     [fetched, isNonMembers],
@@ -40,10 +47,11 @@ export function MembersTab({ mode }: { mode: MembersMode }) {
   const [selectedStatuses, setSelectedStatuses] = useState<Set<StatusFilter>>(() => new Set());
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   const [markOpen, setMarkOpen] = useState(false);
-  const canMarkAttendance = hasPermission(
+  const canManageUsers = hasPermission(
     useAuthStore((s) => s.user),
     Permission.ManageUsers,
   );
+  const canMarkAttendance = canManageUsers && !isArchivedMode;
 
   const roleNames = useMemo(() => [...allRoles.map((r) => r.name)].sort(), [allRoles]);
 
@@ -73,16 +81,7 @@ export function MembersTab({ mode }: { mode: MembersMode }) {
   }
 
   if (isPending) return <ContentLoading />;
-  if (isError)
-    return (
-      <ContentError
-        message={
-          isNonMembers
-            ? "couldn't load non-members — try refreshing"
-            : "couldn't load members — try refreshing"
-        }
-      />
-    );
+  if (isError) return <ContentError message={LOAD_ERROR[mode]} />;
 
   return (
     <>
@@ -109,7 +108,7 @@ export function MembersTab({ mode }: { mode: MembersMode }) {
               }}
             />
           </div>
-          {roleNames.length > 0 ? (
+          {roleNames.length > 0 && !isArchivedMode ? (
             <div className="sm:w-56">
               <MembersRoleFilter
                 roleNames={roleNames}
@@ -118,9 +117,11 @@ export function MembersTab({ mode }: { mode: MembersMode }) {
               />
             </div>
           ) : null}
-          <div className="sm:w-56">
-            <MembersStatusFilter selected={selectedStatuses} onChange={setSelectedStatuses} />
-          </div>
+          {isArchivedMode ? null : (
+            <div className="sm:w-56">
+              <MembersStatusFilter selected={selectedStatuses} onChange={setSelectedStatuses} />
+            </div>
+          )}
         </div>
 
         {data.length > 0 ? (

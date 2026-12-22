@@ -260,23 +260,36 @@ describe('PublicRsvpForm', () => {
     await fillRequired();
     fireEvent.click(screen.getByRole('button', { name: 'rsvp' }));
     await screen.findByText(
-      "we couldn't set up your rsvp with those details — reach out and we'll help",
+      "we couldn't set up your rsvp with those details — double-check your email and phone, or reach out and we'll help",
     );
     expect(screen.queryByRole('link', { name: 'sign in' })).not.toBeInTheDocument();
   });
 
-  it('shows a reach-out message without a sign-in link when the phone matches an archived account', async () => {
+  it('tells someone whose email has an account to check their phone number', async () => {
     submitMutate.mockRejectedValue({
       isAxiosError: true,
-      response: {
-        status: 403,
-        data: { detail: [{ code: 'auth.account_archived' }] },
-      },
+      response: { status: 409, data: { detail: [{ code: 'event.email_has_account' }] } },
     });
     renderForm();
     await fillRequired();
     fireEvent.click(screen.getByRole('button', { name: 'rsvp' }));
-    await screen.findByText("we couldn't set up your rsvp — reach out and we'll help");
+    await screen.findByText(
+      'looks like you already have an account with this email — make sure your phone number is right',
+    );
+    expect(screen.queryByRole('link', { name: 'sign in' })).not.toBeInTheDocument();
+  });
+
+  it('asks a returning rsvper with a new phone to check their number', async () => {
+    submitMutate.mockRejectedValue({
+      isAxiosError: true,
+      response: { status: 409, data: { detail: [{ code: 'event.email_on_other_rsvp' }] } },
+    });
+    renderForm();
+    await fillRequired();
+    fireEvent.click(screen.getByRole('button', { name: 'rsvp' }));
+    await screen.findByText(
+      'this email is already on an rsvp with a different phone number — make sure your phone number is right',
+    );
     expect(screen.queryByRole('link', { name: 'sign in' })).not.toBeInTheDocument();
   });
 

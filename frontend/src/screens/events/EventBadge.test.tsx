@@ -17,6 +17,12 @@ describe('EventBadge', () => {
     expect(screen.getByText('pda club')).toBeInTheDocument();
   });
 
+  it('names the club when the event has one', () => {
+    const club = { id: 'c1', name: 'Book Club', requirements: '' };
+    render(<EventBadge event={makeEvent({ eventType: EventType.Club, club })} onCard />);
+    expect(screen.getByText('book club')).toBeInTheDocument();
+  });
+
   it.each([
     ['official', EventType.Official],
     ['pda club', EventType.Club],
