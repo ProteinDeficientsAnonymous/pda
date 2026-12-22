@@ -12,7 +12,7 @@ export function OptionPricesEditor({ options, prices, onChange }: Props) {
     <fieldset className="flex flex-col gap-2">
       <legend className="text-foreground text-sm font-medium">prices</legend>
       <p className="text-foreground-tertiary text-xs">
-        dollars per option — each guest sees the total of what they pick
+        dollars per option — guests pay for what they pick, instead of the event price
       </p>
       {options.map((option, index) => (
         <TextField

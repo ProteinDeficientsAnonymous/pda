@@ -44,7 +44,11 @@ export function EventFormLinks({ values, onChange, errors }: Props) {
   );
 }
 
-export function EventFormMoney({ values, onChange }: Props) {
+interface MoneyProps extends Props {
+  optionsPriced?: boolean;
+}
+
+export function EventFormMoney({ values, onChange, optionsPriced = false }: MoneyProps) {
   return (
     <div className="flex flex-col gap-4">
       <TextField
@@ -56,7 +60,11 @@ export function EventFormMoney({ values, onChange }: Props) {
         placeholder="20"
         inputMode="decimal"
         maxLength={12}
-        hint="dollar amount per person — only for covering costs (food, supplies, etc)"
+        hint={
+          optionsPriced
+            ? 'not used — your questions have a price per option, so guests pay for what they pick'
+            : 'dollar amount per person — only for covering costs (food, supplies, etc)'
+        }
       />
       <TextField
         label="price note"

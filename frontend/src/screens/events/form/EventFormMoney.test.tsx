@@ -20,4 +20,16 @@ describe('EventFormMoney', () => {
     fireEvent.change(note, { target: { value: 'sliding scale $6–$8' } });
     expect(onChange).toHaveBeenCalledWith({ priceNote: 'sliding scale $6–$8' });
   });
+
+  it('says the price is unused once question options are priced', () => {
+    render(
+      <EventFormMoney
+        values={emptyEventFormValues()}
+        onChange={vi.fn()}
+        errors={{}}
+        optionsPriced
+      />,
+    );
+    expect(screen.getByText(/^not used/)).toBeInTheDocument();
+  });
 });

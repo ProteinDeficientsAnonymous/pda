@@ -9,6 +9,7 @@ import { areRsvpsClosed, eventHostCount, spotsLeft } from '@/models/event';
 import { formatPriceWithNote } from '@/utils/eventCost';
 import { buildEventLinks } from '@/utils/eventLinks';
 import { isLocationUrl, locationHref, locationLabel } from '@/utils/location';
+import { centsToDollars } from '@/utils/orderPrice';
 import { toCashAppPayUrl } from '@/utils/paymentHandle';
 import { ensureHttps } from '@/utils/url';
 
@@ -22,7 +23,10 @@ import { eventMemberSectionFlags } from './eventMemberFlags';
 import { GroupTextButton } from './GroupTextButton';
 import { InvitedList } from './GuestChip';
 import { InviteDialog } from './InviteDialog';
+import { OptionPriceList } from './OptionPriceList';
+import { isPricedQuestion, savedOrderTotalCents } from './orderTotal';
 import { RsvpGuestList } from './RsvpGuestList';
+import { isRsvpRespondentStatus } from './rsvpQuestions';
 
 interface Props {
   event: Event;
@@ -188,20 +192,31 @@ export function LinksSection({ event }: { event: Event }) {
   );
 }
 
+function myOrderDollars(event: Event): string {
+  if (!event.myRsvp || !isRsvpRespondentStatus(event.myRsvp)) return '';
+  const cents = savedOrderTotalCents(event.rsvpQuestions, event.myQuestionnaireResponses);
+  return cents ? centsToDollars(cents) : '';
+}
+
 export function CostSection({ event }: { event: Event }) {
   const items: { label: string; url?: string }[] = [];
-  if (event.price || event.priceNote) items.push({ label: formatPriceWithNote(event) });
+  const priced = event.rsvpQuestions.some(isPricedQuestion);
+  // Option prices replace the event price, so showing both would overstate what guests pay.
+  const price = priced ? myOrderDollars(event) : event.price;
+  const label = priced ? event.priceNote.trim() : formatPriceWithNote(event);
+  if (label) items.push({ label });
   if (event.venmoLink) items.push({ label: 'venmo', url: ensureHttps(event.venmoLink) });
   if (event.cashappLink) {
     items.push({
       label: 'cashapp',
-      url: toCashAppPayUrl(event.cashappLink, { price: event.price }),
+      url: toCashAppPayUrl(event.cashappLink, { price }),
     });
   }
   if (event.zelleInfo) items.push({ label: `zelle: ${event.zelleInfo}` });
-  if (items.length === 0) return null;
+  if (items.length === 0 && !priced) return null;
   return (
     <Card label="cost">
+      <OptionPriceList questions={event.rsvpQuestions} />
       <ul className="flex flex-col gap-2 text-sm">
         {items.map((item) => (
           <li key={item.label}>

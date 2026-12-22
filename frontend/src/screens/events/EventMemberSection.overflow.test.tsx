@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import type { Event } from '@/models/event';
+import { makeEvent } from '@/test/fixtures';
 import { renderWithProviders } from '@/test/render';
 
 import { CostSection, LinksSection, LocationSection } from './EventMemberSection';
@@ -26,7 +27,7 @@ describe('event detail — long user content wraps (issue 1131)', () => {
   });
 
   it('wraps long zelle info so it cannot overflow the viewport', () => {
-    const event = { zelleInfo: LONG_TOKEN } as Event;
+    const event = makeEvent({ zelleInfo: LONG_TOKEN });
     renderWithProviders(<CostSection event={event} />);
     expect(screen.getByText(new RegExp(LONG_TOKEN.slice(0, 40)))).toHaveClass(
       'break-words',

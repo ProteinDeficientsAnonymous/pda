@@ -105,7 +105,7 @@ describe('PaymentConfirmStep', () => {
         onBack={vi.fn()}
       />,
     );
-    expect(screen.getByText('your total: $18.50')).toBeInTheDocument();
+    expect(screen.getByText('total: $18.50')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /cashapp/i })).toHaveAttribute(
       'href',
       'https://cash.app/$host/18.50',

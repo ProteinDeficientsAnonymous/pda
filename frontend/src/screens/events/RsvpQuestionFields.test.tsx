@@ -92,7 +92,32 @@ describe('RsvpQuestionFields', () => {
     expect(screen.getByRole('option', { name: 'bus · $2.50' })).toHaveValue('bus');
     expect(screen.getByRole('checkbox', { name: 'setup · $10' })).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'cleanup · $12.50' })).toBeInTheDocument();
-    expect(screen.getByText('your total: $27.50')).toBeInTheDocument();
+    expect(screen.getByText('total: $27.50')).toBeInTheDocument();
+  });
+
+  it('shows no total when only one option can be picked', () => {
+    render(
+      <RsvpQuestionFields
+        questions={[{ ...questions[1]!, optionPrices: [500, 0] }]}
+        answers={{ 'q-one': 'car' }}
+        onChange={vi.fn()}
+        errors={{}}
+      />,
+    );
+    expect(screen.queryByText(/total/)).not.toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'bus · free' })).toBeInTheDocument();
+  });
+
+  it('waits for a pick before showing a total', () => {
+    render(
+      <RsvpQuestionFields
+        questions={[{ ...questions[2]!, optionPrices: [1000, 1250] }]}
+        answers={{}}
+        onChange={vi.fn()}
+        errors={{}}
+      />,
+    );
+    expect(screen.queryByText(/total/)).not.toBeInTheDocument();
   });
 
   it('saves the option without its price', () => {
@@ -113,6 +138,6 @@ describe('RsvpQuestionFields', () => {
     render(
       <RsvpQuestionFields questions={questions} answers={{}} onChange={vi.fn()} errors={{}} />,
     );
-    expect(screen.queryByText(/your total/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/total/)).not.toBeInTheDocument();
   });
 });

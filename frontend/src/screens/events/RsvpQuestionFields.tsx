@@ -1,7 +1,6 @@
 import { QuestionField } from '@/components/questions/QuestionField';
-import { formatCents } from '@/utils/orderPrice';
 
-import { isPricedQuestion, orderTotalCents } from './orderTotal';
+import { optionWithPrice, orderLabel, singlePickQuestion } from './orderTotal';
 import type { RsvpAnswerValue, RsvpQuestionDraft } from './rsvpQuestions';
 
 interface Props {
@@ -21,7 +20,7 @@ export function RsvpQuestionFields({
   disabled = false,
 }: Props) {
   if (questions.length === 0) return null;
-  const total = orderTotalCents(questions, answers);
+  const total = singlePickQuestion(questions) ? null : orderLabel(questions, answers);
 
   return (
     <div className="flex flex-col gap-4">
@@ -38,15 +37,7 @@ export function RsvpQuestionFields({
           optionLabel={(option) => optionWithPrice(question, option)}
         />
       ))}
-      {total === null ? null : (
-        <p className="text-foreground text-sm font-medium">your total: {formatCents(total)}</p>
-      )}
+      {total === null ? null : <p className="text-foreground text-sm font-medium">{total}</p>}
     </div>
   );
-}
-
-function optionWithPrice(question: RsvpQuestionDraft, option: string): string {
-  if (!isPricedQuestion(question)) return option;
-  const cents = question.optionPrices?.[question.options.indexOf(option)] ?? 0;
-  return `${option} · ${formatCents(cents)}`;
 }
