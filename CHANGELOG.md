@@ -1,3 +1,10 @@
+## [0.350.1](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.350.0...v0.350.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* 2425 - hide pause controls for admins and yourself ([#2884](https://github.com/ProteinDeficientsAnonymous/pda/issues/2884)) ([80b3cea](https://github.com/ProteinDeficientsAnonymous/pda/commit/80b3cea70860a006c10216cd21d989fe3bb1aa7c))
+
 # [0.350.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.349.1...v0.350.0) (2026-12-21)
 
 
