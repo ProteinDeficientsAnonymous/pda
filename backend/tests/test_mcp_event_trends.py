@@ -117,3 +117,30 @@ def test_empty_window_has_zeroed_shape(manage_events_user):
 
     assert set(body["total"]) == {"official", "club", "community"}
     assert all(b["club"]["events"] == 0 for b in body["buckets"])
+
+
+def test_crossover_counts_members_by_event_types_attended(manage_events_user):
+    official, club = _event(10), _event(12, EventType.CLUB)
+    old_official = _event(400)
+    both, official_only, club_only, lapsed, unmarked, community = (make_member() for _ in range(6))
+    public = make_public_rsvper("+12025559001", "n@e.com")
+    for user in (both, official_only, public):
+        make_rsvp(official, user, attendance=ATTENDED)
+    for user in (both, club_only, lapsed, public):
+        make_rsvp(club, user, attendance=ATTENDED)
+    make_rsvp(_event(11, EventType.CLUB), club_only, attendance=ATTENDED)
+    make_rsvp(old_official, lapsed, attendance=ATTENDED)
+    make_rsvp(club, unmarked)
+    make_rsvp(_event(5, EventType.COMMUNITY), community, attendance=ATTENDED)
+    make_rsvp(_event(5, status=EventStatus.CANCELLED), club_only, attendance=ATTENDED)
+
+    body = run_tool(manage_events_user, "event_trends", days=60)
+
+    assert body["crossover"] == {
+        "official_only": 1,
+        "club_only": 2,
+        "both": 1,
+        "club_only_never_official": 1,
+    }
+    assert body["total"]["official"]["unique_attended_members"] == 2
+    assert body["total"]["club"]["unique_attended_members"] == 3

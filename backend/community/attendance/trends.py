@@ -1,5 +1,6 @@
 from datetime import date, datetime, time, timedelta
 from typing import Any
+from uuid import UUID
 
 from django.conf import settings
 from django.db.models import Count, DateField, Q, QuerySet
@@ -7,7 +8,8 @@ from django.db.models.functions import TruncMonth, TruncWeek
 from django.utils import timezone
 from users.models import MEMBER_OR_ARCHIVED
 
-from community.models import AttendanceStatus, Event, EventType
+from community.attendance.analytics import qualifying_attendance_q
+from community.models import AttendanceStatus, Event, EventRSVP, EventType
 from community.models.event import is_past_q
 from community.rsvps.counts import (
     attendance_q,
@@ -74,12 +76,32 @@ def _render(row: dict[str, int]) -> dict[str, Any]:
     }
 
 
+def _crossover(lo: datetime, now: datetime) -> dict[str, int]:
+    """Unique members by which of official and club events they attended since `lo`."""
+    attended = EventRSVP.objects.filter(
+        qualifying_attendance_q(), user__membership_status__in=MEMBER_OR_ARCHIVED
+    )
+    in_window = attended.filter(is_past_q(now, "event__"), event__start_datetime__gte=lo)
+
+    def users(rsvps: QuerySet[EventRSVP], event_type: str) -> set[UUID]:
+        return set(rsvps.filter(event__event_type=event_type).values_list("user_id", flat=True))
+
+    official, club = users(in_window, EventType.OFFICIAL), users(in_window, EventType.CLUB)
+    ever_official = users(attended, EventType.OFFICIAL)
+    return {
+        "official_only": len(official - club),
+        "club_only": len(club - official),
+        "both": len(official & club),
+        "club_only_never_official": len(club - ever_official),
+    }
+
+
 def event_trends(days: int, bucket: str) -> dict[str, Any]:
     """Counts of events and attendance per bucket and event type.
 
     days(int): window length, ending now, stretched back to the start of its first bucket
     bucket(str): "week" (monday start) or "month"
-    return(dict): per-bucket and total tallies by event type; empty buckets are zeroed
+    return(dict): per-bucket and total tallies by event type, empty buckets zeroed, plus crossover
     """
     now = timezone.now()
     today = timezone.localdate(now, settings.COMMUNITY_TZ)
@@ -99,4 +121,5 @@ def event_trends(days: int, bucket: str) -> dict[str, Any]:
             for start in _bucket_starts(first, today, bucket)
         ],
         "total": _by_type(_tallies(events)),
+        "crossover": _crossover(lo, now),
     }
