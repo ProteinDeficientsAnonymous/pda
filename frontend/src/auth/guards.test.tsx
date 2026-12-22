@@ -1,14 +1,13 @@
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { canViewPlanning, Permission } from '@/models/permissions';
 import type { User } from '@/models/user';
-import { setAuthed, setUnauthed } from '@/test/auth';
+import { setAuthed } from '@/test/auth';
 import { makeUser as makeSharedUser } from '@/test/fixtures';
 
-import { EmailGate, OnboardingGate, RequireAuth, RequirePermission } from './guards';
+import { OnboardingGate, RequireAuth, RequirePermission } from './guards';
 import { useAuthStore } from './store';
 
 // Prevent the store from wiring up real axios interceptors.
@@ -241,34 +240,6 @@ describe('OnboardingGate', () => {
 
     expect(screen.getByText('new password page')).toBeInTheDocument();
     expect(screen.queryByText('calendar page')).not.toBeInTheDocument();
-  });
-
-  it('redirects a legacy user (needsOnboarding=true, has a name but no email) to /onboarding', () => {
-    // Pre-email-requirement users were approved with a name but never
-    // supplied an email. On first login they must end up at /onboarding so
-    // they can add one — /new-password has no email field and would loop.
-    const user = makeUser({
-      needsOnboarding: true,
-      firstName: 'Alice',
-      fullName: 'Alice',
-      email: '',
-    });
-    setAuthed(user, 'tok-abc');
-
-    render(
-      <MemoryRouter initialEntries={['/calendar']}>
-        <Routes>
-          <Route element={<OnboardingGate />}>
-            <Route path="/calendar" element={<div>calendar page</div>} />
-            <Route path="/onboarding" element={<div>onboarding page</div>} />
-            <Route path="/new-password" element={<div>new password page</div>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByText('onboarding page')).toBeInTheDocument();
-    expect(screen.queryByText('new password page')).not.toBeInTheDocument();
   });
 
   it('redirects a needsPasswordReset user (has name + email) to /new-password', () => {
@@ -653,104 +624,5 @@ describe('OnboardingGate', () => {
 
     expect(screen.getByText('calendar page')).toBeInTheDocument();
     expect(screen.queryByText('login page')).not.toBeInTheDocument();
-  });
-});
-
-// ---------------------------------------------------------------------------
-// EmailGate
-// ---------------------------------------------------------------------------
-
-describe('EmailGate', () => {
-  it('renders RequireEmail when authed user lacks email', () => {
-    const user = makeUser({ email: '' });
-    setAuthed(user, 'tok-abc');
-
-    render(
-      <MemoryRouter initialEntries={['/calendar']}>
-        <Routes>
-          <Route element={<EmailGate />}>
-            <Route path="/calendar" element={<div>calendar</div>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByRole('heading', { name: /add your email/i })).toBeInTheDocument();
-    expect(screen.queryByText('calendar')).not.toBeInTheDocument();
-  });
-
-  it('logs out and lands on public calendar (not /login) when "not now" is clicked', async () => {
-    const user = makeUser({ email: '' });
-    setAuthed(user, 'tok-abc');
-
-    render(
-      <MemoryRouter initialEntries={['/members']}>
-        <Routes>
-          <Route element={<EmailGate />}>
-            <Route path="/calendar" element={<div>calendar</div>} />
-            <Route element={<RequireAuth />}>
-              <Route path="/members" element={<div>members</div>} />
-            </Route>
-            <Route path="/login" element={<div>login</div>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    );
-
-    await userEvent.click(screen.getByRole('button', { name: /not now/i }));
-    expect(useAuthStore.getState().status).toBe('unauthed');
-    expect(useAuthStore.getState().user).toBeNull();
-    expect(await screen.findByText('calendar')).toBeInTheDocument();
-    expect(screen.queryByText('login')).not.toBeInTheDocument();
-  });
-
-  it('renders Outlet when authed user has email', () => {
-    const user = makeUser({ email: 'foo@example.com' });
-    setAuthed(user, 'tok-abc');
-
-    render(
-      <MemoryRouter initialEntries={['/calendar']}>
-        <Routes>
-          <Route element={<EmailGate />}>
-            <Route path="/calendar" element={<div>calendar</div>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByText('calendar')).toBeInTheDocument();
-  });
-
-  it('renders Outlet for unauthed (null user)', () => {
-    setUnauthed();
-
-    render(
-      <MemoryRouter initialEntries={['/login']}>
-        <Routes>
-          <Route element={<EmailGate />}>
-            <Route path="/login" element={<div>login</div>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByText('login')).toBeInTheDocument();
-  });
-
-  it('renders Outlet when needs_onboarding (OnboardingGate handles routing)', () => {
-    const user = makeUser({ email: '', needsOnboarding: true });
-    setAuthed(user, 'tok-abc');
-
-    render(
-      <MemoryRouter initialEntries={['/onboarding']}>
-        <Routes>
-          <Route element={<EmailGate />}>
-            <Route path="/onboarding" element={<div>onboarding</div>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByText('onboarding')).toBeInTheDocument();
   });
 });

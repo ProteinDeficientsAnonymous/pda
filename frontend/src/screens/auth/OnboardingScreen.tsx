@@ -32,9 +32,9 @@ export default function OnboardingScreen() {
   const completeOnboarding = useAuthStore((s) => s.completeOnboarding);
   const finishProfileStep = useAuthStore((s) => s.finishProfileStep);
   const profileStepActive = useAuthStore((s) => s.profileStepActive);
-  // prefill name for legacy users approved before email was required
   const existingFirstName = useAuthStore((s) => s.user?.firstName ?? '');
   const existingLastName = useAuthStore((s) => s.user?.lastName ?? '');
+  const existingEmail = useAuthStore((s) => s.user?.email ?? '');
   // checkboxes render only for users with outstanding consent (admin-created accounts)
   const user = useAuthStore((s) => s.user);
   const navigate = useNavigate();
@@ -51,7 +51,7 @@ export default function OnboardingScreen() {
     defaultValues: {
       firstName: existingFirstName,
       lastName: existingLastName,
-      email: '',
+      email: existingEmail,
       pronouns: '',
       newPassword: '',
     },

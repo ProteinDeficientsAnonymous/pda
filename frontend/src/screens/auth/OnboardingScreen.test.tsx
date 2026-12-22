@@ -25,6 +25,7 @@ function makeUser(overrides: Partial<User> = {}): User {
     firstName: '',
     lastName: '',
     fullName: '',
+    email: '',
     needsOnboarding: true,
     ...overrides,
   });
@@ -71,6 +72,16 @@ describe('OnboardingScreen', () => {
     await userEvent.click(screen.getByRole('button', { name: /continue/i }));
     expect(await screen.findByText(/email required/i)).toBeInTheDocument();
     expect(completeOnboarding).not.toHaveBeenCalled();
+  });
+
+  it('prefills the email already on file', () => {
+    setupMock(makeUser({ email: 'ash@example.com' }));
+    render(
+      <MemoryRouter>
+        <OnboardingScreen />
+      </MemoryRouter>,
+    );
+    expect(screen.getByLabelText(/^email$/i)).toHaveValue('ash@example.com');
   });
 
   it('explains that contact info is shared with other members after onboarding', () => {

@@ -126,8 +126,8 @@ stateDiagram-v2
 
     [*] --> Login
     Login --> Blocked: archived, guidelines-paused, or not in SIGN_IN_STATUSES
-    Login --> Onboarding: needs_onboarding, no name or email on file
-    Login --> NewPassword: needs_onboarding with name + email, or needs_password_reset
+    Login --> Onboarding: needs_onboarding, no name on file
+    Login --> NewPassword: needs_onboarding with a name, or needs_password_reset
     Login --> Consent: nothing pending but a consent
     Login --> Ready: nothing pending
     Onboarding --> Profile
@@ -139,7 +139,7 @@ stateDiagram-v2
     Ready --> NewPassword: uses a self-service login link
 ```
 
-A join-form applicant, tentative or approved, always has a name and email on file (the form requires both), so their magic link goes to `/new-password` and then the profile step; they never see `/onboarding` or `/consent`. Guidelines and SMS consent carry over from the join form, and `complete-onboarding` stamps contact privacy because the profile step shows those toggles. `/onboarding` is for an account missing a name or email (admin-created with no name, or legacy); it collects any missing consents inline. An admin-created account with a name gets `/new-password`, then `/consent` for guidelines and SMS.
+A join-form applicant, tentative or approved, always has a name on file (the form requires it), so their magic link goes to `/new-password` and then the profile step; they never see `/onboarding` or `/consent`. Guidelines and SMS consent carry over from the join form, and `complete-onboarding` stamps contact privacy because the profile step shows those toggles. `/onboarding` is for an account with no name (admin-created); it shows the email on file and collects any missing consents inline. An admin-created account with a name gets `/new-password`, then `/consent` for guidelines and SMS.
 
 An archived account is blocked with `auth.account_archived`, and both password and magic login offer "request to join again" (`/join`). A guidelines pause is checked first, so someone banned gets `auth.account_guidelines_paused` and no invitation to rejoin. The login phone step doesn't reveal an archived account: the number reads as `unknown` and goes to `/join`, or as `pending` with a join request waiting. A banned number reads as `member` and goes to the password step, like anyone paused.
 

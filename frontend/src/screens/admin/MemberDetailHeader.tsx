@@ -19,9 +19,7 @@ export function MemberDetailHeader({ member }: { member: Member }) {
             {member.fullName || formatPhone(member.phoneNumber)}
           </h1>
           <p className="text-foreground-secondary text-sm">{formatPhone(member.phoneNumber)}</p>
-          {member.email ? (
-            <p className="text-foreground-secondary text-sm">{member.email}</p>
-          ) : null}
+          <p className="text-foreground-secondary text-sm">{member.email}</p>
           <div className="mt-1 flex flex-wrap justify-center gap-1">
             <PauseBadges member={member} />
           </div>

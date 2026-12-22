@@ -2,7 +2,6 @@ import { createBrowserRouter } from 'react-router-dom';
 
 import {
   AuthBoot,
-  EmailGate,
   OnboardingGate,
   RequireAuth,
   RequireMember,
@@ -93,153 +92,148 @@ export const router = createBrowserRouter([
     ),
     errorElement: <RootRouteError />,
     children: [
+      // Auth screens render edge-to-edge (no AppShell).
+      { path: '/login', element: el(<Login />) },
+      { path: '/magic-login/:token', element: el(<MagicLogin />) },
+      { path: '/onboarding', element: el(<Onboarding />) },
+      { path: '/new-password', element: el(<NewPassword />) },
+      { path: '/consent', element: el(<Consent />) },
       {
-        element: <EmailGate />,
+        element: <RequireAuth />,
+        children: [{ path: '/connect/authorize', element: el(<ConnectAuthorize />) }],
+      },
+
+      // Everything else uses the shared shell (nav + outlet).
+      {
+        element: <AppShell />,
         children: [
-          // Auth screens render edge-to-edge (no AppShell).
-          { path: '/login', element: el(<Login />) },
-          { path: '/magic-login/:token', element: el(<MagicLogin />) },
-          { path: '/onboarding', element: el(<Onboarding />) },
-          { path: '/new-password', element: el(<NewPassword />) },
-          { path: '/consent', element: el(<Consent />) },
+          // ---- public ----
+          { path: '/', element: el(<Home />) },
+          { path: '/join', element: el(<Join />) },
+          { path: '/join/success', element: el(<JoinSuccess />) },
+          { path: '/calendar', element: el(<Calendar />) },
+          { path: '/events/:id', element: el(<EventDetail />) },
+          { path: '/my-rsvps', element: el(<PublicRsvps />) },
+          { path: '/surveys/:slug', element: el(<Survey />) },
+          { path: '/surveys/:slug/thanks', element: el(<SurveyThanks />) },
+          { path: '/feedback', element: el(<Feedback />) },
+          { path: '/donate', element: el(<Donate />) },
+          { path: '/install', element: el(<Install />) },
+          { path: '/faq', element: el(<Faq />) },
+          { path: '/in-person-policy', element: el(<InPersonPolicy />) },
+          { path: '/sms-policy', element: el(<SmsPolicy />) },
+          // Public so join-form applicants can read what they agree to.
+          { path: '/guidelines', element: el(<Guidelines />) },
+
+          // ---- authed ----
           {
             element: <RequireAuth />,
-            children: [{ path: '/connect/authorize', element: el(<ConnectAuthorize />) }],
-          },
-
-          // Everything else uses the shared shell (nav + outlet).
-          {
-            element: <AppShell />,
             children: [
-              // ---- public ----
-              { path: '/', element: el(<Home />) },
-              { path: '/join', element: el(<Join />) },
-              { path: '/join/success', element: el(<JoinSuccess />) },
-              { path: '/calendar', element: el(<Calendar />) },
-              { path: '/events/:id', element: el(<EventDetail />) },
-              { path: '/my-rsvps', element: el(<PublicRsvps />) },
-              { path: '/surveys/:slug', element: el(<Survey />) },
-              { path: '/surveys/:slug/thanks', element: el(<SurveyThanks />) },
-              { path: '/feedback', element: el(<Feedback />) },
-              { path: '/donate', element: el(<Donate />) },
-              { path: '/install', element: el(<Install />) },
-              { path: '/faq', element: el(<Faq />) },
-              { path: '/in-person-policy', element: el(<InPersonPolicy />) },
-              { path: '/sms-policy', element: el(<SmsPolicy />) },
-              // Public so join-form applicants can read what they agree to.
-              { path: '/guidelines', element: el(<Guidelines />) },
-
-              // ---- authed ----
-              {
-                element: <RequireAuth />,
-                children: [
-                  { path: '/settings', element: el(<Settings />) },
-                  { path: '/suggestions', element: el(<SuggestionBox />) },
-                  { path: '/notifications', element: el(<Notifications />) },
-                  { path: '/profile', element: el(<Profile />) },
-                  { path: '/volunteer', element: el(<Volunteer />) },
-                  { path: '/events/mine', element: el(<MyEvents />) },
-                  { path: '/events/:id/edit', element: el(<EventEdit />) },
-                  { path: '/events/:id/check-in', element: el(<EventAttendance />) },
-                  { path: '/events/:id/manage-rsvps', element: el(<EventManageRsvps />) },
-                  { path: '/events/:id/responses', element: el(<EventQuestionResponses />) },
-                  { path: '/events/:id/speech', element: el(<EventSpeech />) },
-                  { path: '/day-of', element: el(<DayOfGuide />) },
-                ],
-              },
-
-              {
-                element: <RequireMember unlocks="add events" />,
-                children: [{ path: '/events/add', element: el(<EventCreate />) }],
-              },
-
-              {
-                element: <RequireMember unlocks="see the member list" />,
-                children: [
-                  { path: '/members', element: el(<MembersDirectory />) },
-                  { path: '/members/:userId', element: el(<MemberProfile />) },
-                ],
-              },
-
-              {
-                element: <RequireAuth />,
-                children: [
-                  { path: '/events/:id/report', element: el(<EventCheckInReport />) },
-                  { path: '/events/:id/feedback', element: el(<EventFeedback />) },
-                ],
-              },
-
-              // ---- admin hub: any authed user can visit; the hub itself shows
-              //      only the tiles their permissions allow.
-              {
-                element: <RequireAuth />,
-                children: [{ path: '/admin', element: el(<AdminHub />) }],
-              },
-
-              // ---- permissioned ----
-              {
-                element: <RequirePermission perm={Permission.ManageUsers} />,
-                children: [
-                  { path: '/admin/members', element: el(<Members />) },
-                  { path: '/admin/members/:id', element: el(<MemberDetail />) },
-                ],
-              },
-              {
-                element: <RequirePermission perm={Permission.ApproveJoinRequests} />,
-                children: [{ path: '/join-requests', element: el(<JoinRequestsAdmin />) }],
-              },
-              {
-                element: <RequirePermission perm={Permission.ManageEvents} />,
-                children: [
-                  { path: '/events/manage', element: el(<EventManagement />) },
-                  { path: '/admin/flagged-events', element: el(<FlaggedEvents />) },
-                  { path: '/admin/attendance', element: el(<AttendanceReport />) },
-                  { path: '/admin/clubs', element: el(<ClubsAdmin />) },
-                ],
-              },
-              {
-                element: <RequirePermission perm={Permission.ManageDocuments} />,
-                children: [
-                  { path: '/docs', element: el(<Docs />) },
-                  { path: '/docs/:id', element: el(<DocDetail />) },
-                ],
-              },
-              {
-                element: <RequirePermission perm={Permission.EditJoinQuestions} />,
-                children: [{ path: '/admin/join-form', element: el(<JoinFormAdmin />) }],
-              },
-              {
-                element: <RequirePermission perm={Permission.SendEmailBlast} />,
-                children: [{ path: '/admin/email-blast', element: el(<MemberEmailBlast />) }],
-              },
-              {
-                element: <RequirePermission perm={Permission.EditSpeechTemplate} />,
-                children: [{ path: '/admin/event-speech', element: el(<SpeechTemplate />) }],
-              },
-              {
-                element: <RequirePermission perm={Permission.ManageSurveys} />,
-                children: [
-                  { path: '/admin/surveys', element: el(<SurveyAdminList />) },
-                  { path: '/admin/surveys/new', element: el(<SurveyCreate />) },
-                  { path: '/admin/surveys/:id', element: el(<SurveyBuilder />) },
-                  { path: '/admin/surveys/:id/responses', element: el(<SurveyResponses />) },
-                  { path: '/admin/surveys/:id/preview', element: el(<SurveyPreview />) },
-                ],
-              },
-              {
-                element: <RequirePermission perm={Permission.ManageSuggestions} />,
-                children: [{ path: '/admin/suggestions', element: el(<SuggestionsAdmin />) }],
-              },
-
-              {
-                element: <RequirePermission allow={canViewPlanning} />,
-                children: [{ path: '/admin/planning', element: el(<Planning />) }],
-              },
-
-              // ---- catch-all ----
-              { path: '*', element: el(<Stub />) },
+              { path: '/settings', element: el(<Settings />) },
+              { path: '/suggestions', element: el(<SuggestionBox />) },
+              { path: '/notifications', element: el(<Notifications />) },
+              { path: '/profile', element: el(<Profile />) },
+              { path: '/volunteer', element: el(<Volunteer />) },
+              { path: '/events/mine', element: el(<MyEvents />) },
+              { path: '/events/:id/edit', element: el(<EventEdit />) },
+              { path: '/events/:id/check-in', element: el(<EventAttendance />) },
+              { path: '/events/:id/manage-rsvps', element: el(<EventManageRsvps />) },
+              { path: '/events/:id/responses', element: el(<EventQuestionResponses />) },
+              { path: '/events/:id/speech', element: el(<EventSpeech />) },
+              { path: '/day-of', element: el(<DayOfGuide />) },
             ],
           },
+
+          {
+            element: <RequireMember unlocks="add events" />,
+            children: [{ path: '/events/add', element: el(<EventCreate />) }],
+          },
+
+          {
+            element: <RequireMember unlocks="see the member list" />,
+            children: [
+              { path: '/members', element: el(<MembersDirectory />) },
+              { path: '/members/:userId', element: el(<MemberProfile />) },
+            ],
+          },
+
+          {
+            element: <RequireAuth />,
+            children: [
+              { path: '/events/:id/report', element: el(<EventCheckInReport />) },
+              { path: '/events/:id/feedback', element: el(<EventFeedback />) },
+            ],
+          },
+
+          // ---- admin hub: any authed user can visit; the hub itself shows
+          //      only the tiles their permissions allow.
+          {
+            element: <RequireAuth />,
+            children: [{ path: '/admin', element: el(<AdminHub />) }],
+          },
+
+          // ---- permissioned ----
+          {
+            element: <RequirePermission perm={Permission.ManageUsers} />,
+            children: [
+              { path: '/admin/members', element: el(<Members />) },
+              { path: '/admin/members/:id', element: el(<MemberDetail />) },
+            ],
+          },
+          {
+            element: <RequirePermission perm={Permission.ApproveJoinRequests} />,
+            children: [{ path: '/join-requests', element: el(<JoinRequestsAdmin />) }],
+          },
+          {
+            element: <RequirePermission perm={Permission.ManageEvents} />,
+            children: [
+              { path: '/events/manage', element: el(<EventManagement />) },
+              { path: '/admin/flagged-events', element: el(<FlaggedEvents />) },
+              { path: '/admin/attendance', element: el(<AttendanceReport />) },
+              { path: '/admin/clubs', element: el(<ClubsAdmin />) },
+            ],
+          },
+          {
+            element: <RequirePermission perm={Permission.ManageDocuments} />,
+            children: [
+              { path: '/docs', element: el(<Docs />) },
+              { path: '/docs/:id', element: el(<DocDetail />) },
+            ],
+          },
+          {
+            element: <RequirePermission perm={Permission.EditJoinQuestions} />,
+            children: [{ path: '/admin/join-form', element: el(<JoinFormAdmin />) }],
+          },
+          {
+            element: <RequirePermission perm={Permission.SendEmailBlast} />,
+            children: [{ path: '/admin/email-blast', element: el(<MemberEmailBlast />) }],
+          },
+          {
+            element: <RequirePermission perm={Permission.EditSpeechTemplate} />,
+            children: [{ path: '/admin/event-speech', element: el(<SpeechTemplate />) }],
+          },
+          {
+            element: <RequirePermission perm={Permission.ManageSurveys} />,
+            children: [
+              { path: '/admin/surveys', element: el(<SurveyAdminList />) },
+              { path: '/admin/surveys/new', element: el(<SurveyCreate />) },
+              { path: '/admin/surveys/:id', element: el(<SurveyBuilder />) },
+              { path: '/admin/surveys/:id/responses', element: el(<SurveyResponses />) },
+              { path: '/admin/surveys/:id/preview', element: el(<SurveyPreview />) },
+            ],
+          },
+          {
+            element: <RequirePermission perm={Permission.ManageSuggestions} />,
+            children: [{ path: '/admin/suggestions', element: el(<SuggestionsAdmin />) }],
+          },
+
+          {
+            element: <RequirePermission allow={canViewPlanning} />,
+            children: [{ path: '/admin/planning', element: el(<Planning />) }],
+          },
+
+          // ---- catch-all ----
+          { path: '*', element: el(<Stub />) },
         ],
       },
     ],
