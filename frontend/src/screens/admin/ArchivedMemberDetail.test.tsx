@@ -74,8 +74,14 @@ describe('ArchivedMemberDetail', () => {
     expect(mutateAsync).not.toHaveBeenCalled();
   });
 
-  it('disables the pause for someone archived while tentative', () => {
+  it('lets someone archived while tentative be paused', () => {
     renderArchived(MembershipStatus.Tentative);
+
+    expect(pauseToggle()).toBeEnabled();
+  });
+
+  it('disables the pause for someone who was never a member or tentative', () => {
+    renderArchived(MembershipStatus.None);
 
     expect(pauseToggle()).toBeDisabled();
     expect(screen.getByText(/weren't a member when they were archived/)).toBeInTheDocument();

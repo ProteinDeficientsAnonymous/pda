@@ -194,6 +194,8 @@ class User(AbstractUser):
     status_before_archive = models.CharField(
         max_length=20, choices=MembershipStatus.choices, null=True, blank=True
     )
+    # Lifting a pause set while archived must not make a never-approved person a member.
+    tentative_before_pause = models.BooleanField(default=False)
     login_link_requested = models.BooleanField(default=False)
     week_start = models.CharField(
         max_length=10, choices=WeekStart.CHOICES, default=WeekStart.SUNDAY

@@ -13,7 +13,9 @@ TRANSITION_MODULES = frozenset(
     }
 )
 SKIP_DIRS = frozenset({"tests", "migrations", ".venv", "__pycache__", "node_modules"})
-USER_STATE_FIELDS = frozenset({"membership_status", "status_before_archive", "archived_at"})
+USER_STATE_FIELDS = frozenset(
+    {"membership_status", "status_before_archive", "tentative_before_pause", "archived_at"}
+)
 JOIN_REQUEST_STATUS_ENUM = "JoinRequestStatus"
 BULK_WRITE_METHODS = frozenset({"update", "bulk_update"})
 

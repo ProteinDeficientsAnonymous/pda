@@ -44,7 +44,7 @@ function ArchivedPauseSection({ member }: { member: Member }) {
           }
         : {
             title: 'lift guidelines pause?',
-            message: `${name} stays archived, but a new join request can be approved. they'd come back with an event rqmt pause.`,
+            message: `${name} stays archived, but a new join request can be approved. if they were a member before, they'd come back with an event rqmt pause.`,
             confirmLabel: 'lift pause',
           },
     );

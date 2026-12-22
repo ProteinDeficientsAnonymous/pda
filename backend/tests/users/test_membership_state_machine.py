@@ -66,6 +66,7 @@ def _snapshot(user: User) -> tuple:
         user.membership_status_changed_by_id,
         user.archived_at,
         user.status_before_archive,
+        user.tentative_before_pause,
         user.attendance_paused_at,
         user.unpaused_at,
         user.restored_at,
@@ -256,6 +257,12 @@ class TestMembershipStateMachineUnit:
 @dataclass
 class _ModelShadow:
     ever_left_none: bool = False
+    paused_from: MembershipStatus | None = None
+
+
+def _effective_status(user: User) -> MembershipStatus:
+    status = user.status_before_archive if user.is_archived else user.membership_status
+    return MembershipStatus(status)
 
 
 @settings(max_examples=75, stateful_step_count=25)
@@ -278,6 +285,7 @@ class MembershipStateMachineProperty(RuleBasedStateMachine):
     @rule(event=sampled_from(list(MembershipEvent)))
     def fire_event(self, event: MembershipEvent):
         was_guidelines = self.user.is_guidelines_paused
+        status_before = _effective_status(self.user)
         before = _snapshot(self.user)
         try:
             _EVENT_CALLERS[event](self.user, self.actor)
@@ -285,13 +293,18 @@ class MembershipStateMachineProperty(RuleBasedStateMachine):
             assert _snapshot(self.user) == before
             return
 
+        if event == MembershipEvent.PAUSE_FOR_GUIDELINES and not was_guidelines:
+            self.shadow.paused_from = status_before
         if self.user.membership_status != MembershipStatus.NONE:
             self.shadow.ever_left_none = True
         if was_guidelines and event != MembershipEvent.LIFT_GUIDELINES_PAUSE:
             assert self.user.is_guidelines_paused is True
         if was_guidelines and event == MembershipEvent.LIFT_GUIDELINES_PAUSE:
-            assert self.user.membership_status != MembershipStatus.ACTIVE_MEMBER
-            assert self.user.is_attendance_paused is True
+            assert _effective_status(self.user) == (
+                MembershipStatus.TENTATIVE
+                if self.shadow.paused_from == MembershipStatus.TENTATIVE
+                else MembershipStatus.ATTENDANCE_PAUSED
+            )
 
     @invariant()
     def status_and_archive_invariants_hold(self):
@@ -300,8 +313,9 @@ class MembershipStateMachineProperty(RuleBasedStateMachine):
         assert u.is_member == (u.membership_status in MEMBER_STATUSES)
         if u.is_archived:
             assert u.status_before_archive in MANAGED_STATUSES
+            assert u.is_guidelines_paused or not u.tentative_before_pause
         else:
-            assert u.status_before_archive is None
+            assert (u.status_before_archive, u.tentative_before_pause) == (None, False)
             if u.membership_status == MembershipStatus.ATTENDANCE_PAUSED:
                 assert u.attendance_paused_at is not None
             else:
