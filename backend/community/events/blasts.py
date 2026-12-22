@@ -32,7 +32,6 @@ class EmailBlastIn(Schema):
 
 class EmailBlastOut(Schema):
     sent_count: int
-    skipped_no_email_count: int
     failed_count: int
 
 
@@ -53,23 +52,18 @@ def _resolve_audience(audience: list[str] | None) -> list[str]:
     return [s for s in _ALL_RSVP_STATUSES if s in set(audience)]
 
 
-def _collect_recipients(event: Event, statuses: list[str]) -> tuple[list, int]:
-    """Return (unique (email, display_name) recipients, skipped_no_email_count)."""
+def _collect_recipients(event: Event, statuses: list[str]) -> list[tuple[str, str]]:
+    """Return unique (email, display_name) recipients."""
     rsvps = event.rsvps.filter(status__in=statuses).select_related("user").order_by("created_at")
     recipients: list[tuple[str, str]] = []
     seen_user_ids: set = set()
-    skipped_no_email = 0
     for rsvp in rsvps:
         user = rsvp.user
         if user.id in seen_user_ids:
             continue
         seen_user_ids.add(user.id)
-        email = (user.email or "").strip()
-        if not email:
-            skipped_no_email += 1
-            continue
-        recipients.append((email, user.full_name or ""))
-    return recipients, skipped_no_email
+        recipients.append((user.email, user.full_name or ""))
+    return recipients
 
 
 def _with_signoff(message: str, name: str) -> str:
@@ -132,13 +126,9 @@ def send_email_blast(request, event_id: UUID, payload: EmailBlastIn):
         raise_validation(Code.Perm.DENIED, status_code=403, action="send_email_blast")
 
     statuses = _resolve_audience(payload.audience)
-    recipients, skipped_no_email = _collect_recipients(event, statuses)
+    recipients = _collect_recipients(event, statuses)
     if not recipients:
-        raise_validation(
-            Code.Event.BLAST_NO_RECIPIENTS,
-            status_code=400,
-            skipped_no_email_count=skipped_no_email,
-        )
+        raise_validation(Code.Event.BLAST_NO_RECIPIENTS, status_code=400)
 
     signoff_name = request.auth.full_name if payload.include_signoff else ""
     message = _with_signoff(payload.message, signoff_name)
@@ -152,7 +142,6 @@ def send_email_blast(request, event_id: UUID, payload: EmailBlastIn):
         body=payload.message,
         audience=",".join(statuses),
         recipient_count=sent_count,
-        skipped_no_email_count=skipped_no_email,
         failed_count=failed_count,
     )
     audit_log(
@@ -164,7 +153,6 @@ def send_email_blast(request, event_id: UUID, payload: EmailBlastIn):
             id=str(event_id),
             details={
                 "sent_count": sent_count,
-                "skipped_no_email_count": skipped_no_email,
                 "failed_count": failed_count,
                 "audience": statuses,
             },
@@ -174,7 +162,6 @@ def send_email_blast(request, event_id: UUID, payload: EmailBlastIn):
         200,
         EmailBlastOut(
             sent_count=sent_count,
-            skipped_no_email_count=skipped_no_email,
             failed_count=failed_count,
         ),
     )

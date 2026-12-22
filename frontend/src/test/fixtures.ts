@@ -195,7 +195,6 @@ export function makePlanner(overrides: Partial<PlannerColumn> = {}): PlannerColu
     userId: 'u1',
     name: 'ada',
     isPlanner: true,
-    hasEmail: true,
     submitted: true,
     biannualInterest: null,
     monthlyCount: 1,

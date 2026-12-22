@@ -98,12 +98,8 @@ export function EmailBlastDialog({ event, open, onClose }: Props) {
         audience: statuses,
         include_signoff: includeSignoff,
       });
-      const skipped =
-        result.skipped_no_email_count > 0
-          ? `, ${String(result.skipped_no_email_count)} skipped (no email)`
-          : '';
       const noun = result.sent_count === 1 ? 'attendee' : 'attendees';
-      toast.success(`sent to ${String(result.sent_count)} ${noun}${skipped} 🌱`);
+      toast.success(`sent to ${String(result.sent_count)} ${noun} 🌱`);
       reset();
       onClose();
     } catch (err) {
@@ -116,7 +112,7 @@ export function EmailBlastDialog({ event, open, onClose }: Props) {
       <Dialog open={open} onClose={handleClose} title="send email blast?">
         <p className="text-foreground-secondary text-sm">
           email <strong>{count}</strong> {count === 1 ? 'attendee' : 'attendees'}? this can't be
-          undone — anyone without an email on file will be skipped.
+          undone.
         </p>
         {error ? (
           <p role="alert" className="mt-3 text-sm text-red-600">
@@ -203,8 +199,7 @@ export function EmailBlastDialog({ event, open, onClose }: Props) {
           </div>
         </div>
         <p className="text-muted text-xs">
-          emailing {count} {count === 1 ? 'attendee' : 'attendees'} — anyone without an email is
-          skipped
+          emailing {count} {count === 1 ? 'attendee' : 'attendees'}
         </p>
       </div>
       {error ? (

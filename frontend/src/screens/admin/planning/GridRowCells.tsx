@@ -29,7 +29,6 @@ export function NameCell({ planner, style }: { planner: PlannerColumn; style: CS
     >
       <span className="truncate">{planner.name}</span>
       {planner.isPlanner ? null : <Flag mark="(left)" words="no longer a planner" />}
-      {planner.hasEmail ? null : <Flag mark="✉✕" words="no email" />}
     </div>
   );
 }

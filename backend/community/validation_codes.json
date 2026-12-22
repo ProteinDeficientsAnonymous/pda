@@ -1281,11 +1281,6 @@
         "name": "BLAST_DUPLICATE",
         "value": "notification.blast_duplicate",
         "params": []
-      },
-      {
-        "name": "BLAST_NO_OWN_EMAIL",
-        "value": "notification.blast_no_own_email",
-        "params": []
       }
     ],
     "CoHostInvite": [

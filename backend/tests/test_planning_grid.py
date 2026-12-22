@@ -48,7 +48,6 @@ class TestGrid:
             "user_id": str(viewer.id),
             "name": "bea",
             "is_planner": True,
-            "has_email": True,
             "submitted": True,
             "biannual_interest": BiannualInterest.MAYBE,
             "monthly_count": 3,

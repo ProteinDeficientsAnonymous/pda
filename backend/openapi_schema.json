@@ -2312,15 +2312,10 @@
           "sent_count": {
             "title": "Sent Count",
             "type": "integer"
-          },
-          "skipped_no_email_count": {
-            "title": "Skipped No Email Count",
-            "type": "integer"
           }
         },
         "required": [
           "sent_count",
-          "skipped_no_email_count",
           "failed_count"
         ],
         "title": "EmailBlastOut",
@@ -7071,10 +7066,6 @@
               }
             ]
           },
-          "has_email": {
-            "title": "Has Email",
-            "type": "boolean"
-          },
           "is_planner": {
             "title": "Is Planner",
             "type": "boolean"
@@ -7100,7 +7091,6 @@
           "user_id",
           "name",
           "is_planner",
-          "has_email",
           "submitted",
           "biannual_interest",
           "monthly_count",

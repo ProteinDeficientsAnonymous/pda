@@ -19,18 +19,12 @@ describe('NameCell', () => {
     const cell = screen.getByTitle('ada lovelace');
     expect(cell.classList.contains('text-muted')).toBe(muted);
     expect(cell.classList.contains('italic')).toBe(italic);
-    expect(screen.queryByText('no email')).not.toBeInTheDocument();
   });
 
   it('marks a planner who left in words', () => {
     render(<NameCell planner={planner({ isPlanner: false })} style={{}} />);
     expect(screen.getByText('(left)')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByText('no longer a planner')).toHaveClass('sr-only');
-  });
-
-  it('flags a missing email', () => {
-    render(<NameCell planner={planner({ hasEmail: false })} style={{}} />);
-    expect(screen.getByText('no email')).toHaveClass('sr-only');
   });
 });
 

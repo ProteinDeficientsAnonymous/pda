@@ -417,7 +417,6 @@ class EventEmailBlast(models.Model):
     audience = models.CharField(max_length=120, blank=True)
     # successful sends only; attempts = recipient_count + failed_count
     recipient_count = models.PositiveIntegerField(default=0)
-    skipped_no_email_count = models.PositiveIntegerField(default=0)
     failed_count = models.PositiveIntegerField(default=0)
     sent_at = models.DateTimeField(auto_now_add=True)
 

@@ -98,7 +98,6 @@ function loadText(grid: PlanningGrid, planner: PlannerColumn): string {
 function plannerNotes(planner: PlannerColumn, extraSlot: boolean): string[] {
   const notes: string[] = [];
   if (extraSlot && planner.biannualInterest) notes.push(`biannual: ${planner.biannualInterest}`);
-  if (!planner.hasEmail) notes.push('no email');
   if (!planner.isPlanner) notes.push('no longer a planner');
   return notes;
 }

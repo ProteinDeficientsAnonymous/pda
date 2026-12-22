@@ -155,8 +155,6 @@ def _finalize(blast: MemberEmailBlast, result: BatchSendResult) -> None:
 
 
 def send_test_blast(*, user: User, subject: str, body_html: str) -> BatchSendResult:
-    if not user.email:
-        raise_validation(Code.Notification.BLAST_NO_OWN_EMAIL, status_code=400)
     rendered = render_blast(subject, body_html)
     return get_email_sender(EmailStream.BULK).send_batch(
         [user.email], subject, rendered.html, rendered.text
