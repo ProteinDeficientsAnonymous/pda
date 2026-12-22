@@ -1,3 +1,10 @@
+# [0.355.0](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.354.2...v0.355.0) (2026-12-22)
+
+
+### Features
+
+* require an email on every account and drop the no-email handling ([#2910](https://github.com/ProteinDeficientsAnonymous/pda/issues/2910)) ([8b9711a](https://github.com/ProteinDeficientsAnonymous/pda/commit/8b9711abee787a78a77f7b28ad0270fb6ee2955a))
+
 ## [0.354.2](https://github.com/ProteinDeficientsAnonymous/pda/compare/v0.354.1...v0.354.2) (2026-12-22)
 
 

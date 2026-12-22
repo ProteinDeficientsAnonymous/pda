@@ -1271,7 +1271,7 @@ wheels = [
 
 [[package]]
 name = "pda"
-version = "0.354.2"
+version = "0.355.0"
 source = { virtual = "." }
 dependencies = [
     { name = "dj-database-url" },
