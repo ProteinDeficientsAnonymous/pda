@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 
 import pytest
-from community.models import AttendanceStatus, EventStatus, EventType
+from community.models import AttendanceStatus, EventStatus, EventType, RSVPStatus
 from django.conf import settings
 from django.utils import timezone
 
@@ -63,6 +63,21 @@ def test_counts_per_type_with_unmarked_events_and_public_rsvps(manage_events_use
     assert total["club"]["going_headcount"] == 1
     assert total["club"]["avg_attended_per_marked_event"] is None
     assert (total["community"]["events"], total["community"]["attended"]) == (1, 1)
+
+
+def test_marked_needs_an_attended_mark_or_a_going_no_show(manage_events_user):
+    didnt_go = {"attendance": AttendanceStatus.DIDNT_GO}
+    _event(10)
+    make_rsvp(_event(10), make_member(), RSVPStatus.CANT_GO, **didnt_go)
+    make_rsvp(_event(10), make_member(), RSVPStatus.CANT_GO, attendance=ATTENDED)
+    make_rsvp(_event(10), make_member(), **didnt_go)
+    make_rsvp(_event(10), make_member())
+
+    official = run_tool(manage_events_user, "event_trends", days=60)["total"]["official"]
+
+    assert official["events"] == 5
+    assert official["events_without_attendance_marked"] == 1
+    assert official["avg_attended_per_marked_event"] == 0.5
 
 
 def _freeze(monkeypatch, *when: int):
