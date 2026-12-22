@@ -2,21 +2,24 @@ from collections import defaultdict
 from datetime import date, datetime, time, timedelta
 from enum import StrEnum
 from typing import Annotated, Any
+from uuid import UUID
 
 from asgiref.sync import sync_to_async
 from community.events.crud import get_event as get_event_view
 from community.events.description_templates import get_event_description_templates
 from community.events.listing import filter_window, hosted_events_q, visible_events
 from community.events.tags import list_event_tags as list_event_tags_view
-from community.models import Event, EventFormat, EventStatus, EventType
+from community.models import AttendanceStatus, Event, EventFormat, EventStatus, EventType
 from community.models.event import is_past_q
+from community.rsvps.counts import attendance_q, going_headcount_expr, plus_one_attendance_q
 from django.conf import settings
-from django.db.models import BooleanField, Case, F, QuerySet
+from django.db.models import BooleanField, Case, Count, F, Q, QuerySet
 from django.db.models import When as When_
 from django.utils import timezone
 from pydantic import BaseModel, Field
 from pydantic_core import to_jsonable_python
 from users.models import User
+from users.permissions import PermissionKey
 
 from mcp_gateway.event_templates import template_slots
 from mcp_gateway.server import BASE_URL, current_user, pda_tool
@@ -52,12 +55,25 @@ class EventFilters(BaseModel):
     when: When = Field(When.UPCOMING, description="upcoming (and tbd), past, or all")
     event_type: EventType | None = Field(None, description="official, community or club")
     event_format: EventFormat | None = Field(None, description="e.g. walk or restaurant")
+    tag: str | None = Field(None, description="tag name or slug, e.g. from get_event_options")
     start: date | None = Field(None, description="first day to include")
     end: date | None = Field(None, description="last day to include")
 
 
 def _day_start(day: date) -> datetime:
     return datetime.combine(day, time.min, tzinfo=settings.COMMUNITY_TZ)
+
+
+def _category_q(f: EventFilters) -> Q:
+    q = Q()
+    if f.event_type:
+        q &= Q(event_type=f.event_type)
+    if f.event_format:
+        q &= Q(event_format=f.event_format)
+    if f.tag:
+        tagged = Event.objects.filter(Q(tags__name__iexact=f.tag) | Q(tags__slug__iexact=f.tag))
+        q &= Q(pk__in=tagged.values("pk"))
+    return q
 
 
 def _filtered(user: User, f: EventFilters, share: bool) -> QuerySet[Event]:
@@ -70,8 +86,6 @@ def _filtered(user: User, f: EventFilters, share: bool) -> QuerySet[Event]:
             rows = rows.filter(~is_past_q(now))
     if f.when == When.PAST:
         rows = rows.filter(is_past_q(now))
-    if f.event_type:
-        rows = rows.filter(event_type=f.event_type)
     if share:
         rows = rows.filter(
             status=EventStatus.ACTIVE,
@@ -79,11 +93,29 @@ def _filtered(user: User, f: EventFilters, share: bool) -> QuerySet[Event]:
             datetime_tbd=False,
             start_datetime__gte=now,
         )
-    if f.event_format:
-        rows = rows.filter(event_format=f.event_format)
+    rows = rows.filter(_category_q(f))
     end = _day_start(f.end + timedelta(days=1)) if f.end else None
     start = _day_start(f.start) if f.start else None
     return filter_window(rows, start, end, include_imported=True)
+
+
+def _admin_counts(user: User, events: list[Event]) -> dict[UUID, dict[str, int]]:
+    """Going and attended headcounts by event id; empty for anyone but event and member managers."""
+    keys = (PermissionKey.MANAGE_EVENTS, PermissionKey.MANAGE_USERS)
+    if not any(user.has_permission(key) for key in keys):
+        return {}
+    attended = AttendanceStatus.ATTENDED
+    rows = (
+        Event.objects.filter(pk__in=[e.pk for e in events])
+        .order_by()
+        .values("pk")
+        .annotate(
+            attending_count=going_headcount_expr(),
+            attended_count=Count("rsvps", filter=attendance_q(attended))
+            + Count("rsvps", filter=plus_one_attendance_q(attended)),
+        )
+    )
+    return {row.pop("pk"): row for row in rows}
 
 
 def events_page(
@@ -127,7 +159,10 @@ def _shareable(f: EventFilters) -> EventFilters:
     description=(
         "list events on the calendar as the website shows them to you, upcoming first, undated "
         "(tbd) last, past newest first. filter to events you host (mine, including your drafts), "
-        "upcoming or past, an event type or format, or a date range. use it to find an event's id. "
+        "upcoming or past, an event type, format or tag, or a date range. use it to find an "
+        "event's id. "
+        "event and member managers also get attending_count (going rsvps) and attended_count "
+        "(marked attended by a host; 0 can mean nobody marked it), both with plus-ones. "
         "share_text=true returns ready-to-share text instead: dated official and club events that "
         "haven't started, through end (default two weeks out), grouped by club (official ones "
         "under 'Official'); print it as is. "
@@ -149,7 +184,9 @@ async def list_events(
     if share_text:
         text = format_upcoming(rows[:limit]) or f"no upcoming events through {filters.end}"
         return {"text": text, "next_offset": next_offset}
-    return {"events": [_summary(e) for e in rows[:limit]], "next_offset": next_offset}
+    counts = await sync_to_async(_admin_counts)(user, rows[:limit])
+    events = [{**_summary(e), **counts.get(e.pk, {})} for e in rows[:limit]]
+    return {"events": events, "next_offset": next_offset}
 
 
 @pda_tool(
