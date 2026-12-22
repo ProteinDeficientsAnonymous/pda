@@ -1,7 +1,6 @@
 """Unit tests for event helper functions (is_cohost, build_guest_list, find_my_rsvp)."""
 
 from types import SimpleNamespace
-from unittest.mock import MagicMock
 
 from community.events.helpers import build_guest_list, find_my_rsvp, is_cohost
 from community.models import AttendanceStatus, RSVPStatus
@@ -12,13 +11,11 @@ class TestIsCohost:
         assert is_cohost(None, {"id1"}) is False
 
     def test_returns_true_when_user_is_co_host(self):
-        requesting = MagicMock()
-        requesting.pk = "user-2"
+        requesting = SimpleNamespace(pk="user-2", is_archived=False)
         assert is_cohost(requesting, {"user-2"}) is True
 
     def test_returns_false_when_user_is_not_a_co_host(self):
-        requesting = MagicMock()
-        requesting.pk = "user-3"
+        requesting = SimpleNamespace(pk="user-3", is_archived=False)
         assert is_cohost(requesting, {"user-2"}) is False
 
 

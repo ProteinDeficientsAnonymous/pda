@@ -87,7 +87,7 @@ def event_co_host_ids(event: Event) -> set[str]:
 
 def is_cohost(requesting_user, co_host_ids: set[str]) -> bool:
     """Creator is always a co-host (added on event creation), so this covers both."""
-    if requesting_user is None:
+    if requesting_user is None or requesting_user.is_archived:
         return False
     return str(requesting_user.pk) in co_host_ids
 
@@ -230,7 +230,7 @@ def _can_see_invited(
     Hosts/co-hosts/admins only. Regular members — even when they're themselves
     invited — cannot see the list.
     """
-    if requesting_user is None:
+    if requesting_user is None or requesting_user.is_archived:
         return False
     if creator is not None and requesting_user.pk == creator.pk:
         return True
@@ -258,11 +258,13 @@ def can_see_invite_only(
     """Invite-only visibility from already-loaded id sets."""
     if user is None:
         return False
+    if str(user.pk) in invited_user_ids:
+        return True
+    if user.is_archived:
+        return False
     if created_by_id is not None and str(user.pk) == str(created_by_id):
         return True
     if str(user.pk) in co_host_ids:
-        return True
-    if str(user.pk) in invited_user_ids:
         return True
     return user.has_permission(PermissionKey.MANAGE_EVENTS)
 

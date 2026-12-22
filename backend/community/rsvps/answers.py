@@ -19,7 +19,7 @@ _ANSWER_CODES = AnswerCodes(
 
 
 def can_see_guest_questionnaire_responses(requesting_user, creator, co_host_ids: set[str]) -> bool:
-    if requesting_user is None:
+    if requesting_user is None or requesting_user.is_archived:
         return False
     if requesting_user.has_permission(PermissionKey.MANAGE_EVENTS):
         return True
