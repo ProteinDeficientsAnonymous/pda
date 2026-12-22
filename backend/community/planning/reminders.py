@@ -6,7 +6,6 @@ from django.conf import settings
 from django.db import transaction
 from django.db.models import F, Q, QuerySet
 from notifications.planning_email import AvailabilityEmailVariant, PlanningEmailVariant
-from users.models import HAS_EMAIL
 
 from community.models import AssignmentStatus, PlanningSlot, PlanningYear, SlotAssignment
 from community.planning._notify import email_availability, email_planner, notify_upcoming
@@ -34,7 +33,7 @@ def _due_reminders(now: datetime) -> QuerySet[SlotAssignment]:
         SlotAssignment.objects.filter(
             _month_not_started(now),
             status=AssignmentStatus.PROPOSED,
-            user__in=planner_users().filter(HAS_EMAIL),
+            user__in=planner_users(),
         )
         .filter(
             Q(last_reminded_at__isnull=True, proposed_at__lte=cutoff)
@@ -176,11 +175,7 @@ def send_availability_reminders(now: datetime) -> int:
             if claimed is None:
                 continue
             PlanningYear.objects.filter(pk=pk).update(availability_reminded_at=now)
-        waiting = (
-            planner_users()
-            .filter(HAS_EMAIL)
-            .exclude(planning_availabilities__planning_year=claimed)
-        )
+        waiting = planner_users().exclude(planning_availabilities__planning_year=claimed)
         for planner in waiting:
             sent += email_availability(planner, claimed.year, AvailabilityEmailVariant.REMINDER)
     return sent

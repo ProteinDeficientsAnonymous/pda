@@ -44,12 +44,10 @@ def email_removed_public_rsvpers(request, event: Event, removed_user_ids: list[s
     if not removed_user_ids:
         return
     # This email and its join pitch are for people without an account.
-    removed = User.objects.filter(id__in=removed_user_ids, email__isnull=False).exclude(
+    removed = User.objects.filter(id__in=removed_user_ids).exclude(
         Q(membership_status__in=FULL_MEMBER_STATUSES) | Q(pk__in=User.objects.limited_users())
     )
     for user in removed:
-        if not user.email:
-            continue
         try:
             token = PublicRsvpToken.issue_or_extend(user)
             result = send_rsvp_removed_email(

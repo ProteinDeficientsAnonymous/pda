@@ -6,7 +6,7 @@ from django.conf import settings
 from django.db.models import QuerySet
 from notifications.email_helpers import format_event_when
 from notifications.email_sender import EmailSender, SendResult
-from users.models import HAS_EMAIL, User
+from users.models import User
 
 from community.models import Event, EventStatus, EventType
 
@@ -39,14 +39,12 @@ def digest_urls() -> dict[str, str]:
 
 
 def weekly_digest_recipients(users: QuerySet[User]) -> QuerySet[User]:
-    return users.filter(HAS_EMAIL, weekly_digest_opt_out=False)
+    return users.filter(weekly_digest_opt_out=False)
 
 
 def monthly_digest_recipients(users: QuerySet[User], today: date) -> QuerySet[User]:
     # Skipping anyone already sent today makes a cron re-run on the 1st retry only failures.
-    return users.filter(HAS_EMAIL, monthly_digest_opt_out=False).exclude(
-        monthly_digest_sent_on=today
-    )
+    return users.filter(monthly_digest_opt_out=False).exclude(monthly_digest_sent_on=today)
 
 
 def send_digest_to_all(

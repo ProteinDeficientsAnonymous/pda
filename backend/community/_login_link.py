@@ -32,8 +32,8 @@ class RequestLoginLinkOut(BaseModel):
     # "email"    — a fresh link was emailed.
     # "cooldown" — a real account requested a link within the last 5 minutes;
     #              we ask them to check their inbox or wait.
-    # "admin"    — every other case (no email on file, send failed, unknown
-    #              phone, invalid phone): an admin will follow up.
+    # "admin"    — every other case (send failed, unknown phone,
+    #              invalid phone): an admin will follow up.
     # The "email"/"cooldown" responses only occur for real accounts, so they
     # weaken anti-enumeration slightly — but the honest UX is worth the small
     # leak, especially given the 5/m rate limit on this endpoint. Unknown and
@@ -146,7 +146,7 @@ def request_login_link(request, payload: RequestLoginLinkIn):
             RequestLoginLinkOut(detail=_EMAIL_RESPONSE, delivery=_DELIVERY_EMAIL),
         )
 
-    # No email or send failed — fall through to admin notification.
+    # Send failed — fall through to admin notification.
     # login_link_requested dedupes admin-queue notifications for the waiting request.
     user.login_link_requested = True
     user.save(update_fields=["login_link_requested"])
@@ -171,8 +171,6 @@ def _try_email_delivery(*, request, user, magic_token) -> bool:
     admin-notification path. Any unexpected error is logged and treated
     as a failure so the caller still falls through.
     """
-    if not user.email:
-        return False
     try:
         send_result = send_magic_login_email(
             sender=get_email_sender(),

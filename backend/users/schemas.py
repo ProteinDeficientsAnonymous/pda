@@ -202,7 +202,7 @@ class UserOut(BaseModel):
             last_name=user.last_name,
             full_name=user.full_name,
             nickname=user.nickname or "",
-            email=user.email or "",
+            email=user.email,
             bio=user.bio or "",
             pronouns=user.pronouns or "",
             birthday=BirthdayOut.from_user(user),

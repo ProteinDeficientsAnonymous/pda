@@ -41,9 +41,6 @@ def collect_recipients() -> tuple[list[str], int]:
     emails: list[str] = []
     skipped = 0
     for email in User.objects.members().order_by("created_at").values_list("email", flat=True):
-        if not email:
-            skipped += 1
-            continue
         try:
             validate_recipient(email)
         except ValueError:

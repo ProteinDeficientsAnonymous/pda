@@ -48,7 +48,7 @@ def _send(sender: EmailSender, event: Event, rsvp: EventRSVP, member_ids: set[st
         result = send_rsvp_reminder_email(
             sender=sender,
             details=RsvpReminderEmailDetails(
-                to=rsvp.user.email or "",
+                to=rsvp.user.email,
                 display_name=rsvp.user.first_name or "",
                 status=rsvp.status,
                 event_title=event.title,

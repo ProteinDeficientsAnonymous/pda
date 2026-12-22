@@ -30,7 +30,7 @@ class Command(BaseCommand):
         sent_count = 0
         failed_count = 0
 
-        members = User.objects.active_members().filter(email__isnull=False).exclude(email="")
+        members = User.objects.active_members()
         already_sent = set(
             AttendanceReminder.objects.filter(user__in=members).values_list(
                 "user_id", "milestone", "anchor_date"

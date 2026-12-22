@@ -6,7 +6,7 @@ from django.conf import settings
 from django.db.models import Exists, OuterRef, QuerySet
 from notifications.club_reminder_email import ClubReminderEmailDetails, send_club_reminder_email
 from notifications.email_sender import get_email_sender, send_best_effort
-from users.models import HAS_EMAIL, User
+from users.models import User
 
 from community.models import (
     Club,
@@ -72,7 +72,7 @@ def send_club_event_reminders(now: datetime) -> int:
         _, created = ClubEventReminder.objects.get_or_create(club=club, month=month, stage=stage)
         if not created:
             continue
-        reps = club.reps.filter(pk__in=User.objects.active_members().values("pk")).filter(HAS_EMAIL)
+        reps = club.reps.filter(pk__in=User.objects.active_members().values("pk"))
         if not reps:
             logger.info("club_event_reminder_no_recipients", extra={"club_id": str(club.pk)})
             continue

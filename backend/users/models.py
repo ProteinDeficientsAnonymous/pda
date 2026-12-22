@@ -47,8 +47,6 @@ __all__ = [
     "status_change_stamp",
 ]
 
-HAS_EMAIL = Q(email__isnull=False) & ~Q(email="")
-
 
 def can_sign_in_q() -> Q:
     """Members, plus tentative and attendance-paused non-members."""

@@ -9,7 +9,7 @@ from users.models import User
 
 
 def email_unpaused(user: User) -> None:
-    if user.email and not user.is_archived:
+    if not user.is_archived:
         transaction.on_commit(partial(_send, user.email, user.first_name), robust=True)
 
 

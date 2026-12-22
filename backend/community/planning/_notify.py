@@ -68,8 +68,6 @@ def email_planner(
     due: date | None = None,
     teammates: tuple[str, ...] = (),
 ) -> bool:
-    if not user.email:
-        return False
     details = PlanningEmailDetails(
         to=user.email,
         display_name=user.full_name or "",
@@ -87,8 +85,6 @@ def email_planner(
 
 
 def email_availability(user: User, year: int, variant: AvailabilityEmailVariant) -> bool:
-    if not user.email:
-        return False
     details = AvailabilityEmailDetails(
         to=user.email,
         display_name=user.full_name or "",

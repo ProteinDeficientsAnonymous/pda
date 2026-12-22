@@ -254,8 +254,7 @@ def send_cohost_invite_emails(
 ) -> None:
     """Email newly-invited co-hosts, complementing the in-app notification.
 
-    Legacy users may have no email on file — skip silently rather than crash
-    the invite flow. One bad send must not block the others.
+    One bad send must not block the others.
     """
     inviter_id = str(inviter.pk)
     invited_by_name = visible_display_name(inviter, None)
@@ -263,8 +262,6 @@ def send_cohost_invite_emails(
     sender = get_email_sender()
     event_url = f"{settings.FRONTEND_BASE_URL}/events/{event.slug or event.pk}"
     for user in recipients:
-        if not user.email:
-            continue
         try:
             result = send_cohost_invite_email(
                 sender=sender,
