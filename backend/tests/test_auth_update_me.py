@@ -25,7 +25,8 @@ class TestUpdateMe:
         assert response.status_code == 200
         assert response.json()["email"] == "valid@example.com"
 
-    def test_update_me_empty_email_accepted(self, api_client, auth_headers):
+    def test_update_me_empty_email_changes_nothing(self, api_client, auth_headers, test_user):
+        before = test_user.email
         response = api_client.patch(
             "/api/auth/me/",
             {"email": ""},
@@ -33,6 +34,8 @@ class TestUpdateMe:
             **auth_headers,
         )
         assert response.status_code == 200
+        test_user.refresh_from_db()
+        assert test_user.email == before
 
     def test_update_week_start_to_monday(self, api_client, auth_headers):
         response = api_client.patch(

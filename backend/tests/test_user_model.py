@@ -1,8 +1,10 @@
 import pytest
-from community.validation import ValidationException
+from community.validation import Code, ValidationException
 from django.db import IntegrityError
 from users.helpers import check_and_set_email, normalize_email
 from users.models import User
+
+from tests._users import make_user
 
 
 @pytest.mark.django_db
@@ -26,15 +28,13 @@ class TestUserModel:
         assert hasattr(User, "last_name")
         assert User.username is None
 
-    def test_email_is_optional(self):
-        user = User.objects.create_user(
-            phone_number="+15550001002",
-            password="testpass123",
-            email=None,
-        )
-        assert user.email is None
-        user.refresh_from_db()
-        assert user.email is None
+    @pytest.mark.parametrize("email", [None, "", "  "])
+    def test_email_is_required(self, email):
+        with pytest.raises(ValueError, match="Email is required"):
+            User.objects.create_user(phone_number="+15550001002", email=email)
+
+    def test_createsuperuser_prompts_for_email(self):
+        assert "email" in User.REQUIRED_FIELDS
 
     def test_str_returns_display_name_or_phone(self):
         user = User.objects.create_user(
@@ -76,10 +76,17 @@ class TestUserModel:
 
 @pytest.mark.django_db
 class TestUserEmailField:
-    def test_two_users_with_null_email_allowed(self):
-        User.objects.create_user(phone_number="+12025550101", first_name="a", email=None)
-        # Should NOT raise IntegrityError — multiple NULLs allowed.
-        User.objects.create_user(phone_number="+12025550102", first_name="b", email=None)
+    @pytest.mark.parametrize("email", [None, ""])
+    def test_blank_email_rejected_at_db(self, email):
+        user = make_user()
+        with pytest.raises(IntegrityError):
+            User.objects.filter(pk=user.pk).update(email=email)
+
+    def test_blank_email_rejected_on_save(self):
+        user = make_user()
+        user.email = "  "
+        with pytest.raises(IntegrityError):
+            user.save()
 
     def test_duplicate_non_null_email_rejected(self):
         User.objects.create_user(
@@ -97,15 +104,9 @@ class TestUserEmailField:
         user.refresh_from_db()
         assert user.email == "foo@x.org"
 
-    def test_save_keeps_blank_and_none(self):
-        blank = User.objects.create_user(phone_number="+12025550101", first_name="a", email="")
-        none = User.objects.create_user(phone_number="+12025550102", first_name="b", email=None)
-        assert blank.email == ""
-        assert none.email is None
-
     def test_emails_differing_by_case_rejected_at_db(self):
         User.objects.create_user(phone_number="+12025550101", first_name="a", email="a@x.org")
-        other = User.objects.create_user(phone_number="+12025550102", first_name="b", email=None)
+        other = make_user()
         with pytest.raises(IntegrityError):
             User.objects.filter(pk=other.pk).update(email="A@X.org")
 
@@ -122,10 +123,13 @@ class TestCheckAndSetEmail:
         check_and_set_email(u, "Foo@Example.COM")
         assert u.email == "foo@example.com"
 
-    def test_blank_assigns_none(self):
-        u = User(phone_number="+12025550101", first_name="a")
-        check_and_set_email(u, "  ")
-        assert u.email is None
+    @pytest.mark.parametrize("raw", ["", "  "])
+    def test_blank_is_refused(self, raw):
+        u = User(phone_number="+12025550101", first_name="a", email="keep@example.com")
+        with pytest.raises(ValidationException) as exc:
+            check_and_set_email(u, raw)
+        assert exc.value.code == Code.Email.REQUIRED
+        assert u.email == "keep@example.com"
 
     def test_raises_on_collision(self):
         User.objects.create_user(
@@ -150,8 +154,3 @@ class TestNormalizeEmail:
 
     def test_strips_whitespace(self):
         assert normalize_email("  foo@example.com  ") == "foo@example.com"
-
-    def test_blank_returns_none(self):
-        assert normalize_email("") is None
-        assert normalize_email("   ") is None
-        assert normalize_email(None) is None

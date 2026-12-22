@@ -1,6 +1,3 @@
-def normalize_email(raw: str | None) -> str | None:
-    """Lowercase + strip an email. Returns None for blank input."""
-    if not raw:
-        return None
-    cleaned = raw.strip().lower()
-    return cleaned or None
+def normalize_email(raw: str) -> str:
+    """Lowercase + strip an email."""
+    return raw.strip().lower()
