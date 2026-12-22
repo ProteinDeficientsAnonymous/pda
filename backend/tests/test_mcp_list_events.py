@@ -2,13 +2,23 @@ from datetime import timedelta
 
 import pytest
 from asgiref.sync import async_to_sync
-from community.models import Event, EventFormat, EventStatus, EventType, PageVisibility
+from community.models import (
+    AttendanceStatus,
+    Event,
+    EventFormat,
+    EventStatus,
+    EventTag,
+    EventType,
+    PageVisibility,
+    RSVPStatus,
+)
 from django.utils import timezone
 from mcp.server.auth.middleware.auth_context import auth_context_var
 from mcp_gateway.server import pda_mcp
 from users.models import User
 
-from tests._mcp_tool_helpers import signed_in
+from tests._events import make_rsvp
+from tests._mcp_tool_helpers import run_tool, signed_in
 from tests._public_rsvp_helpers import make_public_rsvper, make_tentative_member
 
 pytestmark = pytest.mark.django_db
@@ -68,3 +78,33 @@ def test_filters_by_type_format_and_dates(test_user):
     official_walks = {"event_type": "official", "event_format": "walk", "when": "past"}
     assert _titles(test_user, **official_walks) == ["recent walk", "old walk"]
     assert _titles(test_user, **official_walks, start=since) == ["recent walk"]
+
+
+def test_filters_by_tag_name_or_slug(test_user):
+    tag = EventTag.objects.create(name="Potluck Night")
+    _event(test_user, "tagged").tags.add(tag)
+    _event(test_user, "untagged")
+    assert _titles(test_user, tag="potluck night") == ["tagged"]
+    assert _titles(test_user, tag=tag.slug) == ["tagged"]
+    assert _titles(test_user, tag="nope") == []
+
+
+@pytest.mark.parametrize("fixture", ["manage_events_user", "manage_users_user"])
+def test_admins_get_attendance_counts(request, fixture, test_user):
+    admin = request.getfixturevalue(fixture)
+    event = _event(test_user, "past", days=-3)
+    event.tags.add(*(EventTag.objects.create(name=name) for name in ("one", "two")))
+    went, attended = {"attendance": AttendanceStatus.ATTENDED}, AttendanceStatus.ATTENDED
+    make_rsvp(event, test_user, has_plus_one=True, plus_one_attendance=attended, **went)
+    make_rsvp(event, admin, has_plus_one=True)
+    make_rsvp(event, make_public_rsvper("+12025550199", "o@e.com"), RSVPStatus.CANT_GO, **went)
+
+    [row] = run_tool(admin, "list_events", filters={"when": "past"})["events"]
+
+    assert (row["attending_count"], row["attended_count"]) == (4, 3)
+
+
+def test_members_do_not_get_attendance_counts(test_user):
+    _event(test_user, "mine")
+    [row] = run_tool(test_user, "list_events")["events"]
+    assert not {"attending_count", "attended_count"} & row.keys()
