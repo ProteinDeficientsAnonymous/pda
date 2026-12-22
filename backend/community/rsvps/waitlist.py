@@ -4,7 +4,7 @@ from notifications.service import create_waitlist_promoted_notifications
 
 from community.models import Event, EventRSVP, RSVPStatus
 from community.rsvps.counts import attending_headcount_db
-from community.rsvps.payment import payment_enforced_for_event
+from community.rsvps.payment import unpaid_rsvps
 
 WAITLIST_ORDER = (F("waitlist_position").asc(nulls_last=True), "created_at", "pk")
 
@@ -60,10 +60,6 @@ def promote_from_waitlist(event: Event) -> list[str]:
         return []
     _mark_attending(promoted)
     promoted_user_ids = [str(r.user_id) for r in promoted]
-    unpaid_user_ids = (
-        [str(r.user_id) for r in promoted if r.paid_confirmed_at is None]
-        if payment_enforced_for_event(event)
-        else []
-    )
+    unpaid_user_ids = [str(r.user_id) for r in unpaid_rsvps(event, promoted)]
     create_waitlist_promoted_notifications(event, promoted_user_ids, unpaid_user_ids)
     return promoted_user_ids

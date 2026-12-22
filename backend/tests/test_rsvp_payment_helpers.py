@@ -18,6 +18,7 @@ from tests._payment_helpers import (
 )
 
 
+@pytest.mark.django_db
 class TestEventRequiresPaymentConfirmation:
     def test_price_plus_venmo_requires_confirmation(self):
         assert event_requires_payment_confirmation(build_paid_event()) is True

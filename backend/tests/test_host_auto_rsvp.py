@@ -118,6 +118,7 @@ class TestAutoRsvpOnCreate:
 
     def test_payment_gate_still_applies_to_members(self, api_client, host):
         event = _create(api_client, host, EventType.OFFICIAL, **PAID)
+        event.rsvp_questions.all().delete()
         member = User.objects.create_user(phone_number="+12025556102", password="x")
         response = api_client.post(
             f"{EVENTS_URL}{event.id}/rsvp/",

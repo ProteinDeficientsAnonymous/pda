@@ -179,7 +179,7 @@ export function PublicRsvpForm({ event, onSuccess }: Props) {
 
   function handleSubmitClick() {
     if (!status || !validate()) return;
-    if (needsPaymentFor(status, false)) {
+    if (needsPaymentFor(status, false, orderTotalCents(questions, answers))) {
       setShowPayment(true);
       return;
     }

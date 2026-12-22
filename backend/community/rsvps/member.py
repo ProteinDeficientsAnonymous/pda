@@ -314,11 +314,11 @@ def apply_rsvp_in_transaction(event_id, user, rsvp: RsvpApply) -> tuple[str, lis
     gate_status = RSVPStatus.ATTENDING if would_seat else final_status
     # Joining the waitlist is free; promotion asks the guest to pay.
     gate_exempt = rsvp.paid_confirmed or rsvp.skip_host_gates or not rsvp.enforce_payment_gate
-    if not gate_exempt and requires_payment_gate(event, existing, gate_status):
-        raise_validation(Code.Event.PAYMENT_CONFIRMATION_REQUIRED, status_code=400)
     answers_snapshot = _snapshot_rsvp_answers(
         event, existing, final_status, rsvp.answers, require_answers=not rsvp.skip_host_gates
     )
+    if not gate_exempt and requires_payment_gate(event, existing, gate_status, answers_snapshot):
+        raise_validation(Code.Event.PAYMENT_CONFIRMATION_REQUIRED, status_code=400)
 
     new_confirmed_at = _resolve_paid_confirmed_at(existing, rsvp.paid_confirmed, final_status)
 

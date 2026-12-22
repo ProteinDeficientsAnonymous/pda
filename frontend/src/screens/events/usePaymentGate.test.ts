@@ -66,4 +66,10 @@ describe('usePaymentGate', () => {
     const { result } = renderHook(() => usePaymentGate(makePaidEvent({ myPaidConfirmed: true })));
     expect(result.current(RsvpStatus.Attending, false)).toBe(false);
   });
+
+  it('gates picks that cost something and skips ones that come to $0', () => {
+    const { result } = renderHook(() => usePaymentGate(makePaidEvent()));
+    expect(result.current(RsvpStatus.Attending, false, 1200)).toBe(true);
+    expect(result.current(RsvpStatus.Attending, false, 0)).toBe(false);
+  });
 });
