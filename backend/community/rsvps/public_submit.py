@@ -129,60 +129,48 @@ def _redirect_email_collision(request, email: str, phone: str) -> None:
     raise_validation(Code.Event.EMAIL_ON_OTHER_RSVP, status_code=409)
 
 
-def _create_public_rsvper(
-    request, first_name: str, last_name: str, email: str, phone: str
-) -> tuple[User, bool]:
-    """Get-or-create the public rsvper User keyed on the unique phone number."""
+def _create_public_rsvper(request, first_name: str, last_name: str, email: str, phone: str) -> User:
+    """Create the public rsvper User keyed on the unique phone number."""
     defaults = {"first_name": first_name, "last_name": last_name}
     try:
         with transaction.atomic():
             user, created = User.objects.get_or_create(
                 phone_number=phone,
-                defaults={**defaults, "email": email or None, **status_change_stamp(None)},
+                defaults={**defaults, "email": email, **status_change_stamp(None)},
             )
     except IntegrityError:
         _reject_email_collision(request, email)
-    if created:
-        user.set_unusable_password()
-        user.save(update_fields=["password"])
-    return user, created
+    # A concurrent submit can create the account after _refuse_known_phone looked.
+    if not created:
+        raise_validation(Code.Event.RSVP_LINK_EMAILED, status_code=409)
+    user.set_unusable_password()
+    user.save(update_fields=["password"])
+    return user
 
 
 def _resolve_public_rsvper(
     *, request, first_name: str, last_name: str, email: str, phone: str
-) -> tuple[User, bool]:
-    """Resolve (or create) the public rsvper User backing this RSVP.
+) -> User:
+    """Create the public rsvper User backing this RSVP; a known phone or email is refused.
 
-    Identity is the phone alone; an email match only enforces uniqueness, never
-    grounds to adopt that row (Issue 1029). Must run inside the surrounding transaction.
-
-    return(tuple[User, bool]): the resolved user, and whether it was newly created.
+    An email match never grounds adopting that row (Issue 1029). Must run inside the
+    surrounding transaction.
     """
     phone_match = User.objects.filter(phone_number=phone).first()
-    email_match = User.objects.filter(email__iexact=email).first() if email else None
-
     if phone_match and not phone_match.can_use_public_rsvp:
         raise_validation(Code.Event.MEMBER_CONTACT_MUST_SIGN_IN, status_code=409)
 
-    if email_match and email_match.pk != (phone_match.pk if phone_match else None):
+    email_match = User.objects.filter(email__iexact=email).first()
+    if email_match and email_match != phone_match:
         _reject_email_collision(request, email)
 
-    if phone_match:
-        user, created = phone_match, False
-    else:
-        user, created = _create_public_rsvper(request, first_name, last_name, email, phone)
-    # A concurrent submit can create the account after _refuse_phone_with_email looked.
-    if not created and user.email:
-        raise_validation(Code.Event.RSVP_LINK_EMAILED, status_code=409)
-    return user, created
+    return _create_public_rsvper(request, first_name, last_name, email, phone)
 
 
 def _send_confirmation_email(
     request, event: Event, user: User, token_str: str, waitlisted: bool
 ) -> None:
     """Best-effort confirmation email. A send failure must NOT roll back the RSVP."""
-    if not user.email:
-        return
     try:
         result = send_rsvp_confirmation_email(
             sender=get_email_sender(),
@@ -247,10 +235,10 @@ def _send_recognized_login_link(request, user: User) -> None:
         )
 
 
-def _refuse_phone_with_email(request, phone: str) -> None:
+def _refuse_known_phone(request, phone: str) -> None:
     """Email the phone's owner their manage link instead; runs before the RSVP transaction so the token survives the 409."""
     user = User.objects.filter(phone_number=phone).first()
-    if user is None or not user.can_use_public_rsvp or not user.email:
+    if user is None or not user.can_use_public_rsvp:
         return
     _send_recognized_login_link(request, user)
     raise_validation(Code.Event.RSVP_LINK_EMAILED, status_code=409)
@@ -291,9 +279,6 @@ def _classify_public_rsvp_phone(
     # Login only reveals a guidelines pause after the right password, archived or not.
     if not user.can_use_public_rsvp:
         return PublicRsvpPhoneStatus.MEMBER, user
-    if not user.email:
-        # No inbox to send a manage link to, so they fill in the form instead.
-        return PublicRsvpPhoneStatus.NEW, user
     _send_recognized_login_link(request, user)
     return PublicRsvpPhoneStatus.NON_MEMBER, user
 
@@ -335,11 +320,11 @@ def submit_public_rsvp(request, event_id, payload: PublicRsvpIn):
     normalized_email = payload.email.strip().lower()
     validate_rsvp_status(payload.status)
     reject_if_rejected_applicant(request, validated_phone, event.id)
-    _refuse_phone_with_email(request, validated_phone)
+    _refuse_known_phone(request, validated_phone)
     _redirect_email_collision(request, normalized_email, validated_phone)
 
     with transaction.atomic():
-        user, created = _resolve_public_rsvper(
+        user = _resolve_public_rsvper(
             request=request,
             first_name=first_name,
             last_name=last_name,
@@ -387,13 +372,11 @@ def submit_public_rsvp(request, event_id, payload: PublicRsvpIn):
         notify_rsvp_status_changed(fresh_event, user, final_status)
     broadcast_capacity_change(event.id)
     final_rsvp = user.event_rsvps.get(event=fresh_event)
-    # A known phone proves nothing about who is submitting, so they get the visitor view and no token.
-    returned_token = token.token if created else ""
     return Status(
         200,
         PublicRsvpOut(
-            event=event_out(fresh_event, user if created else None),
+            event=event_out(fresh_event, user),
             rsvp=PublicRsvpStateOut(status=final_rsvp.status, has_plus_one=final_rsvp.has_plus_one),
-            rsvp_token=returned_token,
+            rsvp_token=token.token,
         ),
     )

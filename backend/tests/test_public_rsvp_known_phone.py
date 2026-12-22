@@ -76,7 +76,7 @@ class TestEmailOnFile:
     ):
         _rsvper(email="sam@example.com")
 
-        with patch("community.rsvps.public_submit._refuse_phone_with_email"):
+        with patch("community.rsvps.public_submit._refuse_known_phone"):
             response = post(api_client, official_event)
 
         assert response.status_code == 409

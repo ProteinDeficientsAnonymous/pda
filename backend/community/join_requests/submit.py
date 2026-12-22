@@ -191,7 +191,7 @@ def _raise_if_open_request(validated_phone: str) -> None:
         raise_validation(Code.JoinRequest.PHONE_ALREADY_TENTATIVE, status_code=400)
 
 
-def _resolve_submission_user(validated_phone: str, normalized_email: str):
+def _resolve_submission_user(validated_phone: str, normalized_email: str) -> User | None:
     """Resolve an applicant to an existing User, or None for a brand-new one.
 
     Archived accounts are ignored so a former member can re-join with the same
@@ -206,17 +206,10 @@ def _resolve_submission_user(validated_phone: str, normalized_email: str):
         they have an account and should sign in. A rejected request is the only
         decided state that lets someone re-apply.
 
-    Returns ``(matched_user, email_claimed)``: the non-member User to attach
-    (or None), and whether the submitted email is already held by a *different*
-    row under the unique-email constraint. The caller uses ``email_claimed`` to
-    avoid backfilling an email that would violate it.
+    Returns the non-member User to attach, or None.
     """
     phone_user = User.objects.filter(phone_number=validated_phone, archived_at__isnull=True).first()
-    email_user = (
-        User.objects.filter(email=normalized_email, archived_at__isnull=True).first()
-        if normalized_email
-        else None
-    )
+    email_user = User.objects.filter(email=normalized_email, archived_at__isnull=True).first()
     if phone_user and email_user and phone_user.pk != email_user.pk:
         logger.warning(
             "join request phone/email point at different users; phone wins (phone=%s)",
@@ -228,15 +221,7 @@ def _resolve_submission_user(validated_phone: str, normalized_email: str):
         raise_validation(Code.JoinRequest.ALREADY_MEMBER, status_code=409)
     _raise_if_open_request(validated_phone)
 
-    # The unique-email constraint ignores archived_at, so check across ALL rows
-    # (archived included) — an archived account keeps its email and would still
-    # collide on backfill.
-    email_claimed = bool(normalized_email) and (
-        User.objects.filter(email=normalized_email)
-        .exclude(pk=matched.pk if matched else None)
-        .exists()
-    )
-    return matched, email_claimed
+    return matched
 
 
 @router.post(
@@ -279,7 +264,7 @@ def submit_join_request(request, payload: JoinRequestIn):
         validate_display_name(last_name, field="last_name")
     validated_phone = validate_phone(payload.phone_number, PUBLIC_FORM_PHONE_REGION)
     normalized_email = payload.email.strip().lower()
-    matched_user, email_claimed = _resolve_submission_user(validated_phone, normalized_email)
+    matched_user = _resolve_submission_user(validated_phone, normalized_email)
 
     questions, clubs = _form_questions()
     custom_answers = _build_custom_answers(payload.answers, questions)
@@ -298,14 +283,6 @@ def submit_join_request(request, payload: JoinRequestIn):
     )
     try:
         with transaction.atomic():
-            # Backfill the non-member's missing email so the now-known contact
-            # carries onto the account when it's promoted. Skip when the email is
-            # already claimed by a different user (the ambiguity was logged in
-            # _resolve_submission_user) — writing it would break the unique-email
-            # constraint.
-            if matched_user and normalized_email and not matched_user.email and not email_claimed:
-                matched_user.email = normalized_email
-                matched_user.save(update_fields=["email"])
             join_request.save()
             _set_interested_clubs(join_request, clubs, custom_answers)
     except IntegrityError:
