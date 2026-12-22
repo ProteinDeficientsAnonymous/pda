@@ -32,6 +32,23 @@ describe('eventRequiresPaymentConfirmation', () => {
     expect(eventRequiresPaymentConfirmation(event)).toBe(true);
   });
 
+  it('requires confirmation when only the question options are priced', () => {
+    const event = makePaidEvent({
+      price: '',
+      rsvpQuestions: [
+        {
+          id: 'q1',
+          label: 'meal',
+          fieldType: 'select',
+          options: ['burger'],
+          optionPrices: [1200],
+          required: true,
+        },
+      ],
+    });
+    expect(eventRequiresPaymentConfirmation(event)).toBe(true);
+  });
+
   it('treats a whitespace-only price as no price', () => {
     expect(eventRequiresPaymentConfirmation(makePaidEvent({ price: '   ' }))).toBe(false);
   });

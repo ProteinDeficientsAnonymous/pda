@@ -130,7 +130,7 @@ export function RsvpBox({
       }
     }
     setQuestionErrors({});
-    if (needsPaymentFor(status, hasPlusOne)) {
+    if (needsPaymentFor(status, hasPlusOne, orderTotalCents(questions, answers))) {
       setShowPayment(true);
       return;
     }

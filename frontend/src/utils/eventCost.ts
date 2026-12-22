@@ -1,7 +1,10 @@
 import type { Event } from '@/models/event';
 
 export function eventRequiresPaymentConfirmation(event: Event): boolean {
-  const hasPrice = event.price.trim().length > 0 || event.priceNote.trim().length > 0;
+  const hasPrice =
+    event.price.trim().length > 0 ||
+    event.priceNote.trim().length > 0 ||
+    event.rsvpQuestions.some((q) => q.optionPrices?.length);
   const hasPaymentMethod = [event.venmoLink, event.cashappLink, event.zelleInfo].some(
     (value) => value.trim().length > 0,
   );

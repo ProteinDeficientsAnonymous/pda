@@ -12,7 +12,7 @@ from users.models import MembershipStatus, User
 
 from community.events.schemas import EventOut
 from community.models import Event, EventRSVP, JoinRequest
-from community.rsvps.payment import payment_enforced_for_event
+from community.rsvps.payment import unpaid_rsvps
 from community.shared import logger
 from community.validation import Code, raise_validation
 
@@ -114,11 +114,5 @@ def unpaid_user_ids(event: Event, user_ids: list[str]) -> set:
     Empty when the event needs no payment. A confirmed rsvp can land on the
     waitlist at capacity and keep its stamp, so promotion is not proof of debt.
     """
-    if not payment_enforced_for_event(event):
-        return set()
-    paid = EventRSVP.objects.filter(
-        event=event,
-        user_id__in=user_ids,
-        paid_confirmed_at__isnull=False,
-    ).values_list("user_id", flat=True)
-    return {str(uid) for uid in user_ids} - {str(uid) for uid in paid}
+    rsvps = EventRSVP.objects.filter(event=event, user_id__in=user_ids)
+    return {str(r.user_id) for r in unpaid_rsvps(event, rsvps)}

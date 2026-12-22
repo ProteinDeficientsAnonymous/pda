@@ -7,7 +7,7 @@ from community._question_answers import (
     normalize_answer,
 )
 from community.field_limits import FieldLimit
-from community.models import EventRsvpQuestion, RSVPStatus
+from community.models import Event, EventRsvpQuestion, RSVPStatus
 from community.validation import Code, raise_validation
 
 AnswersIn = dict[str, ChoiceAnswer]
@@ -58,6 +58,33 @@ def answer_price_cents(q: EventRsvpQuestion, answer: ChoiceAnswer) -> int | None
     price_by_option = dict(zip(q.options, q.option_prices, strict=False))
     chosen = answer if isinstance(answer, list) else [answer]
     return sum(price_by_option[option] for option in chosen)
+
+
+def has_priced_question(event: Event) -> bool:
+    return any(q.option_prices for q in event.rsvp_questions.all())
+
+
+def _current_price_cents(q: EventRsvpQuestion | None, answer: ChoiceAnswer) -> int | None:
+    """Unlike answer_price_cents, tolerates an answer whose option was since removed."""
+    if q is None or not q.option_prices:
+        return None
+    price_by_option = dict(zip(q.options, q.option_prices, strict=False))
+    chosen = answer if isinstance(answer, list) else [answer]
+    return sum(price_by_option.get(option, 0) for option in chosen)
+
+
+def order_total_cents(event: Event, responses: dict) -> int | None:
+    """return(None): nothing is priced per option, so the event's own price applies."""
+    if not has_priced_question(event):
+        return None
+    questions = {str(q.id): q for q in event.rsvp_questions.all()}
+    total = 0
+    for question_id, snapshot in responses.items():
+        cents = snapshot.get("price_cents")
+        if cents is None:
+            cents = _current_price_cents(questions.get(question_id), snapshot["answer"])
+        total += cents or 0
+    return total
 
 
 def build_rsvp_answers(

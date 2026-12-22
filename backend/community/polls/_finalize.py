@@ -2,7 +2,7 @@ from notifications.service import create_poll_seated_unpaid_notifications
 
 from community.models import Event, EventRSVP, PollAvailability, PollOption, RSVPStatus
 from community.rsvps.member import RsvpApply, apply_rsvp_in_transaction
-from community.rsvps.payment import payment_enforced_for_event
+from community.rsvps.payment import unpaid_rsvps
 from community.validation import ValidationException
 
 
@@ -48,5 +48,6 @@ def seat_yes_voters(event: Event, winning_option: PollOption) -> None:
         for vote in votes
         if _seat_or_skip(event, vote.user, existing_rsvps.get(vote.user_id))
     ]
-    if seated_unpaid and payment_enforced_for_event(event):
-        create_poll_seated_unpaid_notifications(event, seated_unpaid)
+    owing = unpaid_rsvps(event, EventRSVP.objects.filter(event=event, user_id__in=seated_unpaid))
+    if owing:
+        create_poll_seated_unpaid_notifications(event, [str(r.user_id) for r in owing])
